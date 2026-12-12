@@ -1,0 +1,1062 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>눈금 맞추기·Pipeline·교차검증·격자 탐색 — 점수를 믿을 수 있게 만든다 · 12장 · 파이썬 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="StandardScaler, 데이터 누수, Pipeline, cross_val_score, GridSearchCV 를 코드 한 줄씩 따라가며 배우는 파이썬 12장">
+<meta name="theme-color" content="#8a6400">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#8a6400; --accent2:#b38300; --accent-ink:#ffffff;
+  --ink:#2b2615; --soft:#6f6644; --paper:#fbf9f2; --card:#ffffff;
+  --rule:#e8e0c4; --code:#f3eed9; --tint:#f6efd2;
+  --good:#17855e; --warn:#a8641a; --bad:#c4415a;
+  --f:#8a6400; --d:#a8761a; --r:#c25b1d; --b:#2f6fd0; --p:#cc3f86; --ax:#8a8264; --gr:#ece5c8;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#ffd45a; --accent2:#e6b422; --accent-ink:#231b00;
+  --ink:#f3efdc; --soft:#b5ad8c; --paper:#15140e; --card:#1d1b12;
+  --rule:#3a3620; --code:#12110b; --tint:#26230f;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffd45a; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#a39b7a; --gr:#2f2b15;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#ffd45a; --accent2:#e6b422; --accent-ink:#231b00;
+  --ink:#f3efdc; --soft:#b5ad8c; --paper:#15140e; --card:#1d1b12;
+  --rule:#3a3620; --code:#12110b; --tint:#26230f;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffd45a; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#a39b7a; --gr:#2f2b15;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,#6e4f00,#8a6400);color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+:root[data-theme="dark"] .hero{background:linear-gradient(135deg,#ffd45a,#e6b422)}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.14);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+b.term{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.wrap a{color:var(--accent)}
+/* 인물 카드 */
+.person{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:1.1rem 0}
+.person img{width:104px;height:auto;border-radius:10px;border:1px solid var(--rule);display:block}
+.person .pb{flex:1 1 220px;min-width:0}
+.person .nm{font-size:1.1rem;font-weight:800;margin:0}
+.person .sb{font-size:.88rem;color:var(--soft);margin:.15rem 0 .5rem}
+.person .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.person .go{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .95rem;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:800;text-decoration:none;font-size:.92rem;border:1px solid var(--accent);font-family:inherit;cursor:pointer}
+.wrap .person .go{color:var(--accent-ink)}
+.person button.go.alt,.wrap .person a.go.alt{background:var(--card);color:var(--accent)}
+.person.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+#c1:focus-visible,#c2:focus-visible,#c3:focus-visible,#c4:focus-visible,#c5:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.btns button.on{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 코드 블록 */
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.7rem .85rem;margin:.7rem 0;overflow-x:auto;font-size:.84rem;line-height:1.55}
+code{overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+pre code{font-size:inherit}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:.6rem 0}
+.duo pre{margin:0}
+.duo .cap{font-size:.84rem;font-weight:800;color:var(--accent);margin:0 0 .25rem}
+@media(max-width:640px){.duo{grid-template-columns:1fr}}
+.libs{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;margin:.4rem 0}
+.libs button{min-height:44px;padding:.3rem .5rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.libs button.on{border-color:var(--accent);background:var(--tint);color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+@media(max-width:640px){.libs{grid-template-columns:repeat(2,1fr)}}
+.chip{display:inline-block;font-size:.76rem;font-weight:800;padding:.05rem .5rem;border-radius:999px;border:1px solid var(--accent);color:var(--accent);margin:0 .2rem 0 0;vertical-align:.05em;white-space:nowrap}
+/* 지도 */
+.chs td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.chs .grp td:first-child{white-space:normal;font-weight:800}
+.grp td{background:var(--tint);font-weight:800;color:var(--accent);text-align:left}
+.grp small{font-weight:400;color:var(--soft);margin-left:.4rem}
+.chs a{font-weight:700;text-decoration:none}.chs a:hover{text-decoration:underline}
+.chs small{display:block;color:var(--soft);font-size:.8rem}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}.lab{padding:.75rem}}
+/* 9장 추가 */
+pre.res{margin-top:-.3rem;background:#12110b;border-color:#3a3620;color:#8fe3b5}
+pre.res::before{content:"실행하면";display:block;font:700 .76rem -apple-system,"Apple SD Gothic Neo",sans-serif;color:#b5ad8c;margin-bottom:.2rem}
+.tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:.7rem;margin:.4rem 0;align-items:start}
+@media(max-width:760px){.tr{grid-template-columns:minmax(0,1fr)}}
+ol.cl{list-style:none;margin:0;padding:.35rem 0;background:var(--code);border:1px solid var(--rule);border-radius:9px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;line-height:1.5;overflow-x:auto}
+ol.cl li{display:flex;gap:.55rem;padding:.1rem .6rem;white-space:pre;min-width:max-content}
+ol.cl li::before{content:attr(data-n);color:var(--soft);min-width:1.5em;text-align:right}
+ol.cl li.done{color:var(--soft)}
+ol.cl li.act{background:var(--tint);box-shadow:inset 3px 0 var(--accent);color:var(--ink);font-weight:700}
+pre.tout{background:#12110b;color:#8fe3b5;border:1px solid #3a3620;border-radius:9px;padding:.5rem .7rem;margin:.5rem 0 0;font-size:.82rem;min-height:3.4em;overflow-x:auto}
+pre.tout::before{content:"출력 창";display:block;font:700 .74rem -apple-system,"Apple SD Gothic Neo",sans-serif;color:#b5ad8c;margin-bottom:.15rem}
+pre.dyn{margin-bottom:0}
+pre.dyn+pre.res{margin-top:0}
+.libs{grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr))}
+.libs button{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem}
+.libs.kor button{font-family:inherit;font-size:.86rem}
+.duo{grid-template-columns:minmax(0,1fr)}
+.read{overflow-wrap:anywhere}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;overflow-x:auto;text-align:center;line-height:1.7;margin:.8rem 0}
+.eq .eqlab{display:block;font-size:.85rem;color:var(--soft);margin-bottom:.3rem}
+.eq .note{display:block;font-size:.85rem;color:var(--soft);margin-top:.3rem}
+math{font-size:1.25rem;color:var(--ink)}
+.ctrl.dis{opacity:.5}
+
+#c1:focus-visible,#c2:focus-visible,#c2b:focus-visible,#c3:focus-visible,#c4:focus-visible,#c5:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+tr.cur td,td.cur{background:var(--tint);font-weight:700;color:var(--accent)}
+.eq math[display="block"]{margin:.6rem 0}
+.read sup{font-size:.75em}
+table.t10 th,table.t10 td{min-width:0;padding:.35rem .3rem;word-break:normal}
+table.t10 .lc{white-space:nowrap}
+
+.nw{white-space:nowrap}
+table.t12 th,table.t12 td{min-width:0;padding:.35rem .4rem;word-break:keep-all}
+table.t12 .lc{white-space:nowrap}
+table.t12 td.bad{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad);font-weight:700}
+table.t12 td.best{outline:2px solid var(--accent);outline-offset:-2px;font-weight:800}
+table.t12 td.pk{padding:0}
+table.t12 td.pk button{width:100%;min-height:44px;border:0;background:transparent;color:inherit;font:inherit;font-variant-numeric:tabular-nums;cursor:pointer}
+table.t12 td.pk.sel{box-shadow:inset 0 0 0 2px var(--ink)}
+#c1:focus-visible,#c2:focus-visible,#c3:focus-visible,#c4:focus-visible,#c5:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+pre.tout{white-space:pre}
+.ex pre{margin:.4rem 0}
+.mini{font-size:.86rem;color:var(--soft)}
+canvas{background:#fff}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">파이썬 12장 · 눈금·Pipeline·교차검증</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">PYTHON LAB · 12장 전처리와 점수 믿기</p>
+  <h1>단위를 맞추고, 시험 꽃을 가리고, 여러 번 나눠 채점해서 이웃 수 k 를 고릅니다</h1>
+  <p class="goal">11장은 숙제 세 개를 남기고 끝났습니다. 한 번 나눈 시험 점수가 나누는 번호에 따라 0.8667 에서 1.0 까지 움직였고, 이웃 수 k 를 무엇으로 정할지 근거가 없었고, 단위가 다른 열을 섞으면 한 열이 거리를 독차지했습니다. 이 장은 그 셋을 푸는 장입니다. 열의 단위가 거리를 정하는 문제는 어떻게 풀까요(§1)? 눈금을 맞추는 일에서 시험 꽃의 정보는 어떻게 새어 들어갈까요(§2)? 한 번 나눈 점수의 운은 어떻게 걷어낼까요(§3)? 이웃 수 k 는 무엇으로 고를까요(§4)? 이 조각들을 어떤 순서로 이어야 마지막 점수를 믿을 수 있을까요(§5)?</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="card">
+  <b>이 장 안내.</b> 읽는 순서, 슬라이더와 버튼 쓰는 법, 새 용어 표시, 연습 문제 푸는 법은 <a href="./0001-py00-intro.html#howto">0장의 「이 실험실 읽는 법」</a>에 있습니다. 이 장의 코드 추적 화면(실험 1, 2, 5)은 왼쪽 코드를 한 줄씩 실행할 때마다 오른쪽에서 변수와 그림이 어떻게 달라지는지 보여 줍니다. 새 용어는 모두 <b><span id="nTerm"></span>개</b>이고, 처음 나오는 자리에서 뜻을 적습니다. 이 장의 출력은 파이썬 3.11, NumPy 2.4, scikit-learn 1.8 에서 돌린 것입니다.<br>
+  <b>학습 동선.</b> 앞 편은 <a href="./0012-py11-classification.html">11장</a>(분류)이고, 이 장 다음은 <a href="../../python.html#scene=py13_01">13장</a>(PyTorch 텐서)입니다. 11장의 <code>train_test_split</code>, k-최근접 이웃, 정확도, 그리고 6장의 <a href="./0007-py06-numpy.html">NumPy 배열</a>을 알고 계시면 충분합니다. 열마다 눈금을 맞추는 이유를 손으로 푼 설명은 <a href="../../ailab/labs/0003-ai02-data.html#sec2">인공지능 2장 §2</a>, 점수가 한 번 나눈 운에 휘둘리는 이유와 교차검증은 <a href="../../ailab/labs/0005-ai04-evaluation.html#sec5">4장 §5</a>에 있습니다.
+</div>
+
+<h3>이 장의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">열의 단위가 거리를 정한다는 것을 보고, 열마다 평균과 표준편차로 눈금을 맞춥니다</td><td class="l">단위, 나누는 번호</td></tr>
+<tr><td>§2</td><td class="l">눈금을 정하는 데 시험 꽃을 쓰면 왜 안 되는지 보고, 규칙을 자동으로 지키는 상자를 만듭니다</td><td class="l">눈금을 정하는 방식, 나누는 번호</td></tr>
+<tr><td>§3</td><td class="l">한 번 나눈 점수 대신 여러 번 나눈 점수의 평균과 흩어짐을 봅니다</td><td class="l">조각 수, 섞는 번호, 모델</td></tr>
+<tr><td>§4</td><td class="l">이웃 수 k 와 눈금 맞추기 여부를 격자로 늘어놓고 교차검증 점수로 고릅니다</td><td class="l">조각 수, 칸 고르기</td></tr>
+<tr><td>§5</td><td class="l">시험 꽃을 가린 채 처음부터 끝까지 한 줄기로 이어 마지막 점수를 한 번 잽니다</td><td class="l">나누는 번호</td></tr>
+<tr><td>§6</td><td class="l">처음 물음으로 돌아와 정리하고, 연습 문제를 풉니다</td><td class="l">보기 고르기</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>열의 단위가 거리를 정한다 — 열마다 눈금을 맞춥니다</h2>
+<div class="bridge">11장이 넘긴 셋째 숙제부터 풉니다. k-최근접 이웃은 거리로 이웃을 고릅니다. 열의 단위가 바뀌면 거리가, 그래서 고르는 이웃이 바뀐다는 말이 정말인지 같은 꽃으로 확인합니다.</div>
+<p>11장의 두 열은 둘 다 cm 로 잰 꽃잎 길이와 폭이었습니다. 이제 열 하나를 바꿉니다. 꽃잎 폭(cm)과 <b>꽃받침 폭</b>을 쓰는데, 꽃받침 폭은 종을 가르는 힘이 꽃잎보다 약한 특징입니다. 같은 꽃받침 폭을 m, cm, mm, μm(마이크로미터, 1 cm = 10000 μm)로 적으면 숫자만 달라지고 꽃은 그대로입니다. 먼저 코드로 단위마다 꽃받침 폭의 범위가 어떻게 달라지는지 봅니다.</p>
+<pre><code>import numpy as np
+from sklearn.datasets import load_iris
+
+iris = load_iris()
+y = iris.target
+sepal_cm = iris.data[:, 1]
+for name, f in [("m", 0.01), ("cm", 1), ("mm", 10), ("μm", 10000)]:
+    col = sepal_cm * f
+    print(name, col.min().round(4), col.max().round(4))</code></pre>
+<pre class="res"><code>m 0.02 0.044
+cm 2.0 4.4
+mm 20.0 44.0
+μm 20000.0 44000.0</code></pre>
+<p>꽃은 같은데 숫자의 크기가 네 자릿수까지 달라집니다. 이것이 거리에 무슨 일을 하는지 꽃 두 송이로 세어 봅니다. 두 꽃 사이의 거리는 각 열의 차이를 제곱해 더한 값의 제곱근이므로, 제곱해서 더한 두 몫 가운데 어느 열의 몫이 큰지를 보면 됩니다. 아래 표는 versicolor 한 송이(번호 <span id="x_fa"></span>)와 virginica 한 송이(번호 <span id="x_fb"></span>)를 놓고 페이지가 계산한 것입니다.</p>
+<div class="tbwrap" id="dist1"></div>
+<p id="dist1t"></p>
+<p>같은 두 꽃인데 꽃받침 폭을 어떤 단위로 적느냐에 따라 거리를 정하는 열이 바뀝니다. 이래서는 모델이 꽃을 보는 것이 아니라 <b>자의 단위</b>를 보는 셈입니다. 막힌 곳이 분명해졌으니 풀 길도 분명합니다. 열마다 그 열 자신의 흩어진 정도로 나눠서 단위를 지우면 됩니다. 흩어진 정도를 재는 값이 표준편차입니다. 평균과 표준편차를 이렇게 정의합니다. <b>평균</b>은 값을 모두 더해 개수로 나눈 것이고, <b>표준편차</b>(standard deviation)는 각 값이 평균에서 떨어진 거리를 제곱해 평균한 뒤 제곱근을 씌운 것입니다. 값이 평균 주위에 평균적으로 얼마나 퍼져 있는지를 그 열의 단위로 나타냅니다. 각 값에서 평균을 빼고 표준편차로 나누면 단위가 약분되어 사라집니다. 이 변환을 <b class="term">표준화</b>(standardization)라 하고, 변환한 값을 z 라고 씁니다.</p>
+<div class="eq"><span class="eqlab">표준화 — 열 하나의 값 x 를 그 열의 평균 μ 와 표준편차 σ 로 바꿉니다</span>
+<math display="block"><mi>z</mi><mo>=</mo><mfrac><mrow><mi>x</mi><mo>−</mo><mi>μ</mi></mrow><mi>σ</mi></mfrac></math>
+<span class="note">값 x 가 평균보다 표준편차의 몇 배만큼 위(아래)에 있는지를 말합니다. 어떤 단위로 적든 z 는 같습니다.</span></div>
+<p>표준화한 열은 평균이 0, 표준편차가 1 이 됩니다. 이 계산을 NumPy 로 직접 하고, scikit-learn 의 <code>StandardScaler</code> 와 견줍니다. <code>StandardScaler</code> 는 열이 여럿인 2차원 표를 받기 때문에, 열 하나를 <code>reshape(-1, 1)</code> 로 (150, 1) 모양으로 바꿔 넣습니다(<code>-1</code> 은 「나머지 칸 수는 알아서」라는 뜻입니다). 마지막 줄은 같은 열을 mm 로 적어도 z 가 같은지 확인합니다.</p>
+<pre><code>from sklearn.preprocessing import StandardScaler
+
+z = (sepal_cm - sepal_cm.mean()) / sepal_cm.std()
+sk = StandardScaler().fit_transform(sepal_cm.reshape(-1, 1)).ravel()
+print(z[:3].round(4), np.allclose(z, sk))
+print(z.mean().round(4) + 0, z.std().round(4))
+mm = sepal_cm * 10
+print(np.allclose(z, (mm - mm.mean()) / mm.std()))</code></pre>
+<pre class="res"><code>[ 1.019  -0.132   0.3284] True
+0.0 1.0
+True</code></pre>
+<p>직접 계산한 z 와 <code>StandardScaler</code> 의 결과가 같고(<code>True</code>), 평균은 0, 표준편차는 1 입니다. <code>.std()</code> 가 나누는 수로 n(자료 개수)을 쓴다는 점이 <code>StandardScaler</code> 와 같아서 값이 일치합니다. 단위를 mm 로 바꿔도 z 는 같습니다(마지막 줄).</p>
+<p><code>StandardScaler</code> 를 쓰는 순서는 늘 같습니다. <code>fit</code> 이 열마다 평균(<code>mean_</code>)과 표준편차(<code>scale_</code>)를 <b>계산해 기억하고</b>, <code>transform</code> 이 그 기억으로 값을 <b>바꿉니다</b>. 이 장에서는 <code>fit</code> 에 훈련 꽃만 쓰고, 시험 꽃은 <code>transform</code> 만 합니다. 왜 그래야 하는지는 §2 에서 풉니다. 실험 1 에서 코드를 한 줄씩 실행하며, 단위를 바꿀 때 모델의 점수가 어떻게 달라지는지, 눈금을 맞춘 뒤에는 어떻게 달라지는지 봅니다. 11장과 같은 이웃 3명 모델입니다.</p>
+
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 꽃받침 폭의 단위를 바꾸면 점수가 움직이고, 눈금을 맞추면 움직이지 않습니다</p>
+  <p class="mini"><b>이 상자의 나누기: <code>train_test_split</code>(층화 없음)</b></p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li><b>다음 ▸</b> 을 눌러 6번 줄(나누기)까지 갑니다. 왼쪽 그림에 150송이가 찍히고, 시험으로 떼어 둔 30송이에 검은 테두리가 생깁니다. 그림은 두 축의 눈금 간격을 같게 그려서 <b>거리가 보는 모양 그대로</b>입니다.</li>
+      <li>아래 단위 버튼을 <b>μm</b> 로 바꿔 봅니다. 점들이 세로로 길게 늘어선 한 줄로 찌그러집니다. 꽃잎 폭(cm)의 차이가 꽃받침 폭(μm)의 차이에 가려 거리에 거의 보태지지 않기 때문입니다. <b>m</b> 로 바꾸면 반대로 가로 한 줄이 됩니다.</li>
+      <li>10번 줄까지 가서 표준화를 거치면 오른쪽 그림이 나옵니다. 단위를 바꿔도 오른쪽 그림은 그대로입니다. 14, 15번 줄의 점수가 단위에 따라 달라지는지 견주세요.</li>
+      <li>나누는 번호도 바꿔 봅니다. 번호마다 점수가 움직이지만, 눈금을 맞춘 점수가 네 단위에서 늘 같다는 점은 그대로입니다.</li>
+    </ol></div>
+  <p class="mini">앞 코드에서 만든 <code>iris</code> 와 <code>y</code> 를 이어 씁니다. 5번 줄의 곱하는 수가 단위입니다.</p>
+  <div class="tr">
+    <ol class="cl" id="cl1" aria-label="실행할 코드 열다섯 줄"></ol>
+    <canvas id="c1" tabindex="0" aria-label="150송이의 점. 왼쪽은 단위 그대로, 오른쪽은 표준화한 뒤. 두 축의 눈금 간격은 같다."></canvas>
+  </div>
+  <p class="legend" id="lg1"></p>
+  <pre class="tout" id="to1"></pre>
+  <div class="libs kor" id="v1u" role="group" aria-label="꽃받침 폭을 적는 단위"></div>
+  <div class="ctrl"><label for="s1">나누는 번호 (6번 줄 <code>random_state</code>)</label><input type="range" id="s1" min="0" max="10" step="1" value="2"><output id="s1o"></output></div>
+  <div class="btns">
+    <button type="button" id="p1b">◂ 이전</button>
+    <button type="button" id="p1n">다음 ▸</button>
+    <button type="button" id="p1z">⏮ 처음으로</button>
+    <button type="button" id="p1e">끝으로 ⏭</button>
+    <button type="button" id="rs1">처음 값으로 (번호 2, cm)</button>
+  </div>
+  <div class="read" id="r1"></div>
+  <div class="tbwrap" id="t1"></div>
+  <p class="where">나누는 번호 열한 개(0~9 와 42)마다 어느 꽃이 시험 쪽에 가는지는 sklearn 의 <code>train_test_split</code> 이 정한 것이어서, 이 페이지는 파이썬이 뽑은 꽃 번호를 자료로 옮겨 놓고 씁니다. 이 시드로 나눈 결과를 쓰는 것이고, 그 뒤의 눈금 계산과 이웃 찾기와 채점은 페이지가 직접 계산합니다.</p>
+</div>
+
+<p><b>표준화는 점수를 올리는 도구가 아니라, 단위에 따라 점수가 흔들리지 않게 하는 도구입니다.</b> 번호 2 의 시험 30송이에서 이웃 3명 모델의 점수는 눈금을 맞추지 않으면 꽃받침 폭의 단위에 따라 <span id="x_unitraw"></span> 으로 달라졌고, 표준화를 거치면 <span id="x_unitsc"></span> 이었습니다. 같은 꽃, 같은 모델인데 단위만 바꿔 점수가 이만큼 움직였다는 것이 눈금 맞추기가 필요한 이유입니다.</p>
+<div class="key"><b class="h">짚고 갈 점.</b> 위 숫자에서 m 로 적으면 꽃받침 폭이 거리에서 거의 지워져서 종을 잘 가르는 꽃잎 폭만 남고, 오히려 표준화한 점수보다 높게 나오는 번호가 있습니다. 표준화를 하면 두 열이 거리에 같은 무게로 들어갑니다. 약한 특징이 강한 특징과 같은 무게를 갖는 것이 이 자료에서는 손해일 수 있습니다. 눈금을 맞추면 단위가 정하는 점수에서 벗어나 자료가 정하는 점수로 갈 뿐, 더 높은 점수가 보장되지는 않습니다.</div>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>눈금을 정하는 데 시험 꽃을 쓰면 안 됩니다 — 데이터 누수와 Pipeline</h2>
+<div class="bridge">§1 에서 <code>fit</code> 에는 훈련 꽃만 쓴다고 했습니다. 150송이 전체로 눈금을 정해도 될 것 같은데, 왜 굳이 훈련 꽃만 쓸까요?</div>
+<p>전체로 하는 쪽이 더 편해 보입니다. 150송이를 먼저 표준화하고 그다음에 훈련과 시험으로 나누면 <code>fit</code> 을 한 번만 부르면 됩니다. 문제는 그렇게 구한 평균과 표준편차에 <b>시험 30송이가 이미 들어 있다</b>는 점입니다. 시험 꽃은 모델이 한 번도 본 적 없는 꽃이어야 점수가 「처음 보는 꽃에 얼마나 맞히나」를 말해 줍니다. 눈금을 정하는 데 쓰였다면 그 꽃들은 이미 모델 만들기에 참여한 것입니다. 이렇게 시험 자료의 정보가 모델을 만드는 쪽으로 새어 들어가는 일을 <b class="term">데이터 누수</b>(data leakage)라고 부릅니다.</p>
+<p>현실에서는 이 규칙이 선택이 아니라 필수입니다. 완성한 모델을 서비스에 올리면 꽃이 한 송이씩 들어옵니다. 한 송이만으로는 평균을 낼 수 없으니, 눈금은 반드시 훈련 때 정해 저장해 둔 값을 써야 합니다. 아래 코드가 그 모습입니다. 훈련 꽃으로 <code>fit</code> 한 눈금을 저장해 두었다가 새 꽃 하나(꽃잎 길이 4.8, 폭 1.7)에 <code>transform</code> 만 합니다. 전체로 정한 평균(앞)과 훈련으로 정한 평균(뒤)이 다른 것도 같이 봅니다. 이 코드부터는 꽃잎 길이·폭 두 열을 11장과 똑같이 씁니다.</p>
+<pre><code>from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.pipeline import make_pipeline
+
+X = iris.data[:, 2:4]
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+all_fit = StandardScaler().fit(X)
+train_fit = StandardScaler().fit(X_train)
+print(all_fit.mean_.round(4).tolist(), train_fit.mean_.round(4).tolist())
+new_flower = np.array([[4.8, 1.7]])
+print(train_fit.transform(new_flower).round(4).tolist())</code></pre>
+<pre class="res"><code>[3.758, 1.1993] [3.7267, 1.1833]
+[[0.6151, 0.6897]]</code></pre>
+<p>평균이 다릅니다. 150송이 전체의 평균에는 시험 30송이의 값이 섞여 있습니다. 그렇다면 이 누수는 점수를 얼마나 바꿀까요? 이 질문은 실험으로 직접 확인합니다. 그 전에 규칙을 자동으로 지키게 해 주는 도구부터 소개합니다. 눈금 맞추기와 모델을 번갈아 부르다 보면 사람이 순서를 틀리기 쉽고, 특히 §3 처럼 나누기가 여러 번 일어나면 매번 규칙을 손으로 지켜야 합니다. 여러 단계를 이어 모델 하나처럼 쓰는 상자가 <b class="term">파이프라인</b>(pipeline)입니다. <code>make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=3))</code> 처럼 단계를 순서대로 적습니다. 이 상자의 <code>fit</code> 은 첫 단계가 훈련 꽃으로 눈금을 정해 훈련 꽃을 바꾸고, 바뀐 꽃으로 마지막 단계(모델)가 학습하는 일을 차례로 합니다. <code>score</code> 는 시험 꽃에 <b>이미 정한 눈금</b>으로 <code>transform</code> 만 하고 모델이 채점합니다. <code>fit</code> 은 훈련 꽃에만 닿으니 누수가 없습니다. 단계 이름은 클래스 이름을 소문자로 바꾼 것이 붙습니다.</p>
+<pre><code>pipe = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=3))
+pipe.fit(X_train, y_train)
+print(list(pipe.named_steps))
+print(pipe.named_steps["standardscaler"].mean_.round(4).tolist())
+print(round(pipe.score(X_test, y_test), 4))</code></pre>
+<pre class="res"><code>['standardscaler', 'kneighborsclassifier']
+[3.7267, 1.1833]
+1.0</code></pre>
+<p>실험 2 는 이 두 가지 길, 즉 Pipeline 으로 묶은 길과 150송이 전체로 눈금을 정하는 길을 한 줄씩 따라갑니다. 오른쪽 그림은 각 단계가 <b>어느 꽃을 보았는지</b>를 보여 줍니다.</p>
+
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 눈금을 정하는 단계가 시험 꽃을 보았는지 확인합니다</p>
+  <p class="mini"><b>이 상자의 나누기: <code>train_test_split</code>(층화 없음)</b></p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li><b>Pipeline 으로 묶어서</b> 를 고른 채 끝까지 갑니다. 「눈금을 정하는 단계(<code>scaler.fit</code>)가 본 꽃」 줄이 훈련 120송이만 칠해지고, 시험 30송이는 비어 있습니다. 호출 기록에서 <code>transform</code> 이 시험 꽃에 쓰일 때 <code>fit</code> 이 없다는 것도 확인합니다.</li>
+      <li><b>150송이 전체로 눈금을 정하고</b> 로 바꿔 같은 줄을 봅니다. 시험 꽃까지 칠해집니다. 이 길이 누수입니다.</li>
+      <li>나누는 번호를 바꿔 가며 아래 표를 봅니다. 눈금의 평균은 두 길에서 다르지만, 시험에서 맞힌 수는 어떻게 다른지 찾아보세요.</li>
+    </ol></div>
+  <div class="tr">
+    <ol class="cl" id="cl2" aria-label="실행할 코드"></ol>
+    <canvas id="c2" tabindex="0" aria-label="150송이를 한 줄로 늘어놓은 띠 세 개. 눈금을 정할 때 본 꽃, 모델이 학습할 때 본 꽃, 채점에 쓴 시험 꽃."></canvas>
+  </div>
+  <p class="legend" id="lg2"></p>
+  <pre class="tout" id="to2"></pre>
+  <div class="libs kor" id="v2m" role="group" aria-label="눈금을 정하는 방식"></div>
+  <div class="ctrl"><label for="s2">나누는 번호 (2번 줄 <code>random_state</code>)</label><input type="range" id="s2" min="0" max="10" step="1" value="10"><output id="s2o"></output></div>
+  <div class="btns">
+    <button type="button" id="p2b">◂ 이전</button>
+    <button type="button" id="p2n">다음 ▸</button>
+    <button type="button" id="p2z">⏮ 처음으로</button>
+    <button type="button" id="p2e">끝으로 ⏭</button>
+    <button type="button" id="rs2">처음 값으로 (번호 42, Pipeline)</button>
+  </div>
+  <div class="read" id="r2"></div>
+  <div class="tbwrap" id="t2"></div>
+</div>
+
+<p>두 길의 점수는 번호 열한 개 가운데 <span id="x_leakdiff"></span> 에서 달랐습니다. 눈금의 평균은 모든 번호에서 달랐는데도 이 자료와 이 모델에서는 점수가 같았다는 뜻입니다. 이 결과를 어떻게 읽어야 할까요? 「누수가 해롭지 않다」가 아닙니다. 점수가 같게 나온 것은 이 자료와 이 모델에서의 결과이고, 시험 꽃이 「처음 보는 꽃」이어야 한다는 약속이 깨진 사실은 그대로입니다. 누수의 곤란한 점은 점수를 올릴 때만이 아니라, <b>올렸는지 안 올렸는지 알 길이 없어진다</b>는 데 있습니다. 눈금처럼 계산이 단순한 전처리에서 해가 작게 보이더라도, 규칙은 해가 보이는지와 상관없이 지킵니다. Pipeline 은 그 규칙을 코드 모양 자체에 심어 두는 방법입니다.</p>
+<p>눈금 맞추기는 열마다 평균과 표준편차를 셀 뿐이어서 누수가 새도 점수가 거의 안 움직였습니다. 해가 확연히 드러나는 경우는 <b>자료를 보고 무언가를 고르는 단계</b>가 시험 꽃을 보았을 때입니다. 그 단계를 <b class="term">열 선택</b>(feature selection)이라 합니다. 일부러 답이 없는 자료로 확인합니다. 표본 60개에 순수한 잡음 열 2000개를 만들고, 정답 라벨도 동전을 던져 정했습니다(시드 고정). 맞힐 수 있는 규칙이 없으니 처음 보는 표본에서는 우연 이상으로 맞힐 수 없어야 합니다. <code>SelectKBest(f_classif, k=10)</code> 는 라벨을 가장 잘 가르는 것처럼 보이는 열 10개를 고릅니다. 먼저 전체 60개로 열을 고르고 나서 교차검증한 점수와, 열 고르기를 Pipeline 안에 넣어 폴드마다 훈련 조각으로만 고른 점수를 견줍니다.</p>
+<pre><code>from sklearn.feature_selection import SelectKBest, f_classif
+from sklearn.model_selection import cross_val_score
+
+rng = np.random.RandomState(0)
+Xn = rng.normal(size=(60, 2000))
+yn = rng.randint(0, 2, size=60)
+print(round(np.bincount(yn).max() / len(yn), 4))
+knn_n = KNeighborsClassifier(n_neighbors=3)
+Xsel = SelectKBest(f_classif, k=10).fit_transform(Xn, yn)
+print(cross_val_score(knn_n, Xsel, yn, cv=5).mean().round(4))
+pipe_n = make_pipeline(SelectKBest(f_classif, k=10), knn_n)
+print(cross_val_score(pipe_n, Xn, yn, cv=5).mean().round(4))</code></pre>
+<pre class="res"><code>0.5333
+0.85
+0.5</code></pre>
+<p>첫 줄은 가장 흔한 라벨만 답해도 얻는 점수입니다. 둘째 줄이 전체로 먼저 열을 고르고 교차검증한 점수, 셋째 줄이 Pipeline 안에서 고른 점수입니다. 답이 없는 자료인데도 앞의 방식은 우연보다 훨씬 높게 나오고, Pipeline 안에서 고르면 우연 수준으로 돌아옵니다. 2000개 열 가운데에는 이 60개 표본의 라벨과 우연히 잘 맞는 열이 있고, 전체로 고르면 시험 조각의 라벨까지 보고 그런 열을 골랐기 때문입니다. 정리하면, 눈금 맞추기처럼 단순한 전처리는 해가 작지만 자료를 보고 무언가를 고르는 단계는 점수를 크게 부풀립니다. 열을 고르는 것 말고도 격자 탐색 점수로 고른 뒤 같은 자료를 시험 점수로 쓰는 일이 같은 종류입니다(§4, §5).</p>
+<div class="warn"><b class="h">주의.</b> Pipeline 으로 묶지 않고 눈금을 직접 정할 때 가장 흔한 실수는 <code>StandardScaler().fit_transform(X)</code> 를 나누기 <b>앞</b>에서 하는 것입니다. 한 줄로 끝나서 편하지만 시험 꽃이 눈금에 섞입니다. 나눈 다음에 <code>fit</code> 은 훈련에만, <code>transform</code> 은 훈련과 시험 모두에 하세요.</div>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>한 번 나눈 점수의 운을 걷어냅니다 — 교차검증</h2>
+<div class="bridge">11장이 넘긴 첫째 숙제입니다. 같은 모델, 같은 자료인데 시험 점수가 나누는 번호에 따라 <span id="x_single"></span> 사이를 오갔습니다. 어느 점수를 믿어야 할까요?</div>
+<p>11장의 코드를 그대로 다시 돌립니다. 이웃 3명 모델을 나누는 번호 0~9 로 열 번 나눠 시험 점수를 모읍니다. 출력은 11장의 것과 같습니다.</p>
+<pre><code>single = []
+for seed in range(10):
+    Xa, Xb, ya, yb = train_test_split(X, y, test_size=0.2, random_state=seed)
+    single.append(round(KNeighborsClassifier(n_neighbors=3).fit(Xa, ya).score(Xb, yb), 4))
+print(single)</code></pre>
+<pre class="res"><code>[1.0, 0.9667, 0.9667, 0.9667, 0.9333, 0.9333, 0.9667, 0.8667, 0.9, 1.0]</code></pre>
+<p>점수 한 개는 시험 30송이로 잰 것이어서, 어느 30송이가 걸렸느냐가 점수를 좌우합니다. 모델의 실력이 아니라 <b>시험 꽃의 운</b>이 섞인 점수입니다. 풀 길은 나누기를 한 번만 하지 않는 것입니다. 150송이를 비슷한 크기의 조각으로 나눠 놓고, 조각 하나씩 차례로 시험으로 쓰고 나머지로 학습합니다. 이렇게 하면 모든 꽃이 정확히 한 번씩 시험을 치릅니다. 이 방법을 <b class="term">교차검증</b>(cross-validation)이라 하고, 나눈 조각 하나를 <b class="term">폴드</b>(fold)라 부릅니다. 조각이 5개이면 학습과 채점을 5번 해서 점수 5개를 얻고, 그 평균과 흩어짐으로 모델을 평가합니다. scikit-learn 의 <code>cross_val_score(모델, X, y, cv=5)</code> 가 이 일을 한 줄로 합니다.</p>
+<p>분류기에 <code>cv=정수</code> 를 주면 종 비율을 지키며 나누는 <code>StratifiedKFold</code> 가 쓰입니다(11장의 층화를 폴드마다 적용한 것입니다). 아래 코드는 폴드가 어떻게 나뉘는지 먼저 보고, 점수 5개와 평균·표준편차를 냅니다. 여기서 표준편차는 <code>.std()</code> 가 주는 값(나누는 수 n)이고, 점수가 평균에서 평균적으로 얼마나 벗어나는지를 말합니다.</p>
+<pre><code>from sklearn.model_selection import StratifiedKFold, cross_val_score
+
+for i, (tr, te) in enumerate(StratifiedKFold(n_splits=5).split(X, y)):
+    print(i, len(tr), len(te), np.bincount(y[te]))
+scores = cross_val_score(KNeighborsClassifier(n_neighbors=3), X, y, cv=5)
+print(scores)
+print(scores.mean().round(4), scores.std().round(4))</code></pre>
+<pre class="res"><code>0 120 30 [10 10 10]
+1 120 30 [10 10 10]
+2 120 30 [10 10 10]
+3 120 30 [10 10 10]
+4 120 30 [10 10 10]
+[0.96666667 0.96666667 0.9        0.93333333 1.        ]
+0.9533 0.034</code></pre>
+<p>폴드마다 시험 꽃 30송이(종마다 10송이)이고 나머지 120송이로 학습합니다. 점수 5개를 평균해 한 숫자를 얻습니다. 주의할 것이 둘 있습니다. 첫째, <b>평균 ± 표준편차의 ±는 폴드 사이에서 점수가 흩어진 정도일 뿐, 믿을 수 있는 구간(신뢰구간, confidence interval)이 아닙니다.</b> 폴드들은 훈련 자료를 서로 나눠 쓰므로(어느 폴드의 훈련 조각이든 다른 폴드와 120송이 가운데 90송이를 공유합니다) 서로 독립이 아니어서, 이 ± 로 「참 실력은 이 구간 안」이라고 말할 수 없습니다. 둘째, <code>.std()</code> 는 기본으로 n(여기서는 5)으로 나눕니다(<code>ddof=0</code>). n−1 로 나눈 값(<code>ddof=1</code>)을 나란히 보면 다음과 같습니다.</p>
+<pre><code>print(scores.std().round(4), scores.std(ddof=1).round(4))</code></pre>
+<pre class="res"><code>0.034 0.038</code></pre>
+<p>앞이 n 으로 나눈 값, 뒤가 n−1 로 나눈 값입니다. 폴드가 5개뿐이라 둘이 눈에 띄게 다릅니다. 이 장은 앞의 값을 쓰고, 어느 쪽이든 「폴드 사이 흩어짐」이라는 뜻은 같습니다. 실험 3 에서 조각 수, 섞는 방식, 모델을 바꿔 봅니다. <b>섞기</b>는 조각을 나누기 전에 종마다 꽃의 순서를 섞는 것입니다(<code>shuffle=True</code>, 섞는 번호는 <code>random_state</code>). 섞지 않으면 번호 순서대로 조각이 되고, 섞으면 번호마다 조각이 다릅니다. 섞는 번호마다 폴드가 어느 꽃을 시험으로 쓰는지는 파이썬이 뽑은 값을 자료로 옮겨 쓰고, 그 뒤의 학습과 채점은 페이지가 계산합니다.</p>
+
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · 조각 수와 섞는 방식을 바꿔 가며 점수의 평균과 흩어짐을 봅니다</p>
+  <p class="mini"><b>이 상자의 나누기: <code>StratifiedKFold</code>(종 비율을 지키며 조각으로 나눔)</b></p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>맨 위의 띠는 150송이를 번호 순서로 늘어놓고 폴드마다 색을 칠한 것입니다. 조각 수를 3, 5, 10 으로 바꾸면 색 띠가 바뀌고, 막대 그림에서 폴드마다의 점수가 나옵니다.</li>
+      <li>평균 ± 표준편차를 봅니다. 폴드가 많을수록 폴드 하나의 시험 꽃이 적어서 점수가 들쭉날쭉합니다. <b>한 번 나눈 점수</b>가 흔들리는 폭과 비교하세요.</li>
+      <li><b>섞음</b> 으로 바꾸고 섞는 번호를 0~9 로 바꿔 봅니다. 폴드 점수는 달라져도 <b>평균</b>은 번호에 따라 거의 움직이지 않습니다. 맨 아래 표에서 한 번 나눈 점수와 견주세요.</li>
+      <li>모델을 <b>Pipeline</b>(눈금 맞추기 포함)으로 바꿉니다. 교차검증 안에서도 폴드마다 눈금을 훈련 조각으로만 새로 정합니다.</li>
+    </ol></div>
+  <canvas id="c3" tabindex="0" aria-label="폴드를 칠한 150송이 띠와 폴드별 점수 막대 그림"></canvas>
+  <pre class="dyn"><code id="cd3"></code></pre>
+  <pre class="res"><code id="o3"></code></pre>
+  <div class="libs kor" id="v3c" role="group" aria-label="조각 수"></div>
+  <div class="libs kor" id="v3s" role="group" aria-label="섞는 방식"></div>
+  <div class="libs kor" id="v3m" role="group" aria-label="모델"></div>
+  <div class="ctrl" id="ctrl3"><label for="s3">섞는 번호 (<code>random_state</code>)</label><input type="range" id="s3" min="0" max="9" step="1" value="0"><output id="s3o"></output></div>
+  <div class="btns"><button type="button" id="rs3">처음 값으로 (5조각, 섞지 않음, 모델만)</button></div>
+  <div class="read" id="r3"></div>
+  <div class="tbwrap" id="t3"></div>
+  <p class="where">섞는 방식은 5조각일 때만 고를 수 있습니다. 3조각·10조각은 섞지 않는 나누기만 다룹니다.</p>
+</div>
+
+<p>한 번 나눈 시험 점수 열 개는 <span id="x_single2"></span> 사이를 움직여 폭이 <span id="x_w1"></span> 이었습니다. 5조각 교차검증의 평균은 섞는 번호를 바꿔도 <span id="x_sh"></span> 사이에 머물러 폭이 <span id="x_w2"></span> 입니다. 한 번 나눈 점수보다 교차검증 평균이 훨씬 덜 흔들립니다. 점수 하나가 아니라 150송이 모두를 한 번씩 시험으로 쓴 결과이기 때문입니다. 이것이 11장이 말한 「여러 번 나눈 점수의 평균」입니다.</p>
+<p>조각 수는 보통 5 나 10 을 씁니다. 실험 3 의 맨 오른쪽 <b>하나씩 빼기</b>는 조각 수를 꽃의 수와 같게 해서(150조각) 꽃 한 송이씩 시험으로 쓰는 극단입니다. <code>LeaveOneOut()</code> 이라 부르며, 폴드 점수는 맞으면 1, 틀리면 0 뿐이라 평균만 의미가 있습니다. 조각마다 훈련에 쓰는 꽃은 전체보다 적습니다(5조각이면 150송이 가운데 120송이). 그래서 교차검증 점수는 전체 150송이로 학습한 모델의 실력보다 낮게(비관적으로) 나오는 쪽으로 기웁니다. 이렇게 한쪽으로 기우는 것을 <b class="term">치우침</b>(bias)이라 합니다. 조각이 많을수록 훈련에 쓰는 꽃이 늘어 이 치우침은 줄지만, 폴드 하나의 시험 꽃이 적어져 폴드 점수가 들쭉날쭉해지고 학습도 그만큼 더 많이 해야 합니다. 두 힘이 맞서므로 5 나 10 을 기본으로 삼으세요.</p>
+<p>정직하게 밝혀 둘 일이 하나 있습니다. <b>동점</b>입니다. 11장에서 본 대로 같은 거리의 이웃이 둘 이상이면 누구를 고르는지는 구현에 달려 있어서, 이 페이지가 고른 이웃과 sklearn 이 고른 이웃이 다를 수 있습니다. 이 장의 모든 비교 조건 <span id="x_tot"></span> 가지(실험 1 의 혼동행렬, 실험 2·3 의 점수, 실험 4·5 의 폴드 점수 전부) 가운데 이 페이지와 sklearn 의 결과가 어긋난 것은 <span id="x_mm"></span> 가지입니다. 어긋나면 기준은 하나입니다. <b>여러분 코드에서 나오는 값이 sklearn 값이고, 그 값이 정답입니다.</b> 이 페이지는 어긋난 자리를 † 로 표시하고 sklearn 값을 함께 적습니다.</p>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>이웃 수 k 를 고릅니다 — 하이퍼파라미터와 격자 탐색</h2>
+<div class="bridge">11장이 넘긴 둘째 숙제입니다. 이웃 수를 1, 3, 5, 15 중 무엇으로 정할지, 한 번 나눈 점수로는 근거를 댈 수 없었습니다. 이제 §3 의 교차검증이 그 근거가 됩니다.</div>
+<p>이웃 수 k 는 학습 중에 데이터가 정해 주는 값이 아닙니다. 사람이 <code>fit</code> 을 부르기 전에 정해 주는 값입니다. 이렇게 사람이 정해 주는 설정을 <b class="term">하이퍼파라미터</b>(hyperparameter)라 부릅니다. 10장의 회귀 계수처럼 학습이 정하는 값과 구별됩니다. k 말고도 눈금을 맞출지 말지도 사람이 정하는 선택입니다. 이런 선택을 어떻게 할까요? 후보를 늘어놓고, 후보마다 교차검증 점수를 재고, 가장 높은 것을 고르면 됩니다. 후보 하나하나를 손으로 돌리는 대신 scikit-learn 의 <code>GridSearchCV</code> 가 후보의 <b>모든 조합</b>을 교차검증으로 평가해 줍니다. 후보를 적은 표(<b class="term">격자</b>, grid)를 주면 조합마다 점수를 매기므로 <b class="term">격자 탐색</b>(grid search)이라고 합니다.</p>
+<p>아래 코드의 첫 줄은 §2 의 분할을 <b>새 분할로 덮어씁니다</b>. 같은 변수 이름 <code>X_train</code> 등에 같은 <code>random_state=42</code> 로 다시 담지만, 이번에는 11장의 권장대로 <code>stratify=y</code> 를 더해 시험 꽃의 종 비율을 10 : 10 : 10 으로 맞춥니다. 그래서 §2·§3 의 분할(층화 없음)과 꽃이 다릅니다. 실험마다 층화 여부는 상자 머리에 적었습니다.</p>
+<p>여기에는 지켜야 할 규칙이 하나 있습니다. 고르는 데 <b>시험 꽃을 쓰지 않습니다</b>. 하이퍼파라미터를 고르는 일도 모델을 만드는 일의 일부이기 때문입니다. 시험 점수를 보고 k 를 고르면, 그 순간 시험 꽃은 「선택에 쓰인 꽃」이 되어 §2 의 누수와 같은 일이 벌어집니다. 그래서 훈련 120송이 안에서만 교차검증하고, 시험 30송이는 마지막에 한 번 쓰려고 가려 둡니다. 아래 코드가 그 모습입니다. 시험 꽃이 한 번도 등장하지 않는 것을 확인하세요.</p>
+<p>Pipeline 안 단계의 설정은 <code>단계이름__설정이름</code> 으로 부릅니다. 단계 이름을 직접 정하려고 <code>make_pipeline</code> 대신 <code>Pipeline</code> 에 (이름, 단계) 짝의 목록을 줍니다. <code>knn__n_neighbors</code> 는 「<code>knn</code> 단계의 <code>n_neighbors</code>」입니다. <code>scaler</code> 칸에 <code>StandardScaler()</code> 와 <code>"passthrough"</code>(아무 변환 안 하고 지나감)를 같이 주면 눈금 맞추기를 쓸지 말지도 격자에 올릴 수 있습니다.</p>
+<pre><code>from sklearn.pipeline import Pipeline
+from sklearn.model_selection import GridSearchCV
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
+pipe = Pipeline([("scaler", StandardScaler()), ("knn", KNeighborsClassifier())])
+grid = {"knn__n_neighbors": [1, 3, 5, 7, 9, 11, 13, 15], "scaler": [StandardScaler(), "passthrough"]}
+gs = GridSearchCV(pipe, grid, cv=5)
+gs.fit(X_train, y_train)
+print(gs.best_params_)
+print(round(gs.best_score_, 4))
+print(len(gs.cv_results_["params"]))</code></pre>
+<pre class="res"><code>{'knn__n_neighbors': 5, 'scaler': StandardScaler()}
+0.9667
+16</code></pre>
+<p>이웃 수 8가지 × 눈금 맞추기 2가지 = 16조합이고, 조합마다 5조각 교차검증이므로 학습을 80번 합니다. 마지막에 가장 좋은 조합으로 훈련 120송이 전체를 한 번 더 학습하니(<code>refit</code>) 모두 81번입니다. 조합이 늘면 학습 횟수도 곱으로 늘어납니다. 실험 4 는 이 16조합의 점수를 늘어놓습니다. 그림은 이웃 수에 따른 평균 점수이고, 표의 칸을 누르면 그 조합의 폴드 점수가 나옵니다.</p>
+
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · 16조합의 교차검증 점수를 늘어놓고 가장 높은 칸을 찾습니다</p>
+  <p class="mini"><b>이 상자의 나누기: <code>train_test_split</code>(층화함, 번호 42)의 훈련 120송이 안에서 <code>StratifiedKFold</code></b></p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>표에서 굵은 테두리 칸이 <code>best_params_</code> 입니다. 위 코드의 출력과 같은 칸인지 봅니다.</li>
+      <li>이웃 수가 작을 때(1, 3)와 클 때(5 이상)의 점수를 견줍니다. 5 이상에서는 점수가 대체로 비슷하게 머뭅니다. 같은 점수를 낸 칸이 몇 개인지 읽는 칸이 세어 줍니다.</li>
+      <li>조각 수를 3, 5, 10 으로 바꿉니다. 같은 격자인데 가장 높은 칸이 바뀌는지, 점수가 같은 칸이 많을 때 어느 칸이 뽑히는지 봅니다.</li>
+      <li>표의 칸을 눌러 그 조합의 폴드 점수를 봅니다.</li>
+    </ol></div>
+  <canvas id="c4" tabindex="0" aria-label="이웃 수에 따른 평균 교차검증 점수. 눈금 맞춤과 안 맞춤 두 선."></canvas>
+  <p class="legend" id="lg4"></p>
+  <div class="tbwrap" id="t4"></div>
+  <pre class="res"><code id="o4"></code></pre>
+  <div class="libs kor" id="v4c" role="group" aria-label="조각 수"></div>
+  <div class="btns"><button type="button" id="rs4">처음 값으로 (5조각, 최고 칸)</button></div>
+  <div class="read" id="r4"></div>
+</div>
+
+<p>점수가 같은 칸이 여럿이면 scikit-learn 은 <b>격자를 늘어놓은 순서에서 앞선 칸</b>을 고릅니다. 이웃 수가 바깥, 눈금 맞추기가 안쪽 순서입니다. 그래서 <code>best_params_</code> 는 같은 점수를 낸 칸 가운데 이웃 수가 가장 작은 쪽(같으면 눈금을 맞춘 쪽)이 됩니다. <b>이 선택에는 근거가 없습니다.</b> 앞선 칸이 뽑혔다는 것은 격자를 늘어놓은 순서일 뿐, 그 칸이 더 낫다는 뜻이 아닙니다. 그러면 점수 차이가 얼마일 때 「다르다」고 할 수 있을까요? 평균 점수는 훈련 꽃 한 송이를 더 맞히고 덜 맞히는 것만으로 1 ÷ 훈련 꽃 수 만큼 움직입니다. 이 장에서는 1 ÷ 120 = <span id="x_tol"></span> 입니다. 최고점과의 차이가 이보다 작으면 구별되지 않는 점수로 봅니다. 실무 기준은 <b>최고점과 구별되지 않는 칸 가운데 더 단순한 모델을 고르는 것</b>입니다. 이웃 수에서는 k 가 클수록 이웃 한두 송이에 덜 휘둘리므로 큰 k 를 더 단순한 쪽으로 봅니다. 이것이 맞는지는 계산으로 확인합니다. 훈련 120송이로 학습한 모델이 꽃잎 평면의 격자점 41 × 41 곳에 답한 뒤, 이웃한 격자점끼리 답이 갈리는 쌍을 세면 k=1 에서 <span id="x_bd1"></span> 쌍, k=15 에서 <span id="x_bd15"></span> 쌍입니다. k=1 의 경계가 가장 들쭉날쭉하지만, k=3 이상에서는 쌍 수가 <span id="x_bdr"></span> 사이로 크게 다르지 않습니다. 따라서 이 자료에서 「k 가 클수록 경계가 매끄럽다」고까지 말할 수는 없고, 확인된 것은 k=1 이 유독 거칠다는 점입니다. 이 기준으로 5조각 격자에서 고르면 구별되지 않는 칸이 <span id="x_nsimple"></span> 개이고, 그중 가장 단순한 칸은 <span id="x_simple"></span> 입니다(실험 4 의 읽는 칸에도 조각 수마다 나옵니다). 눈금 맞추기도 그렇습니다. 꽃잎 두 열은 모두 cm 여서 눈금을 맞춰도 이득이 크지 않고, §1 처럼 열의 단위가 크게 다를 때 이득이 큽니다. 격자 탐색은 이런 판단도 데이터에게 물어 정하게 해 줍니다.</p>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>전부 잇습니다 — 시험 꽃은 마지막에 한 번만 엽니다</h2>
+<div class="bridge">조각은 다 나왔습니다. 눈금 맞추기, Pipeline, 교차검증, 격자 탐색을 어떤 순서로 이어야 마지막 점수가 정직할까요?</div>
+<p>순서는 시험 꽃을 언제 만나느냐로 정해집니다. 1) 150송이를 훈련과 시험으로 나누자마자 시험 꽃을 <b>가려 둡니다</b>. 2) 눈금 맞추기와 모델을 Pipeline 으로 묶습니다. 3) 훈련 꽃 안에서만 격자 탐색(교차검증)으로 하이퍼파라미터를 고릅니다. 4) 고른 조합으로 훈련 꽃 전체에 다시 학습한 모델을 얻습니다. 5) 가려 두었던 시험 꽃으로 <b>딱 한 번</b> 채점합니다. 실험 5 는 이 다섯 단계를 코드 한 줄씩 따라갑니다. 오른쪽 그림에서 시험 30송이가 어느 줄에서 처음 열리는지 보세요.</p>
+
+<div class="lab" id="L5">
+  <p class="labtitle">실험 5 · 시험 꽃을 가린 채 이웃 수를 고르고, 마지막 줄에서 한 번 채점합니다</p>
+  <p class="mini"><b>이 상자의 나누기: <code>train_test_split</code>(층화함)</b></p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li><b>다음 ▸</b> 으로 1번 줄까지 가면 시험 30송이가 잠깁니다. 5번 줄까지는 학습 횟수가 늘어도 시험 꽃에는 닿지 않습니다.</li>
+      <li>6, 7번 줄의 출력은 훈련 꽃 안의 교차검증이 낸 값입니다. 시험 꽃이 처음 열리는 줄은 <b>8번</b> 입니다.</li>
+      <li>나누는 번호를 바꿔 아래 표를 봅니다. 고른 k 도, 시험 점수도 번호마다 달라집니다. 시험 점수가 번호에 따라 얼마나 움직이는지 보세요.</li>
+    </ol></div>
+  <div class="tr">
+    <ol class="cl" id="cl5" aria-label="실행할 코드 여덟 줄"></ol>
+    <canvas id="c5" tabindex="0" aria-label="훈련 꽃과 시험 꽃 150송이를 칠한 띠. 시험 꽃은 가려져 있다가 마지막 줄에서 열린다."></canvas>
+  </div>
+  <p class="legend" id="lg5"></p>
+  <pre class="tout" id="to5"></pre>
+  <div class="ctrl"><label for="s5">나누는 번호 (1번 줄 <code>random_state</code>)</label><input type="range" id="s5" min="0" max="10" step="1" value="10"><output id="s5o"></output></div>
+  <div class="btns">
+    <button type="button" id="p5b">◂ 이전</button>
+    <button type="button" id="p5n">다음 ▸</button>
+    <button type="button" id="p5z">⏮ 처음으로</button>
+    <button type="button" id="p5e">끝으로 ⏭</button>
+    <button type="button" id="rs5">처음 값으로 (번호 42)</button>
+  </div>
+  <div class="read" id="r5"></div>
+  <div class="tbwrap" id="t5"></div>
+</div>
+
+<p>표를 보면 시험 점수는 나누는 번호에 따라 <span id="x_t5"></span> 사이를 움직였습니다. 가장 좋은 조합을 고른 뒤에도 시험 30송이 하나의 점수는 여전히 어느 30송이가 걸렸느냐의 영향을 받는다는 뜻입니다. 이 점수는 모델 둘의 우열을 가리는 데 쓰지 않습니다. 우열은 §3·§4 의 교차검증 점수로 가리고, 시험 점수는 마지막에 「처음 보는 꽃에 이 정도 맞힙니다」라고 보고하는 용도로 한 번만 씁니다. 시험 점수를 본 뒤 마음에 안 들어 격자를 바꾸고 다시 시험 점수를 보기 시작하면, 시험 꽃은 어느새 선택에 쓰인 꽃이 됩니다.</p>
+<p><b>최종 보고는 둘 다 합니다.</b> 모델을 고르는 데는 교차검증 점수(<code>best_score_</code>)를 쓰고, 맨 끝에 시험 점수를 한 번 재서 「시험 꽃이 30송이라 이 점수는 이 표처럼 이만큼 흔들릴 수 있다」는 말과 함께 나란히 적습니다. 시험 점수가 기대보다 나쁠 때 시험 자료로 다시 고르면 시험 꽃이 선택에 쓰입니다. 그때는 다시 고르지 말고 <b>나쁜 점수를 그대로 보고한 뒤</b>, 새 자료를 모아 새 시험을 마련하는 것이 정직한 길입니다.</p>
+<p>이 순서를 지키면 점수가 정직해지는 이유를 한 줄로 줄이면 이렇습니다. <b>시험 꽃은 눈금 정하기, 학습, 선택, 어디에도 쓰이지 않았다</b>는 것입니다.</p>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>정리와 연습</h2>
+<p>처음의 물음에 답합니다. <b>열의 단위가 거리를 정하는 문제는 어떻게 푸나?</b> 열마다 평균과 표준편차로 표준화하면 단위가 사라지고, 눈금을 맞춘 점수는 단위에 흔들리지 않습니다. 점수가 오른다는 보장은 없습니다(§1). <b>눈금 맞추기에서 시험 꽃의 정보는 어떻게 새어 들어가나?</b> 전체로 <code>fit</code> 하면 새고, 훈련으로만 <code>fit</code> 하면 새지 않습니다. 이 규칙을 코드 모양에 심은 것이 Pipeline 입니다(§2). <b>한 번 나눈 점수의 운은 어떻게 걷어내나?</b> 여러 조각으로 나눠 돌아가며 시험을 치르는 교차검증으로, 평균과 표준편차를 함께 봅니다(§3). <b>이웃 수 k 는 무엇으로 고르나?</b> 후보를 격자에 늘어놓고 훈련 꽃 안의 교차검증 점수가 가장 높은 칸을 고릅니다(§4). <b>어떤 순서로 이으면 마지막 점수를 믿을 수 있나?</b> 시험 꽃을 가려 두고, Pipeline 과 격자 탐색은 훈련 꽃 안에서만 돌리고, 시험은 마지막에 한 번만 엽니다(§5).</p>
+<div class="tbwrap"><table class="route">
+<tr><th class="l">이 장에서 본 것</th><th>성격</th><th class="l">뜻</th></tr>
+<tr><td class="l">z = (x − 평균) / 표준편차 로 바꾸면 열의 평균이 0, 표준편차가 1 이 된다</td><td><span class="chip">약속</span></td><td class="l">표준화의 정의(§1)</td></tr>
+<tr><td class="l">꽃받침 폭을 적는 단위를 바꾸면 눈금을 맞추지 않은 점수가 달라지고, 맞춘 점수는 같다</td><td><span class="chip">계산 결과</span></td><td class="l">번호 2 의 시험 30송이에서의 값(실험 1). 눈금을 맞춘 점수가 더 높다는 뜻은 아니다</td></tr>
+<tr><td class="l">눈금의 평균은 150송이 전체로 정할 때와 훈련 120송이로 정할 때 다르다</td><td><span class="chip">계산 결과</span></td><td class="l">실험 2 의 표(전체 평균에 시험 꽃이 섞여 있다)</td></tr>
+<tr><td class="l">누수가 있어도 이 자료에서는 시험 점수가 같았다</td><td><span class="chip">계산 결과</span></td><td class="l">이 자료·이 모델에서의 값. 누수가 안전하다는 뜻이 아니다(실험 2)</td></tr>
+<tr><td class="l">교차검증 평균이 한 번 나눈 점수보다 덜 흔들린다</td><td><span class="chip">계산 결과</span></td><td class="l">이 자료·이웃 3명 모델에서의 값(실험 3 아래 표)</td></tr>
+<tr><td class="l">GridSearchCV 는 점수가 같은 칸 가운데 격자 순서가 앞선 칸을 고른다</td><td><span class="chip">약속</span></td><td class="l">scikit-learn 의 규칙(§4, 실험 4)</td></tr>
+<tr><td class="l">최종 시험 점수는 나누는 번호에 따라 움직인다</td><td><span class="chip">계산 결과</span></td><td class="l">시험 꽃이 30송이인 이 자료에서의 값(실험 5 의 표)</td></tr>
+<tr><td class="l">같은 거리 동점에서 어느 이웃을 고르는지는 구현에 달려 있다</td><td><span class="chip">계산 결과</span></td><td class="l">이 페이지와 sklearn 의 값이 어긋난 조건이 있음(†)</td></tr>
+</table></div>
+<p>이 장이 다음 장으로 넘기는 것은 이렇습니다. 12장까지는 모델이 이웃을 찾는 것이거나 직선·결정 경계를 긋는 것이었고, 값은 NumPy 배열에 담았습니다. 13장에서는 같은 배열이 <b>텐서</b>(tensor)라는 이름으로 바뀌고, 값을 조금 바꾸면 결과가 얼마나 달라지는지를 자동으로 따라가는 장치(자동 미분)가 붙습니다. 신경망 학습은 이 위에서 이루어집니다. 13장은 <a href="../../python.html#scene=py13_01">여기</a>에서 시작합니다.</p>
+
+<h3>내 표에 쓰기</h3>
+<p>내일 엑셀에서 불러온 표(8장의 DataFrame)에 이 장을 쓰려면 어떻게 할까요? 열의 단위가 크게 다른 표에 <code>cross_val_score</code> 로 눈금 맞추기 전후를 견주는 것이 첫걸음입니다. 아래 코드는 꽃잎 길이(cm)와 꽃잎 폭을 μm 로 바꾼 열을 표에 두고, 눈금 맞추기 없이와 Pipeline 으로, 이웃 3명 모델의 5조각 교차검증 평균을 비교합니다(<code>pandas</code> 표는 그대로 넣을 수 있습니다).</p>
+<pre><code>import pandas as pd
+
+df = pd.DataFrame({"petal_len_cm": iris.data[:, 2], "petal_wid_um": iris.data[:, 3] * 10000})
+raw = cross_val_score(KNeighborsClassifier(n_neighbors=3), df, y, cv=5)
+scaled = cross_val_score(make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=3)), df, y, cv=5)
+print(raw.mean().round(4), scaled.mean().round(4))</code></pre>
+<pre class="res"><code>0.94 0.9533</code></pre>
+<p><b>눈금 맞추기가 필요한지는 모델이 정합니다.</b> 거리나 기울기를 쓰는 모델(k-최근접 이웃, 로지스틱 회귀 등)에는 필요하고, 나무 모델에는 필요하지 않습니다(나무는 열 하나의 값을 어디서 자를지만 보므로 열의 단위가 자르는 순서에 영향을 주지 않습니다). 표에 문자열 열이나 빈 칸(NaN)이 있으면 어떤 오류가 날까요? 아래 코드가 실제 오류를 보이고, 빈 칸을 중앙값으로 채우는 <code>SimpleImputer</code> 를 Pipeline 맨 앞에 넣으면 해결되는 모습을 보입니다.</p>
+<pre><code>from sklearn.impute import SimpleImputer
+
+df_str = pd.DataFrame({"len": iris.data[:, 2], "wid": iris.data[:, 3], "color": ["red"] * 150})
+try:
+    StandardScaler().fit(df_str)
+except Exception as e:
+    print(type(e).__name__, str(e)[:40])
+df_nan = pd.DataFrame(X.copy(), columns=["len", "wid"])
+df_nan.iloc[0, 0] = np.nan
+try:
+    KNeighborsClassifier().fit(df_nan, y)
+except Exception as e:
+    print(type(e).__name__, str(e)[:70])
+pipe_fix = make_pipeline(SimpleImputer(strategy="median"), StandardScaler(), KNeighborsClassifier(n_neighbors=3))
+print(cross_val_score(pipe_fix, df_nan, y, cv=5).mean().round(4))</code></pre>
+<pre class="res"><code>ValueError could not convert string to float: 'red'
+ValueError Input X contains NaN.
+KNeighborsClassifier does not accept missing val
+0.9467</code></pre>
+<p>첫 오류는 문자열 열 <code>"red"</code> 를 숫자로 바꿀 수 없다는 것이고, 첫 대처는 문자열 열을 숫자 열로 바꾸는 것입니다. 이름이 <code>OneHotEncoder</code> 인 도구가 그 일을 하며(열의 값마다 0/1 열을 하나씩 만듭니다), 원리는 <a href="../../ailab/labs/0003-ai02-data.html#sec3">인공지능 2장 §3</a>에 있고 이 장에서는 코드를 실행해 보지 않았습니다. 둘째 오류는 이웃 모델이 빈 칸을 받지 않는다는 것이고, 첫 대처는 Pipeline 맨 앞에 <code>SimpleImputer</code> 를 두는 것입니다. 채우는 값(중앙값)도 폴드마다 훈련 조각으로만 정해져서 §2 의 누수 규칙이 그대로 지켜집니다.</p>
+<p>출력의 앞 숫자가 눈금을 맞추지 않은 5조각 평균이고, 뒤 숫자가 Pipeline 으로 묶은 5조각 평균입니다. 같은 모델인데 열의 단위가 크게 다르면 두 점수가 달라집니다. 표의 숫자 열이 단위가 다르면 이 비교부터 하세요. <b>오늘 이 장만으로 할 수 있는 일</b>은 표의 숫자 열로 분류기를 Pipeline 에 넣고, 교차검증으로 점수의 평균과 흩어짐을 재고, 격자 탐색으로 하이퍼파라미터를 고르고, 시험 표를 마지막에 한 번만 여는 것입니다. <b>이 장에서 다루지 않은 일</b>은 문자(범주)열의 전처리와 큰 격자를 줄이는 방법입니다. 이름이 있는 열은 <code>ColumnTransformer</code> 로 열마다 다른 전처리를 지정하고, 격자가 커지면 후보를 무작위로 뽑는 <code>RandomizedSearchCV</code> 를 씁니다. 이 둘은 이 장에서 실행해 보지 않았으므로 이름만 알아 두세요.</p>
+
+<h3>연습</h3>
+<p>앞의 실험에서 직접 따라가 본 것만으로 풀 수 있는 문제입니다.</p>
+<div id="exlist"></div>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0012-py11-classification.html">← 이전 (11장)</a><a class="ghost" href="../index.html">홈으로</a><a class="ghost" href="../../python.html#scene=py13_01">다음 (13장) →</a></nav>
+
+</main>
+<script>
+/* 파이썬 실험실 12장 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+var MONO='ui-monospace,Menlo,Consolas,monospace';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function ff(v,nd){var neg=v<0||(v===0&&1/v<0),a=Math.abs(v),lg=a.toFixed(nd+30),cut=lg.length-30,head=lg.slice(0,cut),tail=lg.slice(cut),r;
+  if(/^50*$/.test(tail)){var d=head.replace('.','').slice(-1);if(+d%2===0){r=head;if(r.charAt(r.length-1)==='.')r=r.slice(0,-1);}else r=a.toFixed(nd);}
+  else r=a.toFixed(nd);
+  return (neg?'-':'')+r;}
+function sum(a){var s=0;a.forEach(function(v){s+=v;});return s;}
+function mean(a){return sum(a)/a.length;}
+function pick(a,ix){return ix.map(function(i){return a[i];});}
+function range(n){var o=[],i;for(i=0;i<n;i++)o.push(i);return o;}
+/* numpy 의 np.round(v, 1) 와 print(배열) 글자 */
+function rint(v){var f=Math.floor(v),d=v-f;if(d<0.5)return f;if(d>0.5)return f+1;return f%2===0?f:f+1;}
+function round1(v){return rint(v*10)/10;}
+function npNum(v){var s=ff(v,8);if(s.indexOf('.')<0)s+='.';s=s.replace(/0+$/,'');return s;}
+function npArr(a){var ss=a.map(npNum),mf=0;ss.forEach(function(s){mf=Math.max(mf,s.length-s.indexOf('.')-1);});
+  ss=ss.map(function(s){var f=s.length-s.indexOf('.')-1;while(f<mf){s+=' ';f++;}return s;});
+  var w=0;ss.forEach(function(s){w=Math.max(w,s.length);});
+  return '['+ss.map(function(s){while(s.length<w)s=' '+s;return s;}).join(' ')+']';}
+function pyR(v,nd){var s=ff(v,nd);if(s.indexOf('.')>=0){s=s.replace(/0+$/,'');if(s.charAt(s.length-1)==='.')s+='0';}else s+='.0';return s;}
+function mn(a){return Math.min.apply(null,a);}function mx_(a){return Math.max.apply(null,a);}
+function zfix(s){return s==='-0.0000'?'0.0000':s;}
+var D={"x10":[[51,35,14,2],[49,30,14,2],[47,32,13,2],[46,31,15,2],[50,36,14,2],[54,39,17,4],[46,34,14,3],[50,34,15,2],[44,29,14,2],[49,31,15,1],[54,37,15,2],[48,34,16,2],[48,30,14,1],[43,30,11,1],[58,40,12,2],[57,44,15,4],[54,39,13,4],[51,35,14,3],[57,38,17,3],[51,38,15,3],[54,34,17,2],[51,37,15,4],[46,36,10,2],[51,33,17,5],[48,34,19,2],[50,30,16,2],[50,34,16,4],[52,35,15,2],[52,34,14,2],[47,32,16,2],[48,31,16,2],[54,34,15,4],[52,41,15,1],[55,42,14,2],[49,31,15,2],[50,32,12,2],[55,35,13,2],[49,36,14,1],[44,30,13,2],[51,34,15,2],[50,35,13,3],[45,23,13,3],[44,32,13,2],[50,35,16,6],[51,38,19,4],[48,30,14,3],[51,38,16,2],[46,32,14,2],[53,37,15,2],[50,33,14,2],[70,32,47,14],[64,32,45,15],[69,31,49,15],[55,23,40,13],[65,28,46,15],[57,28,45,13],[63,33,47,16],[49,24,33,10],[66,29,46,13],[52,27,39,14],[50,20,35,10],[59,30,42,15],[60,22,40,10],[61,29,47,14],[56,29,36,13],[67,31,44,14],[56,30,45,15],[58,27,41,10],[62,22,45,15],[56,25,39,11],[59,32,48,18],[61,28,40,13],[63,25,49,15],[61,28,47,12],[64,29,43,13],[66,30,44,14],[68,28,48,14],[67,30,50,17],[60,29,45,15],[57,26,35,10],[55,24,38,11],[55,24,37,10],[58,27,39,12],[60,27,51,16],[54,30,45,15],[60,34,45,16],[67,31,47,15],[63,23,44,13],[56,30,41,13],[55,25,40,13],[55,26,44,12],[61,30,46,14],[58,26,40,12],[50,23,33,10],[56,27,42,13],[57,30,42,12],[57,29,42,13],[62,29,43,13],[51,25,30,11],[57,28,41,13],[63,33,60,25],[58,27,51,19],[71,30,59,21],[63,29,56,18],[65,30,58,22],[76,30,66,21],[49,25,45,17],[73,29,63,18],[67,25,58,18],[72,36,61,25],[65,32,51,20],[64,27,53,19],[68,30,55,21],[57,25,50,20],[58,28,51,24],[64,32,53,23],[65,30,55,18],[77,38,67,22],[77,26,69,23],[60,22,50,15],[69,32,57,23],[56,28,49,20],[77,28,67,20],[63,27,49,18],[67,33,57,21],[72,32,60,18],[62,28,48,18],[61,30,49,18],[64,28,56,21],[72,30,58,16],[74,28,61,19],[79,38,64,20],[64,28,56,22],[63,28,51,15],[61,26,56,14],[77,30,61,23],[63,34,56,24],[64,31,55,18],[60,30,48,18],[69,31,54,21],[67,31,56,24],[69,31,51,23],[58,27,51,19],[68,32,59,23],[67,33,57,25],[67,30,52,23],[63,25,50,19],[65,30,52,20],[62,34,54,23],[59,30,51,18]],"y":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],"seeds":[0,1,2,3,4,5,6,7,8,9,42],"sp":[{"tr":[137,84,27,127,132,59,18,83,61,92,112,2,141,43,10,60,116,144,119,108,69,135,56,80,123,133,106,146,50,147,85,30,101,94,64,89,91,125,48,13,111,95,20,15,52,3,149,98,6,68,109,96,12,102,120,104,128,46,11,110,124,41,148,1,113,139,42,4,129,17,38,5,53,143,105,0,34,28,55,75,35,23,74,31,118,57,131,65,32,138,14,122,19,29,130,49,136,99,82,79,115,145,72,77,25,81,140,142,39,58,88,70,87,36,21,9,103,67,117,47],"te":[114,62,33,107,7,100,40,86,76,71,134,51,73,54,63,37,78,90,45,16,121,66,24,8,126,22,44,97,93,26]},{"tr":[91,135,69,128,114,48,53,28,54,108,112,17,119,103,58,118,18,4,45,59,39,36,117,139,107,132,126,85,122,95,11,113,123,12,2,104,6,127,110,65,55,144,138,46,62,74,116,93,100,89,10,34,32,124,38,83,111,149,27,23,67,9,130,97,105,145,87,148,109,64,15,82,41,80,52,26,76,43,24,136,121,143,49,21,70,3,142,30,147,106,47,115,13,88,8,81,60,0,1,57,22,61,63,7,86,96,68,50,101,20,25,134,71,129,79,133,137,72,140,37],"te":[14,98,75,16,131,56,141,44,29,120,94,5,102,51,78,42,92,66,31,35,90,84,77,40,125,99,33,19,73,146]},{"tr":[126,23,64,117,84,14,132,91,53,141,78,97,143,93,11,134,28,65,0,27,36,106,148,131,20,140,136,105,119,13,30,101,99,59,135,123,71,21,55,16,114,92,98,18,81,61,86,122,1,56,19,82,120,9,60,34,40,10,112,100,26,32,146,118,62,109,57,73,147,17,130,149,111,8,121,39,49,79,139,90,133,50,76,110,52,80,66,138,83,142,70,46,68,88,69,67,137,58,33,38,103,51,107,4,102,37,116,124,31,63,47,145,95,7,104,75,43,22,72,15],"te":[6,3,113,12,24,129,25,108,128,45,48,42,35,5,85,54,41,96,144,89,77,74,115,94,87,29,2,127,44,125]},{"tr":[14,24,139,58,8,27,77,41,111,68,128,82,22,17,127,51,23,83,142,84,45,35,101,50,73,34,136,19,116,96,4,12,143,70,10,11,98,137,100,9,124,95,29,39,130,117,114,99,59,87,44,36,115,144,52,102,61,122,30,133,13,55,75,132,148,32,80,16,91,74,85,1,125,46,108,71,145,56,121,63,18,105,64,147,54,28,78,146,49,94,20,37,48,79,123,33,43,120,7,62,149,97,110,104,69,90,129,60,2,66,81,26,93,119,138,107,21,0,131,106],"te":[47,3,31,25,15,118,89,6,103,65,88,38,92,53,140,40,72,135,113,42,126,112,141,76,5,109,134,67,57,86]},{"tr":[84,47,108,1,93,144,125,92,86,46,135,7,65,10,132,13,15,61,91,116,27,69,118,136,97,96,43,64,119,90,6,88,39,74,112,77,110,85,9,106,120,31,80,100,4,127,54,149,72,37,134,51,102,36,111,53,139,82,142,71,70,148,99,75,114,62,67,22,140,23,76,48,59,73,89,81,17,145,138,95,98,79,3,28,141,121,33,45,42,115,40,32,146,143,66,49,8,30,117,56,21,0,131,52,126,38,44,147,57,55,94,109,103,58,137,50,87,104,129,122],"te":[128,18,130,105,107,78,83,14,5,133,25,11,12,63,113,34,60,2,24,123,35,124,68,26,29,19,41,16,20,101]},{"tr":[39,53,79,10,50,49,43,135,40,115,142,69,17,46,54,126,61,124,117,20,146,35,6,15,28,97,56,81,98,149,60,147,104,52,22,75,37,77,145,64,136,94,127,87,92,95,139,76,32,101,13,24,59,45,34,131,93,47,116,9,119,90,14,16,111,85,89,33,29,120,78,91,3,55,138,67,11,62,137,108,100,143,18,19,83,122,38,68,2,31,140,51,105,36,110,4,141,0,58,5,103,129,41,106,121,125,86,30,65,44,27,80,113,7,112,8,73,144,118,99],"te":[82,134,114,42,109,57,1,70,25,84,66,133,102,107,26,23,123,130,21,12,71,128,48,72,88,148,74,96,63,132]},{"tr":[45,59,16,13,133,128,64,146,95,49,17,103,71,61,46,12,52,27,34,54,118,117,121,6,111,18,38,20,58,108,83,60,99,100,94,88,3,101,14,29,89,84,142,132,147,65,73,139,129,97,98,9,104,112,21,47,113,131,91,136,76,33,56,140,36,7,107,42,48,24,41,22,35,82,141,11,122,67,10,124,90,145,70,69,40,78,149,50,5,57,43,28,85,19,63,126,66,144,143,114,86,15,125,31,130,8,68,110,26,77,75,1,25,62,80,148,79,109,106,138],"te":[4,116,2,23,123,96,134,39,137,53,127,81,115,135,74,119,105,51,92,32,37,120,44,0,55,72,87,102,30,93]},{"tr":[126,79,22,139,74,45,36,5,17,102,124,76,132,116,95,49,65,62,111,29,3,39,117,13,100,81,60,54,26,8,43,86,107,90,59,15,125,20,14,134,113,12,104,47,58,145,91,18,50,2,147,118,57,30,33,88,115,27,131,114,96,21,98,7,122,105,35,10,144,71,146,130,93,31,16,121,1,48,83,143,148,99,87,9,141,4,38,78,73,128,34,64,61,123,112,53,133,24,56,69,44,19,6,55,75,0,135,127,68,136,42,110,89,72,23,142,92,103,67,25],"te":[149,84,40,66,106,41,52,94,11,51,77,85,32,109,28,70,108,137,46,37,82,120,63,119,129,138,97,80,101,140]},{"tr":[44,12,22,124,90,76,134,88,33,96,69,41,78,58,149,49,43,40,139,111,113,131,25,8,62,80,57,11,35,77,100,5,99,138,79,24,144,87,55,16,75,143,122,19,121,116,94,73,32,6,46,39,54,142,82,118,37,126,140,36,123,38,2,103,7,64,10,47,95,28,114,72,21,45,20,31,86,63,112,91,92,15,107,81,110,101,128,130,66,26,148,42,147,71,125,53,68,51,9,135,102,14,18,59,98,93,61,13,108,115,60,85,109,48,104,83,136,133,105,84],"te":[4,29,27,141,65,34,23,145,132,74,56,30,106,50,119,146,137,127,70,129,52,1,67,89,97,0,120,3,17,117]},{"tr":[112,138,23,67,79,82,76,45,109,7,17,100,86,44,103,68,6,69,35,130,70,51,10,53,133,136,110,140,80,21,134,38,2,84,116,11,57,78,122,96,97,36,32,148,88,14,107,83,106,95,48,85,87,42,41,102,61,115,29,66,46,15,71,121,139,34,1,64,72,105,114,30,131,24,5,113,16,132,74,0,123,52,99,4,141,50,143,127,54,108,93,77,33,58,142,13,104,63,49,146,119,19,129,18,12,120,124,62,128,91,117,40,59,22,65,125,56,149,92,126],"te":[135,90,145,147,60,37,26,3,75,9,25,73,98,94,39,81,31,55,101,47,28,27,111,20,118,89,43,144,8,137]},{"tr":[22,15,65,11,42,146,51,27,4,32,142,85,86,16,10,81,133,137,75,109,96,105,66,0,122,67,28,40,44,60,123,24,25,23,94,39,95,117,47,97,113,33,138,101,62,84,148,53,5,93,111,49,35,80,77,34,114,7,43,70,98,120,83,134,135,89,8,13,119,125,3,17,38,72,136,6,112,100,2,63,54,126,50,115,46,139,61,147,79,59,91,41,58,90,48,88,107,124,21,57,144,129,37,140,1,52,130,103,99,116,87,74,121,149,20,71,106,14,92,102],"te":[73,18,118,78,76,31,64,141,68,82,110,12,36,9,19,56,104,69,55,132,29,127,26,128,131,145,108,143,45,30]}],"spS":[{"tr":[45,1,38,7,82,37,108,124,72,127,149,94,5,57,118,141,32,96,56,28,104,22,27,140,112,98,69,26,114,125,83,91,31,110,126,89,122,79,132,78,87,73,4,23,62,75,115,120,59,16,146,102,8,10,74,95,13,24,97,135,33,15,61,77,105,66,119,12,41,137,51,63,11,6,111,93,144,48,80,109,101,53,123,17,71,40,49,148,133,76,107,20,30,25,42,14,58,68,85,143,35,131,2,116,18,92,60,84,70,43,130,138,29,64,52,145,34,117,128,106],"te":[36,55,44,134,39,90,147,47,3,81,136,88,54,139,67,142,113,65,50,46,19,121,103,129,21,86,99,100,0,9]},{"tr":[21,47,141,90,64,85,87,119,136,52,145,35,84,83,103,24,108,68,94,7,2,123,143,55,142,132,38,29,140,39,33,20,1,116,14,81,144,61,146,122,72,78,133,135,97,65,114,82,99,46,100,28,110,44,22,73,34,88,130,13,120,40,18,134,138,25,86,10,27,51,129,59,75,30,49,70,115,92,89,124,67,104,6,58,128,91,95,31,23,149,79,117,50,48,63,118,125,19,4,126,139,17,137,60,69,80,109,32,105,77,101,36,131,45,96,41,93,26,3,42],"te":[107,9,98,11,43,0,148,111,121,76,16,53,112,62,113,15,102,71,57,127,74,66,37,8,147,106,5,12,56,54]},{"tr":[63,123,100,149,9,61,66,108,78,89,146,62,87,53,132,81,103,143,24,135,116,134,97,12,112,128,38,86,140,4,83,144,110,13,121,51,88,124,29,114,98,74,54,30,37,142,107,147,109,3,118,31,20,1,111,36,27,10,60,25,145,33,104,55,35,41,80,79,16,94,64,44,17,84,0,119,28,68,19,50,73,92,39,85,129,70,131,125,34,141,5,23,133,56,65,138,105,14,32,21,57,52,127,26,6,71,42,2,90,102,148,106,46,96,77,93,75,47,48,101],"te":[45,120,126,8,58,122,136,113,18,22,99,82,59,137,7,117,95,49,115,11,76,72,43,67,91,139,130,40,69,15]},{"tr":[120,38,1,140,121,138,92,39,45,5,106,64,133,137,117,16,13,9,68,127,136,69,47,32,4,62,75,94,67,112,33,30,34,141,143,70,28,11,6,123,103,27,25,52,89,115,108,73,91,78,122,125,61,131,97,109,149,129,128,48,118,2,53,90,98,40,76,146,12,31,93,88,14,102,65,29,145,36,35,37,55,72,99,20,84,100,82,147,80,54,95,18,63,114,111,23,105,66,130,59,113,26,132,124,107,110,79,44,126,50,17,15,22,74,58,7,46,43,81,56],"te":[144,71,77,24,139,134,142,101,85,87,83,119,51,57,41,148,116,8,42,3,96,0,10,21,104,60,19,49,86,135]},{"tr":[137,109,64,103,101,74,7,148,36,48,43,24,98,136,106,6,111,20,28,84,42,131,134,52,133,63,117,45,18,22,60,88,102,127,31,105,2,80,77,62,90,120,97,34,76,121,93,112,85,123,78,15,66,16,82,126,67,58,83,99,96,81,14,95,130,87,13,128,145,51,124,41,3,10,29,135,75,119,141,35,108,149,27,69,114,21,70,118,54,26,33,4,12,55,65,139,129,25,91,116,125,71,38,79,32,142,144,50,37,86,17,19,132,146,47,11,94,0,104,44],"te":[68,8,53,92,147,23,72,40,49,57,115,30,113,59,5,110,39,138,9,100,143,1,61,107,140,89,46,73,122,56]},{"tr":[48,40,45,56,128,58,135,147,22,0,115,149,31,28,113,24,74,85,100,117,54,136,77,144,55,64,130,84,43,139,116,2,102,126,68,62,114,19,91,108,4,145,103,87,140,17,125,11,67,23,3,20,96,78,59,34,7,63,112,25,33,50,18,60,110,72,90,83,82,79,146,106,104,49,138,1,46,37,107,143,12,131,76,30,109,121,21,142,71,89,81,44,73,26,132,69,10,29,134,70,65,137,119,6,42,123,98,52,15,88,5,13,120,101,75,99,97,41,32,66],"te":[36,27,38,105,93,141,9,16,80,94,8,39,86,118,53,124,111,129,47,61,35,92,127,133,57,14,148,122,51,95]},{"tr":[17,28,144,100,110,84,30,98,82,7,23,60,64,146,14,59,48,90,136,130,3,80,8,103,123,6,32,116,92,62,66,34,63,108,36,119,96,95,22,143,33,126,78,31,99,124,13,39,24,137,104,86,29,142,129,5,135,67,70,37,46,54,141,69,76,19,56,94,131,83,102,44,97,40,58,139,125,140,52,50,87,26,122,121,2,88,132,109,47,81,107,49,101,27,21,41,38,4,79,133,43,12,89,111,18,149,147,75,117,73,115,11,57,65,77,0,113,114,55,148],"te":[15,45,71,10,51,128,134,93,106,68,118,91,74,61,105,120,25,20,53,9,145,72,42,1,138,85,35,16,127,112]},{"tr":[130,21,117,140,100,109,22,122,38,68,144,121,33,115,54,146,79,41,63,42,31,64,2,116,62,51,49,82,5,76,128,81,89,6,88,125,124,46,111,106,149,105,53,58,8,110,13,101,20,61,71,92,75,137,55,136,10,138,12,52,95,32,114,69,59,133,24,80,147,40,15,145,18,142,36,9,102,7,56,127,17,72,96,0,11,86,48,27,29,45,67,118,70,66,35,90,84,120,87,43,107,34,93,74,65,134,37,104,119,131,1,83,148,94,132,30,16,135,77,26],"te":[126,39,4,78,103,50,143,47,113,108,99,44,3,85,57,60,25,19,73,97,123,23,98,28,112,139,129,91,14,141]},{"tr":[117,145,138,55,35,47,121,129,94,101,36,42,6,34,23,118,73,111,90,0,62,70,98,113,125,39,45,131,80,9,140,48,29,38,64,12,78,4,100,17,58,76,69,7,124,32,136,63,120,50,68,74,65,1,13,104,30,97,106,11,103,49,93,72,22,2,142,44,46,15,28,14,89,108,66,18,130,27,134,149,85,25,51,122,59,137,107,43,144,16,61,37,79,148,56,123,33,126,91,109,82,24,119,60,114,112,71,139,105,147,95,92,96,84,31,53,83,127,146,67],"te":[133,41,20,116,135,86,141,10,132,77,75,115,110,54,88,40,99,57,87,143,5,26,21,3,81,19,8,128,102,52]},{"tr":[130,37,115,41,125,86,24,74,96,21,81,144,120,36,99,17,5,79,90,42,38,123,114,10,73,140,142,92,11,7,13,72,139,148,66,145,89,44,101,94,109,117,103,61,32,119,76,55,15,9,116,14,70,34,111,124,53,4,67,143,105,20,31,35,12,8,56,69,87,147,25,80,137,97,93,95,59,91,106,19,68,131,16,2,43,26,126,132,18,47,127,23,85,75,104,149,39,71,128,100,113,52,78,60,45,3,107,46,135,6,136,133,30,108,134,83,64,82,98,62],"te":[118,122,40,110,28,88,129,58,121,84,0,51,102,49,63,57,77,65,1,33,112,22,27,48,138,50,29,54,141,146]},{"tr":[8,106,76,9,89,146,94,133,135,117,105,78,60,67,92,29,19,108,137,31,72,46,131,25,81,103,111,26,121,40,21,71,91,15,139,148,79,59,144,70,6,50,16,130,1,17,101,35,41,12,45,64,100,55,0,149,99,136,47,142,36,53,113,24,83,90,122,66,54,115,39,23,4,119,82,129,80,145,123,85,34,114,68,43,120,32,109,98,86,30,97,110,44,13,124,118,112,87,126,5,143,96,125,102,48,74,73,95,88,65,27,128,62,61,11,37,2,33,52,3],"te":[38,127,57,93,42,56,22,20,147,84,107,141,104,51,7,49,14,69,63,138,10,140,58,134,132,77,75,18,116,28]}],"R1":[[[[11,0,0,0,13,0,0,1,5],[11,0,0,0,13,0,0,1,5]],[[11,0,0,0,13,0,0,1,5],[11,0,0,0,13,0,0,1,5]],[[11,0,0,0,13,0,0,2,4],[11,0,0,0,13,0,0,1,5]],[[10,1,0,0,13,0,0,2,4],[11,0,0,0,13,0,0,1,5]]],[[[11,0,0,0,12,1,0,0,6],[11,0,0,0,12,1,0,0,6]],[[11,0,0,0,12,1,0,0,6],[11,0,0,0,12,1,0,0,6]],[[11,0,0,0,11,2,1,1,4],[11,0,0,0,12,1,0,0,6]],[[11,0,0,0,9,4,1,1,4],[11,0,0,0,12,1,0,0,6]]],[[[14,0,0,0,7,1,0,1,7],[13,1,0,0,7,1,0,1,7]],[[13,1,0,0,7,1,0,1,7],[13,1,0,0,7,1,0,1,7]],[[13,1,0,0,6,2,0,2,6],[13,1,0,0,7,1,0,1,7]],[[9,5,0,0,6,2,0,2,6],[13,1,0,0,7,1,0,1,7]]],[[[10,0,0,0,9,1,0,1,9],[10,0,0,0,9,1,0,1,9]],[[10,0,0,0,10,0,0,1,9],[10,0,0,0,9,1,0,1,9]],[[10,0,0,0,7,3,0,2,8],[10,0,0,0,9,1,0,1,9]],[[10,0,0,0,7,3,1,3,6],[10,0,0,0,9,1,0,1,9]]],[[[16,0,0,0,5,0,0,1,8],[15,1,0,0,5,0,0,1,8]],[[16,0,0,0,5,0,0,1,8],[15,1,0,0,5,0,0,1,8]],[[15,1,0,0,4,1,0,2,7],[15,1,0,0,5,0,0,1,8]],[[15,1,0,0,4,1,0,2,7],[15,1,0,0,5,0,0,1,8]]],[[[8,0,0,0,10,1,0,2,9],[8,0,0,0,9,2,0,2,9]],[[8,0,0,0,10,1,0,2,9],[8,0,0,0,9,2,0,2,9]],[[8,0,0,0,9,2,0,3,8],[8,0,0,0,9,2,0,2,9]],[[8,0,0,0,9,2,2,3,6],[8,0,0,0,9,2,0,2,9]]],[[[9,0,0,0,10,0,0,2,9],[9,0,0,0,9,1,0,2,9]],[[9,0,0,0,10,0,0,2,9],[9,0,0,0,9,1,0,2,9]],[[9,0,0,0,9,1,0,3,8],[9,0,0,0,9,1,0,2,9]],[[9,0,0,0,9,1,0,3,8],[9,0,0,0,9,1,0,2,9]]],[[[7,0,0,0,10,2,0,2,9],[6,1,0,0,10,2,0,1,10]],[[7,0,0,0,10,2,0,3,8],[6,1,0,0,10,2,0,1,10]],[[6,1,0,0,8,4,0,2,9],[6,1,0,0,10,2,0,1,10]],[[6,1,0,0,8,4,1,2,8],[6,1,0,0,10,2,0,1,10]]],[[[10,0,0,0,8,1,0,3,8],[10,0,0,0,8,1,0,2,9]],[[10,0,0,0,8,1,0,3,8],[10,0,0,0,8,1,0,2,9]],[[10,0,0,0,5,4,1,2,8],[10,0,0,0,8,1,0,2,9]],[[9,0,1,0,4,5,1,2,8],[10,0,0,0,8,1,0,2,9]]],[[[13,0,0,0,9,0,0,0,8],[13,0,0,0,9,0,0,0,8]],[[13,0,0,0,9,0,0,0,8],[13,0,0,0,9,0,0,0,8]],[[13,0,0,0,9,0,0,1,7],[13,0,0,0,9,0,0,0,8]],[[12,1,0,0,9,0,0,2,6],[13,0,0,0,9,0,0,0,8]]],[[[10,0,0,0,9,0,0,0,11],[10,0,0,0,9,0,0,0,11]],[[10,0,0,0,9,0,0,0,11],[10,0,0,0,9,0,0,0,11]],[[10,0,0,0,8,1,1,0,10],[10,0,0,0,9,0,0,0,11]],[[10,0,0,0,8,1,1,1,9],[10,0,0,0,9,0,0,0,11]]]],"R2":[[30,30],[29,29],[29,29],[29,29],[29,29],[28,28],[29,29],[27,27],[28,28],[30,30],[30,30]],"R3s":[[30,30],[29,29],[29,29],[29,29],[28,29],[28,28],[29,29],[26,27],[27,28],[30,30],[30,30]],"cvs":[3,5,10],"R3":{"3":[[0.98,0.94,0.98],[0.96,0.94,0.98]],"5":[[0.9666666666666667,0.9666666666666667,0.9,0.9333333333333333,1.0],[0.9333333333333333,0.9666666666666667,0.9,0.9666666666666667,1.0]],"10":[[1.0,0.9333333333333333,1.0,0.9333333333333333,0.9333333333333333,0.9333333333333333,0.8666666666666667,1.0,1.0,1.0],[0.9333333333333333,0.9333333333333333,1.0,0.9333333333333333,0.8666666666666667,0.9333333333333333,0.9333333333333333,1.0,1.0,1.0]],"loo":[144,142]},"shF":[[2,1,1,4,0,2,3,3,2,0,3,3,2,3,1,0,1,4,4,2,1,3,3,1,4,2,4,0,1,2,0,1,4,4,0,1,3,2,0,2,3,2,1,0,3,4,0,0,4,4,0,3,2,1,1,2,0,4,3,3,4,0,3,1,4,3,0,2,2,4,2,4,2,0,4,4,2,1,2,1,2,0,1,4,2,1,1,3,3,0,3,0,1,1,4,3,0,3,4,0,0,2,2,4,1,0,4,2,1,2,4,4,2,1,0,3,1,3,2,0,1,3,0,0,4,3,3,1,2,3,1,1,4,3,4,0,2,1,4,0,2,3,1,4,4,0,2,3,3,0],[2,3,4,3,0,0,4,2,4,3,3,3,2,3,1,4,4,2,2,1,4,1,4,2,2,0,3,1,3,1,2,4,3,1,2,2,0,0,4,0,1,0,1,0,1,0,0,1,4,3,1,2,4,1,1,2,0,4,4,3,4,3,1,2,3,3,1,0,3,2,4,1,0,3,3,3,4,0,2,0,3,4,4,2,3,2,4,0,1,1,1,2,1,2,0,4,2,0,0,0,1,3,4,2,0,3,2,1,4,3,2,1,2,0,4,3,0,0,3,4,3,3,3,1,2,1,3,0,1,2,1,2,0,4,3,2,4,4,0,4,0,1,4,2,1,0,4,2,0,1],[3,4,2,0,1,0,4,4,3,2,2,4,1,1,2,3,1,0,2,1,3,0,3,0,2,3,4,1,3,1,0,0,0,2,2,3,2,4,3,3,0,4,1,1,4,2,0,4,1,4,2,3,0,2,1,1,3,1,0,2,3,0,2,0,1,2,3,2,1,2,3,0,3,4,3,0,0,1,2,4,3,4,0,4,3,1,1,4,4,4,3,1,2,4,0,2,1,0,4,4,0,4,2,2,2,2,0,3,0,3,4,4,0,1,4,0,1,2,1,4,3,3,4,1,0,4,3,3,1,4,4,0,1,0,0,1,4,2,0,2,3,2,2,3,2,1,3,1,1,3],[1,3,0,4,3,2,1,4,4,0,3,2,3,1,0,2,1,1,3,1,0,4,2,3,4,0,4,0,3,0,2,3,1,2,1,2,2,3,3,4,4,4,1,1,2,0,0,0,2,4,1,3,0,4,2,2,0,3,2,1,2,0,1,0,4,4,2,2,4,4,2,1,0,0,0,4,1,2,4,4,0,1,3,4,1,1,3,3,3,1,2,3,3,1,2,0,3,4,3,0,1,4,0,0,3,1,2,2,3,2,3,4,0,4,3,1,0,4,1,1,3,3,0,2,2,4,0,3,4,2,0,1,2,2,1,2,4,2,0,1,4,3,0,3,3,1,1,4,4,0],[0,4,1,0,1,3,0,2,4,1,2,2,3,1,1,2,3,2,2,4,1,1,1,2,4,4,2,3,1,4,3,1,0,4,3,2,0,0,3,3,4,3,3,0,0,2,4,0,0,4,2,2,1,1,0,0,1,2,4,0,1,0,1,2,3,4,4,2,4,4,2,4,4,1,1,3,3,3,4,4,0,3,3,3,0,2,3,1,3,2,1,0,0,4,3,0,2,1,0,2,4,1,2,1,2,0,3,1,0,3,2,1,1,0,2,3,0,0,2,3,3,4,0,2,2,1,4,1,2,4,4,4,0,0,3,3,3,3,2,4,4,3,0,4,1,0,1,1,2,4],[4,2,0,1,2,1,0,4,0,2,3,0,3,0,2,0,4,3,3,2,4,3,2,1,4,2,1,2,2,4,0,1,1,4,4,1,1,0,4,3,2,3,3,0,0,1,3,4,1,3,4,3,4,4,0,2,1,1,3,2,1,3,1,2,2,2,1,0,0,4,3,1,0,0,3,1,0,0,2,3,4,1,4,2,2,3,2,3,1,2,4,0,0,4,1,3,4,4,3,0,0,3,4,3,1,0,0,3,0,1,2,3,1,1,0,4,0,4,0,2,2,4,2,1,4,1,3,4,3,4,3,1,4,3,0,2,3,0,1,2,3,2,2,2,1,4,2,4,0,1],[4,4,3,2,0,0,0,3,1,3,4,2,1,0,4,2,4,3,4,1,2,2,3,1,2,4,3,0,3,2,4,1,0,0,3,0,3,2,1,1,0,2,1,4,1,4,2,3,0,1,1,2,2,3,0,3,3,1,4,2,1,3,2,4,4,4,0,2,4,1,0,1,3,1,0,4,0,2,4,2,3,0,1,3,0,1,3,4,3,0,0,2,4,4,2,3,1,0,1,2,2,2,3,0,0,3,0,1,3,4,3,3,4,2,1,4,4,0,3,1,2,4,4,1,1,2,3,1,0,2,4,0,3,0,4,1,0,2,1,4,1,4,2,3,0,2,0,1,3,2],[1,1,2,4,3,2,0,2,1,3,3,4,3,1,1,3,2,4,0,0,3,1,2,3,3,2,0,1,4,0,3,4,1,0,0,4,4,2,4,0,4,1,2,3,2,1,0,2,0,4,2,4,0,1,4,4,0,2,3,3,1,2,4,1,1,4,1,1,3,2,1,2,0,1,0,0,2,3,0,3,0,3,1,2,0,3,4,3,2,3,4,4,4,0,3,4,1,2,0,2,4,2,1,3,2,1,3,3,1,3,1,3,3,4,0,2,1,3,4,3,3,4,0,2,0,4,0,2,0,0,4,1,1,0,2,2,0,4,4,1,4,1,2,0,3,1,2,4,2,0],[4,4,3,2,4,2,3,0,1,4,3,3,1,1,1,0,3,4,3,3,0,2,4,0,2,4,0,4,3,2,3,0,1,1,3,2,1,0,1,2,1,2,4,1,0,2,0,4,2,0,4,2,1,0,2,4,4,0,3,0,1,0,1,0,1,1,2,3,2,2,2,1,2,4,3,1,1,1,4,4,3,3,4,0,3,4,0,2,4,1,0,3,0,2,4,2,3,3,0,3,2,4,3,0,3,1,0,2,3,2,2,1,4,2,3,4,4,1,1,0,4,2,0,3,3,2,4,0,4,0,1,2,4,1,2,3,0,1,0,0,0,3,1,1,4,3,3,2,1,4],[2,3,0,1,4,0,1,2,3,2,3,4,3,2,0,3,0,4,3,3,3,4,1,0,1,3,1,0,2,0,1,0,1,4,4,1,1,4,1,2,0,4,2,3,2,4,4,0,2,2,4,3,4,4,2,2,3,2,0,4,0,2,2,0,3,3,2,2,1,0,4,4,3,1,4,4,1,1,3,2,1,4,1,3,1,3,1,4,2,0,3,1,0,1,2,3,0,0,0,0,1,3,3,4,2,2,3,4,0,2,0,4,3,2,1,4,3,3,1,0,2,0,1,4,4,0,2,1,4,1,0,4,0,1,3,2,3,0,0,3,2,2,1,1,4,4,2,1,3,0]],"R3sh":[[[0.9666666666666667,0.9666666666666667,0.9,0.9666666666666667,0.9333333333333333],[0.9666666666666667,0.9666666666666667,0.9,0.9666666666666667,0.9333333333333333]],[[0.9666666666666667,1.0,0.9333333333333333,1.0,0.9],[0.9333333333333333,1.0,0.9333333333333333,1.0,0.9]],[[0.9333333333333333,0.9666666666666667,1.0,0.9666666666666667,0.9333333333333333],[0.9333333333333333,0.9666666666666667,1.0,0.9333333333333333,0.9666666666666667]],[[0.9333333333333333,0.9666666666666667,0.8666666666666667,1.0,0.9666666666666667],[0.9333333333333333,0.9666666666666667,0.8666666666666667,1.0,0.9666666666666667]],[[0.9666666666666667,1.0,0.9666666666666667,0.8666666666666667,1.0],[0.9666666666666667,0.9666666666666667,0.9666666666666667,0.9,0.9666666666666667]],[[0.9,1.0,0.9333333333333333,0.9333333333333333,1.0],[0.9,1.0,0.9666666666666667,0.9333333333333333,0.9666666666666667]],[[0.9,0.9333333333333333,0.9666666666666667,0.9666666666666667,1.0],[0.9,0.9666666666666667,0.9333333333333333,0.9333333333333333,1.0]],[[0.9666666666666667,0.9666666666666667,0.9666666666666667,0.9,1.0],[0.9666666666666667,0.9666666666666667,0.9666666666666667,0.9,1.0]],[[0.9,0.9333333333333333,0.9666666666666667,1.0,1.0],[0.9333333333333333,0.9333333333333333,0.9333333333333333,1.0,1.0]],[[0.9666666666666667,0.9333333333333333,1.0,0.9333333333333333,0.9666666666666667],[0.9666666666666667,0.9333333333333333,1.0,0.9333333333333333,0.9333333333333333]]],"R4":{"3":{"scores":[[0.975,0.9,0.95],[0.975,0.9,0.95],[0.95,0.95,0.975],[0.95,0.95,1.0],[0.95,0.95,1.0],[0.975,0.925,1.0],[0.95,0.95,1.0],[0.975,0.925,1.0],[0.95,0.925,1.0],[0.975,0.925,1.0],[0.95,0.95,1.0],[0.975,0.925,1.0],[0.95,0.95,1.0],[0.95,0.925,1.0],[0.95,0.925,1.0],[0.975,0.925,1.0]],"params":[[1,0],[1,1],[3,0],[3,1],[5,0],[5,1],[7,0],[7,1],[9,0],[9,1],[11,0],[11,1],[13,0],[13,1],[15,0],[15,1]],"best_index":3,"best_score":0.9666666666666667,"best":[3,1]},"5":{"scores":[[0.9583333333333334,0.9583333333333334,0.9583333333333334,0.875,0.9583333333333334],[0.9583333333333334,0.9583333333333334,0.9583333333333334,0.875,0.9583333333333334],[0.9166666666666666,0.9583333333333334,0.9583333333333334,0.9583333333333334,0.9583333333333334],[0.9166666666666666,0.9583333333333334,0.9583333333333334,0.9583333333333334,1.0],[0.9166666666666666,0.9583333333333334,1.0,0.9583333333333334,1.0],[0.9583333333333334,0.9583333333333334,0.9583333333333334,0.9583333333333334,1.0],[0.9166666666666666,0.9583333333333334,1.0,0.9583333333333334,1.0],[0.9583333333333334,0.9583333333333334,0.9583333333333334,0.9583333333333334,1.0],[0.9166666666666666,0.9583333333333334,1.0,0.9583333333333334,1.0],[0.9583333333333334,0.9583333333333334,0.9583333333333334,0.9583333333333334,1.0],[0.9166666666666666,0.9583333333333334,1.0,0.9583333333333334,1.0],[0.9583333333333334,0.9583333333333334,0.9583333333333334,0.9583333333333334,1.0],[0.9166666666666666,0.9583333333333334,1.0,0.9583333333333334,1.0],[0.9583333333333334,0.9583333333333334,0.9583333333333334,0.9583333333333334,1.0],[0.9166666666666666,0.9583333333333334,1.0,0.9583333333333334,1.0],[0.9583333333333334,0.9583333333333334,0.9583333333333334,0.9583333333333334,1.0]],"params":[[1,0],[1,1],[3,0],[3,1],[5,0],[5,1],[7,0],[7,1],[9,0],[9,1],[11,0],[11,1],[13,0],[13,1],[15,0],[15,1]],"best_index":4,"best_score":0.9666666666666668,"best":[5,0]},"10":{"scores":[[0.9166666666666666,1.0,1.0,0.9166666666666666,0.9166666666666666,1.0,0.75,1.0,0.9166666666666666,1.0],[0.9166666666666666,1.0,1.0,0.9166666666666666,0.9166666666666666,1.0,0.8333333333333334,1.0,0.9166666666666666,1.0],[0.8333333333333334,0.9166666666666666,1.0,0.9166666666666666,0.9166666666666666,1.0,0.9166666666666666,1.0,1.0,0.9166666666666666],[0.8333333333333334,1.0,1.0,0.9166666666666666,0.9166666666666666,1.0,0.9166666666666666,1.0,1.0,1.0],[0.8333333333333334,1.0,1.0,0.9166666666666666,1.0,1.0,0.9166666666666666,1.0,1.0,1.0],[0.8333333333333334,1.0,1.0,0.9166666666666666,0.9166666666666666,1.0,0.9166666666666666,1.0,1.0,1.0],[0.8333333333333334,1.0,1.0,0.9166666666666666,1.0,1.0,0.9166666666666666,1.0,1.0,1.0],[0.8333333333333334,1.0,1.0,0.9166666666666666,0.9166666666666666,1.0,0.9166666666666666,1.0,1.0,1.0],[0.8333333333333334,1.0,1.0,0.9166666666666666,1.0,1.0,0.9166666666666666,1.0,1.0,1.0],[0.9166666666666666,1.0,1.0,0.9166666666666666,0.9166666666666666,1.0,0.9166666666666666,1.0,1.0,1.0],[0.8333333333333334,1.0,1.0,0.9166666666666666,1.0,1.0,0.9166666666666666,1.0,1.0,1.0],[0.9166666666666666,1.0,1.0,0.9166666666666666,0.9166666666666666,1.0,0.9166666666666666,1.0,1.0,1.0],[0.8333333333333334,1.0,1.0,0.9166666666666666,1.0,1.0,0.9166666666666666,1.0,1.0,1.0],[0.9166666666666666,1.0,1.0,0.9166666666666666,0.9166666666666666,1.0,0.9166666666666666,1.0,1.0,1.0],[0.8333333333333334,1.0,1.0,0.9166666666666666,1.0,1.0,0.9166666666666666,1.0,1.0,1.0],[0.8333333333333334,1.0,1.0,0.9166666666666666,0.9166666666666666,1.0,0.9166666666666666,1.0,1.0,1.0]],"params":[[1,0],[1,1],[3,0],[3,1],[5,0],[5,1],[7,0],[7,1],[9,0],[9,1],[11,0],[11,1],[13,0],[13,1],[15,0],[15,1]],"best_index":4,"best_score":0.9666666666666666,"best":[5,0]}},"R5":[{"best_index":0,"best":[1,0],"best_score":0.9666666666666666,"test":30,"scores":[[1.0,0.9166666666666666,1.0,1.0,0.9166666666666666],[1.0,0.9166666666666666,1.0,1.0,0.9166666666666666],[0.9583333333333334,0.9583333333333334,0.9166666666666666,0.9583333333333334,0.875],[1.0,0.9583333333333334,0.9166666666666666,0.9583333333333334,0.9166666666666666],[1.0,1.0,0.9166666666666666,0.9583333333333334,0.9166666666666666],[1.0,0.9583333333333334,0.9166666666666666,0.9583333333333334,0.9166666666666666],[1.0,1.0,0.9166666666666666,0.9583333333333334,0.9166666666666666],[1.0,0.9583333333333334,0.9166666666666666,0.9583333333333334,0.9166666666666666],[1.0,0.9583333333333334,0.9166666666666666,0.9583333333333334,0.9166666666666666],[1.0,0.9583333333333334,0.9166666666666666,0.9583333333333334,0.9166666666666666],[1.0,0.9583333333333334,0.9166666666666666,0.9583333333333334,0.9166666666666666],[1.0,0.9583333333333334,0.9166666666666666,0.9583333333333334,0.9166666666666666],[1.0,1.0,0.9166666666666666,0.9583333333333334,0.9166666666666666],[1.0,0.9583333333333334,0.9166666666666666,1.0,0.9166666666666666],[1.0,1.0,0.9166666666666666,0.9583333333333334,0.9166666666666666],[1.0,0.9583333333333334,0.9166666666666666,1.0,0.9166666666666666]]},{"best_index":0,"best":[1,0],"best_score":0.9666666666666668,"test":29,"scores":[[0.9166666666666666,1.0,0.9583333333333334,0.9583333333333334,1.0],[0.9166666666666666,1.0,0.9583333333333334,0.9583333333333334,1.0],[0.9583333333333334,0.9583333333333334,1.0,0.9583333333333334,0.9583333333333334],[0.9166666666666666,0.9583333333333334,1.0,0.9583333333333334,0.9583333333333334],[0.9583333333333334,0.9583333333333334,1.0,0.9583333333333334,0.9583333333333334],[0.9166666666666666,0.9583333333333334,1.0,0.9583333333333334,0.9583333333333334],[0.9583333333333334,0.9583333333333334,0.9583333333333334,0.9583333333333334,0.9583333333333334],[0.9166666666666666,0.9583333333333334,1.0,0.9583333333333334,0.9583333333333334],[0.9583333333333334,0.9583333333333334,0.9583333333333334,0.9583333333333334,0.9583333333333334],[0.9166666666666666,0.9583333333333334,1.0,0.9583333333333334,0.9583333333333334],[0.9583333333333334,0.9583333333333334,0.9583333333333334,0.9583333333333334,0.9583333333333334],[0.9166666666666666,0.9583333333333334,1.0,0.9583333333333334,0.9583333333333334],[0.9583333333333334,0.9583333333333334,1.0,0.9583333333333334,0.9583333333333334],[0.9583333333333334,0.9583333333333334,1.0,0.9583333333333334,0.9583333333333334],[0.9583333333333334,0.9583333333333334,1.0,0.9583333333333334,0.9583333333333334],[0.9166666666666666,0.9583333333333334,0.9583333333333334,0.9583333333333334,0.9166666666666666]]},{"best_index":4,"best":[5,0],"best_score":0.9666666666666666,"test":30,"scores":[[1.0,0.9583333333333334,1.0,0.9166666666666666,0.875],[1.0,0.9583333333333334,1.0,0.875,0.875],[1.0,0.9583333333333334,1.0,0.9166666666666666,0.875],[1.0,0.9583333333333334,1.0,0.9166666666666666,0.875],[1.0,1.0,1.0,0.9166666666666666,0.9166666666666666],[1.0,0.9583333333333334,1.0,0.9166666666666666,0.9166666666666666],[1.0,0.9166666666666666,1.0,0.9166666666666666,0.875],[1.0,0.9583333333333334,1.0,0.9166666666666666,0.9166666666666666],[1.0,0.9583333333333334,1.0,0.9166666666666666,0.875],[1.0,0.9583333333333334,1.0,0.9166666666666666,0.875],[1.0,0.9583333333333334,1.0,0.9166666666666666,0.875],[1.0,0.9583333333333334,1.0,0.9583333333333334,0.875],[1.0,0.9583333333333334,1.0,0.9166666666666666,0.875],[1.0,0.9583333333333334,1.0,0.9583333333333334,0.875],[1.0,0.9583333333333334,1.0,0.9166666666666666,0.875],[1.0,0.9583333333333334,1.0,0.9583333333333334,0.8333333333333334]]},{"best_index":4,"best":[5,0],"best_score":0.9833333333333334,"test":27,"scores":[[0.9166666666666666,0.9583333333333334,1.0,1.0,0.9583333333333334],[0.9166666666666666,0.9583333333333334,1.0,1.0,0.9583333333333334],[0.9166666666666666,0.9583333333333334,1.0,1.0,1.0],[0.9166666666666666,0.9583333333333334,1.0,1.0,1.0],[0.9583333333333334,0.9583333333333334,1.0,1.0,1.0],[0.9166666666666666,0.9583333333333334,1.0,1.0,1.0],[0.9166666666666666,0.9583333333333334,1.0,1.0,1.0],[0.9166666666666666,0.9583333333333334,1.0,1.0,1.0],[0.9166666666666666,0.9583333333333334,1.0,1.0,1.0],[0.9166666666666666,0.9583333333333334,1.0,1.0,1.0],[0.9166666666666666,0.9583333333333334,1.0,1.0,1.0],[0.9166666666666666,0.9583333333333334,1.0,1.0,1.0],[0.9166666666666666,0.9583333333333334,1.0,1.0,1.0],[0.9166666666666666,0.9583333333333334,1.0,1.0,1.0],[0.9166666666666666,0.9583333333333334,1.0,1.0,1.0],[0.875,0.9583333333333334,1.0,1.0,0.9583333333333334]]},{"best_index":4,"best":[5,0],"best_score":0.9583333333333333,"test":30,"scores":[[0.9166666666666666,0.9583333333333334,0.9166666666666666,0.9583333333333334,1.0],[0.9166666666666666,0.9583333333333334,0.9166666666666666,0.9583333333333334,1.0],[0.9166666666666666,0.9166666666666666,0.9583333333333334,0.9166666666666666,1.0],[0.9166666666666666,0.9166666666666666,0.9583333333333334,0.9166666666666666,1.0],[1.0,0.875,1.0,0.9166666666666666,1.0],[0.9583333333333334,0.9583333333333334,0.9583333333333334,0.9166666666666666,1.0],[0.9583333333333334,0.875,0.9583333333333334,0.9166666666666666,1.0],[0.9583333333333334,0.9583333333333334,0.9583333333333334,0.9166666666666666,1.0],[0.9583333333333334,0.9166666666666666,1.0,0.9166666666666666,1.0],[0.9583333333333334,0.9583333333333334,0.9583333333333334,0.9166666666666666,1.0],[0.9583333333333334,0.9166666666666666,1.0,0.9166666666666666,1.0],[0.9583333333333334,0.9583333333333334,0.9583333333333334,0.9166666666666666,1.0],[0.9583333333333334,0.9166666666666666,1.0,0.9166666666666666,1.0],[0.9583333333333334,0.9583333333333334,0.9583333333333334,0.9166666666666666,1.0],[0.9583333333333334,0.875,1.0,0.9166666666666666,1.0],[0.9583333333333334,0.9583333333333334,0.9166666666666666,0.9166666666666666,1.0]]},{"best_index":1,"best":[1,1],"best_score":0.9666666666666666,"test":30,"scores":[[0.9166666666666666,1.0,1.0,0.9166666666666666,0.9166666666666666],[0.9583333333333334,1.0,1.0,0.9166666666666666,0.9583333333333334],[1.0,1.0,1.0,0.9166666666666666,0.9166666666666666],[0.9583333333333334,1.0,0.9583333333333334,0.9166666666666666,0.9583333333333334],[0.9583333333333334,1.0,1.0,0.9166666666666666,0.9166666666666666],[0.9583333333333334,1.0,0.9583333333333334,0.9166666666666666,0.9583333333333334],[0.9583333333333334,1.0,0.9583333333333334,0.9166666666666666,0.9166666666666666],[0.9583333333333334,1.0,0.9583333333333334,0.9166666666666666,0.9583333333333334],[0.9583333333333334,1.0,0.9583333333333334,0.9166666666666666,0.9166666666666666],[0.9583333333333334,1.0,0.9583333333333334,0.9166666666666666,0.9583333333333334],[0.9583333333333334,1.0,1.0,0.9166666666666666,0.9166666666666666],[0.9583333333333334,1.0,0.9583333333333334,0.9166666666666666,0.9583333333333334],[0.9583333333333334,1.0,1.0,0.9166666666666666,0.9166666666666666],[0.9583333333333334,1.0,0.9583333333333334,0.9166666666666666,0.9583333333333334],[0.9583333333333334,1.0,0.9583333333333334,0.9166666666666666,0.9166666666666666],[0.9583333333333334,1.0,0.9583333333333334,0.9166666666666666,0.9583333333333334]]},{"best_index":2,"best":[3,0],"best_score":0.975,"test":28,"scores":[[1.0,0.9166666666666666,0.9583333333333334,0.9583333333333334,1.0],[1.0,0.9166666666666666,0.9583333333333334,0.9583333333333334,1.0],[1.0,0.9583333333333334,0.9583333333333334,0.9583333333333334,1.0],[0.9583333333333334,0.9166666666666666,0.9583333333333334,0.9583333333333334,0.9583333333333334],[1.0,0.9583333333333334,0.9583333333333334,0.9583333333333334,1.0],[1.0,0.9583333333333334,0.9583333333333334,0.9583333333333334,0.9583333333333334],[1.0,0.9583333333333334,0.9583333333333334,0.9583333333333334,0.9583333333333334],[1.0,0.9583333333333334,0.9583333333333334,0.9583333333333334,0.9583333333333334],[1.0,0.9583333333333334,0.9583333333333334,0.9583333333333334,0.9583333333333334],[1.0,0.9583333333333334,0.9583333333333334,0.9166666666666666,0.9583333333333334],[1.0,0.9583333333333334,0.9583333333333334,0.9583333333333334,0.9583333333333334],[1.0,0.9583333333333334,0.9583333333333334,0.9583333333333334,0.9583333333333334],[1.0,0.9583333333333334,0.9583333333333334,0.9583333333333334,0.9583333333333334],[1.0,0.9583333333333334,0.9583333333333334,0.9583333333333334,0.9583333333333334],[1.0,0.9583333333333334,0.9583333333333334,0.9583333333333334,0.9583333333333334],[1.0,0.9583333333333334,0.9583333333333334,0.9166666666666666,0.9583333333333334]]},{"best_index":0,"best":[1,0],"best_score":0.95,"test":29,"scores":[[1.0,0.9583333333333334,0.9583333333333334,0.9583333333333334,0.875],[1.0,0.9583333333333334,0.9583333333333334,0.9583333333333334,0.875],[1.0,0.9583333333333334,0.9583333333333334,0.9166666666666666,0.875],[1.0,0.9583333333333334,0.9583333333333334,0.9166666666666666,0.875],[1.0,0.9583333333333334,1.0,0.9166666666666666,0.875],[1.0,0.9583333333333334,0.9583333333333334,0.9166666666666666,0.875],[1.0,0.9583333333333334,1.0,0.9166666666666666,0.875],[1.0,0.9583333333333334,1.0,0.9166666666666666,0.875],[1.0,0.9583333333333334,1.0,0.9166666666666666,0.875],[1.0,0.9583333333333334,1.0,0.9166666666666666,0.875],[1.0,0.9583333333333334,1.0,0.9166666666666666,0.875],[1.0,0.9583333333333334,0.9583333333333334,0.9583333333333334,0.875],[1.0,0.9583333333333334,1.0,0.9166666666666666,0.875],[1.0,0.9583333333333334,0.9583333333333334,0.9583333333333334,0.875],[1.0,0.9583333333333334,1.0,0.9166666666666666,0.875],[1.0,0.9583333333333334,0.9583333333333334,0.9583333333333334,0.875]]},{"best_index":2,"best":[3,0],"best_score":0.975,"test":28,"scores":[[0.9583333333333334,1.0,0.9166666666666666,0.9583333333333334,0.9583333333333334],[0.9583333333333334,1.0,0.9166666666666666,0.9583333333333334,0.9166666666666666],[0.9583333333333334,1.0,0.9583333333333334,1.0,0.9583333333333334],[0.9583333333333334,1.0,0.9583333333333334,1.0,0.9166666666666666],[0.9583333333333334,1.0,0.9166666666666666,1.0,0.9583333333333334],[0.9583333333333334,1.0,0.9583333333333334,1.0,0.9166666666666666],[0.9583333333333334,1.0,0.9166666666666666,1.0,0.9166666666666666],[0.9583333333333334,1.0,0.9583333333333334,1.0,0.9166666666666666],[0.9583333333333334,1.0,0.9166666666666666,1.0,0.9583333333333334],[0.9583333333333334,1.0,0.9583333333333334,1.0,0.9166666666666666],[0.9583333333333334,1.0,0.9166666666666666,1.0,0.9583333333333334],[0.9583333333333334,1.0,0.9583333333333334,1.0,0.9166666666666666],[0.9583333333333334,1.0,0.9166666666666666,1.0,0.9583333333333334],[0.9583333333333334,1.0,0.9583333333333334,1.0,0.9166666666666666],[0.9583333333333334,1.0,0.9166666666666666,1.0,0.9583333333333334],[0.9583333333333334,1.0,0.9583333333333334,1.0,0.9166666666666666]]},{"best_index":4,"best":[5,0],"best_score":0.9666666666666666,"test":29,"scores":[[1.0,1.0,0.9166666666666666,0.9166666666666666,0.9583333333333334],[1.0,1.0,0.9166666666666666,0.9166666666666666,0.9583333333333334],[1.0,0.9583333333333334,0.9166666666666666,0.9583333333333334,0.9166666666666666],[1.0,0.9583333333333334,0.9166666666666666,0.9166666666666666,0.9583333333333334],[1.0,1.0,0.9166666666666666,0.9583333333333334,0.9583333333333334],[1.0,1.0,0.9166666666666666,0.9583333333333334,0.9583333333333334],[1.0,1.0,0.9166666666666666,0.9583333333333334,0.9166666666666666],[1.0,1.0,0.9166666666666666,0.9583333333333334,0.9583333333333334],[1.0,1.0,0.9166666666666666,0.9583333333333334,0.9166666666666666],[1.0,0.9583333333333334,0.9166666666666666,0.875,0.9583333333333334],[1.0,1.0,0.9166666666666666,0.9583333333333334,0.9166666666666666],[1.0,1.0,0.9583333333333334,0.9166666666666666,0.9583333333333334],[1.0,1.0,0.9166666666666666,0.9583333333333334,0.875],[1.0,1.0,0.9583333333333334,0.9166666666666666,0.9583333333333334],[1.0,1.0,0.9166666666666666,0.9583333333333334,0.875],[1.0,1.0,0.9166666666666666,0.9166666666666666,0.9583333333333334]]},{"best_index":4,"best":[5,0],"best_score":0.9666666666666668,"test":29,"scores":[[0.9583333333333334,0.9583333333333334,0.9583333333333334,0.875,0.9583333333333334],[0.9583333333333334,0.9583333333333334,0.9583333333333334,0.875,0.9583333333333334],[0.9166666666666666,0.9583333333333334,0.9583333333333334,0.9583333333333334,0.9583333333333334],[0.9166666666666666,0.9583333333333334,0.9583333333333334,0.9583333333333334,1.0],[0.9166666666666666,0.9583333333333334,1.0,0.9583333333333334,1.0],[0.9583333333333334,0.9583333333333334,0.9583333333333334,0.9583333333333334,1.0],[0.9166666666666666,0.9583333333333334,1.0,0.9583333333333334,1.0],[0.9583333333333334,0.9583333333333334,0.9583333333333334,0.9583333333333334,1.0],[0.9166666666666666,0.9583333333333334,1.0,0.9583333333333334,1.0],[0.9583333333333334,0.9583333333333334,0.9583333333333334,0.9583333333333334,1.0],[0.9166666666666666,0.9583333333333334,1.0,0.9583333333333334,1.0],[0.9583333333333334,0.9583333333333334,0.9583333333333334,0.9583333333333334,1.0],[0.9166666666666666,0.9583333333333334,1.0,0.9583333333333334,1.0],[0.9583333333333334,0.9583333333333334,0.9583333333333334,0.9583333333333334,1.0],[0.9166666666666666,0.9583333333333334,1.0,0.9583333333333334,1.0],[0.9583333333333334,0.9583333333333334,0.9583333333333334,0.9583333333333334,1.0]]}],"R6":{"mean":[3.726666666666667,1.1833333333333333],"scale":[1.745027857147909,0.7491476638301838]}};
+
+var TIE=1;
+function sum(a){var s=0;a.forEach(function(v){s+=v;});return s;}
+function range(n){var o=[],i;for(i=0;i<n;i++)o.push(i);return o;}
+function pick(a,ix){return ix.map(function(i){return a[i];});}
+function ff(v,nd){var neg=v<0||(v===0&&1/v<0),a=Math.abs(v),lg=a.toFixed(nd+30),cut=lg.length-30,head=lg.slice(0,cut),tail=lg.slice(cut),r;
+  if(/^50*$/.test(tail)){var d=head.replace('.','').slice(-1);if(+d%2===0){r=head;if(r.charAt(r.length-1)==='.')r=r.slice(0,-1);}else r=a.toFixed(nd);}
+  else r=a.toFixed(nd);
+  return (neg?'-':'')+r;}
+function npNum(v){var s=ff(v,8);if(s.indexOf('.')<0)s+='.';s=s.replace(/0+$/,'');return s;}
+function npArr(a){var ss=a.map(npNum),mf=0;ss.forEach(function(s){mf=Math.max(mf,s.length-s.indexOf('.')-1);});
+  ss=ss.map(function(s){var f=s.length-s.indexOf('.')-1;while(f<mf){s+=' ';f++;}return s;});
+  var w=0;ss.forEach(function(s){w=Math.max(w,s.length);});
+  ss=ss.map(function(s){while(s.length<w)s=' '+s;return s;});
+  var lines=[],line='[';
+  ss.forEach(function(wd,i){var last=i===ss.length-1,add=(i===0?'':' ')+wd;
+    if(i>0&&line.length+add.length+(last?1:1)>75){lines.push(line.replace(/ +$/,''));line=' '+wd;}else line+=add;});
+  lines.push(line+']');return lines.join('\n');}
+function pyR(v,nd){var s=ff(v,nd);if(s.indexOf('.')>=0){s=s.replace(/0+$/,'');if(s.charAt(s.length-1)==='.')s+='0';}else s+='.0';return s;}
+/* numpy 의 합(작은 배열: 8개 미만은 차례로, 8개 이상은 여덟 칸 묶음 합) */
+function npSum(a){var n=a.length,i,r;
+  if(n<8){r=0;for(i=0;i<n;i++)r+=a[i];return r;}
+  var q=a.slice(0,8);for(i=8;i<n-(n%8);i+=8)for(var j=0;j<8;j++)q[j]+=a[i+j];
+  r=((q[0]+q[1])+(q[2]+q[3]))+((q[4]+q[5])+(q[6]+q[7]));
+  for(;i<n;i++)r+=a[i];return r;}
+function npMean(a){return npSum(a)/a.length;}
+function npStd(a){var m=npMean(a);return Math.sqrt(npMean(a.map(function(v){return (v-m)*(v-m);})));}
+/* StandardScaler : 열마다 평균과 표준편차(나누는 수 n) */
+function seqSum(a){var s=0,i;for(i=0;i<a.length;i++)s+=a[i];return s;}
+function scFit(X){var nc=X[0].length,mean=[],scale=[],c,n=X.length;
+  for(c=0;c<nc;c++){var col=X.map(function(r){return r[c];});var m=seqSum(col)/n,t=col.map(function(v){return v-m;}),cor=seqSum(t),v2=(seqSum(t.map(function(v){return v*v;}))-cor*cor/n)/n,s=Math.sqrt(v2);mean.push(m);scale.push(s===0?1:s);}
+  return {mean:mean,scale:scale};}
+function scTr(S,X){return X.map(function(r){return r.map(function(v,c){return (v-S.mean[c])/S.scale[c];});});}
+/* 가까운 이웃 : 같은 거리면 훈련 자료에서 앞쪽 꽃을 먼저 */
+function knnPred(trX,trY,q,k){var d=trX.map(function(r,p){var s=0,c;for(c=0;c<r.length;c++){var t=r[c]-q[c];s+=t*t;}return [s,p];});
+  d.sort(function(a,b){return a[0]-b[0]||TIE*(a[1]-b[1]);});
+  var cnt=[0,0,0],j;for(j=0;j<k;j++)cnt[trY[d[j][1]]]++;
+  var b=0;if(cnt[1]>cnt[b])b=1;if(cnt[2]>cnt[b])b=2;
+  return {cls:b,nb:d.slice(0,k).map(function(e){return e[1];}),cnt:cnt};}
+/* 모델: {sc:true/false, k} 를 훈련 조각에 맞춰 시험 조각을 채점 */
+function fitScore(spec,trX,trY,teX,teY){var S=null,A=trX,B=teX;
+  if(spec.sc){S=scFit(trX);A=scTr(S,trX);B=scTr(S,teX);}
+  var ok=0,i;for(i=0;i<B.length;i++)if(knnPred(A,trY,B[i],spec.k).cls===teY[i])ok++;
+  return {ok:ok,n:B.length,acc:ok/B.length,S:S};}
+/* StratifiedKFold(n) 섞지 않음 — sklearn 과 같은 배분 */
+function stratFolds(yv,n){var order=[],seen={},i;
+  yv.forEach(function(v){if(!(v in seen)){seen[v]=order.length;order.push(v);}});
+  var enc=yv.map(function(v){return seen[v];}),nc=order.length,srt=enc.slice().sort(function(a,b){return a-b;});
+  var alloc=[],f;for(f=0;f<n;f++){var cnt=[];for(i=0;i<nc;i++)cnt.push(0);for(i=f;i<srt.length;i+=n)cnt[srt[i]]++;alloc.push(cnt);}
+  var tf=new Array(yv.length),c;
+  for(c=0;c<nc;c++){var fl=[];for(f=0;f<n;f++)for(i=0;i<alloc[f][c];i++)fl.push(f);
+    var p=0;for(i=0;i<yv.length;i++)if(enc[i]===c)tf[i]=fl[p++];}
+  return tf;}
+function cvScores(spec,X,yv,fid,n){var out=[],f;
+  for(f=0;f<n;f++){var tr=[],te=[],i;for(i=0;i<yv.length;i++)(fid[i]===f?te:tr).push(i);
+    out.push(fitScore(spec,pick(X,tr),pick(yv,tr),pick(X,te),pick(yv,te)).acc);}
+  return out;}
+var KS=[1,3,5,7,9,11,13,15];
+/* 파이썬 글자 */
+function rint(v){var f=Math.floor(v),d=v-f;if(d<0.5)return f;if(d>0.5)return f+1;return f%2===0?f:f+1;}
+function npRound(v,nd){var p=Math.pow(10,nd);return rint(v*p)/p;}
+function r4(v){return npRound(v,4);}
+function z0(v){return v===0?0:v;}
+function pyF(v){if(v===0&&1/v<0)return '-0.0';var s=String(v);if(s.indexOf('.')<0&&s.indexOf('e')<0)s+='.0';return s;}
+function pyList(a){return '['+a.map(pyF).join(', ')+']';}
+function colMean(M){var nc=M[0].length,o=[],c;for(c=0;c<nc;c++)o.push(seqSum(M.map(function(r){return r[c];}))/M.length);return o;}
+function colStd(M){var m=colMean(M),nc=M[0].length,o=[],c;for(c=0;c<nc;c++)o.push(Math.sqrt(seqSum(M.map(function(r){var t=r[c]-m[c];return t*t;}))/M.length));return o;}
+var UN=[{k:'m',f:0.01,code:' * 0.01'},{k:'cm',f:1,code:''},{k:'mm',f:10,code:' * 10'},{k:'μm',f:10000,code:' * 10000'}];
+function XU(u){return D.x10.map(function(r){return [r[3]/10,(r[1]/10)*UN[u].f];});}
+function XPet(){return D.x10.map(function(r){return [r[2]/10,r[3]/10];});}
+function conf3(P,yP,Q,yQ,k){var ok=0,cf=[0,0,0,0,0,0,0,0,0];Q.forEach(function(q,i){var p=knnPred(P,yP,q,k).cls;cf[yQ[i]*3+p]++;if(p===yQ[i])ok++;});return {ok:ok,cf:cf};}
+function l1calc(si,u){var X=XU(u),sp=D.sp[si],A=pick(X,sp.tr),B=pick(X,sp.te),yA=pick(D.y,sp.tr),yB=pick(D.y,sp.te),S=scFit(A),ZA=scTr(S,A),ZB=scTr(S,B);
+  var raw=conf3(A,yA,B,yB,3),sc=conf3(ZA,yA,ZB,yB,3);
+  return {X:X,A:A,B:B,yA:yA,yB:yB,S:S,ZA:ZA,ZB:ZB,raw:raw,sc:sc,
+    o8:pyList(S.mean.map(r4)),o9:pyList(S.scale.map(r4)),
+    o11:npArr(colMean(ZA).map(function(v){return z0(r4(v));}))+' '+npArr(colStd(ZA).map(r4)),
+    o12:npArr(colMean(ZB).map(r4)),o14:pyF(npRound(raw.ok/30,4)),o15:pyF(npRound(sc.ok/30,4))};}
+/* 2장 : 훈련에만 fit 한 눈금과 전체로 fit 한 눈금 */
+function l2calc(si){var X=XPet(),sp=D.sp[si],A=pick(X,sp.tr),B=pick(X,sp.te),yA=pick(D.y,sp.tr),yB=pick(D.y,sp.te);
+  var Sa=scFit(A),Sall=scFit(X);
+  var p=conf3(scTr(Sa,A),yA,scTr(Sa,B),yB,3),l=conf3(scTr(Sall,A),yA,scTr(Sall,B),yB,3);
+  return {Sa:Sa,Sall:Sall,pipe:p,leak:l,A:A,B:B,yA:yA,yB:yB};}
+/* 3장 : 교차검증 글자 */
+function foldIds(cvN,sh,seed){if(cvN===150)return range(150);if(sh&&cvN===5)return D.shF[seed];return stratFolds(D.y,cvN);}
+function l3calc(cvN,sh,seed,mi){var X=XPet(),fid=foldIds(cvN,sh,seed),sc=cvScores({sc:mi===1,k:3},X,D.y,fid,cvN);
+  return {fid:fid,sc:sc,mean:npMean(sc),std:npStd(sc),sum:npSum(sc)};}
+/* GridSearchCV : 격자 순서는 sklearn 과 같게(이웃 수가 바깥, 눈금 맞추기가 안쪽) */
+function gridSearch(X,yv,n){var fid=stratFolds(yv,n),cells=[],ki,s;
+  for(ki=0;ki<KS.length;ki++)for(s=0;s<2;s++){var sc=cvScores({sc:s===0,k:KS[ki]},X,yv,fid,n);cells.push({k:KS[ki],sc:s,scores:sc,mean:npMean(sc)});}
+  var best=0,i;for(i=1;i<cells.length;i++)if(cells[i].mean>cells[best].mean)best=i;
+  return {cells:cells,best:best,fid:fid};}
+
+var C0='#1f77b4',C1='#ff7f0e',C2='#2ca02c',C3='#d62728',GRY='#9c9a86';
+var CC=[C0,C1,C2],FCOL=['#1f77b4','#ff7f0e','#2ca02c','#d62728','#9467bd','#8c564b','#e377c2','#7f7f7f','#bcbd22','#17becf'];
+var CN=['setosa','versicolor','virginica'];
+var C0='#1f77b4',C1='#ff7f0e',C2='#2ca02c',C3='#d62728',GRY='#9c9a86';
+function GP(id,H){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));
+  var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:W<560};}
+function niceStep(span,maxn){var raw=span/(maxn-1),mag=Math.pow(10,Math.floor(Math.log10(raw))),c=[1,2,2.5,5,10];for(var i=0;i<c.length;i++)if(c[i]*mag>=raw-1e-12)return c[i]*mag;return 10*mag;}
+function ticksOf(lo,hi,maxn){var st=niceStep(hi-lo,maxn),t=[],v=Math.ceil(lo/st-1e-9)*st;for(;v<=hi+1e-9;v+=st)t.push(Math.round(v/st)*st);return {t:t,st:st};}
+function tkStr(v,st){var d=0;while(d<4&&Math.abs(st*Math.pow(10,d)-Math.round(st*Math.pow(10,d)))>1e-9)d++;return v.toFixed(d);}
+function lim(lo,hi,m){var s=(hi-lo)||1;return [lo-s*m,hi+s*m];}
+function drawAxes(x,r,o){var fs=o.fs||11,X=function(v){return r.x+(v-o.xlim[0])/(o.xlim[1]-o.xlim[0])*r.w;},Y=function(v){return r.y+r.h-(v-o.ylim[0])/(o.ylim[1]-o.ylim[0])*r.h;};
+  x.save();x.fillStyle='#fff';x.fillRect(r.x,r.y,r.w,r.h);
+  x.save();x.beginPath();x.rect(r.x,r.y,r.w,r.h);x.clip();
+  (o.layers||[]).forEach(function(L){
+    if(L.k==='line'||L.k==='seg'){x.strokeStyle=L.c;x.lineWidth=L.lw||1.6;x.setLineDash(L.s==='--'||L.dash?[6,4]:[]);
+      if(L.s!=='o'){x.beginPath();for(var i=0;i<L.x.length;i++){var px=X(L.x[i]),py=Y(L.y[i]);if(i)x.lineTo(px,py);else x.moveTo(px,py);}x.stroke();}
+      x.setLineDash([]);}
+    else if(L.k==='scatter'){for(var q=0;q<L.x.length;q++){x.fillStyle=L.cols?L.cols[q]:C0;x.beginPath();x.arc(X(L.x[q]),Y(L.y[q]),L.rad||3.6,0,6.2832);x.fill();x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=.6;x.stroke();}}
+    else if(L.k==='ring'){x.strokeStyle=L.c;x.lineWidth=2;for(var u=0;u<L.x.length;u++){x.beginPath();x.arc(X(L.x[u]),Y(L.y[u]),L.rad||4.6,0,6.2832);x.stroke();}}
+    else if(L.k==='vseg'){x.strokeStyle=L.c;x.lineWidth=1.4;for(var v=0;v<L.x.length;v++){x.beginPath();x.moveTo(X(L.x[v]),Y(L.y0[v]));x.lineTo(X(L.x[v]),Y(L.y1[v]));x.stroke();}}
+    else if(L.k==='band'){x.fillStyle=L.c;x.fillRect(X(L.x0),r.y,X(L.x1)-X(L.x0),r.h);}
+    else if(L.k==='vline'){x.strokeStyle=L.c;x.lineWidth=1.4;x.setLineDash([4,4]);x.beginPath();x.moveTo(X(L.x),r.y);x.lineTo(X(L.x),r.y+r.h);x.stroke();x.setLineDash([]);}
+    else if(L.k==='hline'){x.strokeStyle=L.c;x.lineWidth=1.4;x.setLineDash(L.dash?[7,4]:[]);x.beginPath();x.moveTo(r.x,Y(L.y));x.lineTo(r.x+r.w,Y(L.y));x.stroke();x.setLineDash([]);}
+    else if(L.k==='mark'){for(var mk=0;mk<L.x.length;mk++)markAt(x,X(L.x[mk]),Y(L.y[mk]),L.cls[mk],L.rad||4.4,L.mode);}
+    else if(L.k==='star'){x.fillStyle=L.c;x.beginPath();for(var s=0;s<10;s++){var rr=s%2?5:11,an=-1.5708+s*0.6283;x.lineTo(X(L.x)+rr*Math.cos(an),Y(L.y)+rr*Math.sin(an));}x.closePath();x.fill();x.strokeStyle='#222';x.lineWidth=.8;x.stroke();}
+  });
+  x.restore();
+  x.strokeStyle='#222';x.lineWidth=1;x.strokeRect(r.x+.5,r.y+.5,r.w-1,r.h-1);
+  x.fillStyle='#222';x.font=fs+'px '+FONT;x.textBaseline='top';x.textAlign='center';
+  var xk=ticksOf(o.xlim[0],o.xlim[1],r.w>360?8:(r.w>160?6:4));
+  if(o.xticks){xk={t:o.xticks,st:1};}
+  if(o.xint){var tt=[],qq;for(qq=1;qq<=o.xlim[1];qq++)tt.push(qq);xk={t:tt,st:1};}
+  xk.t.forEach(function(v){var px=X(v);x.beginPath();x.moveTo(px,r.y+r.h);x.lineTo(px,r.y+r.h+4);x.stroke();x.fillText(tkStr(v,xk.st),px,r.y+r.h+6);});
+  x.textAlign='right';x.textBaseline='middle';
+  var yk=ticksOf(o.ylim[0],o.ylim[1],r.h>200?7:(r.h>110?5:4));
+  yk.t.forEach(function(v){var py=Y(v);x.beginPath();x.moveTo(r.x-4,py);x.lineTo(r.x,py);x.stroke();x.fillText(tkStr(v,yk.st),r.x-7,py);});
+  x.textAlign='center';x.textBaseline='top';x.font=(fs+1)+'px '+FONT;
+  if(o.xl)x.fillText(o.xl,r.x+r.w/2,r.y+r.h+6+fs+5);
+  if(o.yl){x.save();x.translate(r.x-(o.yw||40),r.y+r.h/2);x.rotate(-Math.PI/2);x.textBaseline='top';x.fillText(o.yl,0,0);x.restore();}
+  if(o.lg&&o.lg.length){var lh=17,bw=0;x.font=fs+'px '+FONT;o.lg.forEach(function(l){bw=Math.max(bw,x.measureText(l.t).width);});bw+=44;var bh=o.lg.length*lh+8,bx=o.lgl?r.x+8:r.x+r.w-bw-6,by=o.lgb?r.y+r.h-bh-6:r.y+6;
+    x.fillStyle='rgba(255,255,255,.92)';x.strokeStyle='#bbb';x.lineWidth=1;x.fillRect(bx,by,bw,bh);x.strokeRect(bx+.5,by+.5,bw-1,bh-1);
+    o.lg.forEach(function(l,i){var yy=by+4+i*lh+lh/2;x.strokeStyle=l.c;x.lineWidth=1.6;x.setLineDash(l.s==='--'?[5,3]:[]);if(l.s!=='o'&&l.s!=='r'){x.beginPath();x.moveTo(bx+6,yy);x.lineTo(bx+28,yy);x.stroke();}x.setLineDash([]);
+      if(l.s==='o'){x.fillStyle=l.c;x.beginPath();x.arc(bx+17,yy,3.6,0,6.2832);x.fill();}
+      if(l.s==='r'){x.lineWidth=2;x.beginPath();x.arc(bx+17,yy,4.4,0,6.2832);x.stroke();}
+      x.fillStyle='#222';x.textAlign='left';x.textBaseline='middle';x.fillText(l.t,bx+34,yy);});}
+  x.restore();
+  return {X:X,Y:Y};}
+function frameRect(g,o){var ml=o.ml||52,mr=o.mr||14,mt=o.mt||14,mb=o.mb||(o.xl?50:30);return {x:ml,y:mt,w:g.W-ml-mr,h:g.H-mt-mb};}
+function pickBtns(id,labels,get,set){var h='';labels.forEach(function(l,i){h+='<button type="button" data-i="'+i+'">'+l+'</button>';});$(id).innerHTML=h;
+  Array.prototype.forEach.call($(id).querySelectorAll('button'),function(b){b.addEventListener('click',function(){set(+b.getAttribute('data-i'));});});
+  return function(){Array.prototype.forEach.call($(id).querySelectorAll('button'),function(b,i){b.classList.toggle('on',i===get());b.setAttribute('aria-pressed',i===get()?'true':'false');});};}
+function codeList(id,code,si){var h='';code.forEach(function(l,i){var cls=i===si-1?'act':(i<si-1?'done':'');h+='<li data-n="'+(i+1)+'"'+(cls?' class="'+cls+'"':'')+'>'+esc(l)+'</li>';});$(id).innerHTML=h;}
+function navState(n,si,last){$('p'+n+'b').disabled=si<=0;$('p'+n+'z').disabled=si<=0;$('p'+n+'n').disabled=si>=last;$('p'+n+'e').disabled=si>=last;}
+function row(h){return '<div class="row"><span>'+h+'</span></div>';}
+function markAt(c,px,py,cls,r,mode){c.beginPath();
+  if(cls===0)c.arc(px,py,r,0,6.2832);
+  else if(cls===1)c.rect(px-r*.9,py-r*.9,r*1.8,r*1.8);
+  else{c.moveTo(px,py-r*1.1);c.lineTo(px+r*1.05,py+r*.85);c.lineTo(px-r*1.05,py+r*.85);c.closePath();}
+  if(mode!=='ring'){c.fillStyle=CC[cls];c.fill();c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=.6;c.stroke();}
+  if(mode==='ring'||mode==='both'){c.strokeStyle='#111';c.lineWidth=2;c.stroke();}}
+function bchips(){return CN.map(function(n,i){return '<span style="color:'+CC[i]+';font-weight:800">'+['●','■','▲'][i]+'</span> '+n;}).join(' &nbsp; ');}
+var Y=D.y,N=150,SEEDV=D.seeds,NS=SEEDV.length,XP=XPet();
+var MM=0,TOT=0;
+function cmpRef(a,b){TOT++;var same=JSON.stringify(a)===JSON.stringify(b);if(!same)MM++;return same;}
+function eqLims(xs,ys,w,h){var x0=mn(xs),x1=mx_(xs),y0=mn(ys),y1=mx_(ys),cx=(x0+x1)/2,cy=(y0+y1)/2,ux=(x1-x0)||1,uy=(y1-y0)||1,s=Math.max(ux/w,uy/h)*1.14;
+  return {xl:[cx-s*w/2,cx+s*w/2],yl:[cy-s*h/2,cy+s*h/2]};}
+function fmtV(v){var a=Math.abs(v);if(a>=1000)return String(Math.round(v));if(a>=1)return ff(v,2).replace(/0+$/,'').replace(/\.$/,'');return ff(v,4).replace(/0+$/,'').replace(/\.$/,'');}
+function strip(x,xx,yy,w,h,cols,lab){var n=cols.length,cw=w/n,i;x.fillStyle='#fff';x.fillRect(xx,yy,w,h);
+  for(i=0;i<n;i++){if(cols[i]){x.fillStyle=cols[i];x.fillRect(xx+i*cw,yy,Math.max(cw-(cw>3?.8:0),.6),h);}}
+  x.strokeStyle='#222';x.lineWidth=1;x.strokeRect(xx+.5,yy+.5,w-1,h-1);
+  if(lab){x.fillStyle='#222';x.font='12px '+FONT;x.textAlign='left';x.textBaseline='bottom';x.fillText(lab,xx,yy-3);}}
+
+function diagSum(c){return c[0]+c[4]+c[8];}
+function acc4(ok,n){return pyF(npRound(ok/n,4));}
+/* ══ 실험 1 : 단위와 표준화 ══ */
+var S1={si:2,u:1,k:0};
+function L1code(u,seedv){return ['import numpy as np','from sklearn.model_selection import train_test_split','from sklearn.preprocessing import StandardScaler','from sklearn.neighbors import KNeighborsClassifier',
+  'X = np.column_stack([iris.data[:, 3], iris.data[:, 1]'+UN[u].code+'])','X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state='+seedv+')',
+  'scaler = StandardScaler().fit(X_train)','print(scaler.mean_.round(4).tolist())','print(scaler.scale_.round(4).tolist())',
+  'Z_train, Z_test = scaler.transform(X_train), scaler.transform(X_test)','print(Z_train.mean(axis=0).round(4) + 0, Z_train.std(axis=0).round(4))','print(Z_test.mean(axis=0).round(4))',
+  'knn = KNeighborsClassifier(n_neighbors=3)','print(round(knn.fit(X_train, y_train).score(X_test, y_test), 4))','print(round(knn.fit(Z_train, y_train).score(Z_test, y_test), 4))'];}
+var L1memo={};
+function L1get(si,u){var key=si+'/'+u;if(!L1memo[key]){var r=l1calc(si,u),rf=D.R1[si][u];r.same=[r.raw.cf.join()===rf[0].join(),r.sc.cf.join()===rf[1].join()];L1memo[key]=r;}return L1memo[key];}
+function L1draw(){var g=GP('c1',320),x=g.x,k=S1.k,r=L1get(S1.si,S1.u),code=L1code(S1.u,SEEDV[S1.si]);codeList('cl1',code,k);
+  var mob=g.W<600,pw=mob?g.W-16:(g.W-24)/2,ph=mob?(g.H-10)/2:g.H;
+  if(mob){g.c.style.height='620px';g=GP('c1',620);x=g.x;ph=(620-10)/2-34;}
+  var rects=mob?[{x:70,y:30,w:g.W-86,h:ph-40},{x:70,y:30+ph+34,w:g.W-86,h:ph-40}]:[{x:62,y:34,w:pw-76,h:g.H-34-52},{x:62+pw+12,y:34,w:pw-76,h:g.H-34-52}];
+  var xs=r.X.map(function(q){return q[0];}),ys=r.X.map(function(q){return q[1];}),te=D.sp[S1.si].te;
+  function panel(ri,title,px,py,xl,yl,showTest){var rc=rects[ri],L=eqLims(px,py,rc.w,rc.h),o={xl:xl,yl:yl,yw:58,xlim:L.xl,ylim:L.yl,layers:[]};
+    o.layers.push({k:'mark',x:px,y:py,cls:Y,mode:'fill',rad:3.8});
+    if(showTest)o.layers.push({k:'mark',x:te.map(function(i){return px[i];}),y:te.map(function(i){return py[i];}),cls:te.map(function(i){return Y[i];}),mode:'both',rad:4.4});
+    drawAxes(x,rc,o);x.fillStyle='#222';x.font='bold 12px '+FONT;x.textAlign='left';x.textBaseline='bottom';x.fillText(title,rc.x,rc.y-6);}
+  var ylab='꽃받침 폭 ('+UN[S1.u].k+')';
+  if(k>=5)panel(0,'단위 그대로 (눈금 간격이 같은 그림)',xs,ys,'꽃잎 폭 (cm)',ylab,k>=6);
+  else{x.fillStyle='#444';x.font='13px '+FONT;x.textAlign='center';x.fillText('5번 줄에서 X 가 만들어지면 점이 찍힙니다',g.W/2,g.H/2);}
+  if(k>=10){var zall=[],i,zi=[0,0];var S=r.S;var Zx=r.X.map(function(q){return [(q[0]-S.mean[0])/S.scale[0],(q[1]-S.mean[1])/S.scale[1]];});
+    panel(1,'표준화한 뒤 (훈련 꽃의 평균·표준편차로)',Zx.map(function(q){return q[0];}),Zx.map(function(q){return q[1];}),'꽃잎 폭 (z)','꽃받침 폭 (z)',true);}
+  else if(k>=5){x.fillStyle='#444';x.font='13px '+FONT;x.textAlign='center';var rc=rects[1];x.fillText('10번 줄에서 표준화한 그림이 나옵니다',rc.x+rc.w/2,rc.y+rc.h/2);}
+  var outs={8:r.o8,9:r.o9,11:r.o11,12:r.o12,14:r.o14,15:r.o15},pr=[],q;for(q=1;q<=15;q++)if(k>=q&&outs[q]!==undefined)pr.push(outs[q]);$('to1').textContent=pr.join('\n');
+  var rows=row('실행 단계 <b>'+k+' / 15</b> · '+(k===0?'아직 아무 줄도 실행하지 않았습니다':'방금 실행한 줄 <b>'+k+'</b>번'));
+  if(k>=5)rows+=row('<code>X</code> = 꽃잎 폭(cm)과 꽃받침 폭(<b>'+UN[S1.u].k+'</b>) 두 열 · 모양 <b>(150, 2)</b> · 꽃받침 폭의 범위 <b>'+fmtV(mn(ys))+' ~ '+fmtV(mx_(ys))+'</b>, 꽃잎 폭의 범위 <b>'+fmtV(mn(xs))+' ~ '+fmtV(mx_(xs))+'</b>');
+  if(k>=6)rows+=row('나누는 번호 <b>'+SEEDV[S1.si]+'</b> · 훈련 <b>120</b> 송이, 시험 <b>30</b> 송이(검은 테두리)');
+  if(k>=7)rows+=row('<code>scaler</code> 가 훈련 120송이에서 <b>배워 둔 것</b> · 꽃잎 폭 평균 <b>'+ff(r.S.mean[0],4)+'</b>, 표준편차 <b>'+ff(r.S.scale[0],4)+'</b> · 꽃받침 폭 평균 <b>'+fmtV(r.S.mean[1])+'</b>, 표준편차 <b>'+fmtV(r.S.scale[1])+'</b>');
+  if(k>=10)rows+=row('시험 꽃에도 <b>훈련 꽃의 눈금</b>을 그대로 씁니다 · 시험 꽃의 평균이 정확히 0 이 아닌 것은 이 때문입니다(12번 줄)');
+  if(k>=14)rows+=row('눈금을 맞추기 전 정확도 <b>'+r.raw.ok+' / 30 = '+r.o14+'</b> '+(r.same[0]?ok(true)+' sklearn 값과 같음':'<span class="no">†</span> sklearn 값은 <b>'+diagSum(D.R1[S1.si][S1.u][0])+' / 30</b> (동점에서 고른 이웃이 다름, 기준은 sklearn 값)'));
+  if(k>=15)rows+=row('눈금을 맞춘 뒤 정확도 <b>'+r.sc.ok+' / 30 = '+r.o15+'</b> '+(r.same[1]?ok(true)+' sklearn 값과 같음':'<span class="no">†</span> sklearn 값은 <b>'+diagSum(D.R1[S1.si][S1.u][1])+' / 30</b> (동점에서 고른 이웃이 다름, 기준은 sklearn 값)'));
+  rd('r1',rows);
+  var h='<table class="t12"><tr><th class="l">꽃받침 폭 단위</th><th>눈금 맞추기 전</th><th>눈금 맞춘 뒤</th></tr>';
+  for(var u=0;u<4;u++){var ru=L1get(S1.si,u);h+='<tr'+(u===S1.u?' class="cur"':'')+'><td class="l lc">'+UN[u].k+'</td><td>'+ru.raw.ok+' / 30 = '+ru.o14+(ru.same[0]?'':'†')+'</td><td>'+ru.sc.ok+' / 30 = '+ru.o15+(ru.same[1]?'':'†')+'</td></tr>';}
+  h+='</table>';rd('t1',h);
+  rd('lg1',bchips()+' · 검은 테두리 = 시험 꽃');
+  navState(1,k,15);$('s1o').textContent=SEEDV[S1.si];}
+/* ══ 실험 2 : fit 이 본 꽃 ══ */
+var S2={si:10,mode:0,k:0};
+function mkScaler(log,cur){return {S:null,fit:function(M,w){this.S=scFit(M);log.push([cur(),'StandardScaler.fit ← '+w+' '+M.length+'송이 · 평균 '+pyList(this.S.mean.map(r4))]);return this;},
+  transform:function(M,w){log.push([cur(),'StandardScaler.transform ← '+w+' '+M.length+'송이 · 새로 계산하지 않고 기억한 평균·표준편차를 씁니다']);return scTr(this.S,M);}};}
+function mkKnn(k,log,cur){return {A:null,yA:null,fit:function(M,yv,w){this.A=M;this.yA=yv;log.push([cur(),'KNeighborsClassifier.fit ← '+w+' '+M.length+'송이 (훈련 꽃을 그대로 기억)']);return this;},
+  score:function(M,yv,w){var ok=0,i;for(i=0;i<M.length;i++)if(knnPred(this.A,this.yA,M[i],k).cls===yv[i])ok++;log.push([cur(),'KNeighborsClassifier.score ← '+w+' '+M.length+'송이 · 맞힌 수 '+ok]);return ok;}};}
+var L2memo={};
+function runL2(si,mode){var key=si+'/'+mode;if(L2memo[key])return L2memo[key];
+  var sp=D.sp[si],A=pick(XP,sp.tr),B=pick(XP,sp.te),yA=pick(Y,sp.tr),yB=pick(Y,sp.te),log=[],ln=0,ev={},sc=mkScaler(log,function(){return ln;}),kn=mkKnn(3,log,function(){return ln;}),res={};
+  function at(l,f){ln=l;f();}
+  if(mode===0){
+    at(3,function(){log.push([3,'make_pipeline → 단계 둘: standardscaler, kneighborsclassifier (아직 아무것도 배우지 않았습니다)']);});
+    at(4,function(){ev[4]="['standardscaler', 'kneighborsclassifier']";});
+    at(5,function(){sc.fit(A,'훈련');var Z=sc.transform(A,'훈련');kn.fit(Z,yA,'훈련');});
+    at(6,function(){ev[6]=pyList(sc.S.mean.map(r4));});
+    at(7,function(){var Z=sc.transform(B,'시험');res.ok=kn.score(Z,yB,'시험');ev[7]=acc4(res.ok,30);});
+    res.seenA=5;res.seenB=5;res.seenAall=false;
+  }else{
+    at(3,function(){sc.fit(XP,'<b>전체</b>');});
+    at(4,function(){ev[4]=pyList(sc.S.mean.map(r4));});
+    at(5,function(){log.push([5,'KNeighborsClassifier(n_neighbors=3) 를 만들었습니다 (아직 배우지 않았습니다)']);});
+    at(6,function(){kn.fit(sc.transform(A,'훈련'),yA,'훈련');});
+    at(7,function(){res.ok=kn.score(sc.transform(B,'시험'),yB,'시험');ev[7]=acc4(res.ok,30);});
+    res.seenA=3;res.seenB=6;res.seenAall=true;
+  }
+  res.log=log;res.ev=ev;res.sp=sp;L2memo[key]=res;return res;}
+function L2code(si,mode){var sd=SEEDV[si],base=['X = iris.data[:, 2:4]','X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state='+sd+')'];
+  return mode===0?base.concat(['pipe = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=3))','print(list(pipe.named_steps))','pipe.fit(X_train, y_train)','print(pipe.named_steps["standardscaler"].mean_.round(4).tolist())','print(round(pipe.score(X_test, y_test), 4))'])
+   :base.concat(['scaler = StandardScaler().fit(X)','print(scaler.mean_.round(4).tolist())','knn = KNeighborsClassifier(n_neighbors=3)','knn.fit(scaler.transform(X_train), y_train)','print(round(knn.score(scaler.transform(X_test), y_test), 4))']);}
+function L2draw(){var g=GP('c2',250),x=g.x,k=S2.k,R=runL2(S2.si,S2.mode),sp=R.sp;codeList('cl2',L2code(S2.si,S2.mode),k);
+  var isT={};sp.te.forEach(function(i){isT[i]=1;});
+  var w=g.W-24,xx=12,GCOL='#e6e2cf',TR='#2f6fd0',TE='#ff7f0e',SEEN='#8a6400';
+  var split=[],rowA=[],rowB=[],rowC=[],i;
+  for(i=0;i<N;i++){split.push(k>=2?(isT[i]?TE:TR):GCOL);}
+  var aOn=k>=R.seenA,bOn=k>=R.seenB,cOn=k>=7;
+  for(i=0;i<N;i++){rowA.push(aOn?((R.seenAall||!isT[i])?(isT[i]?TE:SEEN):GCOL):GCOL);rowB.push(bOn?(isT[i]?GCOL:SEEN):GCOL);rowC.push(cOn?(isT[i]?TE:GCOL):GCOL);}
+  strip(x,xx,26,w,34,split,'나눈 결과 · 파랑 훈련 120, 주황 시험 30 (번호 순서)');
+  strip(x,xx,92,w,34,rowA,'눈금 정하는 단계가 본 꽃'+(aOn?(R.seenAall?' · 시험 꽃도 봄':' · 훈련 꽃만 봄'):''));
+  strip(x,xx,158,w,34,rowB,'모델이 학습할 때 본 꽃');
+  x.fillStyle='#222';x.font='12px '+FONT;x.textAlign='left';x.textBaseline='top';
+  x.fillText('채점에 쓴 시험 꽃'+(cOn?' · '+R.ok+' / 30 맞힘':''),xx,196);
+  var oy=214;strip(x,xx,oy,w,20,rowC,'');
+  var pr=[],q;for(q=1;q<=7;q++)if(k>=q&&R.ev[q]!==undefined)pr.push(R.ev[q]);$('to2').textContent=pr.join('\n');
+  var rows=row('실행 단계 <b>'+k+' / 7</b> · '+(k===0?'아직 아무 줄도 실행하지 않았습니다':'방금 실행한 줄 <b>'+k+'</b>번')+' · 눈금을 정하는 길 <b>'+(S2.mode===0?'Pipeline':'150송이 전체(누수)')+'</b> · 나누는 번호 <b>'+SEEDV[S2.si]+'</b>');
+  rows+=R.log.filter(function(e){return e[0]<=k;}).map(function(e){return row('<b>'+e[0]+'번 줄</b> · '+e[1]);}).join('');
+  rd('r2',rows);
+  var h='<table class="t12"><tr><th>번호</th><th>훈련으로 정한 평균</th><th>전체로 정한 평균</th><th>맞힌 수 (Pipeline · 누수)</th></tr>',nd=0;
+  for(var s=0;s<NS;s++){var c=l2calc(s),rf=D.R2[s],a=c.pipe.ok===rf[0],b=c.leak.ok===rf[1];if(c.pipe.ok!==c.leak.ok)nd++;
+    h+='<tr'+(s===S2.si?' class="cur"':'')+'><td class="lc">'+SEEDV[s]+'</td><td>'+c.Sa.mean.map(r4).join(', ')+'</td><td>'+c.Sall.mean.map(r4).join(', ')+'</td><td class="nw">'+c.pipe.ok+(a?'':'†')+' · '+c.leak.ok+(b?'':'†')+'</td></tr>';}
+  h+='</table><p class="where">평균은 (꽃잎 길이, 꽃잎 폭) 순서이고, 맞힌 수는 시험 30송이 가운데 센 것입니다. † = sklearn 의 맞힌 수와 다름(동점 때문, 기준은 sklearn 값).</p>';
+  rd('t2',h);rd('lg2','<span style="color:#2f6fd0;font-weight:800">■</span> 훈련 꽃 · <span style="color:#ff7f0e;font-weight:800">■</span> 시험 꽃 · <span style="color:#8a6400;font-weight:800">■</span> 그 단계가 본 꽃 · <span style="color:#9c9a86;font-weight:800">■</span> 보지 않은 꽃');
+  navState(2,k,7);$('s2o').textContent=SEEDV[S2.si];}
+
+/* ══ 실험 3 : 교차검증 ══ */
+var CVS=[3,5,10,150],S3={ci:1,sh:0,seed:0,mi:0};
+var MODELTXT=['KNeighborsClassifier(n_neighbors=3)','make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=3))'];
+var L3memo={};
+function L3get(cvN,sh,seed,mi){var key=[cvN,sh,seed,mi].join('/');if(!L3memo[key]){var r=l3calc(cvN,sh,seed,mi),ref;
+  if(cvN===150)ref=D.R3.loo[mi];else if(sh&&cvN===5)ref=D.R3sh[seed][mi];else ref=D.R3[String(cvN)][mi];
+  r.same=cvN===150?r.sum===ref:JSON.stringify(r.sc)===JSON.stringify(ref);r.ref=ref;L3memo[key]=r;}return L3memo[key];}
+function L3draw(){var cvN=CVS[S3.ci],sh=cvN===5?S3.sh:0,g=GP('c3',330),x=g.x,r=L3get(cvN,sh,S3.seed,S3.mi),i;
+  var cvtxt=cvN===150?'LeaveOneOut()':(sh?'StratifiedKFold(n_splits=5, shuffle=True, random_state='+S3.seed+')':String(cvN));
+  $('cd3').textContent='scores = cross_val_score('+MODELTXT[S3.mi]+', X, y, cv='+cvtxt+')\n'+(cvN===150?'print(scores.sum(), len(scores))\nprint(scores.mean().round(4))':'print(scores)\nprint(scores.mean().round(4), scores.std().round(4))');
+  $('o3').textContent=cvN===150?(pyF(r.sum)+' 150\n'+pyF(r4(r.mean))):(npArr(r.sc)+'\n'+pyF(r4(r.mean))+' '+pyF(r4(r.std)));
+  var w=g.W-24,xx=12,cols=[];for(i=0;i<N;i++)cols.push(cvN===150?'#8a6400':FCOL[r.fid[i]%10]);
+  strip(x,xx,24,w,24,cols,'폴드마다 색을 칠한 150송이 (번호 순서)'+(cvN===150?' · 폴드 150개라 한 색':''));
+  if(cvN!==150){var o={xl:'폴드 번호 (1 부터)',yl:'정확도',yw:46,xlim:[0.4,cvN+0.6],ylim:[0.7,1.03],xint:true,layers:[]},rc={x:58,y:70,w:g.W-58-14,h:g.H-70-48},xs=[],ys=[],y0=[];
+    r.sc.forEach(function(v,f){xs.push(f+1);ys.push(v);y0.push(0.7);});
+    o.layers.push({k:'vseg',x:xs,y0:y0,y1:ys,c:'#bbb'});o.layers.push({k:'scatter',x:xs,y:ys,cols:xs.map(function(f){return FCOL[(f-1)%10];}),rad:5});
+    o.layers.push({k:'hline',y:r.mean,c:'#d62728',dash:true});drawAxes(x,rc,o);
+    x.fillStyle='#d62728';x.font='12px '+FONT;x.textAlign='right';x.textBaseline='bottom';x.fillText('평균 '+ff(r.mean,4),rc.x+rc.w-4,Y_of(rc,o,r.mean)-2);}
+  else{x.fillStyle='#444';x.font='13px '+FONT;x.textAlign='center';x.textBaseline='middle';x.fillText('폴드 점수는 꽃 한 송이마다 맞으면 1, 틀리면 0 뿐이어서 막대 그림을 그리지 않습니다',g.W/2,g.H/2+10);}
+  var rows='';
+  if(cvN===150)rows+=row('폴드 <b>150</b> 개 · 맞힌 꽃 <b>'+r.sum+'</b> 송이 · 평균 = <b>'+r.sum+' ÷ 150 = '+ff(r.mean,4)+'</b>');
+  else rows+=row('폴드 <b>'+cvN+'</b> 개 · 폴드마다 시험 꽃 <b>'+(150/cvN)+'</b> 송이, 학습 꽃 <b>'+(150-150/cvN)+'</b> 송이 · 평균 ± 표준편차 = <b>'+ff(r.mean,4)+' ± '+ff(r.std,4)+'</b> · 가장 낮은 폴드 <b>'+ff(mn(r.sc),4)+'</b>, 가장 높은 폴드 <b>'+ff(mx_(r.sc),4)+'</b>');
+  rows+=row(r.same?ok(true)+' sklearn 의 결과와 같음':'<span class="no">†</span> sklearn 값은 <b>'+(cvN===150?r.ref+' 송이':npArr(r.ref).replace(/\n/g,' '))+'</b> 입니다(동점에서 고른 이웃이 다름, 기준은 sklearn 값)');
+  if(S3.mi===1)rows+=row('폴드마다 <b>눈금을 그 폴드의 학습 꽃으로만 새로 정합니다</b> (Pipeline 이 <code>fit</code> 을 폴드마다 부릅니다)');
+  rd('r3',rows);
+  var st=[],shm=[],si;var h='<table class="t12"><tr><th class="l">모델 '+(S3.mi?'(Pipeline)':'(눈금 맞추기 없음)')+'</th>';
+  for(si=0;si<10;si++)h+='<th>'+si+'</th>';h+='</tr><tr><td class="l lc">한 번 나눈 시험 점수 (나누는 번호)</td>';
+  for(si=0;si<10;si++){var c=conf3(pick(XP,D.sp[si].tr).map(function(a){return a;}),pick(Y,D.sp[si].tr),pick(XP,D.sp[si].te),pick(Y,D.sp[si].te),3).ok;
+    if(S3.mi===1){var sp2=D.sp[si],A=pick(XP,sp2.tr),S=scFit(A);c=conf3(scTr(S,A),pick(Y,sp2.tr),scTr(S,pick(XP,sp2.te)),pick(Y,sp2.te),3).ok;}
+    var sm=c===D.R3s[si][S3.mi];st.push(c/30);h+='<td>'+ff(c/30,4)+(sm?'':'†')+'</td>';}
+  h+='</tr><tr><td class="l lc">5조각 교차검증 평균 (섞는 번호)</td>';
+  for(si=0;si<10;si++){var q=L3get(5,1,si,S3.mi);shm.push(q.mean);h+='<td'+(sh&&si===S3.seed?' class="cur"':'')+'>'+ff(q.mean,4)+(q.same?'':'†')+'</td>';}
+  h+='</tr></table><p class="where">한 번 나눈 점수 열 개는 <b>'+ff(mn(st),4)+' ~ '+ff(mx_(st),4)+'</b> (폭 '+ff(mx_(st)-mn(st),4)+'), 5조각 교차검증 평균 열 개는 <b>'+ff(mn(shm),4)+' ~ '+ff(mx_(shm),4)+'</b> (폭 '+ff(mx_(shm)-mn(shm),4)+') 입니다. † = sklearn 값과 다름.</p>';
+  rd('t3',h);
+  var sd=$('s3');sd.disabled=!(cvN===5&&S3.sh);$('ctrl3').classList.toggle('dis',sd.disabled);$('s3o').textContent=S3.seed;
+  var b=document.querySelectorAll('#v3s button');Array.prototype.forEach.call(b,function(e){e.disabled=cvN!==5;});}
+function Y_of(rc,o,v){return rc.y+rc.h-(v-o.ylim[0])/(o.ylim[1]-o.ylim[0])*rc.h;}
+/* ══ 실험 4 : 격자 탐색 ══ */
+var S4={ci:1,sel:-1};
+var L4memo={};
+var TRS=D.spS[10].tr,TES=D.spS[10].te;
+function gridFor(trIdx,n){return gridSearch(pick(XP,trIdx),pick(Y,trIdx),n);}
+function L4get(cvN){if(!L4memo[cvN]){var g=gridFor(TRS,cvN),R=D.R4[String(cvN)];g.cellOk=g.cells.map(function(c,i){return JSON.stringify(c.scores)===JSON.stringify(R.scores[i]);});g.bestOk=g.best===R.best_index;L4memo[cvN]=g;}return L4memo[cvN];}
+function bdLen(k){var n=41,g=[],i,j,A=pick(XP,TRS),yA=pick(Y,TRS);for(i=0;i<n;i++){g.push([]);for(j=0;j<n;j++)g[i].push(knnPred(A,yA,[0.5+6.5*i/(n-1),2.6*j/(n-1)],k).cls);}
+  var c=0;for(i=0;i<n;i++)for(j=0;j<n;j++){if(i+1<n&&g[i][j]!==g[i+1][j])c++;if(j+1<n&&g[i][j]!==g[i][j+1])c++;}return c;}
+var BDM={};function bdGet(k){if(BDM[k]===undefined)BDM[k]=bdLen(k);return BDM[k];}
+function simplePick(g){var tol=1/TRS.length,best=g.cells[g.best].mean,cand=[],i;
+  g.cells.forEach(function(c,i){if(best-c.mean<=tol+1e-12)cand.push(i);});
+  cand.sort(function(a,b){var A=g.cells[a],B=g.cells[b];return B.k-A.k||B.sc-A.sc;});return {cand:cand,pick:cand[0],tol:tol};}
+function bestRepr(c){return "{'knn__n_neighbors': "+c.k+", 'scaler': "+(c.sc===0?'StandardScaler()':"'passthrough'")+'}';}
+function L4draw(){var cvN=[3,5,10][S4.ci],g=L4get(cvN),cells=g.cells,best=cells[g.best],sel=S4.sel<0?g.best:S4.sel,cg=GP('c4',300),x=cg.x;
+  var allm=cells.map(function(c){return c.mean;}),lo=mn(allm),hi=mx_(allm),pad=Math.max((hi-lo)*0.25,0.01);
+  var xs=KS.slice(),y0=KS.map(function(k,i){return cells[i*2].mean;}),y1=KS.map(function(k,i){return cells[i*2+1].mean;});
+  var o={xl:'이웃 수 k (n_neighbors)',yl:'교차검증 평균 정확도',yw:46,xlim:[0,16],xticks:KS,ylim:[lo-pad,hi+pad],layers:[],
+    lg:[{c:C0,t:'눈금 맞춤 (StandardScaler)',s:'-'},{c:C1,t:'맞추지 않음 (passthrough)',s:'--'}],lgb:true};
+  o.layers.push({k:'line',x:xs,y:y0,c:C0,lw:2});o.layers.push({k:'line',x:xs,y:y1,c:C1,lw:2,s:'--'});
+  o.layers.push({k:'scatter',x:xs,y:y0,cols:xs.map(function(){return C0;}),rad:4});o.layers.push({k:'scatter',x:xs,y:y1,cols:xs.map(function(){return C1;}),rad:4});
+  o.layers.push({k:'star',x:best.k,y:best.mean,c:'#ffd45a'});
+  drawAxes(x,frameRect(cg,o),o);
+  var h='<table class="t12"><tr><th class="l">눈금</th>';KS.forEach(function(k){h+='<th>k='+k+'</th>';});h+='</tr>';
+  [0,1].forEach(function(s){h+='<tr><td class="l lc">'+(s===0?'StandardScaler':'passthrough')+'</td>';
+    KS.forEach(function(k,ki){var idx=ki*2+s,c=cells[idx],t=hi>lo?(c.mean-lo)/(hi-lo):0,cls='pk'+(idx===g.best?' best':'')+(idx===sel?' sel':'');
+      h+='<td class="'+cls+'" style="background:color-mix(in srgb,var(--accent) '+Math.round(12+t*50)+'%,transparent)"><button type="button" data-i="'+idx+'" aria-label="이웃 수 '+k+', '+(s===0?'눈금 맞춤':'맞추지 않음')+', 평균 '+ff(c.mean,4)+'">'+ff(c.mean,4)+(g.cellOk[idx]?'':'†')+'</button></td>';});h+='</tr>';});
+  h+='</table>';rd('t4',h);
+  Array.prototype.forEach.call(document.querySelectorAll('#t4 button'),function(b){b.addEventListener('click',function(){S4.sel=+b.getAttribute('data-i');L4draw();});});
+  $('o4').textContent=bestRepr(best)+'\n'+pyF(r4(best.mean))+'\n'+cells.length;
+  var tie=0;cells.forEach(function(c){if(c.mean===best.mean)tie++;});var sc=cells[sel];
+  var rows=row('<b>'+cvN+'</b> 조각 · 조합 <b>'+cells.length+'</b> 개 × 조각 <b>'+cvN+'</b> = 학습 <b>'+(cells.length*cvN)+'</b> 번 + 마지막 다시 학습(<code>refit</code>) 1 번 = <b>'+(cells.length*cvN+1)+'</b> 번');
+  rows+=row('<code>best_params_</code> = <b>'+bestRepr(best)+'</b> · <code>best_score_</code> = <b>'+ff(best.mean,4)+'</b> · 같은 점수를 낸 칸 <b>'+tie+'</b> 개 '+(tie>1?'(그중 격자 순서가 가장 앞선 칸이 뽑혔습니다)':''));
+  rows+=row(g.bestOk?ok(true)+' sklearn 이 고른 칸과 같음':'<span class="no">†</span> sklearn 은 다른 칸을 골랐습니다(동점 때문, 기준은 sklearn 값)');
+  var sp=simplePick(g),sc0=cells[sp.pick];
+  rows+=row('최고점과 구별되지 않는 칸(차이 ≤ 1 ÷ '+TRS.length+' = '+ff(sp.tol,4)+') <b>'+sp.cand.length+'</b> 개 · 그중 가장 단순한 칸 = k=<b>'+sc0.k+'</b>, 눈금 <b>'+(sc0.sc===0?'맞춤':'안 맞춤')+'</b> (평균 '+ff(sc0.mean,4)+') · <code>best_params_</code> 가 고른 칸은 격자 순서상 앞선 칸일 뿐입니다');
+  rows+=row('  고른 칸 · k=<b>'+sc.k+'</b>, 눈금 <b>'+(sc.sc===0?'맞춤':'안 맞춤')+'</b> · 폴드 점수 <b>'+npArr(sc.scores).replace(/\n/g,' ')+'</b> · 평균 <b>'+ff(sc.mean,4)+'</b>'+(g.cellOk[sel]?'':' <span class="no">†</span> sklearn 폴드 점수는 <b>'+npArr(D.R4[String(cvN)].scores[sel]).replace(/\n/g,' ')+'</b>'));
+  rd('r4',rows);rd('lg4','노랑 별 = 가장 높은 칸(best_params_) · 훈련 120송이 안의 교차검증 점수만 썼습니다. 시험 30송이는 아직 쓰지 않았습니다.');}
+/* ══ 실험 5 : 처음부터 끝까지 ══ */
+var S5={si:10,k:0},L5memo={};
+function L5get(si){if(!L5memo[si]){var sp=D.spS[si],g=gridFor(sp.tr,5),best=g.cells[g.best],R=D.R5[si];
+  var t=fitScore({sc:best.sc===0,k:best.k},pick(XP,sp.tr),pick(Y,sp.tr),pick(XP,sp.te),pick(Y,sp.te));
+  L5memo[si]={g:g,best:best,test:t.ok,sp:sp,cellsOk:g.cells.map(function(c,i){return JSON.stringify(c.scores)===JSON.stringify(R.scores[i]);}),bestOk:g.best===R.best_index,testOk:t.ok===R.test};}return L5memo[si];}
+function L5code(si){return ['X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state='+SEEDV[si]+', stratify=y)','pipe = Pipeline([("scaler", StandardScaler()), ("knn", KNeighborsClassifier())])',
+  'grid = {"knn__n_neighbors": [1, 3, 5, 7, 9, 11, 13, 15], "scaler": [StandardScaler(), "passthrough"]}','gs = GridSearchCV(pipe, grid, cv=5)','gs.fit(X_train, y_train)','print(gs.best_params_)','print(round(gs.best_score_, 4))','print(round(gs.score(X_test, y_test), 4))'];}
+function L5draw(){var g=GP('c5',250),x=g.x,k=S5.k,R=L5get(S5.si),sp=R.sp;codeList('cl5',L5code(S5.si),k);
+  var isT={},i;sp.te.forEach(function(q){isT[q]=1;});var w=g.W-24,xx=12,GC='#e6e2cf';
+  var split=[],ts=[];for(i=0;i<N;i++){split.push(k>=1?(isT[i]?'#555':'#2f6fd0'):GC);}
+  strip(x,xx,26,w,34,split,'나눈 결과 · 파랑 훈련 120, 검정 시험 30(가림)');
+  var ptx=pick(XP,sp.te),opened=k>=8,cols=[];
+  for(i=0;i<N;i++){cols.push(isT[i]?(opened?'#ff7f0e':'#555'):GC);}
+  strip(x,xx,92,w,34,cols,'시험 꽃 · '+(opened?'8번 줄에서 처음 열림':'잠금(8번 줄 전에는 안 씀)'));
+  x.fillStyle='#222';x.font='13px '+FONT;x.textAlign='left';x.textBaseline='top';
+  var fits=k>=5?80:0,lines=[
+   '파이프라인 단계 · '+(k>=2?'scaler → knn (2 단계)':'아직 없음'),
+   '격자 · '+(k>=3?'8 × 2 = 16 조합':'아직 없음'),
+   '교차검증 · '+(k>=4?'5 조각 (조합마다 5번 학습)':'아직 없음'),
+   '학습 횟수 · '+(k>=5?'81 번 (모두 훈련 꽃 안)':'0 번'),
+   '시험 꽃을 본 횟수 · '+(opened?'1 번 (8번 줄)':'0 번')];
+  lines.forEach(function(t,j){x.fillText(t,xx,150+j*20);});
+  var outs={6:bestRepr(R.best),7:pyF(r4(R.best.mean)),8:acc4(R.test,30)},pr=[],q;for(q=1;q<=8;q++)if(k>=q&&outs[q]!==undefined)pr.push(outs[q]);$('to5').textContent=pr.join('\n');
+  var rows=row('실행 단계 <b>'+k+' / 8</b> · '+(k===0?'아직 아무 줄도 실행하지 않았습니다':'방금 실행한 줄 <b>'+k+'</b>번')+' · 나누는 번호 <b>'+SEEDV[S5.si]+'</b> (층화함)');
+  if(k>=5)rows+=row('<code>gs.fit</code> 이 한 일 · 훈련 120송이 안에서 16조합을 5조각 교차검증으로 채점하고, 가장 높은 칸 <b>k='+R.best.k+', 눈금 '+(R.best.sc===0?'맞춤':'안 맞춤')+'</b>(평균 '+ff(R.best.mean,4)+')으로 훈련 120송이 전체를 다시 학습했습니다');
+  if(k>=8)rows+=row('시험 30송이 중 <b>'+R.test+'</b> 송이 정답 = <b>'+acc4(R.test,30)+'</b> '+(R.testOk&&R.bestOk?ok(true)+' sklearn 과 같음':'<span class="no">†</span> sklearn 값은 고른 칸 <b>k='+D.R5[S5.si].best[0]+', 눈금 '+(D.R5[S5.si].best[1]===0?'맞춤':'안 맞춤')+'</b>, 시험 <b>'+D.R5[S5.si].test+' / 30</b> (동점 때문, 기준은 sklearn 값)'));
+  rd('r5',rows);
+  var h='<table class="t12"><tr><th>번호</th><th>고른 k</th><th>눈금</th><th><code>best_score_</code></th><th>시험 맞힌 수</th><th>시험 정확도</th></tr>',ts2=[];
+  for(var s=0;s<NS;s++){var r=L5get(s),ro=r.bestOk&&r.testOk;ts2.push(r.test/30);
+    h+='<tr'+(s===S5.si?' class="cur"':'')+'><td class="lc">'+SEEDV[s]+'</td><td>'+r.best.k+(r.bestOk?'':'†')+'</td><td>'+(r.best.sc===0?'맞춤':'안 맞춤')+'</td><td>'+ff(r.best.mean,4)+'</td><td>'+r.test+' / 30'+(r.testOk?'':'†')+'</td><td>'+ff(r.test/30,4)+'</td></tr>';}
+  h+='</table><p class="where">† = sklearn 값과 다름(동점 때문, 기준은 sklearn 값). 시험 점수는 번호마다 <b>'+ff(mn(ts2),4)+' ~ '+ff(mx_(ts2),4)+'</b> 사이를 움직입니다.</p>';
+  rd('t5',h);rd('lg5','<span style="color:#2f6fd0;font-weight:800">■</span> 훈련 꽃 · <span style="color:#555;font-weight:800">■</span> 잠긴 시험 꽃 · <span style="color:#ff7f0e;font-weight:800">■</span> 열린 시험 꽃');
+  navState(5,k,8);$('s5o').textContent=SEEDV[S5.si];}
+
+/* ── 새 용어 수 ── */
+$('nTerm').textContent=String(document.querySelectorAll('b.term').length);
+/* ── 앞 장과 어긋난 조건 세기 ── */
+(function(){var si,u,mi,cv;
+  for(si=0;si<NS;si++)for(u=0;u<4;u++){var r=L1get(si,u);TOT+=2;MM+=(r.same[0]?0:1)+(r.same[1]?0:1);}
+  for(si=0;si<NS;si++){var c=l2calc(si),rf=D.R2[si];TOT+=2;MM+=(c.pipe.ok===rf[0]?0:1)+(c.leak.ok===rf[1]?0:1);}
+  for(si=0;si<NS;si++)for(mi=0;mi<2;mi++){var sp=D.sp[si],A=pick(XP,sp.tr),B=pick(XP,sp.te),yA=pick(Y,sp.tr),yB=pick(Y,sp.te),ok2;
+    if(mi===0)ok2=conf3(A,yA,B,yB,3).ok;else{var S=scFit(A);ok2=conf3(scTr(S,A),yA,scTr(S,B),yB,3).ok;}
+    TOT++;MM+=ok2===D.R3s[si][mi]?0:1;}
+  [3,5,10,150].forEach(function(n){for(mi=0;mi<2;mi++){TOT++;MM+=L3get(n,0,0,mi).same?0:1;}});
+  for(si=0;si<10;si++)for(mi=0;mi<2;mi++){TOT++;MM+=L3get(5,1,si,mi).same?0:1;}
+  [3,5,10].forEach(function(n){var g=L4get(n);g.cellOk.forEach(function(v){TOT++;MM+=v?0:1;});});
+  for(si=0;si<NS;si++){var r5=L5get(si);r5.cellsOk.forEach(function(v){TOT++;MM+=v?0:1;});TOT++;MM+=r5.testOk?0:1;}
+  rd('x_tot','<b>'+TOT+'</b>');rd('x_mm','<b>'+MM+'</b>');})();
+/* ── 본문 속 수치 ── */
+(function(){var fa=-1,fb=-1,qa,qb;for(qa=50;qa<100&&fa<0;qa++)for(qb=100;qb<150;qb++){if(Math.abs(D.x10[qa][1]-D.x10[qb][1])>=5&&Math.abs(D.x10[qa][3]-D.x10[qb][3])>=5){fa=qa;fb=qb;break;}}
+  rd('x_fa',String(fa));rd('x_fb',String(fb));
+  var h='<table class="t12"><tr><th class="l">꽃받침 폭을 적은 단위</th><th>두 꽃의 꽃잎 폭(cm) 차이²</th><th>두 꽃의 꽃받침 폭 차이²</th><th>거리² 가운데 꽃받침 폭의 몫</th></tr>',shares=[];
+  for(var u=0;u<4;u++){var X=XU(u),dx=X[fa][0]-X[fb][0],dy=X[fa][1]-X[fb][1],qx=dx*dx,qy=dy*dy,sh=qy/(qx+qy);shares.push(sh);
+    h+='<tr><td class="l lc">'+UN[u].k+'</td><td>'+fmtV(qx)+'</td><td>'+(qy>=1e6?qy.toExponential(3).replace('e+','×10^'):fmtV(qy))+'</td><td>'+ff(sh*100,3)+' %</td></tr>';}
+  h+='</table>';rd('dist1',h);
+  rd('dist1t','두 꽃의 꽃받침 폭이 거리² 에서 차지하는 몫은 m 로 적으면 <b>'+ff(shares[0]*100,3)+' %</b>, cm 로 적으면 <b>'+ff(shares[1]*100,2)+' %</b>, mm 로 적으면 <b>'+ff(shares[2]*100,2)+' %</b>, μm 로 적으면 <b>'+ff(shares[3]*100,4)+' %</b> 입니다.');
+  var a=[],b=[];for(var u2=0;u2<4;u2++){var r=L1get(2,u2);a.push(UN[u2].k+' '+r.o14);b.push(r.o15);}
+  rd('x_unitraw','<b>'+a.join(' · ')+'</b>');
+  var allsame=b.every(function(v){return v===b[0];});rd('x_unitsc',allsame?'단위와 상관없이 <b>모두 '+b[0]+'</b>':'<b>'+b.join(', ')+'</b>');
+  var st=[],shm=[],si;for(si=0;si<10;si++){var sp=D.sp[si];st.push(conf3(pick(XP,sp.tr),pick(Y,sp.tr),pick(XP,sp.te),pick(Y,sp.te),3).ok/30);shm.push(L3get(5,1,si,0).mean);}
+  rd('x_single','<b>'+ff(mn(st),4)+' ~ '+ff(mx_(st),4)+'</b>');rd('x_single2','<b>'+ff(mn(st),4)+' ~ '+ff(mx_(st),4)+'</b>');
+  rd('x_w1','<b>'+ff(mx_(st)-mn(st),4)+'</b>');rd('x_sh','<b>'+ff(mn(shm),4)+' ~ '+ff(mx_(shm),4)+'</b>');rd('x_w2','<b>'+ff(mx_(shm)-mn(shm),4)+'</b>');
+  var nd=0;for(si=0;si<NS;si++){var c=l2calc(si);if(c.pipe.ok!==c.leak.ok)nd++;}rd('x_leakdiff','<b>'+nd+'</b> 곳');
+  var ts=[];for(si=0;si<NS;si++)ts.push(L5get(si).test/30);rd('x_t5','<b>'+ff(mn(ts),4)+' ~ '+ff(mx_(ts),4)+'</b>');
+})();
+(function(){var g=L4get(5),sp=simplePick(g),c=g.cells[sp.pick],b=[1,3,5,7,9,11,13,15].map(bdGet);
+  rd('x_tol','<b>'+ff(sp.tol,4)+'</b>');rd('x_bd1','<b>'+b[0]+'</b>');rd('x_bd15','<b>'+b[7]+'</b>');rd('x_bdr','<b>'+mn(b.slice(1))+' ~ '+mx_(b.slice(1))+'</b>');
+  rd('x_nsimple','<b>'+sp.cand.length+'</b>');rd('x_simple','<b>k='+c.k+', 눈금 '+(c.sc===0?'맞춤':'안 맞춤')+'</b>');})();
+/* ── 연습 ── */
+(function(){
+  var Q=[];
+  (function(){var col=D.x10.map(function(r){return r[1]/10;}),m=seqSum(col)/N,z=col.map(function(v){return (v-m)/Math.sqrt(seqSum(col.map(function(q){return (q-m)*(q-m);}))/N);}),zm=seqSum(z)/N,zs=Math.sqrt(seqSum(z.map(function(q){return (q-zm)*(q-zm);}))/N);
+    Q.push({q:'꽃받침 폭 열 150 개를 <code>StandardScaler</code> 로 표준화했습니다. 바뀐 열의 평균과 표준편차는 (소수 넷째 자리에서 반올림하면) 얼마입니까?',opts:['평균 '+ff(m,4)+', 표준편차 1','평균 0, 표준편차 '+ff(zs*0+Math.sqrt(seqSum(col.map(function(q){return (q-m)*(q-m);}))/N),4),'평균 0, 표준편차 '+ff(zs,4),'평균 1, 표준편차 0'],ans:2,
+      sol:'표준화는 열의 평균을 빼고 표준편차로 나누므로 결과의 평균은 0, 표준편차는 1 입니다(§1). 원래 열의 평균 '+ff(m,4)+' 과 표준편차는 표준화 전의 값입니다.'});})();
+  (function(){var m=3.0,s=0.5,xv=4.0,z=(xv-m)/s;
+    Q.push({q:'어떤 열의 평균이 '+ff(m,1)+', 표준편차가 '+ff(s,1)+' 입니다. 이 열의 값 '+ff(xv,1)+' 을 표준화하면 z 는?',opts:[ff(z,1),ff(xv-m,1),ff((xv-m)*s,2),ff(xv/s,1)],ans:0,
+      sol:'z = (x − 평균) ÷ 표준편차 = ('+ff(xv,1)+' − '+ff(m,1)+') ÷ '+ff(s,1)+' = <b>'+ff(z,1)+'</b> 입니다. 값이 평균보다 표준편차의 '+ff(z,1)+' 배만큼 위에 있다는 뜻입니다(§1).'});})();
+  Q.push({q:'<code>StandardScaler</code> 의 <code>fit</code> 에 어떤 자료를 넣어야 시험 꽃의 정보가 새어 들어가지 않습니까?',opts:['150송이 전체','훈련 꽃만','시험 꽃만','어느 쪽이든 같다'],ans:1,
+    sol:'눈금(평균과 표준편차)은 훈련 꽃으로만 정하고, 시험 꽃은 그 눈금으로 <code>transform</code> 만 합니다. 전체로 정하면 시험 꽃이 눈금에 섞여 데이터 누수가 됩니다(§2).'});
+  Q.push({q:'<code>cross_val_score(make_pipeline(StandardScaler(), KNeighborsClassifier()), X, y, cv=5)</code> 에서 폴드마다 <code>StandardScaler</code> 의 <code>fit</code> 에 쓰이는 자료는?',opts:['150송이 전체','그 폴드의 시험 꽃','그 폴드의 훈련 조각(나머지 4 조각)','맨 처음 폴드의 훈련 조각'],ans:2,
+    sol:'Pipeline 은 <code>fit</code> 을 폴드마다 그 폴드의 훈련 조각에만 부릅니다. 그래서 교차검증 안에서도 시험 조각의 정보가 눈금에 섞이지 않습니다(§3).'});
+  Q.push({q:'150송이를 5조각 교차검증하면 폴드 하나에서 시험으로 쓰는 꽃과 학습에 쓰는 꽃은 각각 몇 송이입니까?',opts:['시험 '+(150/5)+', 학습 '+(150-150/5),'시험 '+(150-150/5)+', 학습 '+(150/5),'시험 5, 학습 145','시험 150, 학습 150'],ans:0,
+    sol:'150 ÷ 5 = '+(150/5)+' 송이씩 5조각입니다. 한 조각이 시험, 나머지 4 조각 '+(150-150/5)+' 송이가 학습입니다. 모든 꽃이 정확히 한 번씩 시험을 칩니다(§3).'});
+  (function(){var kk=KS.length,sc2=2,cvq=5,fits=kk*sc2*cvq;
+    Q.push({q:'격자 <code>{"knn__n_neighbors": [1, 3, 5, 7, 9, 11, 13, 15], "scaler": [StandardScaler(), "passthrough"]}</code> 에 <code>cv=5</code> 로 <code>GridSearchCV</code> 를 돌립니다. 마지막 다시 학습(<code>refit</code>)을 빼고, 교차검증이 하는 학습은 모두 몇 번입니까?',opts:[String(fits),String(kk*sc2),String(kk*sc2*cvq+1),String(kk+sc2+cvq)],ans:0,
+      sol:'조합 '+kk+' × '+sc2+' = '+(kk*sc2)+' 개이고, 조합마다 '+cvq+' 번 학습하므로 '+(kk*sc2)+' × '+cvq+' = <b>'+fits+'</b> 번입니다. 마지막 다시 학습 1 번을 더하면 '+(fits+1)+' 번입니다(§4).'});})();
+  Q.push({q:'이웃 수 k 를 고를 때 시험 꽃으로 점수를 재서 가장 높은 k 를 고르면 안 되는 이유는?',opts:['시험 꽃이 선택에 쓰이면 마지막 점수가 더는 처음 보는 꽃의 점수가 아니다','시험 꽃의 점수는 계산할 수 없다','k 는 시험 꽃으로만 정할 수 있다','교차검증은 시험 꽃이 필요 없어서'],ans:0,
+    sol:'하이퍼파라미터를 고르는 일도 모델 만들기의 일부입니다. 시험 점수를 보고 골랐다면 시험 꽃은 이미 선택에 참여한 꽃이고, 마지막 점수는 정직하지 않습니다. 선택은 훈련 꽃 안의 교차검증 점수로 하고, 시험 꽃은 마지막에 한 번만 엽니다(§4, §5).'});
+  var box=$('exlist'),h='';
+  Q.forEach(function(q,qi){h+='<div class="ex" data-a="'+q.ans+'"><p><b>문제 '+(qi+1)+'.</b> '+q.q+'</p><div class="opts">';
+    q.opts.forEach(function(o,oi){h+='<label><input type="radio" name="q'+qi+'" value="'+oi+'"> '+(/[<&]/.test(o)?o:esc(o))+'</label>';});
+    h+='</div><div class="exin"><button type="button" class="chk">확인</button></div><div class="fdb" aria-live="polite"></div><details class="sol"><summary>풀이 보기</summary><span>'+q.sol+'</span></details></div>';});
+  box.innerHTML=h;
+  Array.prototype.forEach.call(box.querySelectorAll('.ex'),function(ex){var an=+ex.getAttribute('data-a');
+    ex.querySelector('.chk').addEventListener('click',function(){var sel=ex.querySelector('input[type=radio]:checked'),f=ex.querySelector('.fdb');
+      if(!sel){f.innerHTML='보기를 하나 고르세요.';return;}
+      var good=(+sel.value===an);f.innerHTML=good?'<span class="ok">✓</span> 정답입니다.':'<span class="no">✗</span> 다시 생각해 보세요.';});});
+})();
+/* ── 배선 ── */
+function nav(n,S,key,last,redraw){$('p'+n+'n').addEventListener('click',function(){S[key]=Math.min(last(),S[key]+1);redraw();});$('p'+n+'b').addEventListener('click',function(){S[key]=Math.max(0,S[key]-1);redraw();});
+  $('p'+n+'z').addEventListener('click',function(){S[key]=0;redraw();});$('p'+n+'e').addEventListener('click',function(){S[key]=last();redraw();});
+  $('c'+n).addEventListener('keydown',function(e){if(e.key==='ArrowRight'){S[key]=Math.min(last(),S[key]+1);redraw();e.preventDefault();}else if(e.key==='ArrowLeft'){S[key]=Math.max(0,S[key]-1);redraw();e.preventDefault();}});}
+nav(1,S1,'k',function(){return 15;},L1draw);
+var sel1=pickBtns('v1u',['꽃받침 폭을 m 로 (× 0.01)','cm (그대로)','mm (× 10)','μm (× 10000)'],function(){return S1.u;},function(i){S1.u=i;L1draw();sel1();});
+$('s1').addEventListener('input',function(){S1.si=+$('s1').value;L1draw();});
+$('rs1').addEventListener('click',function(){S1.si=2;S1.u=1;S1.k=0;$('s1').value=2;L1draw();sel1();});
+nav(2,S2,'k',function(){return 7;},L2draw);
+var sel2=pickBtns('v2m',['Pipeline 으로 묶어서','150송이 전체로 눈금을 정하고 (누수)'],function(){return S2.mode;},function(i){S2.mode=i;L2draw();sel2();});
+$('s2').addEventListener('input',function(){S2.si=+$('s2').value;L2draw();});
+$('rs2').addEventListener('click',function(){S2.si=10;S2.mode=0;S2.k=0;$('s2').value=10;L2draw();sel2();});
+var sel3c=pickBtns('v3c',['3 조각','5 조각','10 조각','하나씩 빼기 (150 조각)'],function(){return S3.ci;},function(i){S3.ci=i;L3draw();sel3c();});
+var sel3s=pickBtns('v3s',['섞지 않음','섞음 (shuffle=True)'],function(){return S3.sh;},function(i){S3.sh=i;L3draw();sel3s();});
+var sel3m=pickBtns('v3m',['모델만 (눈금 맞추기 없음)','Pipeline (눈금 맞추기 + 모델)'],function(){return S3.mi;},function(i){S3.mi=i;L3draw();sel3m();});
+$('s3').addEventListener('input',function(){S3.seed=+$('s3').value;L3draw();});
+$('rs3').addEventListener('click',function(){S3.ci=1;S3.sh=0;S3.seed=0;S3.mi=0;$('s3').value=0;L3draw();sel3c();sel3s();sel3m();});
+var sel4=pickBtns('v4c',['3 조각','5 조각','10 조각'],function(){return S4.ci;},function(i){S4.ci=i;S4.sel=-1;L4draw();sel4();});
+$('rs4').addEventListener('click',function(){S4.ci=1;S4.sel=-1;L4draw();sel4();});
+nav(5,S5,'k',function(){return 8;},L5draw);
+$('s5').addEventListener('input',function(){S5.si=+$('s5').value;L5draw();});
+$('rs5').addEventListener('click',function(){S5.si=10;S5.k=0;$('s5').value=10;L5draw();});
+function drawAll(){L1draw();L2draw();L3draw();L4draw();L5draw();sel1();sel2();sel3c();sel3s();sel3m();sel4();}
+window.addEventListener('resize',drawAll);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+drawAll();
+
+})();
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>

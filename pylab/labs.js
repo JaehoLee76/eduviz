@@ -51,5 +51,9 @@ window.ADP_LABS = [
   { no:'0012', href:'labs/0012-py11-classification.html', part:'파이썬', type:'라이브러리', order:'11장',
     title:'분류 — iris·k-최근접 이웃·혼동행렬', sub:'나누고, 견주고, 정밀도·재현율로 채점하고, 새 꽃에 답하기',
     desc:'iris 150송이로 train_test_split 의 섞기와 층화, k-최근접 이웃과 결정 영역, 기준선과 정확도, 혼동행렬·정밀도·재현율·F1, predict_proba 를 코드 한 줄씩 따라가며 배웁니다',
+    done:true },
+  { no:'0013', href:'labs/0013-py12-preprocess-validation.html', part:'파이썬', type:'라이브러리', order:'12장',
+    title:'전처리·Pipeline·교차검증·격자 탐색 — 점수를 믿을 수 있게 만든다', sub:'눈금 맞추기 · 데이터 누수 · cross_val_score · GridSearchCV',
+    desc:'열의 단위를 표준화하고, 시험 꽃이 새는 누수를 Pipeline 으로 막고, 교차검증과 격자 탐색으로 이웃 수 k를 고르는 과정을 코드 한 줄씩 따라가며 확인합니다',
     done:true }
 ];
