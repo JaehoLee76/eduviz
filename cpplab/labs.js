@@ -35,5 +35,9 @@ window.ADP_LABS = [
   { no:'0008', href:'labs/0008-cpp07-inheritance.html', part:'C++', type:'객체지향', order:'7장',
     title:'상속 — 부모 부분·protected·생성과 소멸 순서·이름 가림·is-a', sub:'7장 · 상속 · protected · 생성/소멸 순서 · 이름 가림 · is-a',
     desc:'자식 객체 안의 부모 부분, protected 와 상속 방식, 부모부터 채우는 생성 순서와 역순 소멸, 값으로 넘길 때의 객체 잘림, 이름 가림과 using, 포인터 타입에 따라 갈리는 비가상 호출, 정사각형-직사각형 상속이 깨지는 모습과 합성 대안을 메모리 그림과 실제 번역 결과로 따라갑니다',
+    done:true },
+  { no:'0009', href:'labs/0009-cpp08-virtual.html', part:'C++', type:'객체지향', order:'8장',
+    title:'가상 함수 — 포인터에 적힌 타입이 아니라 진짜 객체가 대답합니다', sub:'8장 · virtual · 가상 함수 표 · override·final · 추상 클래스 · 가상 소멸자 · 다형성 · NVI',
+    desc:'virtual 과 동적 바인딩, 가상 함수 표, override 와 final, 순수 가상함수와 추상 클래스, 가상 소멸자, 다형성과 unique_ptr 모음, NVI, 가상 함수의 기본 인자 함정을 메모리 그림과 실제 번역 결과로 따라갑니다',
     done:true }
 ];

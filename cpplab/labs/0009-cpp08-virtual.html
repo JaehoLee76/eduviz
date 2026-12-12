@@ -1,0 +1,1972 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>가상 함수 — 포인터에 적힌 타입이 아니라 진짜 객체가 대답합니다 · 8장 · C++ 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="virtual 과 동적 바인딩, 가상 함수 표, override 와 final, 순수 가상함수와 추상 클래스, 가상 소멸자, 다형성, NVI, 가상 함수의 기본 인자 함정을 메모리 그림과 실제 번역 결과로 따라가는 C++ 8장">
+<meta name="theme-color" content="#1f5f8a">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#1f5f8a; --accent2:#2b74a6; --accent-ink:#ffffff;
+  --ink:#14212e; --soft:#4f6578; --paper:#f6f9fc; --card:#ffffff;
+  --rule:#d6e3ee; --code:#eaf1f8; --tint:#e3eef8;
+  --good:#17855e; --warn:#a8641a; --bad:#c4415a;
+  --f:#1f5f8a; --d:#b57a1a; --r:#c25b1d; --b:#2f6fd0; --p:#cc3f86; --ax:#7c8fa1; --gr:#dbe6ef;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#5ab4e8; --accent2:#3a8fc4; --accent-ink:#06202f;
+  --ink:#e6eef5; --soft:#9db2c4; --paper:#0f141a; --card:#161d25;
+  --rule:#26384a; --code:#0b1016; --tint:#14212e;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5ab4e8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#8aa0b3; --gr:#22313f;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#5ab4e8; --accent2:#3a8fc4; --accent-ink:#06202f;
+  --ink:#e6eef5; --soft:#9db2c4; --paper:#0f141a; --card:#161d25;
+  --rule:#26384a; --code:#0b1016; --tint:#14212e;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5ab4e8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#8aa0b3; --gr:#22313f;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,#174a6c,#1f5f8a);color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+:root[data-theme="dark"] .hero{background:linear-gradient(135deg,#5ab4e8,#3a8fc4)}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.14);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+b.term{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.wrap a{color:var(--accent)}
+/* 인물 카드 */
+.person{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:1.1rem 0}
+.person img{width:104px;height:auto;border-radius:10px;border:1px solid var(--rule);display:block}
+.person .pb{flex:1 1 220px;min-width:0}
+.person .nm{font-size:1.1rem;font-weight:800;margin:0}
+.person .sb{font-size:.88rem;color:var(--soft);margin:.15rem 0 .5rem}
+.person .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.person .go{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .95rem;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:800;text-decoration:none;font-size:.92rem;border:1px solid var(--accent);font-family:inherit;cursor:pointer}
+.wrap .person .go{color:var(--accent-ink)}
+.person button.go.alt,.wrap .person a.go.alt{background:var(--card);color:var(--accent)}
+.person.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+#cH{background:#0b1016;cursor:pointer}
+#c1:focus-visible,#c2:focus-visible,#c3:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.btns button.on{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 코드 블록 */
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.7rem .85rem;margin:.7rem 0;overflow-x:auto;font-size:.84rem;line-height:1.55}
+code{overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+pre code{font-size:inherit}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:.6rem 0}
+.duo pre{margin:0}
+.duo .cap{font-size:.84rem;font-weight:800;color:var(--accent);margin:0 0 .25rem}
+@media(max-width:640px){.duo{grid-template-columns:1fr}}
+.libs{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;margin:.4rem 0}
+.libs button{min-height:44px;padding:.3rem .5rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.libs button.on{border-color:var(--accent);background:var(--tint);color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+@media(max-width:640px){.libs{grid-template-columns:repeat(2,1fr)}}
+.chip{display:inline-block;font-size:.76rem;font-weight:800;padding:.05rem .5rem;border-radius:999px;border:1px solid var(--accent);color:var(--accent);margin:0 .2rem 0 0;vertical-align:.05em;white-space:nowrap}
+/* 지도 */
+.chs td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.chs .grp td:first-child{white-space:normal;font-weight:800}
+.grp td{background:var(--tint);font-weight:800;color:var(--accent);text-align:left}
+.grp small{font-weight:400;color:var(--soft);margin-left:.4rem}
+.chs a{font-weight:700;text-decoration:none}.chs a:hover{text-decoration:underline}
+.chs small{display:block;color:var(--soft);font-size:.8rem}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}.lab{padding:.75rem}}
+
+/* 터미널 모양 출력 */
+pre.shell{background:#0b1016;color:#d6e3ee;border-color:#26384a;margin:.4rem 0}
+pre.shell .er{color:#f0888a}pre.shell .wn{color:#f0b45a}pre.shell .nt{color:#8fd0f5}pre.shell .ok2{color:#8fe3b5}pre.shell .pr{color:#7d8da0}
+.hl{background:color-mix(in srgb,var(--warn) 22%,transparent);border-radius:3px;padding:0 .15em}
+.ptab{width:100%}
+select,input[type=text]{min-height:44px;padding:.3rem .55rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font-family:inherit;font-size:.9rem;max-width:100%}
+input[type=text]{font-family:ui-monospace,Menlo,Consolas,monospace}
+.args{display:flex;flex-wrap:wrap;gap:.5rem 1.1rem;align-items:center;margin:.5rem 0}
+.args label{display:flex;gap:.4rem;align-items:center;font-size:.88rem}
+.args label.chk{min-height:44px;cursor:pointer}
+.args input[type=checkbox],.args input[type=radio]{accent-color:var(--accent);width:1.1rem;height:1.1rem}
+.cand{display:grid;gap:.35rem;margin:.5rem 0}
+.cand div{display:flex;flex-wrap:wrap;gap:.2rem .8rem;align-items:baseline;border:1px solid var(--rule);border-radius:9px;padding:.4rem .65rem;background:var(--paper);font-size:.9rem}
+.cand div.pick{border-color:var(--good);background:color-mix(in srgb,var(--good) 10%,transparent)}
+.cand div.dim{opacity:.62}
+.cand code{font-weight:700}
+.rk{font-size:.8rem;color:var(--soft)}
+.cap{font-size:.84rem;font-weight:800;color:var(--accent);margin:.5rem 0 .25rem}
+.bd{color:var(--bad)}
+
+#c4:focus-visible,#c2:focus-visible,#c3:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.args label.chk{min-height:44px}
+pre.err code{color:inherit}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">C++ 8장 · 가상 함수</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">C++ LAB · 8장</p>
+  <h1>가상 함수 — 포인터에 적힌 타입이 아니라, 진짜 객체가 대답합니다</h1>
+  <p class="goal">7장은 부모 포인터로 자식 객체를 부르면 부모의 함수가 불린다는 데서 끝났습니다. 이 장은 그 규칙을 한 단어로 뒤집는 <b>virtual</b> 에서 시작합니다(§2). 실행 중에 진짜 객체를 어떻게 알아내는지 <b>가상 함수 표</b>(§3)를 따라가 보고, 오타를 번역이 잡게 하는 <b>override 와 final</b>(§4), 몸이 없는 약속인 <b>순수 가상함수와 추상 클래스</b>(§5), 부모 포인터로 지울 때 필요한 <b>가상 소멸자</b>(§6)를 이어서 봅니다. 그다음 이 모두를 쓰는 <b>다형성</b>(§7), 뼈대를 고정하는 <b>NVI 관용구</b>(§8), 기본 인자가 만드는 <b>함정</b>(§9), 순수 가상함수에도 몸을 줄 수 있다는 점(§10)을 다룹니다.</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="card">
+  <b>이 편의 선수 지식.</b> <a href="./0008-cpp07-inheritance.html">7장</a>까지 읽었고, 특히 7장의 <a href="./0008-cpp07-inheritance.html#sec1">부모 포인터가 보는 범위와 객체 잘림</a>, <a href="./0008-cpp07-inheritance.html#sec4">생성과 소멸의 순서</a>, <a href="./0008-cpp07-inheritance.html#sec6">비가상 함수의 정적 바인딩</a>을 기억하면 됩니다. 3장의 <a href="./0004-cpp03-classes-encapsulation.html#sec2">객체의 메모리 모습</a>도 쓰입니다. 코드 추적 화면과 상태 표시(약속·계산 결과·경험)를 읽는 법은 <a href="./0001-cpp00-intro.html#howto">0장의 「이 실험실 읽는 법」</a>에 있습니다. 새 용어(개념 이름)는 모두 <b><span id="nTerm"></span>개</b>이고, 처음 나오는 자리에서 뜻을 적습니다.
+</div>
+
+<h3>이 편의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">부모 포인터가 자식 객체를 가리킬 때 무엇이 보이는지 다시 확인합니다</td><td class="l">(읽기)</td></tr>
+<tr><td>§2</td><td class="l">virtual 한 단어로 어느 함수가 불리는지가 어떻게 바뀌는지 봅니다</td><td class="l">virtual 켜고 끄기, 포인터·참조·값, 객체 종류</td></tr>
+<tr><td>§3</td><td class="l">실행 중에 진짜 객체를 알아내는 가상 함수 표를 따라가고, 객체가 얼마나 커지는지 잽니다</td><td class="l">객체·호출 고르기, 단계 버튼, virtual 함수·멤버 수</td></tr>
+<tr><td>§4</td><td class="l">override 와 final 이 오타를 번역 단계에서 잡는 것을 봅니다</td><td class="l">함수 모양 4가지, override 유무</td></tr>
+<tr><td>§5</td><td class="l">몸 없는 약속(순수 가상함수)과 객체를 만들 수 없는 추상 클래스를 봅니다</td><td class="l">(읽기)</td></tr>
+<tr><td>§6</td><td class="l">부모 포인터로 지울 때 가상 소멸자가 있고 없고의 차이를 기록으로 봅니다</td><td class="l">소멸자 virtual 여부, 지우는 포인터 타입, 단계 버튼</td></tr>
+<tr><td>§7</td><td class="l">도형 여러 개의 넓이 합을 도형 종류를 모르는 코드로 구합니다</td><td class="l">도형 종류·크기, virtual 켜고 끄기</td></tr>
+<tr><td>§8</td><td class="l">뼈대는 고정하고 알맹이만 바꾸는 NVI 관용구를 봅니다</td><td class="l">(읽기)</td></tr>
+<tr><td>§9</td><td class="l">가상 함수의 기본 인자가 누구를 따르는지 확인하고 고칩니다</td><td class="l">포인터·참조 종류, 원래 코드와 고친 코드</td></tr>
+<tr><td>§10</td><td class="l">순수 가상함수에도 몸을 주어 공통 일을 한 곳에 둡니다</td><td class="l">(읽기)</td></tr>
+<tr><td>§11</td><td class="l">정리하고 연습 문제를 풉니다</td><td class="l">보기 고르기</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>부모 포인터가 자식 객체를 가리키면 — 보이는 창은 적힌 타입만큼입니다</h2>
+<div class="bridge">7장 §1 에서 자식 객체는 부모 포인터에 담을 수 있고, 그 포인터가 보는 범위는 부모 부분까지라고 했습니다. 이 장의 모든 이야기가 그 한 문장에서 나오므로 먼저 작은 프로그램으로 다시 확인합니다.</div>
+<pre><code>#include &lt;iostream&gt;
+
+class Animal {
+public:
+    void eat() const { std::cout &lt;&lt; "Animal eats" &lt;&lt; std::endl; }
+};
+
+class Cat : public Animal {
+public:
+    void meow() const { std::cout &lt;&lt; "Meow" &lt;&lt; std::endl; }
+};
+
+int main() {
+    Cat c;
+    Animal* p = &amp;c;   // 부모 포인터가 자식 객체를 가리킴
+    p-&gt;eat();
+    c.meow();
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// Animal eats
+// Meow</code></pre>
+<p><code>p</code> 는 <code>Animal*</code> 이고 <code>Cat</code> 객체 <code>c</code> 의 주소를 담았습니다. <code>p-&gt;eat()</code> 은 되지만 <code>Cat</code> 에만 있는 <code>meow</code> 는 <code>p</code> 로 부를 수 없어서 <code>c</code> 로 불렀습니다. <code>p-&gt;meow()</code> 를 적으면 컴파일이 멈춥니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+class Animal {
+public:
+    void eat() const { std::cout &lt;&lt; "Animal eats" &lt;&lt; std::endl; }
+};
+
+class Cat : public Animal {
+public:
+    void meow() const { std::cout &lt;&lt; "Meow" &lt;&lt; std::endl; }
+};
+
+int main() {
+    Cat c;
+    Animal* p = &amp;c;
+    p-&gt;meow();
+    return 0;
+}
+// error: no member named 'meow' in 'Animal'</code></pre>
+<p>컴파일러는 <code>p</code> 에 적힌 타입 <code>Animal</code> 안에서만 이름을 찾기 때문입니다. 이 약속은 7장 §6 의 「적힌 타입이 정한다」와 같은 규칙입니다. 그렇다면 <code>Animal</code> 과 <code>Cat</code> 에 같은 이름의 함수가 둘 다 있을 때, <code>Animal*</code> 로 부르면 누구의 것이 불릴까요. 7장에서는 부모의 것이었습니다. 이 장은 그 답을 <b>진짜 객체의 것</b>으로 바꾸는 방법에서 출발합니다. (<code>new</code> 로 만든 객체를 부모 포인터로 지우는 일은 §6 에서 따로 봅니다. 이 절의 객체는 모두 <code>main</code> 의 지역 변수입니다.)</p>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>virtual — 진짜 객체가 대답합니다</h2>
+<div class="bridge">고양이는 야옹, 개는 멍멍 하고 소리를 내야 합니다. 동물을 한 종류의 포인터로 다루면서도 각자의 소리가 나게 하고 싶습니다. 가장 먼저 <code>speak</code> 를 부모와 자식에 같은 모양으로 적어 봅니다.</div>
+<pre><code>#include &lt;iostream&gt;
+
+class Animal {
+public:
+    void speak() const { std::cout &lt;&lt; "..." &lt;&lt; std::endl; }
+};
+
+class Cat : public Animal {
+public:
+    void speak() const { std::cout &lt;&lt; "Meow" &lt;&lt; std::endl; }
+};
+
+class Dog : public Animal {
+public:
+    void speak() const { std::cout &lt;&lt; "Woof" &lt;&lt; std::endl; }
+};
+
+int main() {
+    Cat c;
+    Dog d;
+    Animal* p = &amp;c;
+    p-&gt;speak();
+    p = &amp;d;
+    p-&gt;speak();
+    c.speak();
+    p-&gt;Animal::speak();
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// ...
+// ...
+// Meow
+// ...</code></pre>
+<p>네 줄을 읽습니다. <code>p</code> 가 고양이를 가리킬 때도 개를 가리킬 때도 <code>...</code> 입니다. 객체가 무엇이든 <code>p</code> 에 적힌 타입이 <code>Animal</code> 이라서 <code>Animal::speak</code> 가 불렸기 때문입니다(7장 §6 의 정적 바인딩). 고양이 이름 <code>c</code> 로 부를 때만 <code>Meow</code> 입니다. 마지막 줄 <code>p-&gt;Animal::speak()</code> 는 부모의 함수를 이름까지 적어 직접 부르는 형태입니다. 지금은 당연히 <code>...</code> 입니다.</p>
+<p>원하는 것은 「포인터에는 부모로 적혀 있어도, <b>실제로 가리키는 객체의 것</b>이 불리는」 호출입니다. 부모 클래스의 함수 앞에 <code>virtual</code> 을 붙이면 됩니다. 나머지 코드는 한 글자도 바꾸지 않았습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Animal {
+public:
+    virtual void speak() const { std::cout &lt;&lt; "..." &lt;&lt; std::endl; }
+};
+
+class Cat : public Animal {
+public:
+    void speak() const { std::cout &lt;&lt; "Meow" &lt;&lt; std::endl; }
+};
+
+class Dog : public Animal {
+public:
+    void speak() const { std::cout &lt;&lt; "Woof" &lt;&lt; std::endl; }
+};
+
+int main() {
+    Cat c;
+    Dog d;
+    Animal* p = &amp;c;
+    p-&gt;speak();
+    p = &amp;d;
+    p-&gt;speak();
+    c.speak();
+    p-&gt;Animal::speak();
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// Meow
+// Woof
+// Meow
+// ...</code></pre>
+<p>첫째·둘째 줄이 <code>Meow</code>, <code>Woof</code> 로 바뀌었습니다. 같은 <code>p-&gt;speak()</code> 줄이 <code>p</code> 가 가리키는 객체에 따라 다른 함수로 갔습니다. <b>실행 중에 실제 객체를 보고 부를 함수를 고르는 것</b>을 <b class="term">동적 바인딩</b>(dynamic binding)이라 하고, 이렇게 동적 바인딩이 일어나게 만든 함수를 <b class="term">가상 함수</b>(virtual function)라 합니다. 번역할 때 정하는 7장의 정적 바인딩과 짝을 이루는 말입니다. 마지막 줄을 보면 <code>p-&gt;Animal::speak()</code> 는 virtual 이어도 <code>...</code> 입니다. 클래스 이름을 직접 적으면 「이 클래스의 것을 바로 부르라」는 뜻이라 실행 중에 고르는 과정을 건너뜁니다. 한 번 virtual 로 선언된 함수와 같은 모양으로 자식이 적은 함수는 자동으로 virtual 입니다. 모양이 조금이라도 다르면 어떻게 되는지는 §4 에서 봅니다.</p>
+<p>7장 §6 에서 본 「입력에 따라 다른 객체를 가리키는」 프로그램에도 같은 단어를 써 봅니다. 번역할 때는 <code>p</code> 가 무엇을 가리킬지 알 수 없으니 virtual 이 없으면 늘 부모의 함수이고, virtual 이면 실행 중에 정해집니다. 실행할 때 인자를 주면 <code>p</code> 가 개를 가리킵니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Animal {
+public:
+    void speak() const { std::cout &lt;&lt; "..." &lt;&lt; std::endl; }
+};
+
+class Cat : public Animal {
+public:
+    void speak() const { std::cout &lt;&lt; "Meow" &lt;&lt; std::endl; }
+};
+
+class Dog : public Animal {
+public:
+    void speak() const { std::cout &lt;&lt; "Woof" &lt;&lt; std::endl; }
+};
+
+int main(int argc, char**) {
+    Cat c;
+    Dog d;
+    Animal* p = &amp;c;
+    if (argc &gt; 1) p = &amp;d;
+    p-&gt;speak();
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// ./app        → ...
+// ./app x      → ...</code></pre>
+<pre><code>#include &lt;iostream&gt;
+
+class Animal {
+public:
+    virtual void speak() const { std::cout &lt;&lt; "..." &lt;&lt; std::endl; }
+};
+
+class Cat : public Animal {
+public:
+    void speak() const { std::cout &lt;&lt; "Meow" &lt;&lt; std::endl; }
+};
+
+class Dog : public Animal {
+public:
+    void speak() const { std::cout &lt;&lt; "Woof" &lt;&lt; std::endl; }
+};
+
+int main(int argc, char**) {
+    Cat c;
+    Dog d;
+    Animal* p = &amp;c;
+    if (argc &gt; 1) p = &amp;d;
+    p-&gt;speak();
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// ./app        → Meow
+// ./app x      → Woof</code></pre>
+<p>virtual 이 없는 쪽은 인자가 있든 없든 <code>...</code> 이고, 있는 쪽은 인자에 따라 <code>Meow</code> 와 <code>Woof</code> 로 갈립니다. 이것이 7장이 남긴 「객체의 실제 타입으로 함수를 고르는 길」입니다.</p>
+<p>한 가지 조건이 있습니다. 동적 바인딩은 <b>포인터나 참조</b>로 부를 때만 일어납니다. 값으로 받으면 7장 §1 의 객체 잘림이 일어나, 함수 안의 <code>a</code> 는 <code>Animal</code> 의 복사본이라는 새 객체이기 때문입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Animal {
+public:
+    virtual void speak() const { std::cout &lt;&lt; "..." &lt;&lt; std::endl; }
+};
+
+class Cat : public Animal {
+public:
+    void speak() const { std::cout &lt;&lt; "Meow" &lt;&lt; std::endl; }
+};
+
+class Dog : public Animal {
+public:
+    void speak() const { std::cout &lt;&lt; "Woof" &lt;&lt; std::endl; }
+};
+
+void byRef(const Animal&amp; a) { a.speak(); }
+void byValue(Animal a) { a.speak(); }
+
+int main() {
+    Cat c;
+    byRef(c);
+    byValue(c);
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// Meow
+// ...</code></pre>
+<p><code>byRef</code> 는 고양이의 소리를, <code>byValue</code> 는 부모의 소리를 냈습니다. 복사본은 진짜 <code>Animal</code> 객체이므로 「진짜 객체가 대답한다」는 규칙을 그대로 지킨 결과입니다. 그래서 다형성을 쓰는 함수의 매개변수는 <code>const Animal&amp;</code> 나 <code>Animal*</code> 로 받습니다.</p>
+<p>파이썬에서는 이 구별이 없었습니다. 메서드를 늘 객체의 실제 클래스에서 찾기 때문에 변수에 무엇이 들어 있든 자식의 메서드가 불립니다(<a href="../../pylab/labs/0005-py04-classes-modules.html#sec3">파이썬 4장 §3</a>). 같은 프로그램을 파이썬으로 쓰면 이렇습니다.</p>
+<pre><code>class Animal:
+    def speak(self):
+        print("...")
+
+class Cat(Animal):
+    def speak(self):
+        print("Meow")
+
+class Dog(Animal):
+    def speak(self):
+        print("Woof")
+
+c = Cat()
+d = Dog()
+p = c
+p.speak()
+p = d
+p.speak()
+c.speak()
+Animal.speak(p)
+# 출력(Python 3):
+# Meow
+# Woof
+# Meow
+# ...</code></pre>
+<p>C++ 은 기본값이 반대이고 virtual 이 그 반대를 켜는 스위치입니다. 아래 화면에서 virtual 을 켜고 끄며, 포인터·참조·값, 가리키는 객체를 모두 바꿔 봅니다.</p>
+
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 같은 호출 줄이 어느 함수로 가는가</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>virtual 을 끄고 객체를 Cat·Dog 으로 바꿔 봅니다. <b>객체가 무엇이든 늘 Animal 의 함수</b>로 가는 것을 확인합니다.</li>
+      <li>virtual 을 켜고 「포인터」와 「참조」에서 객체를 바꿉니다. 이번에는 <b>화살표가 객체의 함수로</b> 갑니다.</li>
+      <li>virtual 을 켠 채 「값(복사)」으로 바꾸면 화살표가 다시 Animal 로 돌아오는 것을 찾습니다.</li>
+    </ol></div>
+  <div class="args">
+    <label class="chk"><input type="checkbox" id="e1v" checked> Animal 의 speak 가 virtual</label>
+    <label>부르는 방법 <select id="e1h"><option value="ptr" selected>포인터  Animal* h = &amp;obj;</option><option value="ref">참조  Animal&amp; h = obj;</option><option value="val">값(복사)  Animal h = obj;</option></select></label>
+    <label>객체 <select id="e1o"><option value="Animal">Animal 객체</option><option value="Cat" selected>Cat 객체</option><option value="Dog">Dog 객체</option></select></label>
+  </div>
+  <pre><code id="e1code"></code></pre>
+  <canvas id="c1" tabindex="0" aria-label="왼쪽에 호출 줄과 h 에 적힌 타입, 가운데에 h 가 가리키는 객체, 오른쪽에 Animal 과 Cat 과 Dog 의 speak 함수 세 개. 호출 줄에서 실제로 불리는 함수로 화살표가 이어짐"></canvas>
+  <div class="read" id="r1"></div>
+  <p class="where">이 실험에는 사용자가 넣는 정수 계산이 없어 <code>int</code> 범위를 넘을 일이 없습니다. 위 코드는 실제로 번역·실행한 프로그램과 글자가 같고, 화살표는 아래 규칙으로 계산한 것입니다. 맨 아래 읽기 줄에서 계산한 소리가 그 프로그램의 실제 출력과 같은지 견줍니다.</p>
+</div>
+
+<p>실험에서 본 것입니다. 호출 줄은 한 줄도 바뀌지 않았는데, virtual 이고 포인터·참조일 때만 객체에 따라 도착하는 함수가 달라졌습니다. 이것이 이 장 전체가 기대는 한 가지 규칙입니다. <b>virtual 함수를 포인터나 참조로 부르면, 실행 중에 진짜 객체의 함수가 불린다.</b> <span class="chip">약속</span></p>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>실행 중에 진짜 객체를 어떻게 알아내는가 — 가상 함수 표</h2>
+<div class="bridge">§2 의 객체 <code>c</code> 와 <code>d</code> 는 둘 다 <code>Animal</code> 부분에 체력 같은 평범한 칸만 있었습니다. 그런데 <code>p</code> 는 그 칸들만 보고서 이 객체가 고양이인지 개인지 어떻게 알까요. 객체 안에 「나는 무슨 종류다」를 알려 주는 단서가 있어야 합니다.</div>
+<p>표준은 이 방법을 정해 두지 않았고, 컴파일러마다 구현이 다릅니다. 가장 흔한 방법은 이렇습니다. virtual 함수가 하나라도 있는 클래스마다 <b>그 클래스의 virtual 함수 주소를 늘어놓은 표</b> 하나를 만들어 두고, 그 클래스의 객체 <b>맨 앞에 숨은 포인터 하나</b>를 넣어 그 표를 가리키게 합니다. 이 표를 <b class="term">가상 함수 표</b>(virtual table, 줄여서 vtable), 객체 안의 숨은 포인터를 <b class="term">가상 표 포인터</b>(vptr)라 부릅니다. <span class="chip">흔한 구현</span> <code>p-&gt;speak()</code> 는 번역되면 「<code>p</code> 가 가리키는 객체의 맨 앞에서 vptr 을 읽고, 그 표의 정해진 칸에서 주소를 읽어, 그리로 건너뛴다」가 됩니다. 어떤 함수가 몇 번째 칸인지는 번역할 때 이미 정해져 있어서, 실행 중에 하는 일은 포인터 두 번 읽기입니다.</p>
+<p>먼저 이 장의 실험용 클래스입니다. <code>Cat</code> 은 <code>speak</code> 만, <code>Dog</code> 는 <code>speak</code> 와 <code>eat</code> 를 다시 적었습니다. 세 객체에 같은 두 줄을 부르면 어느 함수가 불리는지 확인합니다.</p>
+<pre><code>#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+
+class Animal {
+public:
+    virtual void speak() const { std::cout &lt;&lt; "Animal::speak" &lt;&lt; std::endl; }
+    virtual void eat() const { std::cout &lt;&lt; "Animal::eat" &lt;&lt; std::endl; }
+    int hp = 10;
+};
+
+class Cat : public Animal {
+public:
+    void speak() const { std::cout &lt;&lt; "Cat::speak" &lt;&lt; std::endl; }
+    int lives = 9;
+};
+
+class Dog : public Animal {
+public:
+    void speak() const { std::cout &lt;&lt; "Dog::speak" &lt;&lt; std::endl; }
+    void eat() const { std::cout &lt;&lt; "Dog::eat" &lt;&lt; std::endl; }
+};
+
+int main() {
+    Animal a;
+    Cat c;
+    Dog d;
+    Animal* h[3] = { &amp;a, &amp;c, &amp;d };
+    for (int i = 0; i &lt; 3; ++i) {
+        h[i]-&gt;speak();
+        h[i]-&gt;eat();
+    }
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// Animal::speak
+// Animal::eat
+// Cat::speak
+// Animal::eat
+// Dog::speak
+// Dog::eat</code></pre>
+<p><code>Cat</code> 은 <code>eat</code> 를 다시 적지 않았으니 <code>Animal::eat</code> 가 불립니다. 표로 보면 Cat 의 표 한 칸은 <code>Cat::speak</code> 를, 다른 한 칸은 부모의 <code>Animal::eat</code> 를 가리키는 모양입니다. 이 구조를 숫자로 확인합니다. 같은 클래스의 객체끼리 vptr 이 같은지, 객체의 크기와 칸의 위치가 어떤지를 실제로 재어 봅니다. <code>memcpy</code> 로 객체의 첫 8바이트를 읽는 것은 실험을 위한 방법이고, 보통 코드에서 쓰지 않습니다.</p>
+<pre><code>#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+
+class Animal {
+public:
+    virtual void speak() const { std::cout &lt;&lt; "Animal::speak" &lt;&lt; std::endl; }
+    virtual void eat() const { std::cout &lt;&lt; "Animal::eat" &lt;&lt; std::endl; }
+    int hp = 10;
+};
+
+class Cat : public Animal {
+public:
+    void speak() const { std::cout &lt;&lt; "Cat::speak" &lt;&lt; std::endl; }
+    int lives = 9;
+};
+
+class Dog : public Animal {
+public:
+    void speak() const { std::cout &lt;&lt; "Dog::speak" &lt;&lt; std::endl; }
+    void eat() const { std::cout &lt;&lt; "Dog::eat" &lt;&lt; std::endl; }
+};
+
+void* tableOf(const Animal&amp; x) {
+    void* t;
+    std::memcpy(&amp;t, static_cast&lt;const void*&gt;(&amp;x), sizeof t);
+    return t;
+}
+
+int main() {
+    Animal a;
+    Cat c1, c2;
+    Dog d;
+    Animal copy = c1;
+    std::cout &lt;&lt; sizeof(Animal) &lt;&lt; " " &lt;&lt; sizeof(Cat) &lt;&lt; " " &lt;&lt; sizeof(Dog) &lt;&lt; std::endl;
+    std::cout &lt;&lt; reinterpret_cast&lt;char*&gt;(&amp;a.hp) - reinterpret_cast&lt;char*&gt;(&amp;a) &lt;&lt; " "
+              &lt;&lt; reinterpret_cast&lt;char*&gt;(&amp;c1.lives) - reinterpret_cast&lt;char*&gt;(&amp;c1) &lt;&lt; std::endl;
+    std::cout &lt;&lt; (tableOf(c1) == tableOf(c2)) &lt;&lt; " " &lt;&lt; (tableOf(c1) == tableOf(d)) &lt;&lt; " "
+              &lt;&lt; (tableOf(a) == tableOf(c1)) &lt;&lt; " " &lt;&lt; (tableOf(copy) == tableOf(a)) &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 16 16 16
+// 8 12
+// 1 0 0 1</code></pre>
+<p>읽는 법입니다. 첫째 줄은 세 클래스의 크기가 모두 16바이트라는 것이고, 둘째 줄은 <code>hp</code> 가 객체 시작에서 8바이트, <code>lives</code> 가 12바이트 떨어져 있다는 것입니다. 맨 앞 8바이트가 vptr 이라는 뜻입니다. 셋째 줄은 네 개의 비교입니다. <code>Cat</code> 두 개는 같은 표를 가리키고(1), <code>Cat</code> 과 <code>Dog</code> 는 다른 표를 가리키며(0), <code>Cat</code> 과 <code>Animal</code> 도 다릅니다(0). 마지막 줄이 §2 의 객체 잘림을 설명합니다. <code>Animal copy = c1;</code> 로 복사하면 복사본은 <code>Animal</code> 객체이므로 vptr 이 <code>Animal</code> 의 표를 가리킵니다(1). 그래서 값으로 받은 복사본에서는 virtual 이 있어도 부모의 함수가 불린 것입니다. 이 숫자들은 이 환경(Apple clang 21 · arm64 · libc++)의 결과입니다. <span class="chip">경험</span> 표준이 약속하는 것은 §2 의 호출 결과이고, vptr 이 맨 앞에 있다거나 표라는 이름은 구현의 모습입니다. 아래 화면에서 호출 한 번이 표를 거쳐 가는 길을 한 걸음씩 따라갑니다.</p>
+
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 호출 한 번이 표를 거쳐 가는 길</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>객체를 Cat 으로, 호출을 <code>eat</code> 로 두고 끝까지 갑니다. <b>Cat 의 표에서 eat 칸이 Animal::eat 를 가리키는 것</b>을 확인합니다.</li>
+      <li>객체를 Dog 로 바꿔 같은 호출의 도착지가 바뀌는 것을 봅니다. 호출 줄(<code>h-&gt;eat()</code>)은 그대로입니다.</li>
+      <li>아래 읽기 줄의 도착 함수가 위 프로그램의 실제 출력 줄과 같은지 확인합니다.</li>
+    </ol></div>
+  <div class="args">
+    <label>객체 <select id="e2o"><option value="0">Animal 객체</option><option value="1" selected>Cat 객체</option><option value="2">Dog 객체</option></select></label>
+    <label>호출 <select id="e2f"><option value="0">h-&gt;speak()</option><option value="1" selected>h-&gt;eat()</option></select></label>
+  </div>
+  <canvas id="c2" tabindex="0" aria-label="왼쪽에 객체 하나의 칸들(맨 앞 vptr, hp, 필요하면 lives 와 빈칸). 오른쪽에 Animal, Cat, Dog 의 가상 함수 표 세 개와 각 표의 speak 칸, eat 칸. 호출이 진행되면 vptr 에서 표로, 표의 한 칸에서 함수로 화살표가 이어짐"></canvas>
+  <div class="btns">
+    <button type="button" id="p2b">◂ 이전</button>
+    <button type="button" id="p2n">다음 ▸</button>
+    <button type="button" id="p2z">⏮ 처음으로</button>
+    <button type="button" id="p2e">끝으로 ⏭</button>
+  </div>
+  <div class="read" id="r2"></div>
+  <p class="where">이 실험에는 사용자가 넣는 정수 계산이 없어 <code>int</code> 범위를 넘을 일이 없습니다. 객체의 칸 크기·위치는 위 프로그램이 잰 값을 그대로 썼고, 표의 칸은 클래스 정의로 계산했습니다. 표는 구현 방식을 그린 그림이어서 실제 주소는 싣지 않았습니다.</p>
+</div>
+
+<p>이제 비용을 봅니다. vptr 은 객체마다 하나 들어가고, virtual 함수가 몇 개든 표는 클래스마다 하나이니 객체 크기는 virtual 함수 개수가 아니라 「virtual 이 하나라도 있는가」에 달려 있을 것입니다. 클래스 열두 개의 크기를 직접 재어 봅니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class V0I0 { public: };
+class V0I1 { public: int a; };
+class V0I2 { public: int a; int b; };
+class V0I3 { public: int a; int b; int c; };
+class V1I0 { public: virtual void f() {} };
+class V1I1 { public: virtual void f() {} int a; };
+class V1I2 { public: virtual void f() {} int a; int b; };
+class V1I3 { public: virtual void f() {} int a; int b; int c; };
+class V2I0 { public: virtual void f() {} virtual void g() {} };
+class V2I1 { public: virtual void f() {} virtual void g() {} int a; };
+class V2I2 { public: virtual void f() {} virtual void g() {} int a; int b; };
+class V2I3 { public: virtual void f() {} virtual void g() {} int a; int b; int c; };
+
+int main() {
+    std::cout &lt;&lt; sizeof(V0I0) &lt;&lt; " " &lt;&lt; sizeof(V0I1) &lt;&lt; " " &lt;&lt; sizeof(V0I2) &lt;&lt; " " &lt;&lt; sizeof(V0I3) &lt;&lt; std::endl;
+    std::cout &lt;&lt; sizeof(V1I0) &lt;&lt; " " &lt;&lt; sizeof(V1I1) &lt;&lt; " " &lt;&lt; sizeof(V1I2) &lt;&lt; " " &lt;&lt; sizeof(V1I3) &lt;&lt; std::endl;
+    std::cout &lt;&lt; sizeof(V2I0) &lt;&lt; " " &lt;&lt; sizeof(V2I1) &lt;&lt; " " &lt;&lt; sizeof(V2I2) &lt;&lt; " " &lt;&lt; sizeof(V2I3) &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 1 4 8 12
+// 8 16 16 24
+// 8 16 16 24</code></pre>
+<p>첫 줄은 virtual 함수가 없는 클래스(<code>int</code> 0~3 개)이고, 둘째·셋째 줄은 virtual 함수가 1개, 2개인 클래스입니다. 같은 멤버 구성에서 둘째 줄과 셋째 줄이 같습니다. 아래 화면에서 개수를 바꿔 보며 칸이 어떻게 놓이는지 그립니다.</p>
+
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · virtual 이 객체 크기에 미치는 영향</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>int 멤버를 1 로 두고 virtual 함수 개수를 0 → 1 → 2 로 바꿉니다. <b>0 → 1 에서만 크기가 변하고 1 → 2 에서는 그대로</b>인 것을 봅니다.</li>
+      <li>virtual 이 1 개인 채로 int 를 0, 1, 2, 3 으로 늘립니다. 크기가 8의 배수로만 늘어나는 이유(빈칸)를 그림에서 찾습니다.</li>
+    </ol></div>
+  <div class="ctrl"><label for="e3v">virtual 함수의 개수</label><input type="range" id="e3v" min="0" max="2" step="1" value="1"><output id="e3vo">1</output></div>
+  <div class="ctrl"><label for="e3i">int 멤버의 개수</label><input type="range" id="e3i" min="0" max="3" step="1" value="1"><output id="e3io">1</output></div>
+  <canvas id="c3" tabindex="0" aria-label="한 줄로 놓인 칸들. virtual 함수가 있으면 맨 앞에 8바이트 vptr 칸, 그 뒤에 4바이트 int 칸들, 마지막에 크기를 8의 배수로 맞추는 빈칸이 점선으로 표시됨"></canvas>
+  <div class="read" id="r3"></div>
+  <p class="where">이 실험에는 사용자가 넣는 정수 계산이 없어 <code>int</code> 범위를 넘을 일이 없습니다. 칸의 폭은 바이트 수에 비례하게 그렸습니다(virtual 도 int 도 없는 빈 클래스의 1바이트는 눈에 보이도록 최소 폭으로 그렸습니다). 크기는 위 프로그램이 재어 출력한 값입니다.</p>
+</div>
+
+<p>두 숫자의 까닭입니다. 멤버도 virtual 함수도 없는 빈 클래스가 0 이 아닌 것은 서로 다른 객체가 서로 다른 주소를 가져야 하기 때문입니다. 표준이 약속하는 것은 「크기가 0 이 아니다」까지이고 1 바이트인 것은 이 환경의 결과입니다. <span class="chip">경험</span> 또 virtual 함수 하나와 <code>int</code> 셋은 8 + 12 = 20 바이트인데 24 로 나온 것은, vptr 이 8바이트 정렬이라 객체 크기가 8의 배수가 되도록 올림했기 때문입니다. 3장 <a href="./0004-cpp03-classes-encapsulation.html#sec2">§2 의 정렬과 빈칸</a> 규칙과 같은 계산입니다.</p>
+<p>실험에서 본 것을 정리합니다. 이 환경에서는 virtual 함수가 하나라도 생기면 객체가 포인터 하나(8바이트)만큼 커지고, 둘째 virtual 함수는 객체를 더 키우지 않았습니다. <span class="chip">경험</span> 크기를 8의 배수로 맞추는 것(정렬)도 이 환경의 규칙입니다. 호출이 표를 한 번 더 읽는 만큼의 비용은 있지만, 「몇 배 느리다」는 말은 이 장에서 재어 보지 않았으므로 하지 않습니다. 비용이 얼마든 <b>다형성이 필요한 곳에는 virtual 을 쓰고, 필요 없는 클래스에는 붙이지 않는다</b>는 것이 기본 태도입니다. <span class="chip">관례</span></p>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>override 와 final — 같은 이름인 줄 알았던 오타를 번역이 잡게 합니다</h2>
+<div class="bridge">§2 에서 자식은 부모와 「같은 모양」으로 함수를 적어야 virtual 로 이어졌습니다. 같은 모양에서 한 글자만 어긋나도 그 약속이 깨질 것입니다. 부모의 <code>virtual double area() const</code> 를 자식이 네 가지로 적어 보고 결과를 봅니다.</div>
+<p>부모 <code>Shape</code> 는 <code>virtual double area() const { return 0; }</code> 이고, 자식 <code>Circle</code> 은 <code>area</code> 를 아래 모양 가운데 하나로 적습니다. 호출은 <code>Shape* s = &amp;c; s-&gt;area()</code> 입니다. 네 모양과 <code>override</code> 유무를 모두 번역해 봅니다.</p>
+
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · 자식이 area 를 어떻게 적었는가</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>「override 없음」에서 네 모양을 차례로 골라, <b>번역이 통과하는데 출력이 12.56 이 아닌</b> 모양을 찾습니다. 이 둘은 부모의 함수를 대신한 것이 아니라 새 함수를 하나 더 만든 것입니다.</li>
+      <li>같은 모양에서 「override 적음」으로 바꿔, 그 조용한 실수가 <b>번역 오류로 바뀌는 것</b>을 확인합니다.</li>
+      <li>반환형만 다른 모양(<code>int area() const</code>)은 override 를 적지 않아도 오류인 것을 봅니다.</li>
+    </ol></div>
+  <div class="args">
+    <label>자식의 area 모양 <select id="e4s"><option value="A" selected>double area() const  (부모와 같은 모양)</option><option value="B">double area()  (const 를 빠뜨림)</option><option value="C">double aera() const  (이름 오타)</option><option value="D">int area() const  (반환형이 다름)</option></select></label>
+    <label class="chk"><input type="checkbox" id="e4o"> 함수 뒤에 <code>override</code> 를 적음</label>
+  </div>
+  <pre><code id="e4code"></code></pre>
+  <div class="read" id="r4"></div>
+  <p class="where">이 실험에는 사용자가 넣는 정수 계산이 없어 <code>int</code> 범위를 넘을 일이 없습니다. 위 코드는 실제 번역·실행한 프로그램과 글자가 같습니다. 오류·경고 문구는 이 환경(Apple clang 21)의 실제 출력이고 컴파일러마다 표현이 다릅니다. 「규칙의 예측」은 부모의 함수와 모양이 같은지로 계산한 것입니다.</p>
+</div>
+
+<p>실험에서 본 것입니다. 모양이 같을 때만 부모 함수를 다시 정의한 것이고(<code>12.56</code>), <code>const</code> 를 빠뜨리거나 이름이 틀리면 <b>번역은 통과하지만 부모의 <code>area</code> 가 그대로 불려 <code>0</code> 이 나옵니다.</b> 이름이 다른 함수나 <code>const</code> 가 다른 함수는 컴파일러에게 「별개의 함수」이기 때문입니다. 에러 없이 틀린 값이 나오는 가장 찾기 어려운 종류의 버그입니다(모양 B 는 이 환경에서 <code>hides overloaded virtual function</code> 경고가 붙었지만 C 는 경고도 없었습니다). 그 자리에 <code>override</code> 를 적으면 사정이 바뀝니다. <b class="term">override</b> 는 「이 함수는 부모의 virtual 함수를 다시 정의하는 것이다」라고 선언하는 표시이고, 부모에 맞는 함수가 없으면 컴파일러가 번역을 멈춥니다. 그래서 자식에서 부모의 virtual 함수를 다시 정의할 때는 항상 <code>override</code> 를 적습니다. <span class="chip">관례</span> §5 부터의 코드는 모두 그렇게 적혀 있습니다.</p>
+<p>여기서 「같은 모양」을 정확히 적어 둡니다. 부모의 virtual 함수를 다시 정의하려면 <b>이름, 매개변수 목록, const 여부</b>가 같아야 합니다. 셋 가운데 하나라도 다르면 별개의 함수입니다. 매개변수 목록이 다른 경우를 실제로 돌려 봅니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Shape {
+public:
+    virtual double area() const { return 0; }
+};
+
+class Circle : public Shape {
+public:
+    double area(int scale) const { return 3.14 * scale; }
+};
+
+int main() {
+    Circle c;
+    Shape* s = &amp;c;
+    std::cout &lt;&lt; s-&gt;area() &lt;&lt; std::endl;
+    std::cout &lt;&lt; c.area(2) &lt;&lt; std::endl;
+    return 0;
+}
+// 컴파일러의 경고: 'Circle::area' hides overloaded virtual function [-Woverloaded-virtual]
+// 출력(Apple clang 21 · arm64 · libc++):
+// 0
+// 6.28</code></pre>
+<p>부모의 <code>area()</code> 와 자식의 <code>area(int)</code> 는 서로를 다시 정의한 것이 아니라 이름만 같은 두 함수입니다. 자식에 같은 이름을 적었으니 7장 §5 의 이름 가림도 일어나서, <code>c.area(2)</code> 는 자식의 것이 불리고 <code>s-&gt;area()</code> 는 부모의 것이 그대로 불렸습니다. 반환형은 대부분 같아야 하지만(실험 4 의 <code>int</code> 는 오류였습니다) 한 가지 예외가 있습니다. 부모의 함수가 클래스의 포인터(또는 참조)를 돌려줄 때, 자식이 <b>그 자식 클래스의 포인터(참조)</b>를 돌려주는 것은 허용되고, 이를 <b class="term">공변 반환</b>(covariant return)이라 합니다. 「부모를 돌려주기로 한 자리에 자식을 돌려주는」 것이라 약속이 깨지지 않기 때문입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Shape {
+public:
+    virtual Shape* self() { return this; }
+    virtual const char* name() const { return "Shape"; }
+};
+
+class Circle : public Shape {
+public:
+    Circle* self() override { return this; }
+    const char* name() const override { return "Circle"; }
+};
+
+int main() {
+    Circle c;
+    Shape* s = &amp;c;
+    Shape* t = s-&gt;self();
+    std::cout &lt;&lt; t-&gt;name() &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// Circle</code></pre>
+<p>부모의 <code>Shape*</code> 를 돌려주는 자리에 <code>Circle*</code> 를 돌려주고도 <code>override</code> 가 통과했고, 부모 포인터 <code>s</code> 로 부른 결과도 자식의 함수에서 왔습니다.</p>
+<p>반대로 「더는 다시 정의하지 못하게」 막고 싶을 때는 <b class="term">final</b> 을 씁니다. 함수에 붙이면 그 함수를 자식이 다시 정의할 수 없고, 클래스에 붙이면 그 클래스를 부모로 삼을 수 없습니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+class Shape {
+public:
+    virtual double area() const { return 0; }
+};
+
+class Circle : public Shape {
+public:
+    double area() const override final { return 3.14 * 2 * 2; }
+};
+
+class Ball : public Circle {
+public:
+    double area() const override { return 4.0; }
+};
+
+int main() {
+    Ball b;
+    std::cout &lt;&lt; b.area() &lt;&lt; std::endl;
+    return 0;
+}
+// error: declaration of 'area' overrides a 'final' function</code></pre>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+class Shape {
+public:
+    virtual double area() const { return 0; }
+};
+
+class Circle final : public Shape {
+public:
+    double area() const override { return 3.14 * 2 * 2; }
+};
+
+class Ball : public Circle {
+};
+
+int main() {
+    Ball b;
+    std::cout &lt;&lt; b.area() &lt;&lt; std::endl;
+    return 0;
+}
+// error: base 'Circle' is marked 'final'</code></pre>
+<p>두 오류 모두 번역 단계에서 멈췄습니다. 설계가 「여기서 끝」이라고 정한 것을 컴파일러가 지켜 주는 장치입니다.</p>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>순수 가상함수와 추상 클래스 — 몸 없이 약속만 합니다</h2>
+<div class="bridge">§4 의 <code>Shape</code> 는 <code>area</code> 에 <code>return 0</code> 이라는 가짜 몸을 달아 두었습니다. 그런데 도형이 무엇인지 모르는 <code>Shape</code> 가 넓이를 구할 방법은 없습니다. 가짜 몸을 두면 자식이 <code>area</code> 를 잊어도 번역이 통과하고 넓이가 조용히 0 이 됩니다(§4 의 실험).</div>
+<p>부모가 해야 할 일은 「모든 도형은 <code>area</code> 를 가진다」는 <b>약속만</b> 하고, 구현을 자식에게 맡기는 것입니다. 함수 선언 뒤에 <code>= 0</code> 을 적으면 됩니다. 이렇게 몸 없이 선언한 virtual 함수를 <b class="term">순수 가상함수</b>(pure virtual function)라 하고, 순수 가상함수가 하나라도 있는 클래스를 <b class="term">추상 클래스</b>(abstract class)라 합니다. 추상 클래스는 「아직 완성되지 않은 설계도」여서 객체를 만들 수 없습니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+class Shape {
+public:
+    virtual double area() const = 0;
+};
+
+int main() {
+    Shape s;
+    return 0;
+}
+// error: variable type 'Shape' is an abstract class</code></pre>
+<p>자식이 약속을 지켜 <code>area</code> 를 구현하기 전까지는 자식도 추상 클래스입니다. 구현하지 않은 <code>Tri</code> 로 객체를 만들면 같은 오류가 납니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+class Shape {
+public:
+    virtual double area() const = 0;
+};
+
+class Tri : public Shape {
+public:
+    double base = 3, height = 4;
+};
+
+int main() {
+    Tri t;
+    return 0;
+}
+// error: variable type 'Tri' is an abstract class</code></pre>
+<p>약속을 지킨 자식만 객체가 될 수 있습니다. 추상 클래스로 객체를 만들 수는 없지만 <b>포인터와 참조는 만들 수 있어서</b> 자식 객체를 부모 이름으로 다룰 수 있습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Shape {
+public:
+    virtual double area() const = 0;
+};
+
+class Circle : public Shape {
+    double r;
+public:
+    Circle(double radius) : r(radius) {}
+    double area() const override { return 3.14159 * r * r; }
+};
+
+class Rect : public Shape {
+    double w, h;
+public:
+    Rect(double width, double height) : w(width), h(height) {}
+    double area() const override { return w * h; }
+};
+
+int main() {
+    Circle c(2);
+    Rect r(3, 4);
+    Shape* p = &amp;c;
+    std::cout &lt;&lt; p-&gt;area() &lt;&lt; std::endl;
+    p = &amp;r;
+    std::cout &lt;&lt; p-&gt;area() &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 12.5664
+// 12</code></pre>
+<p>출력이 <code>12.5664</code> 인 것은 <code>3.14159 * 2 * 2 = 12.56636</code> 을 <code>cout</code> 이 유효숫자 6자리로 찍었기 때문입니다. 이렇게 「무엇을 할 수 있는가」를 이름만으로 정해 둔 클래스를 <b class="term">인터페이스</b>(interface)라 부르기도 합니다. 부르는 쪽은 <code>Shape</code> 의 약속만 알면 되고, 도형이 몇 종류로 늘든 <code>area()</code> 한 이름으로 다룹니다. 이것을 실제로 쓰는 모습이 §7 입니다.</p>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>가상 소멸자 — 부모 포인터로 지우려면 소멸자도 virtual 이어야 합니다</h2>
+<div class="bridge">7장 §4 의 끝에서 부모 포인터로 자식 객체를 지우는 코드를 보았고, 결과를 약속할 수 없는 「정의되지 않은 동작」이라고만 했습니다. 이제 §2 의 다형성으로 도형이든 동물이든 부모 포인터로 다루게 되었으니, 그 포인터를 <code>delete</code> 할 일이 반드시 옵니다. 이번에는 <code>Cat</code> 이 <code>new int[100]</code> 으로 힙에서 칸을 받아 둔 경우입니다.</div>
+<pre><code>#include &lt;iostream&gt;
+
+class Animal {
+public:
+    virtual void speak() const { std::cout &lt;&lt; "..." &lt;&lt; std::endl; }
+    ~Animal() { std::cout &lt;&lt; "~Animal" &lt;&lt; std::endl; }
+};
+
+class Cat : public Animal {
+    int* buf = new int[100];
+public:
+    ~Cat() { delete[] buf; std::cout &lt;&lt; "~Cat" &lt;&lt; std::endl; }
+};
+
+int main() {
+    Animal* p = new Cat;
+    delete p;
+    return 0;
+}
+// 컴파일러의 경고: delete called on non-final 'Animal' that has virtual functions but non-virtual destructor [-Wdelete-non-abstract-non-virtual-dtor]
+// 번역은 되지만 정의되지 않은 동작이라, 출력은 싣지 않습니다.</code></pre>
+<p>컴파일러가 먼저 경고합니다. 「virtual 함수가 있는 클래스인데 소멸자는 virtual 이 아닌 채로 delete 한다」는 뜻입니다. 표준에서 <b>부모 타입의 포인터로 자식 객체를 지울 때 부모의 소멸자가 virtual 이 아니면 정의되지 않은 동작</b>입니다. <span class="chip">약속</span> 결과를 사실처럼 말할 수 없으니 이 프로그램의 출력은 싣지 않았습니다. 「자식의 소멸자 하나가 안 불리고 그 칸이 새는 정도 아닌가」라고 생각하기 쉽지만, 약속은 누수가 아니라 「무슨 일이 일어나도 표준은 책임지지 않는다」입니다. 흔히 드는 이유는 이렇습니다. <code>delete p</code> 는 소멸자를 부른 뒤 칸을 돌려주는데, 돌려줄 크기와 시작 주소를 <code>p</code> 에 적힌 타입 <code>Animal</code> 을 기준으로 알아내려 하고, 실제 객체는 <code>Cat</code> 이라 그 값이 <code>Cat</code> 기준과 같다고 보장할 수 없습니다. 자식이 받아 둔 칸이 새는 것은 일어날 수 있는 결과 가운데 하나일 뿐 보장된 결과가 아닙니다. 그 한 가지가 실제로 보고되는 모습을 봅니다. 같은 프로그램을 새니타이저 없이 번역해 macOS 의 누수 점검 도구 <code>leaks</code> 로 점검한 보고입니다(이 환경·이 번역에서의 보고일 뿐 다른 환경에서도 같다는 약속은 아니고, 바이트 수와 주소는 줄였습니다). <span class="chip">경험</span></p>
+<pre class="shell"><span class="pr">$ leaks --atExit -- ./app</span>
+<span class="er">Process …: 1 leak for … total leaked bytes.</span>
+<span class="er">  1 (… bytes) ROOT LEAK: &lt;malloc in Cat::Cat() 0x…&gt;</span></pre>
+<p>경고가 뜨는 조건에는 주의가 필요합니다. 경고는 클래스에 virtual 함수가 있을 때만 붙습니다. virtual 함수가 하나도 없는 부모도 부모 포인터로 지우면 똑같이 정의되지 않은 동작이고(7장 §4 의 코드가 그 경우입니다), 그때는 경고조차 없습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Base {
+public:
+    ~Base() { std::cout &lt;&lt; "~Base" &lt;&lt; std::endl; }
+};
+
+class Derived : public Base {
+    int* buf = new int[4];
+public:
+    ~Derived() { delete[] buf; std::cout &lt;&lt; "~Derived" &lt;&lt; std::endl; }
+};
+
+int main() {
+    Base* p = new Derived;
+    delete p;
+    return 0;
+}
+// 번역은 되고 경고도 없습니다. 정의되지 않은 동작이라 출력은 싣지 않습니다.</code></pre>
+<p>번역이 조용하다고 안전한 것이 아닙니다. 그래서 이 규칙은 경고에 기대지 말고 「부모 포인터로 지울 수 있는 클래스라면 소멸자는 virtual」 로 스스로 지켜야 합니다.</p>
+<p>보고된 것은 자식의 소멸자 <code>~Cat</code> 이 불리지 않아 <code>delete[] buf</code> 도 실행되지 않고, <code>Cat::Cat()</code> 안에서 받은 칸이 돌려지지 않은 경우입니다. 해결은 부모의 소멸자에 <code>virtual</code> 을 붙이는 것입니다. 이렇게 virtual 로 선언한 소멸자를 <b class="term">가상 소멸자</b>(virtual destructor)라 합니다. <code>delete p</code> 도 virtual 호출이 되어, 소멸자 호출이 진짜 객체 쪽에서 시작합니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Animal {
+public:
+    virtual void speak() const { std::cout &lt;&lt; "..." &lt;&lt; std::endl; }
+    virtual ~Animal() { std::cout &lt;&lt; "~Animal" &lt;&lt; std::endl; }
+};
+
+class Cat : public Animal {
+    int* buf = new int[100];
+public:
+    ~Cat() { delete[] buf; std::cout &lt;&lt; "~Cat" &lt;&lt; std::endl; }
+};
+
+int main() {
+    Animal* p = new Cat;
+    delete p;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// ~Cat
+// ~Animal</code></pre>
+<p><code>~Cat</code> 다음에 <code>~Animal</code> 이 불렸습니다. 7장에서 본 소멸 순서(자식 → 멤버 → 부모)가 부모 포인터로 지울 때도 그대로 지켜집니다. 같은 프로그램을 같은 방식으로 점검하면 <code>Process …: 0 leaks for 0 total leaked bytes.</code> 였습니다. 소멸자에는 특별한 규칙이 있습니다. 이름이 <code>Animal</code> 과 <code>Cat</code> 으로 서로 다르지만, <b>부모의 소멸자가 virtual 이면 자식의 소멸자는 이름이 달라도 자동으로 virtual</b> 입니다. <span class="chip">약속</span> 위의 <code>~Cat</code> 에 virtual 이 적혀 있지 않은데 <code>delete p</code> 가 <code>~Cat</code> 부터 시작한 까닭이 이것입니다. §4 의 <code>override</code> 도 소멸자에 적을 수 있습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Animal {
+public:
+    virtual ~Animal() { std::cout &lt;&lt; "~Animal" &lt;&lt; std::endl; }
+};
+
+class Cat : public Animal {
+public:
+    ~Cat() override { std::cout &lt;&lt; "~Cat" &lt;&lt; std::endl; }
+};
+
+int main() {
+    Animal* p = new Cat;
+    delete p;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// ~Cat
+// ~Animal</code></pre>
+<p>적어도 적지 않아도 같은 출력이고, 어느 쪽을 쓰느냐는 둘 다 흔해서 이 장은 정하지 않습니다. 아래 화면에서 소멸자의 virtual 여부와 지우는 포인터의 타입을 바꿔 가며 생성·소멸 기록을 한 걸음씩 따라갑니다. 이번에는 <code>Cat</code> 이 <code>Tag</code> 멤버 객체를 가지고 있어 7장 §4 의 순서 규칙도 함께 확인됩니다.</p>
+
+<div class="lab" id="L5">
+  <p class="labtitle">실험 5 · 부모 포인터로 지울 때의 생성·소멸 기록</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>소멸자 virtual 을 끄고 「Animal*」로 지웁니다. <b>단계가 delete 줄에서 멈추고 기록을 약속할 수 없다는 표시</b>가 나옵니다.</li>
+      <li>소멸자 virtual 을 켜고 같은 「Animal*」로 지웁니다. 끝까지 가면 <b>~Cat → ~Tag → ~Animal</b> 로 자식 쪽부터 풀립니다.</li>
+      <li>virtual 을 끄고 「Cat*」로 지우면 기록이 virtual 일 때와 같아지는 것을 확인합니다. 이때도 경고가 붙는 이유는 아래 읽기 줄에서 찾습니다.</li>
+    </ol></div>
+  <div class="args">
+    <label class="chk"><input type="checkbox" id="e5v" checked> Animal 의 소멸자가 virtual</label>
+    <label>지우는 포인터 <select id="e5h"><option value="base" selected>Animal* p = new Cat;</option><option value="cat">Cat* p = new Cat;</option></select></label>
+  </div>
+  <canvas id="c4" tabindex="0" aria-label="객체 하나를 이루는 부분들(Animal 부분, Tag 멤버, Cat 부분)이 만들어지고 사라지는 과정을 보이는 칸들과 아래의 출력 창"></canvas>
+  <div class="btns">
+    <button type="button" id="p5b">◂ 이전</button>
+    <button type="button" id="p5n">다음 ▸</button>
+    <button type="button" id="p5z">⏮ 처음으로</button>
+    <button type="button" id="p5e">끝으로 ⏭</button>
+  </div>
+  <div class="read" id="r5"></div>
+  <p class="where">이 실험에는 정수 계산이 없어 <code>int</code> 범위를 넘을 일이 없습니다. 칸의 폭은 같게 그렸을 뿐 실제 크기를 뜻하지 않습니다. 끝 단계의 출력은 네 가지 설정을 실제로 번역·실행한 출력과 같은지 읽기 줄에서 견줍니다. 정의되지 않은 설정은 기록을 계산하지 않습니다.</p>
+</div>
+
+<p>소멸자도 이름만 다를 뿐 함수라서 virtual 이면 §2 와 같은 규칙이 적용됩니다. 다형성으로 쓸 클래스, 곧 <b>virtual 함수가 하나라도 있어 부모 포인터로 객체를 지울 수 있는 클래스에는 소멸자도 virtual 로 둔다</b>는 것이 규칙입니다. <span class="chip">관례</span> 소멸자가 할 일이 없을 때는 <code>virtual ~Animal() = default;</code> 한 줄이면 됩니다. 다음 절의 <code>Shape</code> 가 그렇게 적혀 있습니다.</p>
+</section>
+
+<section id="sec7">
+<h2><span class="no">7</span>다형성의 활용 — 도형 종류를 모르는 코드로 넓이를 더합니다</h2>
+<div class="bridge">도형 여러 개의 넓이를 모두 더해야 합니다. 원이면 π r², 직사각형이면 가로 × 세로입니다. 도형 종류마다 <code>if</code> 로 갈라 계산하면 종류가 늘 때마다 합을 구하는 코드를 고쳐야 합니다. §2 ~ §6 에서 만든 도구로 그 코드를 한 번만 쓰고 고치지 않게 만들 수 있습니다.</div>
+<pre><code>#include &lt;iomanip&gt;
+#include &lt;iostream&gt;
+
+class Shape {
+public:
+    virtual double area() const = 0;
+    virtual ~Shape() = default;
+};
+
+class Circle : public Shape {
+    double r;
+public:
+    Circle(double radius) : r(radius) {}
+    double area() const override { return 3.14159 * r * r; }
+};
+
+class Rect : public Shape {
+    double w, h;
+public:
+    Rect(double width, double height) : w(width), h(height) {}
+    double area() const override { return w * h; }
+};
+
+int main() {
+    Shape* shapes[3] = { new Circle(2), new Rect(3, 4), new Circle(1) };
+    double sum = 0;
+    for (int i = 0; i &lt; 3; ++i) {
+        sum += shapes[i]-&gt;area();
+    }
+    std::cout &lt;&lt; std::fixed &lt;&lt; std::setprecision(2) &lt;&lt; sum &lt;&lt; std::endl;
+    for (int i = 0; i &lt; 3; ++i) {
+        delete shapes[i];
+    }
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 27.71</code></pre>
+<p>합 <code>27.71</code> 은 <code>12.56636 + 12 + 3.14159 = 27.70795</code> 를 소수 둘째 자리로 찍은 것입니다. <code>shapes</code> 는 <code>Shape*</code> 배열인데 원 둘과 직사각형 하나가 섞여 있고, <code>for</code> 문은 도형이 무엇인지 모른 채 <code>shapes[i]-&gt;area()</code> 만 부릅니다. 부를 때마다 §2 의 규칙으로 <b>그 자리의 진짜 객체가 자기 공식으로 대답합니다.</b> 이렇게 같은 호출이 객체에 따라 다른 동작을 하게 하는 설계를 <b class="term">다형성</b>(polymorphism, 「여러 모양」이라는 뜻)이라 합니다. 지우는 <code>delete shapes[i]</code> 가 안전한 것은 <code>Shape</code> 의 소멸자를 virtual 로 두었기 때문입니다(§6).</p>
+<p>삼각형을 추가합니다. 새 클래스 <code>Triangle</code> 을 적고, 배열에 하나 넣었습니다.</p>
+<pre><code>#include &lt;iomanip&gt;
+#include &lt;iostream&gt;
+
+class Shape {
+public:
+    virtual double area() const = 0;
+    virtual ~Shape() = default;
+};
+
+class Circle : public Shape {
+    double r;
+public:
+    Circle(double radius) : r(radius) {}
+    double area() const override { return 3.14159 * r * r; }
+};
+
+class Rect : public Shape {
+    double w, h;
+public:
+    Rect(double width, double height) : w(width), h(height) {}
+    double area() const override { return w * h; }
+};
+
+class Triangle : public Shape {
+    double b, h;
+public:
+    Triangle(double base, double height) : b(base), h(height) {}
+    double area() const override { return 0.5 * b * h; }
+};
+
+int main() {
+    Shape* shapes[4] = { new Circle(2), new Rect(3, 4), new Triangle(6, 4), new Circle(1) };
+    double sum = 0;
+    for (int i = 0; i &lt; 4; ++i) {
+        sum += shapes[i]-&gt;area();
+    }
+    std::cout &lt;&lt; std::fixed &lt;&lt; std::setprecision(2) &lt;&lt; sum &lt;&lt; std::endl;
+    for (int i = 0; i &lt; 4; ++i) {
+        delete shapes[i];
+    }
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 39.71</code></pre>
+<p>합을 구하는 <code>for</code> 문은 한 글자도 바뀌지 않았습니다. <code>Triangle</code> 은 <code>area</code> 를 구현하기만 하면 약속을 지킨 것이고, 합 <code>39.71</code> 에는 새 삼각형의 12 가 들어 있습니다. 도형이 늘어도 사용하는 쪽이 안 바뀌는 이 성질이 다형성의 힘입니다. virtual 을 빼면 이 장 전체가 무너집니다. <code>area</code> 에서 virtual 을 지우고 <code>Shape</code> 에 몸을 준 프로그램은 합이 어떻게 나올까요.</p>
+<pre><code>#include &lt;iomanip&gt;
+#include &lt;iostream&gt;
+
+class Shape {
+public:
+    double area() const { return 0; }
+    virtual ~Shape() = default;
+};
+
+class Circle : public Shape {
+    double r;
+public:
+    Circle(double radius) : r(radius) {}
+    double area() const { return 3.14159 * r * r; }
+};
+
+class Rect : public Shape {
+    double w, h;
+public:
+    Rect(double width, double height) : w(width), h(height) {}
+    double area() const { return w * h; }
+};
+
+int main() {
+    Shape* shapes[3] = { new Circle(2), new Rect(3, 4), new Circle(1) };
+    double sum = 0;
+    for (int i = 0; i &lt; 3; ++i) {
+        sum += shapes[i]-&gt;area();
+    }
+    std::cout &lt;&lt; std::fixed &lt;&lt; std::setprecision(2) &lt;&lt; sum &lt;&lt; std::endl;
+    for (int i = 0; i &lt; 3; ++i) {
+        delete shapes[i];
+    }
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 0.00</code></pre>
+<p>세 도형이 모두 <code>Shape::area</code> 로 갔고 합은 <code>0.00</code> 입니다. 아래 화면에서 도형 종류와 크기를 바꿔 합을 구하고, virtual 을 끄면 어떻게 되는지도 봅니다.</p>
+
+<div class="lab" id="L6">
+  <p class="labtitle">실험 6 · 도형 세 개의 넓이 합</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>기본 값에서 표의 「불린 함수」 열을 봅니다. <b>같은 <code>shapes[i]-&gt;area()</code> 줄이 도형마다 다른 클래스의 함수로 가는 것</b>을 확인합니다.</li>
+      <li>도형 한 칸을 삼각형으로 바꾸고 크기를 바꿔, 합이 바뀌는 것과 표가 따라 바뀌는 것을 봅니다.</li>
+      <li>virtual 을 끄고 합이 어떻게 되는지, 표의 「불린 함수」가 어떻게 바뀌는지 찾습니다.</li>
+    </ol></div>
+  <div class="args">
+    <label class="chk"><input type="checkbox" id="e6v" checked> area 가 virtual (끄면 Shape 가 몸을 가짐)</label>
+  </div>
+  <div class="args">
+    <label>도형 1 <select id="e6k0"><option value="c" selected>Circle(반지름)</option><option value="r">Rect(가로, 세로)</option><option value="t">Triangle(밑변, 높이)</option></select></label>
+    <label>값 <input type="text" id="e6a0" value="2" inputmode="numeric" size="5" aria-label="도형 1 의 첫째 값"></label>
+    <label>값 <input type="text" id="e6b0" value="0" inputmode="numeric" size="5" aria-label="도형 1 의 둘째 값"></label>
+  </div>
+  <div class="args">
+    <label>도형 2 <select id="e6k1"><option value="c">Circle(반지름)</option><option value="r" selected>Rect(가로, 세로)</option><option value="t">Triangle(밑변, 높이)</option></select></label>
+    <label>값 <input type="text" id="e6a1" value="3" inputmode="numeric" size="5" aria-label="도형 2 의 첫째 값"></label>
+    <label>값 <input type="text" id="e6b1" value="4" inputmode="numeric" size="5" aria-label="도형 2 의 둘째 값"></label>
+  </div>
+  <div class="args">
+    <label>도형 3 <select id="e6k2"><option value="c" selected>Circle(반지름)</option><option value="r">Rect(가로, 세로)</option><option value="t">Triangle(밑변, 높이)</option></select></label>
+    <label>값 <input type="text" id="e6a2" value="1" inputmode="numeric" size="5" aria-label="도형 3 의 첫째 값"></label>
+    <label>값 <input type="text" id="e6b2" value="0" inputmode="numeric" size="5" aria-label="도형 3 의 둘째 값"></label>
+  </div>
+  <div class="btns">
+    <button type="button" id="e6p0">원 2 · 직사각형 3×4 · 원 1</button>
+    <button type="button" id="e6p1">원 1 세 개</button>
+    <button type="button" id="e6p2">직사각형 2×5 · 삼각형 6, 4 · 원 3</button>
+    <button type="button" id="e6p3">삼각형 3, 4 · 삼각형 5, 2 · 직사각형 1×1</button>
+  </div>
+  <pre><code id="e6code"></code></pre>
+  <div class="tbwrap"><table class="route" id="tb6"></table></div>
+  <div class="read" id="r6"></div>
+  <p class="where">넓이는 <code>double</code> 이라 정수 곱의 <code>int</code> 범위 판정은 해당이 없습니다. 값에는 0 이상 10000 이하의 정수만 받습니다(넘으면 계산하지 않고 알림). 위 코드는 위 버튼의 값에서 실제로 번역·실행한 프로그램과 글자가 같고, 표의 합은 코드와 같은 순서로 계산합니다. 입력이 이 목록에 없을 때는 계산 결과만 보이고, 버튼의 입력은 모두 실제 실행 결과와 견줍니다.</p>
+</div>
+
+<p>실험에서 본 것입니다. virtual 이 켜져 있으면 표의 불린 함수가 도형마다 <code>Circle::area</code>, <code>Rect::area</code>, <code>Triangle::area</code> 로 달라지고, 꺼지면 모두 <code>Shape::area</code> 가 되어 합이 0 이 됩니다. 사용하는 코드는 같고, 단어 하나가 결과를 바꿉니다.</p>
+<p>실제 코드에서는 도형들을 <code>new</code> 로 만들어 <code>Shape*</code> 배열에 두고 직접 <code>delete</code> 하는 대신, <code>std::vector&lt;std::unique_ptr&lt;Shape&gt;&gt;</code> 에 담는 모양을 씁니다. <code>unique_ptr</code> 은 「지울 책임을 대신 지는 포인터」로, 범위를 벗어날 때 가리키던 객체를 자동으로 <code>delete</code> 해 줍니다(14장에서 자세히 다루고, <code>vector</code> 는 11장에서 다룹니다). 지금은 모양만 봅니다. <code>std::make_unique&lt;Circle&gt;(2)</code> 는 <code>new Circle(2)</code> 를 만들어 <code>unique_ptr</code> 에 담는 한 줄입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;vector&gt;
+
+class Shape {
+public:
+    virtual double area() const = 0;
+    virtual ~Shape() = default;
+};
+
+class Circle : public Shape {
+    double r;
+public:
+    Circle(double radius) : r(radius) {}
+    double area() const override { return 3.14159 * r * r; }
+};
+
+class Rect : public Shape {
+    double w, h;
+public:
+    Rect(double width, double height) : w(width), h(height) {}
+    double area() const override { return w * h; }
+};
+
+int main() {
+    std::vector&lt;std::unique_ptr&lt;Shape&gt;&gt; shapes;
+    shapes.push_back(std::make_unique&lt;Circle&gt;(2));
+    shapes.push_back(std::make_unique&lt;Rect&gt;(3, 4));
+    double sum = 0;
+    for (const auto&amp; s : shapes) {
+        sum += s-&gt;area();
+    }
+    std::cout &lt;&lt; sum &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 24.5664</code></pre>
+<p>합은 12.5664 + 12 = 24.5664 입니다. 도형을 <code>std::vector&lt;Shape&gt;</code> 처럼 값으로 담으면 안 되는 까닭도 확인합니다. 값으로 담으려면 객체를 복사해 넣어야 하는데, 추상 클래스는 복사해 담을 수 없어 번역이 멈춥니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+class Shape {
+public:
+    virtual double area() const = 0;
+};
+
+class Circle : public Shape {
+    double r;
+public:
+    Circle(double radius) : r(radius) {}
+    double area() const override { return 3.14159 * r * r; }
+};
+
+class Rect : public Shape {
+    double w, h;
+public:
+    Rect(double width, double height) : w(width), h(height) {}
+    double area() const override { return w * h; }
+};
+
+int main() {
+    std::vector&lt;Shape&gt; shapes;
+    shapes.push_back(Circle(2));
+    return 0;
+}
+// error: static assertion failed due to requirement '__is_cpp17_move_insertable_v&lt;std::allocator&lt;Shape&gt;&gt;': The specified type does not meet the requirements of Cpp17MoveInsertable</code></pre>
+<p>오류 문구는 라이브러리 안쪽 줄이라 길고 컴파일러마다 다릅니다. 추상 클래스가 아니어도 값으로 담으면 7장 §1 의 객체 잘림이 일어나므로, 다형성이 필요한 컨테이너는 포인터(또는 <code>unique_ptr</code>)를 담습니다.</p>
+</section>
+
+<section id="sec8">
+<h2><span class="no">8</span>NVI 관용구 — 뼈대는 고정하고 알맹이만 바꿉니다</h2>
+<div class="bridge">작업을 시작하기 전에 「시작」을 기록하고 끝난 뒤에 「끝」을 기록해야 하는 클래스를 만든다고 합니다. 가운데 알맹이는 작업 종류마다 다릅니다. 알맹이만 virtual 로 공개하면 §2 처럼 자식이 대신하게 할 수 있습니다. 그런데 부르는 쪽이 virtual 함수를 직접 부르니, 자식이 기록 순서를 마음대로 바꾸거나 빠뜨릴 수도 있습니다.</div>
+<p>순서를 부모가 쥐려면 공개하는 함수를 virtual 이 <b>아니게</b> 두고, 그 안에서 <b>private 인 virtual 함수</b>를 부르게 합니다. 부르는 쪽은 뼈대인 <code>run</code> 만 부르고, 자식은 알맹이 <code>doRun</code> 만 다시 정의합니다. 이렇게 공개 인터페이스는 비가상, 변하는 부분은 비공개 가상으로 나누는 설계를 <b class="term">NVI</b>(non-virtual interface, 비가상 인터페이스)라 합니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Task {
+public:
+    void run() {
+        std::cout &lt;&lt; "start" &lt;&lt; std::endl;
+        doRun();
+        std::cout &lt;&lt; "end" &lt;&lt; std::endl;
+    }
+    virtual ~Task() = default;
+private:
+    virtual void doRun() = 0;
+};
+
+class Print : public Task {
+    void doRun() override { std::cout &lt;&lt; "printing" &lt;&lt; std::endl; }
+};
+
+class Save : public Task {
+    void doRun() override { std::cout &lt;&lt; "saving" &lt;&lt; std::endl; }
+};
+
+int main() {
+    Print job;
+    Task* t = &amp;job;
+    t-&gt;run();
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// start
+// printing
+// end</code></pre>
+<pre><code>#include &lt;iostream&gt;
+
+class Task {
+public:
+    void run() {
+        std::cout &lt;&lt; "start" &lt;&lt; std::endl;
+        doRun();
+        std::cout &lt;&lt; "end" &lt;&lt; std::endl;
+    }
+    virtual ~Task() = default;
+private:
+    virtual void doRun() = 0;
+};
+
+class Print : public Task {
+    void doRun() override { std::cout &lt;&lt; "printing" &lt;&lt; std::endl; }
+};
+
+class Save : public Task {
+    void doRun() override { std::cout &lt;&lt; "saving" &lt;&lt; std::endl; }
+};
+
+int main() {
+    Save job;
+    Task* t = &amp;job;
+    t-&gt;run();
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// start
+// saving
+// end</code></pre>
+<p>두 프로그램은 작업 객체만 다릅니다. <code>start</code> 와 <code>end</code> 는 부모 <code>run</code> 이 늘 같은 순서로 찍고, 가운데 한 줄만 <code>Print</code> 와 <code>Save</code> 가 정합니다. <code>run</code> 이 virtual 이 아니라서 부모 포인터·참조로 부르는 한 자식이 뼈대를 바꿀 수 없습니다. 객체의 크기는 <code>sizeof(Print)</code> 가 8, <code>sizeof(Task*)</code> 가 8 이었습니다(출력 <code>8 8</code>, 이 환경의 결과 <span class="chip">경험</span>). 자식 객체에도 vptr 하나가 들어 있다는 §3 의 모습과 맞습니다.</p>
+<p>그런데 자식이 같은 이름 <code>run</code> 을 새로 적으면 어떻게 될까요.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Task {
+public:
+    void run() {
+        std::cout &lt;&lt; "start" &lt;&lt; std::endl;
+        doRun();
+        std::cout &lt;&lt; "end" &lt;&lt; std::endl;
+    }
+    virtual ~Task() = default;
+private:
+    virtual void doRun() = 0;
+};
+
+class Print : public Task {
+    void doRun() override { std::cout &lt;&lt; "printing" &lt;&lt; std::endl; }
+public:
+    void run() { std::cout &lt;&lt; "Print::run" &lt;&lt; std::endl; }
+};
+
+class Save : public Task {
+    void doRun() override { std::cout &lt;&lt; "saving" &lt;&lt; std::endl; }
+};
+
+int main() {
+    Print job;
+    job.run();
+    Task* t = &amp;job;
+    t-&gt;run();
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// Print::run
+// start
+// printing
+// end</code></pre>
+<p>자식 이름으로 부른 첫 줄은 7장 §5 의 이름 가림으로 <code>Print::run</code> 이 불려 뼈대가 통째로 사라졌고, 부모 포인터로 부른 줄은 그대로 <code>start / printing / end</code> 입니다. 그래서 NVI 가 지키는 것은 <b>부모 포인터·참조로 부를 때의 뼈대</b>이고, 자식이 <code>run</code> 을 다시 적지 않는 것은 약속으로 지킵니다(7장 §6 의 「비가상 함수를 다시 정의하지 말라」와 같은 말입니다). 컴파일러가 막아 주는 장치도 있습니다. <code>final</code> 은 virtual 함수에만 붙일 수 있어서 비가상 <code>run</code> 에 붙이면 번역이 멈춥니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+class Task {
+public:
+    void run() final { std::cout &lt;&lt; "run" &lt;&lt; std::endl; }
+};
+
+int main() {
+    Task t;
+    t.run();
+    return 0;
+}
+// error: only virtual member functions can be marked 'final'</code></pre>
+<p>궁금한 것이 둘 있을 것입니다. 첫째, <code>doRun</code> 이 private 인데 자식이 다시 정의할 수 있습니까. 위 프로그램의 <code>Print::doRun</code> 은 private(<code>class</code> 의 기본)인데 번역도 실행도 되었습니다. 접근 지정은 「누가 그 이름을 쓸 수 있는가」를 정할 뿐이고, 다시 정의하는 것과 부르는 연결은 막지 않습니다. 둘째, 밖에서 <code>doRun</code> 을 직접 부르면 어떻게 됩니까.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+class Task {
+public:
+    void run() {
+        std::cout &lt;&lt; "start" &lt;&lt; std::endl;
+        doRun();
+        std::cout &lt;&lt; "end" &lt;&lt; std::endl;
+    }
+    virtual ~Task() = default;
+private:
+    virtual void doRun() = 0;
+};
+
+class Print : public Task {
+    void doRun() override { std::cout &lt;&lt; "printing" &lt;&lt; std::endl; }
+};
+
+class Save : public Task {
+    void doRun() override { std::cout &lt;&lt; "saving" &lt;&lt; std::endl; }
+};
+
+int main() {
+    Print job;
+    Task* t = &amp;job;
+    t-&gt;doRun();
+    return 0;
+}
+// error: 'doRun' is a private member of 'Task'</code></pre>
+<p>밖에서는 부를 수 없으니 부르는 쪽은 뼈대 <code>run</code> 만 거칠 수밖에 없습니다. 「무엇을 언제 하는가」는 부모가, 「그 사이의 알맹이」는 자식이 맡는 구조로 재정의할 수 있는 범위를 좁힌 것입니다.</p>
+</section>
+
+<section id="sec9">
+<h2><span class="no">9</span>가상 함수의 기본 인자 함정 — 값은 적힌 타입이, 몸은 진짜 객체가 정합니다</h2>
+<div class="bridge">1장에서 기본 인자는 호출에서 생략한 인자를 컴파일러가 대신 채워 주는 값이라고 했습니다(<a href="./0002-cpp01-io-overloading.html#sec3">1장 §3</a>). virtual 함수에 기본값을 붙이면, 포인터에 적힌 타입이 정하는 부분(기본값)과 진짜 객체가 정하는 부분(몸)이 한 호출 안에서 만납니다.</div>
+<pre><code>#include &lt;iostream&gt;
+
+class Shape {
+public:
+    virtual void draw(int size = 1) const { std::cout &lt;&lt; "Shape size=" &lt;&lt; size &lt;&lt; std::endl; }
+    virtual ~Shape() = default;
+};
+
+class Circle : public Shape {
+public:
+    void draw(int size = 5) const override { std::cout &lt;&lt; "Circle size=" &lt;&lt; size &lt;&lt; std::endl; }
+};
+
+int main() {
+    Circle c;
+    Shape* ps = &amp;c;
+    Circle* pc = &amp;c;
+    ps-&gt;draw();
+    pc-&gt;draw();
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// Circle size=1
+// Circle size=5</code></pre>
+<p>두 호출은 같은 객체 <code>c</code> 를 부르는데 첫째 줄이 <code>size=1</code>, 둘째 줄이 <code>size=5</code> 입니다. 두 줄 모두 몸은 <code>Circle</code> 의 것입니다(<code>Circle size=…</code>). 그런데 기본값은 <code>Shape*</code> 로 부를 때 <code>Shape</code> 의 1, <code>Circle*</code> 로 부를 때 <code>Circle</code> 의 5 입니다. 이유는 기본값이 <b>호출하는 줄에 번역할 때 채워 넣어지기</b> 때문입니다. 컴파일러가 <code>ps-&gt;draw()</code> 를 보고 <code>ps</code> 에 적힌 타입 <code>Shape</code> 의 선언을 열어 <code>size = 1</code> 을 끼워 넣습니다. 7장의 정적 바인딩입니다. 반면 불리는 몸은 §2 의 동적 바인딩으로 <code>Circle</code> 의 것입니다. 한 호출에 「<code>Circle</code> 의 몸 + <code>Shape</code> 의 기본값」이라는, 어느 클래스를 읽어도 적혀 있지 않은 조합이 생깁니다. 아래 화면에서 포인터·참조를 바꿔 확인하고, 고친 코드로도 바꿔 봅니다.</p>
+
+<div class="lab" id="L7">
+  <p class="labtitle">실험 7 · 기본값은 누가 정하는가</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>「원래 코드」에서 <code>Shape*</code>, <code>Shape&amp;</code>, <code>Circle*</code>, <code>Circle&amp;</code> 를 차례로 골라 <b>몸은 늘 Circle 이고 기본값만 1 과 5 로 갈리는</b> 줄을 찾습니다.</li>
+      <li>「고친 코드」로 바꾸고 네 가지를 다시 골라, <b>어느 쪽으로 불러도 같은 결과</b>가 나오는지 확인합니다.</li>
+    </ol></div>
+  <div class="args">
+    <label>호출하는 방법 <select id="e7h"><option value="sp" selected>Shape* h = &amp;c;  h-&gt;draw();</option><option value="sr">Shape&amp; h = c;  h.draw();</option><option value="cp">Circle* h = &amp;c;  h-&gt;draw();</option><option value="cr">Circle&amp; h = c;  h.draw();</option></select></label>
+    <label>코드 <select id="e7f"><option value="0" selected>원래 코드 (virtual draw 에 기본값)</option><option value="1">고친 코드 (비가상 draw + private 가상 doDraw)</option></select></label>
+  </div>
+  <pre><code id="e7code"></code></pre>
+  <div class="read" id="r7"></div>
+  <p class="where">이 실험에는 사용자가 넣는 정수 계산이 없어 <code>int</code> 범위를 넘을 일이 없습니다. 위 코드는 실제 번역·실행한 프로그램과 글자가 같습니다. 「기본값을 정하는 타입」과 「몸을 정하는 객체」 칸은 아래 규칙으로 계산한 것이고 같은 줄에서 실제 출력과 견줍니다.</p>
+</div>
+
+<p>고친 코드의 방법은 §8 의 NVI 입니다. 기본값을 가진 <code>draw</code> 는 virtual 이 아니라서 <b>기본값을 정하는 곳이 한 군데(Shape)</b> 뿐이고, 가변적인 알맹이는 기본값 없는 virtual 함수 <code>doDraw</code> 가 맡습니다. 어느 포인터로 불러도 결과가 같습니다. 그래서 <b>virtual 함수에는 기본 인자를 달지 않습니다.</b> <span class="chip">관례</span></p>
+</section>
+
+<section id="sec10">
+<h2><span class="no">10</span>순수 가상함수에도 몸을 줄 수 있습니다</h2>
+<div class="bridge">§5 에서 <code>= 0</code> 은 「몸이 없다」로 소개했는데, 정확한 뜻은 「자식이 반드시 다시 정의해야 한다」입니다. 몸이 있어도 이 요구는 그대로입니다. 자식들이 하는 일의 앞부분이 모두 같다면 그 공통 부분을 부모가 한 번만 적어 두고 자식이 빌려 쓸 수 있습니다.</div>
+<pre><code>#include &lt;iostream&gt;
+
+class Animal {
+public:
+    virtual void move() = 0;
+    virtual ~Animal() = default;
+};
+
+void Animal::move() { std::cout &lt;&lt; "Animal::move stretch" &lt;&lt; std::endl; }
+
+class Dog : public Animal {
+public:
+    void move() override {
+        Animal::move();
+        std::cout &lt;&lt; "Dog::move run" &lt;&lt; std::endl;
+    }
+};
+
+int main() {
+    Dog d;
+    d.move();
+    Animal* p = &amp;d;
+    p-&gt;move();
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// Animal::move stretch
+// Dog::move run
+// Animal::move stretch
+// Dog::move run</code></pre>
+<p>몸은 클래스 밖에서 <code>void Animal::move() { … }</code> 로 따로 적었습니다. <code>Dog::move</code> 는 <code>Animal::move()</code> 로 부모의 몸을 이름까지 적어 불러(§2 의 마지막 줄과 같은 형태) 공통 부분을 쓰고 자기 일을 덧붙였습니다. <code>p-&gt;move()</code> 도 virtual 이라 <code>Dog::move</code> 로 가서 같은 두 줄이 나왔습니다. 그렇다고 <code>Animal</code> 이 구체 클래스가 되지는 않습니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+class Animal {
+public:
+    virtual void move() = 0;
+};
+
+void Animal::move() { std::cout &lt;&lt; "Animal::move stretch" &lt;&lt; std::endl; }
+
+int main() {
+    Animal a;
+    return 0;
+}
+// error: variable type 'Animal' is an abstract class</code></pre>
+<p>몸이 있어도 순수 가상함수가 남아 있는 한 추상 클래스입니다. 이 방식은 「반드시 다시 정의하라, 다만 공통 부분은 여기 있으니 필요하면 빌려 쓰라」고 요구할 때 씁니다. 자식이 아무것도 안 적고 부모 것을 그대로 쓰는 일은 막고, 중복은 줄입니다.</p>
+<p>이 방식이 꼭 필요한 곳이 소멸자입니다. 순수 가상으로 만들 마땅한 함수가 없는데 클래스를 추상으로 두고 싶을 때 <code>virtual ~Base() = 0;</code> 을 쓰고, 몸은 클래스 밖에 반드시 적어야 합니다. 7장 §4 의 순서대로 자식의 소멸자가 끝나면 부모의 소멸자가 <b>반드시</b> 실행되므로, 몸이 없으면 부를 곳이 없습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Base {
+public:
+    virtual ~Base() = 0;
+};
+
+Base::~Base() { std::cout &lt;&lt; "~Base" &lt;&lt; std::endl; }
+
+class Derived : public Base {
+public:
+    ~Derived() override { std::cout &lt;&lt; "~Derived" &lt;&lt; std::endl; }
+};
+
+int main() {
+    Base* p = new Derived;
+    delete p;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// ~Derived
+// ~Base</code></pre>
+<p>몸을 적지 않으면 번역은 통과하지만 링크 단계에서 멈춥니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+class Base {
+public:
+    virtual ~Base() = 0;
+};
+
+class Derived : public Base {
+public:
+    ~Derived() override { std::cout &lt;&lt; "~Derived" &lt;&lt; std::endl; }
+};
+
+int main() {
+    Base* p = new Derived;
+    delete p;
+    return 0;
+}
+// 링크 오류: Undefined symbols for architecture arm64:
+// "Base::~Base()", referenced from:</code></pre>
+</section>
+
+<section id="sec11">
+<h2><span class="no">11</span>정리와 연습</h2>
+<div class="tbwrap"><table class="route">
+<tr><th>주제</th><th class="l">한 줄 정리</th><th class="l">상태</th></tr>
+<tr><td>virtual</td><td class="l">virtual 함수를 포인터·참조로 부르면 실행 중에 진짜 객체의 함수가 불린다(동적 바인딩). 값으로 받으면 복사본이 진짜 객체라 부모 것이 불린다. 클래스 이름을 적어 부르면 고르는 과정을 건너뛴다.</td><td class="l"><span class="chip">약속</span></td></tr>
+<tr><td>가상 함수 표</td><td class="l">흔한 구현은 클래스마다 표 하나, 객체마다 맨 앞의 숨은 포인터 하나. 이 환경에서 virtual 이 생기면 객체가 8바이트 커지고 둘째 virtual 은 더 키우지 않았다.</td><td class="l"><span class="chip">흔한 구현</span> <span class="chip">경험</span></td></tr>
+<tr><td>override · final</td><td class="l">override 는 부모 virtual 을 다시 정의한다는 선언이라 오타를 번역 단계에서 잡고, final 은 더 이상의 재정의·상속을 막는다. 자식에서는 항상 override 를 적는다.</td><td class="l"><span class="chip">약속</span> <span class="chip">관례</span></td></tr>
+<tr><td>순수 가상함수·추상 클래스</td><td class="l">= 0 인 함수가 하나라도 있으면 추상 클래스라 객체를 만들 수 없다. 자식이 모두 구현해야 객체가 된다. 포인터·참조는 만들 수 있다.</td><td class="l"><span class="chip">약속</span></td></tr>
+<tr><td>가상 소멸자</td><td class="l">부모 포인터로 지울 클래스의 소멸자는 virtual. 아니면 정의되지 않은 동작이다.</td><td class="l"><span class="chip">약속</span> <span class="chip">관례</span></td></tr>
+<tr><td>다형성</td><td class="l">같은 호출이 객체에 따라 다른 동작. 종류가 늘어도 사용하는 코드는 그대로.</td><td class="l"><span class="chip">관례</span></td></tr>
+<tr><td>NVI</td><td class="l">공개 함수는 비가상 뼈대, 알맹이는 private virtual. private 이어도 재정의된다.</td><td class="l"><span class="chip">약속</span> <span class="chip">관례</span></td></tr>
+<tr><td>기본 인자</td><td class="l">기본값은 호출 줄에서 적힌 타입이 정하고 몸은 진짜 객체가 정한다. virtual 함수에는 기본값을 달지 않는다.</td><td class="l"><span class="chip">약속</span> <span class="chip">관례</span></td></tr>
+<tr><td>순수 가상함수의 몸</td><td class="l">= 0 이어도 클래스 밖에 몸을 줄 수 있고, 자식이 Base::f() 로 빌려 쓴다. 여전히 추상 클래스.</td><td class="l"><span class="chip">약속</span></td></tr>
+</table></div>
+
+<div class="ex" data-a="1">
+  <p><b>문제 1.</b> virtual 이 아닌 <code>speak</code> 를 <code>Animal</code> 과 <code>Cat</code> 에 같은 모양으로 적었습니다. <code>Cat c; Animal* p = &amp;c; p-&gt;speak();</code> 에서 불리는 함수는?</p>
+  <div class="opts">
+    <label><input type="radio" name="q1" value="0"> Cat::speak. 객체가 Cat 이기 때문이다</label>
+    <label><input type="radio" name="q1" value="1"> Animal::speak. p 에 적힌 타입이 Animal 이고 virtual 이 아니기 때문이다</label>
+    <label><input type="radio" name="q1" value="2"> 둘 다 불린다</label>
+    <label><input type="radio" name="q1" value="3"> 번역이 멈춘다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s1"></span></details>
+</div>
+
+<div class="ex" data-a="2">
+  <p><b>문제 2.</b> <code>speak</code> 가 virtual 일 때 <code>Cat c; Animal a = c; a.speak();</code> 의 출력은?</p>
+  <div class="opts">
+    <label><input type="radio" name="q2" value="0"> Meow. virtual 이니까 진짜 객체인 Cat 이 대답한다</label>
+    <label><input type="radio" name="q2" value="1"> 번역이 멈춘다</label>
+    <label><input type="radio" name="q2" value="2"> ... (Animal 의 소리). a 가 Animal 의 복사본이기 때문이다</label>
+    <label><input type="radio" name="q2" value="3"> 아무것도 출력되지 않는다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s2"></span></details>
+</div>
+
+<div class="ex" data-a="0">
+  <p><b>문제 3.</b> 부모 <code>virtual double area() const</code>, 자식이 <code>double area()</code>(const 를 빠뜨림)로 적었고 <code>override</code> 는 없습니다. <code>Shape* s = &amp;c; s-&gt;area()</code> 의 결과는?</p>
+  <div class="opts">
+    <label><input type="radio" name="q3" value="0"> 번역은 통과하고 부모의 area 가 불린다. 자식의 area 는 새로 생긴 별개의 함수이다</label>
+    <label><input type="radio" name="q3" value="1"> 자식의 area 가 불린다</label>
+    <label><input type="radio" name="q3" value="2"> 번역이 멈춘다</label>
+    <label><input type="radio" name="q3" value="3"> 실행 중에 오류가 난다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s3"></span></details>
+</div>
+
+<div class="ex" data-a="3">
+  <p><b>문제 4.</b> <code>Shape</code> 에 순수 가상함수 <code>area</code> 가 있고, 자식 <code>Tri</code> 는 <code>area</code> 를 구현하지 않았습니다. <code>Tri t;</code> 는?</p>
+  <div class="opts">
+    <label><input type="radio" name="q4" value="0"> 통과한다. 몸이 없는 area 는 호출하지 않으면 된다</label>
+    <label><input type="radio" name="q4" value="1"> 통과하고 실행하면 0 이 나온다</label>
+    <label><input type="radio" name="q4" value="2"> 실행 중에 멈춘다</label>
+    <label><input type="radio" name="q4" value="3"> 번역이 멈춘다. Tri 도 아직 추상 클래스이기 때문이다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s4"></span></details>
+</div>
+
+<div class="ex" data-a="1">
+  <p><b>문제 5.</b> virtual 함수가 있는 <code>Animal</code> 의 소멸자는 virtual 이 아니고, <code>Animal* p = new Cat; delete p;</code> 를 실행합니다. 찍히는 소멸 기록을 약속할 수 있습니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q5" value="0"> 약속할 수 있다. ~Cat 다음 ~Animal 이다</label>
+    <label><input type="radio" name="q5" value="1"> 약속할 수 없다. 표준에서 정의되지 않은 동작이다</label>
+    <label><input type="radio" name="q5" value="2"> 약속할 수 있다. ~Animal 만 찍힌다</label>
+    <label><input type="radio" name="q5" value="3"> 아무것도 찍히지 않는다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s5"></span></details>
+</div>
+
+<div class="ex" data-a="2">
+  <p><b>문제 6.</b> §9 의 원래 코드에서 <code>Circle* h = &amp;c; h-&gt;draw();</code> 의 출력은?</p>
+  <div class="opts">
+    <label><input type="radio" name="q6" value="0"> Shape size=1</label>
+    <label><input type="radio" name="q6" value="1"> Circle size=1</label>
+    <label><input type="radio" name="q6" value="2"> Circle size=5</label>
+    <label><input type="radio" name="q6" value="3"> Shape size=5</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s6"></span></details>
+</div>
+
+<p>다음 9장은 연산자 오버로딩입니다. <code>+</code> 나 <code>==</code> 같은 연산자가 내가 만든 클래스의 객체에도 뜻을 갖게 하는 방법을, 이 장의 virtual 과는 다른 길로 다룹니다. 아직 문서형으로 옮기지 않은 장은 <a href="../../cpp.html#scene=cpp9_01">C++ 9장</a>에서 이어 읽으실 수 있습니다.</p>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0008-cpp07-inheritance.html">← 이전 (7장)</a><a class="ghost" href="../index.html">홈으로</a></nav>
+</main>
+
+<script>
+/* C++ 실험실 8 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+var MONO='ui-monospace,Menlo,Consolas,monospace';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),good:cv('--good'),code:cv('--code'),tint:cv('--tint'),rule:cv('--rule'),accent:cv('--accent')};}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function out(id,t){var e=$(id);if(e)e.textContent=t;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function GP(id,H){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));
+  var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:W<560,col:COL()};}
+function G(id,r,rm){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));var mob=W<560;return GP(id,Math.round(W*(mob?(rm||r*1.3):r)));}
+function ss(a,b,x){x=(x-a)/(b-a);x=x<0?0:x>1?1:x;return x*x*(3-2*x);}
+function wrap(x,s,maxW){var lines=[],cur='',words=s.split(' ');
+  words.forEach(function(w){var t=cur?cur+' '+w:w;if(x.measureText(t).width<=maxW||!cur){cur=t;}else{lines.push(cur);cur=w;}});
+  if(cur)lines.push(cur);
+  var res=[];lines.forEach(function(l){if(x.measureText(l).width<=maxW){res.push(l);return;}var c='';for(var i=0;i<l.length;i++){if(x.measureText(c+l[i]).width>maxW){res.push(c);c=l[i];}else c+=l[i];}if(c)res.push(c);});
+  return res;}
+function rrect(x,a,b,w,h,r){x.beginPath();if(x.roundRect){x.roundRect(a,b,w,h,r);}else{x.rect(a,b,w,h);}}
+function haddr(n){var h=n.toString(16);return '0x…'+(h.length<2?'0'+h:h);}
+
+/* ── 코드 추적 그림: 왼쪽 코드 · 오른쪽 메모리(스택 칸·벡터·보조 줄) · 아래 출력 창 ──
+   step = {line, cells:[{name,type,size,addr,val(null=아직 값 없음),hot}], vec:{name,items,hot}|null,
+           extras:[{lab,text,cut}], out:[줄], gone:true|false} */
+function drawTrace(id,code,steps,si,memTitle){
+  var c=$(id),W0=Math.max(260,Math.round(c.getBoundingClientRect().width||600)),mob=W0<560;
+  var fs=mob?13:14,lh=fs+12;
+  var nc=0,hasVec=false,no=1,ne=0,maxVec=0;
+  steps.forEach(function(s){nc=Math.max(nc,(s.cells||[]).length);if(s.vec){hasVec=true;maxVec=Math.max(maxVec,s.vec.items.length);}no=Math.max(no,s.out.length);ne=Math.max(ne,(s.extras||[]).length);});
+  var codeH=34+code.length*lh,cellH=54;
+  var memH=30+nc*cellH+(hasVec?130:0)+(ne?ne*44+6:0)+10,termH=36+no*20;
+  var H=mob?(codeH+12+memH+8+termH+8):Math.max(codeH+16,memH+8+termH+8);
+  var g=GP(id,H),x=g.x,W=g.W,C=g.col,st=steps[si];
+  var codeW=mob?W-16:Math.floor(W*0.44),cx0=8,cy0=8;
+  var maxch0=0;code.forEach(function(l){maxch0=Math.max(maxch0,l.length);});
+  if(!mob){x.font='600 11px '+MONO;var need=56+Math.ceil(x.measureText(new Array(maxch0+1).join('M')).width)+14;codeW=Math.min(Math.floor(W*0.6),Math.max(codeW,need));}
+  rrect(x,cx0,cy0,codeW,codeH,10);x.fillStyle=C.code;x.fill();x.strokeStyle=C.rule;x.lineWidth=1;x.stroke();
+  x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.textBaseline='alphabetic';x.fillText('코드',cx0+12,cy0+20);
+  var maxch=0;code.forEach(function(l){maxch=Math.max(maxch,l.length);});
+  var cfs=fs;x.font='600 '+cfs+'px '+MONO;while(cfs>11&&x.measureText(new Array(maxch+1).join('M')).width>codeW-70){cfs--;x.font='600 '+cfs+'px '+MONO;}
+  var availW=codeW-56-10,fullW=x.measureText(new Array(maxch+1).join('M')).width,sqz=fullW>availW?availW/fullW:1;
+  for(var i=0;i<code.length;i++){var ly=cy0+34+i*lh;
+    if(st.line===i+1){x.fillStyle=C.d;x.globalAlpha=0.28;rrect(x,cx0+4,ly-2,codeW-8,lh-2,6);x.fill();x.globalAlpha=1;
+      x.fillStyle=C.accent;x.font='700 '+cfs+'px '+MONO;x.fillText('▶',cx0+8,ly+fs);}
+    x.fillStyle=C.soft;x.font=cfs+'px '+MONO;x.textAlign='right';x.fillText(String(i+1),cx0+46,ly+fs);
+    x.textAlign='left';x.fillStyle=C.ink;x.font='600 '+cfs+'px '+MONO;x.save();x.translate(cx0+56,ly+fs);x.scale(sqz,1);x.fillText(code[i],0,0);x.restore();}
+  var vx=mob?8:codeW+24,vy=mob?codeH+20:8,vw=W-vx-8;
+  x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.fillText(memTitle||'메모리 — 스택(main 의 칸)',vx,vy+14);
+  var cells=st.cells||[];
+  if(!cells.length&&!st.vec){x.fillStyle=C.soft;x.font='13px '+FONT;x.fillText('아직 만들어진 칸이 없습니다.',vx,vy+44);}
+  var unit=Math.max(8,Math.min(14,Math.floor((vw-60-70)/8)));
+  x.globalAlpha=st.gone?0.4:1;
+  cells.forEach(function(v,k){var ga=(st.gone&&!v.zone)?0.4:1;x.globalAlpha=ga;var ry=vy+26+k*cellH,hot=!!v.hot,bw=Math.max(34,v.size*unit),bx=vx+56,by=ry+4,bh=28,vfs=15;
+    if(v.val!==null){x.font='700 15px '+MONO;var vtw=x.measureText(String(v.val)).width;bw=Math.max(bw,Math.min(vtw+14,vw-56-70));while(vfs>11&&vtw*vfs/15>bw-8)vfs--;}
+    x.font='700 14px '+MONO;var nw=Math.max(40,x.measureText(v.name).width+18);
+    rrect(x,vx,by,Math.min(nw,52),bh,14);x.fillStyle=v.zone?C.b:(hot?C.d:C.tint);x.globalAlpha=(ga)*(hot?0.35:1);x.fill();x.globalAlpha=ga;
+    x.strokeStyle=hot?C.accent:C.rule;x.lineWidth=hot?2.4:1.2;x.stroke();
+    x.fillStyle=C.ink;x.textAlign='center';x.fillText(v.name,vx+Math.min(nw,52)/2,by+19);
+    if(v.val===null){x.setLineDash([4,3]);rrect(x,bx,by,bw,bh,6);x.strokeStyle=hot?C.accent:C.ax;x.lineWidth=hot?2.4:1.4;x.stroke();x.setLineDash([]);
+      x.fillStyle=C.soft;x.font='13px '+MONO;x.fillText('?',bx+bw/2,by+19);}
+    else{rrect(x,bx,by,bw,bh,6);x.fillStyle=hot?C.d:C.card;x.globalAlpha=(ga)*(hot?0.4:1);x.fill();x.globalAlpha=ga;
+      x.strokeStyle=hot?C.accent:C.ax;x.lineWidth=hot?2.4:1.4;x.stroke();x.fillStyle=C.ink;x.font='700 '+vfs+'px '+MONO;x.textAlign='center';x.fillText(String(v.val),bx+bw/2,by+19);}
+    x.fillStyle=C.soft;x.font='11px '+FONT;x.textAlign='left';x.fillText(v.type+' · '+v.size+'바이트'+(v.zone?' · 정적 영역(스택 밖)':''),bx,by+bh+13);
+    x.textAlign='right';x.font='11px '+MONO;x.fillText(haddr(v.addr),vx+vw,by+19);x.textAlign='left';});
+  var vy2=vy+26+nc*cellH;
+  if(st.vec){var vv=st.vec,items=vv.items,n=items.length,vbh=28,vby=vy2+16,bx2=vx+56,avail=vx+vw-bx2,bw2=Math.min(avail,150),fa=st.gone?0.4:1;
+    x.font='700 14px '+MONO;var nw2=Math.max(40,x.measureText(vv.name).width+18);
+    rrect(x,vx,vby,Math.min(nw2,52),vbh,14);x.fillStyle=vv.hot?C.d:C.tint;x.globalAlpha=fa*(vv.hot?0.35:1);x.fill();x.globalAlpha=fa;
+    x.strokeStyle=vv.hot?C.accent:C.rule;x.lineWidth=vv.hot?2.4:1.2;x.stroke();x.fillStyle=C.ink;x.textAlign='center';x.fillText(vv.name,vx+Math.min(nw2,52)/2,vby+19);
+    rrect(x,bx2,vby,bw2,vbh,6);x.fillStyle=vv.hot?C.d:C.card;x.globalAlpha=fa*(vv.hot?0.4:1);x.fill();x.globalAlpha=fa;
+    x.strokeStyle=vv.hot?C.accent:C.ax;x.lineWidth=vv.hot?2.4:1.4;x.stroke();x.fillStyle=C.soft;x.font='12px '+FONT;x.textAlign='center';x.fillText('관리 칸 (스택)',bx2+bw2/2-8,vby+19);
+    x.fillStyle=C.soft;x.font='11px '+FONT;x.textAlign='left';x.fillText((vv.type||'vector<int>')+' · '+(vv.size||24)+'바이트',bx2,vby+vbh+13);
+    var hy=vby+vbh+44;
+    x.font='700 12px '+FONT;x.fillStyle=C.soft;x.textAlign='left';x.fillText('힙',vx+2,hy+19);
+    if(!n){rrect(x,bx2,hy,Math.min(avail,200),vbh,6);x.setLineDash([4,3]);x.strokeStyle=vv.hot?C.accent:C.ax;x.lineWidth=1.4;x.stroke();x.setLineDash([]);x.fillStyle=C.soft;x.font='12px '+FONT;x.textAlign='center';x.fillText('아직 힙 덩어리 없음 (원소 0개)',bx2+Math.min(avail,200)/2,hy+19);}
+    else{var cw=Math.max(24,Math.min(44,Math.floor(avail/Math.max(n,1))));
+      x.strokeStyle=C.accent;x.fillStyle=C.accent;x.lineWidth=1.6;var axp=bx2+bw2-14;x.beginPath();x.moveTo(axp,vby+vbh+2);x.lineTo(axp,hy-14);x.stroke();
+      x.beginPath();x.moveTo(axp-4,hy-19);x.lineTo(axp+4,hy-19);x.lineTo(axp,hy-12);x.closePath();x.fill();
+      items.forEach(function(e,j){var last=(j===n-1&&vv.hot);rrect(x,bx2+j*cw,hy,cw-2,vbh,5);x.fillStyle=last?C.d:C.card;x.globalAlpha=fa*(last?0.4:1);x.fill();x.globalAlpha=fa;
+        x.strokeStyle=last?C.accent:C.ax;x.lineWidth=last?2.4:1.2;x.stroke();
+        x.fillStyle=C.ink;x.font='700 '+(cw<30?11:13)+'px '+MONO;x.textAlign='center';x.fillText(String(e),bx2+j*cw+(cw-2)/2,hy+19);
+        x.fillStyle=C.soft;x.font='11px '+MONO;x.fillText(String(j),bx2+j*cw+(cw-2)/2,hy-4);});}
+    x.fillStyle=C.soft;x.font='11px '+FONT;x.textAlign='left';x.fillText('원소 '+n+'개 · '+(vv.note||''),bx2,hy+vbh+14);
+    vy2+=130;}
+  x.globalAlpha=1;
+  var ey=vy2+(hasVec&&!st.vec?130:0);
+  (st.extras||[]).forEach(function(e,k){var yy=ey+k*44;
+    x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.fillText(e.lab,vx,yy+12);
+    rrect(x,vx,yy+16,vw,24,6);x.fillStyle=C.code;x.fill();x.strokeStyle=C.rule;x.lineWidth=1;x.stroke();
+    x.font='600 13px '+MONO;var t=e.text,cut=e.cut||0,tx=vx+10;
+    var a=t.slice(0,cut),b=t.slice(cut);
+    x.fillStyle=C.soft;x.fillText(a,tx,yy+33);var wa=x.measureText(a).width;
+    if(a){x.strokeStyle=C.soft;x.lineWidth=1;x.beginPath();x.moveTo(tx,yy+30);x.lineTo(tx+wa,yy+30);x.stroke();}
+    x.fillStyle=C.ink;x.fillText(b,tx+wa,yy+33);});
+  var tx2=vx,tyy=vy+memH-4,tw2=vw;
+  rrect(x,tx2,tyy,tw2,termH,9);x.fillStyle='#0b1016';x.fill();
+  ['#e0786c','#e8c25c','#7ec98e'].forEach(function(cc,k){x.fillStyle=cc;x.beginPath();x.arc(tx2+14+k*14,tyy+14,4,0,7);x.fill();});
+  x.fillStyle='#9db2c4';x.font='11px '+FONT;x.textAlign='left';x.fillText('출력 창',tx2+60,tyy+18);
+  x.font='600 14px '+MONO;
+  if(!st.out.length){x.fillStyle='#7d8da0';x.fillText('(아직 출력이 없습니다)',tx2+12,tyy+40);}
+  else st.out.forEach(function(o,k){x.fillStyle='#8fe3b5';x.fillText(o,tx2+12,tyy+40+k*20);});
+  x.textAlign='left';
+}
+
+function wireSteps(S,ids,cid,draw){
+  function go(v){S.si=Math.max(0,Math.min(S.steps.length-1,v));draw();}
+  $(ids[0]).addEventListener('click',function(){go(S.si-1);});
+  $(ids[1]).addEventListener('click',function(){go(S.si+1);});
+  $(ids[2]).addEventListener('click',function(){go(0);});
+  $(ids[3]).addEventListener('click',function(){go(S.steps.length-1);});
+  $(cid).addEventListener('keydown',function(e){if(e.key==='ArrowRight'){go(S.si+1);e.preventDefault();}else if(e.key==='ArrowLeft'){go(S.si-1);e.preventDefault();}});
+}
+function setBtns(S,ids){var n=S.steps.length-1;$(ids[0]).disabled=S.si<=0;$(ids[2]).disabled=S.si<=0;$(ids[1]).disabled=S.si>=n;$(ids[3]).disabled=S.si>=n;}
+function stepRow(S,st){var n=S.steps.length-1;return '<div class="row"><span>실행 단계 <b>'+S.si+' / '+n+'</b>'+(st.line?' · 방금 실행한 줄 <b>'+st.line+'</b>번':' · 아직 아무 줄도 실행하지 않았습니다')+'</span></div><div class="row"><span>'+esc(st.say)+'</span></div>';}
+function ovRow(st){return st.ov?'<div class="row"><span><b class="bd">'+esc(st.ovLab||'도구의 보고')+'</b> '+esc(st.ov)+'</span></div>':'';}
+function fr(fn,cells){return {fn:fn,cells:cells};}
+function cellOf(S,fi,name){var r=null;(S.frames||[]).forEach(function(f,i){if(i===fi)f.cells.forEach(function(q){if(q.name===name)r=q;});});return r;}
+
+
+
+var DATA={"out": {"l1_n_ptr_Animal": "...\n", "l1_n_ptr_Cat": "...\n", "l1_n_ptr_Dog": "...\n", "l1_n_ref_Animal": "...\n", "l1_n_ref_Cat": "...\n", "l1_n_ref_Dog": "...\n", "l1_n_val_Animal": "...\n", "l1_n_val_Cat": "...\n", "l1_n_val_Dog": "...\n", "l1_v_ptr_Animal": "...\n", "l1_v_ptr_Cat": "Meow\n", "l1_v_ptr_Dog": "Woof\n", "l1_v_ref_Animal": "...\n", "l1_v_ref_Cat": "Meow\n", "l1_v_ref_Dog": "Woof\n", "l1_v_val_Animal": "...\n", "l1_v_val_Cat": "...\n", "l1_v_val_Dog": "...\n", "l3_A_0": "12.56\n", "l3_A_1": "12.56\n", "l3_B_0": "0\n", "l3_C_0": "0\n", "l4_n_base": "Animal()\nTag()\nCat()\n-- delete\n~Animal\n", "l4_n_cat": "Animal()\nTag()\nCat()\n-- delete\n~Cat\n~Tag\n~Animal\n", "l4_v_base": "Animal()\nTag()\nCat()\n-- delete\n~Cat\n~Tag\n~Animal\n", "l4_v_cat": "Animal()\nTag()\nCat()\n-- delete\n~Cat\n~Tag\n~Animal\n", "l5_0_n": "0.00\n", "l5_0_v": "27.71\n", "l5_1_n": "0.00\n", "l5_1_v": "9.42\n", "l5_2_n": "0.00\n", "l5_2_v": "50.27\n", "l5_3_n": "0.00\n", "l5_3_v": "12.00\n", "l6_0_cp": "Circle size=5\n", "l6_0_cr": "Circle size=5\n", "l6_0_sp": "Circle size=1\n", "l6_0_sr": "Circle size=1\n", "l6_1_cp": "Circle size=1\n", "l6_1_cr": "Circle size=1\n", "l6_1_sp": "Circle size=1\n", "l6_1_sr": "Circle size=1\n", "s10_ok": "Animal::move stretch\nDog::move run\nAnimal::move stretch\nDog::move run\n", "s1_ok": "Animal eats\nMeow\n", "s2_dyn_nv": "...\n", "s2_dyn_v": "Meow\n", "s2_nv": "...\n...\nMeow\n...\n", "s2_slice": "Meow\n...\n", "s2_v": "Meow\nWoof\nMeow\n...\n", "s3_call": "Animal::speak\nAnimal::eat\nCat::speak\nAnimal::eat\nDog::speak\nDog::eat\n", "s3_layout": "16 16 16\n8 12\n1 0 0 1\n", "s3_size": "1 4 8 12\n8 16 16 24\n8 16 16 24\n", "s4_cov": "Circle\n", "s4_param": "0\n6.28\n", "s5_ok": "12.5664\n12\n", "s6_novf": "~Base\n", "s6_nv": "~Animal\n", "s6_ovdtor": "~Cat\n~Animal\n", "s6_pure": "~Derived\n~Base\n", "s6_v": "~Cat\n~Animal\n", "s7_main": "27.71\n", "s7_nv": "0.00\n", "s7_tri": "39.71\n", "s7_vec": "24.5664\n", "s8_hide": "Print::run\nstart\nprinting\nend\n", "s8_print": "start\nprinting\nend\n", "s8_save": "start\nsaving\nend\n", "s8_sz": "8 8\n", "s9_both": "Circle size=1\nCircle size=5\n"}, "err": {"l3_B_1": "non-virtual member function marked 'override' hides virtual member function", "l3_C_1": "only virtual member functions can be marked 'override'", "l3_D_0": "virtual function 'area' has a different return type ('int') than the function it overrides (which has return type 'double')", "l3_D_1": "virtual function 'area' has a different return type ('int') than the function it overrides (which has return type 'double')", "s10_err": "variable type 'Animal' is an abstract class", "s1_err": "no member named 'meow' in 'Animal'", "s4_final": "declaration of 'area' overrides a 'final' function", "s4_finalcls": "base 'Circle' is marked 'final'", "s5_abs": "variable type 'Shape' is an abstract class", "s5_part": "variable type 'Tri' is an abstract class", "s6_purenb": "linker command failed with exit code 1 (use -v to see invocation)", "s7_vecerr": "no matching function for call to '__construct_at'", "s8_err": "'doRun' is a private member of 'Task'", "s8_final": "only virtual member functions can be marked 'final'"}, "warn": {"l3_B_0": "'Circle::area' hides overloaded virtual function [-Woverloaded-virtual]", "l4_n_base": "delete called on non-final 'Animal' that has virtual functions but non-virtual destructor [-Wdelete-non-abstract-non-virtual-dtor]", "l4_n_cat": "delete called on non-final 'Cat' that has virtual functions but non-virtual destructor [-Wdelete-non-abstract-non-virtual-dtor]", "s4_param": "'Circle::area' hides overloaded virtual function [-Woverloaded-virtual]", "s6_nv": "delete called on non-final 'Animal' that has virtual functions but non-virtual destructor [-Wdelete-non-abstract-non-virtual-dtor]", "s7_vecerr": "destructor called on 'Shape' that is abstract but has non-virtual destructor [-Wdelete-abstract-non-virtual-dtor]"}, "l1": {"n_ptr_Animal": "...\n", "n_ptr_Cat": "...\n", "n_ptr_Dog": "...\n", "n_ref_Animal": "...\n", "n_ref_Cat": "...\n", "n_ref_Dog": "...\n", "n_val_Animal": "...\n", "n_val_Cat": "...\n", "n_val_Dog": "...\n", "v_ptr_Animal": "...\n", "v_ptr_Cat": "Meow\n", "v_ptr_Dog": "Woof\n", "v_ref_Animal": "...\n", "v_ref_Cat": "Meow\n", "v_ref_Dog": "Woof\n", "v_val_Animal": "...\n", "v_val_Cat": "...\n", "v_val_Dog": "...\n"}, "l3": {"A_0": {"ok": true, "out": "12.56\n"}, "A_1": {"ok": true, "out": "12.56\n"}, "B_0": {"ok": true, "out": "0\n", "warn": "'Circle::area' hides overloaded virtual function [-Woverloaded-virtual]"}, "B_1": {"ok": false, "msg": "non-virtual member function marked 'override' hides virtual member function"}, "C_0": {"ok": true, "out": "0\n"}, "C_1": {"ok": false, "msg": "only virtual member functions can be marked 'override'"}, "D_0": {"ok": false, "msg": "virtual function 'area' has a different return type ('int') than the function it overrides (which has return type 'double')"}, "D_1": {"ok": false, "msg": "virtual function 'area' has a different return type ('int') than the function it overrides (which has return type 'double')"}}, "l4": {"n_base": {"ok": true, "out": "Animal()\nTag()\nCat()\n-- delete\n~Animal\n", "warn": "delete called on non-final 'Animal' that has virtual functions but non-virtual destructor [-Wdelete-non-abstract-non-virtual-dtor]"}, "n_cat": {"ok": true, "out": "Animal()\nTag()\nCat()\n-- delete\n~Cat\n~Tag\n~Animal\n", "warn": "delete called on non-final 'Cat' that has virtual functions but non-virtual destructor [-Wdelete-non-abstract-non-virtual-dtor]"}, "v_base": {"ok": true, "out": "Animal()\nTag()\nCat()\n-- delete\n~Cat\n~Tag\n~Animal\n"}, "v_cat": {"ok": true, "out": "Animal()\nTag()\nCat()\n-- delete\n~Cat\n~Tag\n~Animal\n"}}, "l5": {"0_n": "0.00\n", "0_v": "27.71\n", "1_n": "0.00\n", "1_v": "9.42\n", "2_n": "0.00\n", "2_v": "50.27\n", "3_n": "0.00\n", "3_v": "12.00\n"}, "l6": {"0_cp": {"out": "Circle size=5\n"}, "0_cr": {"out": "Circle size=5\n"}, "0_sp": {"out": "Circle size=1\n"}, "0_sr": {"out": "Circle size=1\n"}, "1_cp": {"out": "Circle size=1\n"}, "1_cr": {"out": "Circle size=1\n"}, "1_sp": {"out": "Circle size=1\n"}, "1_sr": {"out": "Circle size=1\n"}}};
+/*MODEL-BEGIN*/
+function lines(s){var a=s.split('\n');if(a.length&&a[a.length-1]==='')a.pop();return a;}
+function eqArr(a,b){return JSON.stringify(a)===JSON.stringify(b);}
+var HDR='#include <iostream>\n\n';
+var SOUND={Animal:'...',Cat:'Meow',Dog:'Woof'};
+
+/* ── 실험 1 : 같은 호출 줄이 어느 함수로 가는가 ── */
+function zoo(virt){return HDR+'class Animal {\npublic:\n    '+(virt?'virtual ':'')+'void speak() const { std::cout << "..." << std::endl; }\n};\n\nclass Cat : public Animal {\npublic:\n    void speak() const { std::cout << "Meow" << std::endl; }\n};\n\nclass Dog : public Animal {\npublic:\n    void speak() const { std::cout << "Woof" << std::endl; }\n};\n';}
+var BODY1={ptr:'    Animal* h = &obj;\n    h->speak();\n',ref:'    Animal& h = obj;\n    h.speak();\n',val:'    Animal h = obj;\n    h.speak();\n'};
+function prog1(virt,h,o){return zoo(virt)+'\nint main() {\n    '+o+' obj;\n'+BODY1[h]+'    return 0;\n}\n';}
+function reach1(virt,h,o){var dyn=virt&&h!=='val',fn=dyn?o:'Animal';
+  return {dyn:dyn,fn:fn,sound:SOUND[fn],type:h==='ptr'?'Animal*':(h==='ref'?'Animal&':'Animal'),call:h==='ptr'?'h->speak()':'h.speak()'};}
+function key1(virt,h,o){return (virt?'v':'n')+'_'+h+'_'+o;}
+
+/* ── 실험 2 : 호출 한 번이 표를 거쳐 가는 길 ── */
+var CL2=[{n:'Animal',tab:['Animal::speak','Animal::eat']},{n:'Cat',tab:['Cat::speak','Animal::eat']},{n:'Dog',tab:['Dog::speak','Dog::eat']}];
+var FN2=['speak','eat'];
+function run2(o,f){var c=CL2[o],tgt=c.tab[f],st=[];
+  st.push({k:0,say:'h->'+FN2[f]+'() 를 부르기 직전입니다. h 는 Animal* 이고, '+c.n+' 객체의 시작 주소를 담고 있습니다.'});
+  st.push({k:1,say:'객체 맨 앞의 vptr 을 읽습니다. 이 객체는 '+c.n+' 이므로 vptr 은 '+c.n+' 의 가상 함수 표를 가리킵니다.'});
+  st.push({k:2,say:FN2[f]+' 는 표의 '+(f+1)+'번째 칸입니다(번역할 때 정해진 번호). 그 칸에 적힌 함수는 '+tgt+' 입니다.'});
+  st.push({k:3,say:'표에서 읽은 주소로 건너뛰어 '+tgt+' 가 실행됩니다. 호출 줄은 h->'+FN2[f]+'() 그대로입니다.'});
+  return {steps:st,target:tgt};}
+
+/* ── 실험 3 : virtual 이 객체 크기에 미치는 영향 ── */
+function size3(v,i){if(v===0)return i===0?1:4*i;return Math.ceil((8+4*i)/8)*8;}
+
+/* ── 실험 4 : 자식의 area 모양 ── */
+var SIG4={A:'double area() const',B:'double area()',C:'double aera() const',D:'int area() const'};
+function prog4(sig,ov){return HDR+'class Shape {\npublic:\n    virtual double area() const { return 0; }\n};\n\nclass Circle : public Shape {\npublic:\n    '+SIG4[sig]+(ov?' override':'')+' { return 3.14 * 2 * 2; }\n};\n\nint main() {\n    Circle c;\n    Shape* s = &c;\n    std::cout << s->area() << std::endl;\n    return 0;\n}\n';}
+function pred4(sig,ov){var same=sig==='A',diffRet=sig==='D';
+  if(diffRet)return {ok:false,out:null,why:'반환형만 다른 같은 이름·같은 매개변수의 함수는 부모의 virtual 함수와 충돌합니다.'};
+  if(ov&&!same)return {ok:false,out:null,why:'override 를 적었는데 부모에 맞는 virtual 함수가 없습니다.'};
+  return {ok:true,out:same?'12.56':'0',why:same?'부모의 area 와 모양이 같아 다시 정의한 것입니다.':'부모의 area 와 모양이 달라 별개의 새 함수입니다. 부모의 area 가 그대로 불립니다.'};}
+
+/* ── 실험 5 : 부모 포인터로 지울 때의 생성·소멸 기록 ── */
+function run5(virt,handle){var parts=[{n:'Animal 부분',s:'none'},{n:'Tag tag',s:'none'},{n:'Cat 본문',s:'none'}],out=[],st=[],ub=false;
+  function snap(say,hot){st.push({say:say,parts:parts.map(function(p){return {n:p.n,s:p.s};}),out:out.slice(),hot:hot,ub:ub});}
+  snap('아직 한 줄도 실행하지 않았습니다.',-2);
+  parts.forEach(function(p){p.s='alloc';});
+  snap('new Cat 으로 객체 칸 전체가 한꺼번에 잡힙니다. 아직 어느 부분도 만들어지지 않았습니다(점선).',-2);
+  parts[0].s='live';out.push('Animal()');snap('부모 부분이 먼저 만들어져 Animal() 을 출력합니다.',0);
+  parts[1].s='live';out.push('Tag()');snap('Cat 의 멤버 객체 tag 가 만들어져 Tag() 를 출력합니다.',1);
+  parts[2].s='live';out.push('Cat()');snap('마지막으로 Cat 의 본문이 실행되어 Cat() 을 출력합니다.',2);
+  out.push('-- delete');
+  var defined=virt||handle==='cat',pt=handle==='base'?'Animal*':'Cat*';
+  if(!defined){ub=true;snap('delete p 를 실행합니다. p 는 '+pt+' 이고 ~Animal 은 virtual 이 아닌데 객체는 Cat 입니다. 이 상황은 정의되지 않은 동작이라, 이후의 기록을 계산하지 않습니다.',-2);return {steps:st,defined:false,key:(virt?'v':'n')+'_'+handle};}
+  snap('delete p 를 실행합니다. p 는 '+pt+' 이고 '+(virt?'~Animal 이 virtual 이라 실행 중에 진짜 객체 Cat 의 소멸자부터 시작합니다.':'가리키는 것이 Cat 이라 Cat 의 소멸자부터 시작합니다.'),-2);
+  parts[2].s='gone';out.push('~Cat');snap('~Cat 이 실행됩니다. 가장 마지막에 만든 부분이 가장 먼저 정리됩니다.',2);
+  parts[1].s='gone';out.push('~Tag');snap('자식의 본문이 끝나 멤버 객체 tag 가 정리되고 ~Tag 가 출력됩니다.',1);
+  parts[0].s='gone';out.push('~Animal');snap('마지막으로 부모 부분이 정리되어 ~Animal 이 출력됩니다.',0);
+  return {steps:st,defined:true,key:(virt?'v':'n')+'_'+handle};}
+
+/* ── 실험 6 : 도형 세 개의 넓이 합 ── */
+function shapes6(virt){return 'class Shape {\npublic:\n    '+(virt?'virtual double area() const = 0;':'double area() const { return 0; }')+'\n    virtual ~Shape() = default;\n};\n\nclass Circle : public Shape {\n    double r;\npublic:\n    Circle(double radius) : r(radius) {}\n    double area() const'+(virt?' override':'')+' { return 3.14159 * r * r; }\n};\n\nclass Rect : public Shape {\n    double w, h;\npublic:\n    Rect(double width, double height) : w(width), h(height) {}\n    double area() const'+(virt?' override':'')+' { return w * h; }\n};\n';}
+function tri6(virt){return '\nclass Triangle : public Shape {\n    double b, h;\npublic:\n    Triangle(double base, double height) : b(base), h(height) {}\n    double area() const'+(virt?' override':'')+' { return 0.5 * b * h; }\n};\n';}
+function ctor6(k,a,b){return k==='c'?'new Circle('+a+')':(k==='r'?'new Rect('+a+', '+b+')':'new Triangle('+a+', '+b+')');}
+function prog6(virt,items){var tri=items.some(function(t){return t[0]==='t';}),n=items.length;
+  return '#include <iomanip>\n#include <iostream>\n\n'+shapes6(virt)+(tri?tri6(virt):'')+'\nint main() {\n    Shape* shapes['+n+'] = { '+items.map(function(t){return ctor6(t[0],t[1],t[2]);}).join(', ')+' };\n    double sum = 0;\n    for (int i = 0; i < '+n+'; ++i) {\n        sum += shapes[i]->area();\n    }\n    std::cout << std::fixed << std::setprecision(2) << sum << std::endl;\n    for (int i = 0; i < '+n+'; ++i) {\n        delete shapes[i];\n    }\n    return 0;\n}\n';}
+var NAME6={c:'Circle',r:'Rect',t:'Triangle'};
+function area6(virt,k,a,b){if(!virt)return 0;return k==='c'?3.14159*a*a:(k==='r'?a*b:0.5*a*b);}
+function sum6(virt,items){var s=0,rows=[];items.forEach(function(t){var v=area6(virt,t[0],+t[1],+t[2]);s+=v;rows.push({fn:(virt?NAME6[t[0]]:'Shape')+'::area',v:v,sum:s});});return {sum:s,fmt:s.toFixed(2),rows:rows};}
+var PRE6=[[['c','2','0'],['r','3','4'],['c','1','0']],[['c','1','0'],['c','1','0'],['c','1','0']],[['r','2','5'],['t','6','4'],['c','3','0']],[['t','3','4'],['t','5','2'],['r','1','1']]];
+
+/* ── 실험 7 : 기본 인자는 누가 정하는가 ── */
+function prog7(fix,h){var cls=fix?'class Shape {\npublic:\n    void draw(int size = 1) const { doDraw(size); }\n    virtual ~Shape() = default;\nprivate:\n    virtual void doDraw(int size) const { std::cout << "Shape size=" << size << std::endl; }\n};\n\nclass Circle : public Shape {\n    void doDraw(int size) const override { std::cout << "Circle size=" << size << std::endl; }\n};\n'
+  :'class Shape {\npublic:\n    virtual void draw(int size = 1) const { std::cout << "Shape size=" << size << std::endl; }\n    virtual ~Shape() = default;\n};\n\nclass Circle : public Shape {\npublic:\n    void draw(int size = 5) const override { std::cout << "Circle size=" << size << std::endl; }\n};\n';
+  var t={sp:'Shape* h = &c;\n    h->draw();',sr:'Shape& h = c;\n    h.draw();',cp:'Circle* h = &c;\n    h->draw();',cr:'Circle& h = c;\n    h.draw();'}[h];
+  return HDR+cls+'\nint main() {\n    Circle c;\n    '+t+'\n    return 0;\n}\n';}
+function pred7(fix,h){var st=(h==='sp'||h==='sr')?'Shape':'Circle',size=fix?1:(st==='Shape'?1:5);
+  return {st:st,size:size,out:'Circle size='+size};}
+/*MODEL-END*/
+
+/* ── 그림 도우미 ── */
+function box(x,a,b,w,h,fill,stroke,lw,dash,al){rrect(x,a,b,w,h,8);if(fill){x.globalAlpha=al==null?1:al;x.fillStyle=fill;x.fill();x.globalAlpha=1;}
+  if(dash)x.setLineDash([5,3]);x.strokeStyle=stroke;x.lineWidth=lw||1.4;x.stroke();x.setLineDash([]);}
+function arrowTo(x,x1,y1,x2,y2,col,lw){x.save();x.strokeStyle=col;x.fillStyle=col;x.lineWidth=lw||2;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();
+  var a=Math.atan2(y2-y1,x2-x1);x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-9*Math.cos(a-0.4),y2-9*Math.sin(a-0.4));x.lineTo(x2-9*Math.cos(a+0.4),y2-9*Math.sin(a+0.4));x.closePath();x.fill();x.restore();}
+function ctext(x,t,cx,y,font,col){x.font=font;x.fillStyle=col;x.textAlign='center';x.fillText(t,cx,y);}
+function fitText(x,t,maxW,sz,wt,fam){var s=sz;x.font=wt+' '+s+'px '+fam;while(s>11&&x.measureText(t).width>maxW){s--;x.font=wt+' '+s+'px '+fam;}return s;}
+
+/* ── 실험 1 ── */
+function L1draw(){
+  var virt=$('e1v').checked,h=$('e1h').value,o=$('e1o').value,R=reach1(virt,h,o),real=lines(DATA.l1[key1(virt,h,o)])[0];
+  out('e1code',prog1(virt,h,o));
+  var mob0=Math.round($('c1').getBoundingClientRect().width||600)<560;
+  var g=GP('c1',mob0?236:214),x=g.x,W=g.W,C=g.col,pad=10;
+  x.textBaseline='alphabetic';x.textAlign='left';
+  x.fillStyle=C.accent;x.font='700 13px '+FONT;
+  var hd=R.dyn?'실행 중에 정함 — 진짜 객체 '+o+' 의 함수':(virt&&h==='val'?'복사본이 진짜 객체 — Animal 의 함수':'번역할 때 정함 — 적힌 타입 Animal 의 함수');fitText(x,hd,W-2*pad,13,'700',FONT);x.fillText(hd,pad,18);
+  var by=32,bh=64,hx=pad,hw=Math.floor(W*0.42),ox=Math.floor(W*0.54),ow=W-ox-pad;
+  box(x,hx,by,hw,bh,C.tint,C.accent,1.8,false);
+  x.fillStyle=C.soft;x.font='11px '+FONT;x.textAlign='left';x.fillText('호출 · 적힌 타입',hx+8,by+16);
+  x.fillStyle=C.ink;fitText(x,R.call,hw-16,14,'700',MONO);x.fillText(R.call,hx+8,by+38);
+  x.fillStyle=C.accent;fitText(x,R.type,hw-16,13,'700',MONO);x.fillText(R.type,hx+8,by+56);
+  var oc=h==='val'?C.r:C.f;
+  box(x,ox,by,ow,bh,oc,oc,1.8,false,0.18);
+  x.fillStyle=C.soft;x.font='11px '+FONT;x.textAlign='left';x.fillText(h==='val'?'h 가 가진 복사본':'h 가 가리키는 진짜 객체',ox+8,by+16);
+  x.fillStyle=C.ink;x.font='700 15px '+MONO;x.fillText(h==='val'?'Animal 객체':o+' 객체',ox+8,by+40);
+  x.fillStyle=C.soft;x.font='11px '+FONT;x.fillText(h==='val'?'(obj 에서 복사)':'(선언한 변수 이름은 obj)',ox+8,by+57);
+  if(h!=='val')arrowTo(x,hx+hw+1,by+bh/2,ox-2,by+bh/2,C.ax,1.8);
+  var names=['Animal','Cat','Dog'],fy=by+bh+54,fw=Math.floor((W-2*pad-16)/3),idx=names.indexOf(R.fn);
+  names.forEach(function(n,k){var fx=pad+k*(fw+8),sel=k===idx;
+    box(x,fx,fy,fw,50,sel?C.d:C.card,sel?C.accent:C.ax,sel?2.6:1.2,false,sel?0.38:1);
+    x.fillStyle=C.ink;x.textAlign='center';fitText(x,n+'::speak',fw-10,13,'700',MONO);x.fillText(n+'::speak',fx+fw/2,fy+22);
+    x.fillStyle=C.soft;x.font='12px '+FONT;x.fillText('"'+SOUND[n]+'" 출력',fx+fw/2,fy+40);});
+  var sx=R.dyn?ox+ow/2:hx+hw/2,sy=by+bh,tx=pad+idx*(fw+8)+fw/2;
+  arrowTo(x,sx,sy+2,tx,fy-2,C.accent,2.6);
+  x.textAlign='left';
+  var okS=real===R.sound;
+  rd('r1','<div class="row"><span>객체의 진짜 종류 <b>'+o+'</b></span><span>h 에 적힌 타입 <b>'+R.type+'</b></span><span>함수를 정하는 때 <b>'+(R.dyn?'실행 중':'번역할 때')+'</b></span></div>'
+   +'<div class="row"><span>불린 함수 <b>'+R.fn+'::speak</b> · 출력 <code>'+esc(R.sound)+'</code></span><span>실제 실행 출력 <code>'+esc(real)+'</code> 와 같은가 '+ok(okS)+'</span></div>');}
+['e1v','e1h','e1o'].forEach(function(id){$(id).addEventListener('change',L1draw);});
+
+/* ── 실험 2 ── */
+var S2={si:0,steps:[],target:'',o:1,f:1};
+function reset2(){var o=+$('e2o').value,f=+$('e2f').value,m=run2(o,f);S2.steps=m.steps;S2.target=m.target;S2.o=o;S2.f=f;S2.si=0;}
+function L2draw(){
+  var st=S2.steps[S2.si],k=st.k,o=S2.o,f=S2.f,mob0=Math.round($('c2').getBoundingClientRect().width||600)<560;
+  var g=GP('c2',286),x=g.x,W=g.W,C=g.col,pad=10,lw=Math.floor(W*(mob0?0.34:0.40)),rx=Math.floor(W*(mob0?0.38:0.46)),rw=W-rx-pad;
+  var lay=lines(DATA.out.s3_layout),sizes=lay[0].split(' ').map(Number),offs=lay[1].split(' ').map(Number);
+  x.textBaseline='alphabetic';x.textAlign='left';
+  x.fillStyle=C.soft;x.font='700 12px '+FONT;x.fillText('객체 하나 ('+sizes[o]+'바이트)',pad,16);
+  box(x,pad,24,lw,30,C.tint,C.accent,1.6,false);x.fillStyle=C.ink;x.font='700 13px '+MONO;x.textAlign='left';x.fillText('h : Animal*',pad+8,44);
+  var cy0=74,ch=36,cells=[{t:'vptr',s:'+0 · 8바이트',c:C.r,pt:true},{t:'hp = 10',s:'+'+offs[0]+' · 4바이트',c:C.f},o===1?{t:'lives = 9',s:'+'+offs[1]+' · 4바이트',c:C.d}:{t:'(빈칸)',s:'+'+offs[1]+' · 4바이트',c:C.ax,pad:true}];
+  x.fillStyle=C.soft;x.font='11px '+FONT;x.textAlign='left';x.fillText('↓ 객체의 시작',pad,cy0-6);
+  cells.forEach(function(c,i){var y=cy0+i*(ch+4),hot=(c.pt&&k===1);
+    box(x,pad,y,lw,ch,c.pad?null:c.c,hot?C.accent:c.c,hot?3:1.4,!!c.pad,hot?0.45:0.2);
+    x.fillStyle=C.ink;x.textAlign='left';x.font='700 13px '+MONO;x.fillText(c.t,pad+8,y+15);x.fillStyle=C.soft;x.font='11px '+FONT;x.fillText(c.s,pad+8,y+30);});
+  var ty0=22,th=66,tg=8,names=['Animal','Cat','Dog'],cur=CL2[o].tab;
+  CL2.forEach(function(c,i){var y=ty0+i*(th+tg),mine=i===o,on=mine&&k>=1;
+    box(x,rx,y,rw,th,C.card,on?C.accent:C.ax,on?2.8:1.2,false);
+    x.fillStyle=on?C.accent:C.soft;x.textAlign='left';x.font='700 12px '+FONT;x.fillText(c.n+' 의 가상 함수 표',rx+8,y+15);
+    c.tab.forEach(function(fn,j){var ry=y+22+j*21,sel=mine&&k>=2&&j===f;
+      if(sel){x.globalAlpha=0.4;x.fillStyle=C.d;x.fillRect(rx+4,ry-1,rw-8,19);x.globalAlpha=1;x.strokeStyle=C.accent;x.lineWidth=1.6;x.strokeRect(rx+4,ry-1,rw-8,19);}
+      x.fillStyle=C.soft;x.font='11px '+MONO;x.textAlign='left';x.fillText((j+1)+'번 '+FN2[j],rx+9,ry+13);
+      x.fillStyle=C.ink;x.font='700 12px '+MONO;x.textAlign='right';x.fillText(fn,rx+rw-9,ry+13);});});
+  if(k>=1){var vy=cy0+ch/2,ty=ty0+o*(th+tg)+11;arrowTo(x,pad+lw+1,vy,rx-2,ty,C.accent,2.4);}
+  var termY=ty0+3*(th+tg)-2,tw=W-2*pad;
+  rrect(x,pad,termY,tw,30,8);x.fillStyle='#0b1016';x.fill();
+  x.textAlign='left';x.font='600 13px '+MONO;
+  if(k===3){x.fillStyle='#8fe3b5';x.fillText('→ '+S2.target+' 가 실행되어 출력: '+S2.target,pad+10,termY+20);}
+  else{x.fillStyle='#7d8da0';x.fillText('(표의 칸을 읽는 중입니다)',pad+10,termY+20);}
+  var real=lines(DATA.out.s3_call)[o*2+f],last=S2.si===S2.steps.length-1;
+  rd('r2','<div class="row"><span>실행 단계 <b>'+S2.si+' / '+(S2.steps.length-1)+'</b></span></div><div class="row"><span>'+esc(st.say)+'</span></div>'
+   +(last?'<div class="row"><span>도착한 함수 <b>'+S2.target+'</b> · 위 프로그램의 실제 출력 줄 <code>'+esc(real)+'</code> 과 같은가 '+ok(real===S2.target)+'</span></div>':'')
+   +'<div class="row"><span>맨 앞 8바이트가 vptr 이고 hp 의 위치 '+offs[0]+'바이트가 이를 보여 줍니다 <span class="chip">경험</span></span></div>');
+  setBtns(S2,['p2b','p2n','p2z','p2e']);}
+$('e2o').addEventListener('change',function(){reset2();L2draw();});$('e2f').addEventListener('change',function(){reset2();L2draw();});
+wireSteps(S2,['p2b','p2n','p2z','p2e'],'c2',L2draw);reset2();
+
+/* ── 실험 3 ── */
+function L3draw(){
+  var v=+$('e3v').value,n=+$('e3i').value;out('e3vo',String(v));out('e3io',String(n));
+  var mob0=Math.round($('c3').getBoundingClientRect().width||600)<560;
+  var g=GP('c3',mob0?148:132),x=g.x,W=g.W,C=g.col,pad=12,real=lines(DATA.out.s3_size)[v].split(' ').map(Number)[n],sz=size3(v,n);
+  var total=Math.max(8,sz),unit=(W-2*pad)/Math.max(total,24),cur=pad;
+  x.textBaseline='alphabetic';x.textAlign='left';x.fillStyle=C.soft;x.font='700 12px '+FONT;x.fillText('객체 하나의 칸 · 합계 '+sz+'바이트',pad,16);
+  var y=30,h=46,used=0,parts=[];
+  if(v>0)parts.push({t:'vptr',b:8,c:C.r});
+  for(var i=0;i<n;i++)parts.push({t:'int '+'abc'.charAt(i),b:4,c:C.f});
+  if(!parts.length)parts.push({t:'',b:1,c:C.ax,one:true});
+  parts.forEach(function(p){used+=p.b;});
+  var padb=sz-used;if(padb>0&&!(v===0&&n===0))parts.push({t:'빈칸',b:padb,c:C.ax,pad:true});
+  parts.forEach(function(p){var w=Math.max(p.b*unit,p.one?16:0);box(x,cur+1,y,w-2,h,p.pad?null:p.c,p.c,1.6,!!p.pad,0.22);
+    x.textAlign='center';x.fillStyle=C.ink;if(p.t){fitText(x,p.t,w-6,13,'700',MONO);x.fillText(p.t,cur+w/2,y+20);}
+    x.fillStyle=C.soft;x.font='11px '+FONT;x.fillText(p.b+'바이트',cur+w/2,y+37);cur+=w;});
+  x.textAlign='left';x.fillStyle=C.soft;x.font='11px '+FONT;wrap(x,v===0&&n===0?'멤버도 virtual 함수도 없는 빈 클래스도 객체는 1바이트입니다.':'점선 칸은 크기를 8의 배수로 맞추려 남긴 빈칸입니다(맞출 것이 없으면 없음).',W-2*pad).forEach(function(l,i){x.fillText(l,pad,y+h+22+i*15);});
+  var sizes0=[0,1,2].map(function(vv){return lines(DATA.out.s3_size)[vv].split(' ').map(Number);});
+  var allOk=true;for(var a=0;a<3;a++)for(var b=0;b<4;b++)if(size3(a,b)!==sizes0[a][b])allOk=false;
+  rd('r3','<div class="row"><span>virtual 함수 <b>'+v+'</b>개 · int <b>'+n+'</b>개 → 이 환경에서 잰 크기 <b>'+real+'바이트</b> <span class="chip">경험</span></span><span>그림의 계산 '+sz+' 와 같은가 '+ok(sz===real)+'</span></div>'
+   +'<div class="row"><span>12가지 조합 전부를 같은 방법으로 계산해 실제 출력과 견줌 '+ok(allOk)+'</span></div>');}
+['e3v','e3i'].forEach(function(id){$(id).addEventListener('input',L3draw);});
+
+/* ── 실험 4 ── */
+function L4draw(){var s=$('e4s').value,ov=$('e4o').checked,d=DATA.l3[s+'_'+(ov?1:0)],P=pred4(s,ov);
+  out('e4code',prog4(s,ov));
+  var okSame=P.ok===d.ok&&(!P.ok||P.out===d.out.trim());
+  rd('r4','<div class="row"><span>규칙의 예측 — '+(P.ok?'번역 통과, 출력 <b>'+P.out+'</b>':'<b class="bd">번역이 멈춥니다</b>')+'</span></div><div class="row"><span>'+esc(P.why)+'</span></div>'
+   +'<div class="row"><span>'+ok(d.ok)+' '+(d.ok?'<b>컴파일됩니다.</b> 실행하면 출력 <code>'+esc(d.out.trim())+'</code>'+(d.warn?' · 경고 <code>'+esc(d.warn)+'</code>':''):'<b class="bd">컴파일이 멈춥니다.</b> <code>'+esc(d.msg)+'</code>')+'</span></div>'
+   +'<div class="row"><span>예측과 실제 결과가 같은가 '+ok(okSame)+(d.ok&&d.out.trim()==='0'?' · <b class="bd">조용한 실수</b> 번역이 통과했는데 결과는 부모의 함수입니다':'')+'</span></div>');}
+['e4s','e4o'].forEach(function(id){$(id).addEventListener('change',L4draw);});
+
+/* ── 실험 5 ── */
+var S5={si:0,steps:[],defined:true,key:''};
+function reset5(){var m=run5($('e5v').checked,$('e5h').value);S5.steps=m.steps;S5.defined=m.defined;S5.key=m.key;S5.si=0;}
+function termBox(x,vx,ty,w,outL,no){var th=36+no*20;rrect(x,vx,ty,w,th,9);x.fillStyle='#0b1016';x.fill();
+  ['#e0786c','#e8c25c','#7ec98e'].forEach(function(cc,k){x.fillStyle=cc;x.beginPath();x.arc(vx+14+k*14,ty+14,4,0,7);x.fill();});
+  x.fillStyle='#9db2c4';x.font='11px '+FONT;x.textAlign='left';x.fillText('출력 창',vx+60,ty+18);x.font='600 14px '+MONO;
+  if(!outL.length){x.fillStyle='#7d8da0';x.fillText('(아직 출력이 없습니다)',vx+12,ty+40);}
+  else outL.forEach(function(o,k){x.fillStyle=o.charAt(0)==='~'?'#f0b45a':'#8fe3b5';x.fillText(o,vx+12,ty+40+k*20);});}
+function L5draw(){
+  var steps=S5.steps,st=steps[S5.si],no=7;
+  var g=GP('c4',168+no*20),x=g.x,W=g.W,C=g.col,pad=12,gap=6,items=st.parts,n=items.length,bw=Math.floor((W-2*pad-gap*(n-1))/n),by=44,bh=62;
+  x.textBaseline='alphabetic';x.textAlign='left';x.fillStyle=C.soft;x.font='700 12px '+FONT;
+  x.fillText('Cat 객체의 부분들 — 왼쪽이 부모 부분',pad,22);
+  items.forEach(function(it,k){var bx=pad+k*(bw+gap),hot=(st.hot===k),col=k===1?C.p:C.f;
+    var dash=it.s!=='live';x.globalAlpha=it.s==='gone'?0.45:1;
+    if(dash)x.setLineDash([5,3]);rrect(x,bx,by,bw,bh,8);
+    if(it.s==='live'){x.fillStyle=col;x.globalAlpha=hot?0.4:0.2;x.fill();x.globalAlpha=1;}
+    x.strokeStyle=hot?C.accent:col;x.lineWidth=hot?3:1.8;x.stroke();x.setLineDash([]);x.globalAlpha=it.s==='gone'?0.45:1;
+    var fs=14;x.font='700 '+fs+'px '+MONO;while(fs>11&&x.measureText(it.n).width>bw-8){fs--;x.font='700 '+fs+'px '+MONO;}
+    x.fillStyle=C.ink;x.textAlign='center';x.fillText(it.n,bx+bw/2,by+26);
+    x.fillStyle=C.soft;x.font='11px '+FONT;x.fillText(it.s==='alloc'?'값 없음':(it.s==='live'?'완성':(it.s==='gone'?'소멸':'')),bx+bw/2,by+46);x.globalAlpha=1;});
+  if(st.ub){x.fillStyle=C.bad;x.font='700 13px '+FONT;x.textAlign='left';x.fillText('정의되지 않은 동작 — 이후 기록은 약속 불가',pad,by+bh+18);}
+  x.textAlign='left';termBox(x,pad,by+bh+26,W-2*pad,st.out,no);
+  var n2=steps.length-1,d=DATA.l4[S5.key],last=steps[n2],virt=$('e5v').checked,h=$('e5h').value;
+  var rows='<div class="row"><span>실행 단계 <b>'+S5.si+' / '+n2+'</b></span></div><div class="row"><span>'+esc(st.say)+'</span></div>';
+  if(S5.si===n2){
+    if(S5.defined)rows+='<div class="row"><span>끝 단계의 출력 전체가 이 설정을 실제로 번역·실행한 출력과 같은가 '+ok(eqArr(last.out,lines(d.out)))+'</span></div>';
+    else rows+='<div class="row"><span>이 설정은 정의되지 않은 동작이라 끝 단계에서도 소멸 기록을 싣지 않습니다. 표준은 어떤 결과도 약속하지 않으므로, 실제로 찍힌 줄이 있더라도 결과로 말할 수 없습니다.</span></div>';}
+  if(d.warn)rows+='<div class="row"><span><b class="bd">컴파일러의 경고</b> <code>'+esc(d.warn)+'</code>'+(h==='cat'&&!virt?' (Cat 도 final 이 아니라서 같은 경고가 붙지만, Cat* 로 지우는 이 줄의 동작은 정의되어 있습니다)':'')+'</span></div>';
+  rd('r5',rows);setBtns(S5,['p5b','p5n','p5z','p5e']);}
+function re5(){reset5();L5draw();}
+$('e5v').addEventListener('change',re5);$('e5h').addEventListener('change',re5);
+wireSteps(S5,['p5b','p5n','p5z','p5e'],'c4',L5draw);reset5();
+
+/* ── 실험 6 ── */
+function parse6(){var it=[],bad=null;for(var i=0;i<3;i++){var k=$('e6k'+i).value,a=$('e6a'+i).value.trim(),b=$('e6b'+i).value.trim();
+  if(!/^\d+$/.test(a)||!/^\d+$/.test(b)||+a>10000||+b>10000){bad='도형 '+(i+1)+' 의 값에는 0 이상 10000 이하의 정수를 넣어 주세요.';}
+  it.push([k,String(+a),String(+b)]);}return {items:it,bad:bad};}
+function sameItems(a,b){return JSON.stringify(a)===JSON.stringify(b);}
+function L6draw(){var P=parse6(),virt=$('e6v').checked;
+  if(P.bad){out('e6code','');rd('tb6','');rd('r6','<div class="row"><span><b class="bd">알림</b> '+esc(P.bad)+'</span></div>');return;}
+  var items=P.items.map(function(t){return t[0]==='c'?[t[0],t[1],'0']:t;});
+  out('e6code',prog6(virt,items));
+  var S=sum6(virt,items),rows='<tr><th class="l">만든 도형</th><th class="l">불린 함수</th><th>넓이</th></tr>';
+  S.rows.forEach(function(r,i){var t=items[i];rows+='<tr><td class="l" style="white-space:nowrap">'+NAME6[t[0]]+'('+(t[0]==='c'?t[1]:t[1]+', '+t[2])+')</td><td class="l" style="white-space:nowrap"><code>'+r.fn+'</code></td><td>'+r.v.toFixed(5)+'</td></tr>';});
+  rd('tb6',rows);
+  var hit=-1;PRE6.forEach(function(p,k){if(sameItems(p,items))hit=k;});
+  var real=hit>=0?DATA.l5[hit+'_'+(virt?'v':'n')]:null;
+  rd('r6','<div class="row"><span>합을 쌓는 과정 '+S.rows.map(function(r){return r.sum.toFixed(5);}).join(' → ')+'</span></div><div class="row"><span>출력되는 합(소수 둘째 자리까지) <b>'+S.fmt+'</b></span>'+(virt?'':'<span><b class="bd">virtual 이 없으면</b> 모든 도형이 Shape::area 로 가서 0 입니다</span>')+'</div>'
+   +(real!==null?'<div class="row"><span>위 코드를 실제로 번역·실행한 출력 <code>'+esc(real.trim())+'</code> 와 같은가 '+ok(real.trim()===S.fmt)+'</span></div>':'<div class="row"><span>이 입력은 실제 실행 목록에 없어 계산 결과만 보입니다. 위 버튼의 입력은 모두 실제로 실행해 견준 값입니다.</span></div>'));}
+['e6v','e6k0','e6k1','e6k2'].forEach(function(id){$(id).addEventListener('change',L6draw);});
+['e6a0','e6b0','e6a1','e6b1','e6a2','e6b2'].forEach(function(id){$(id).addEventListener('input',L6draw);});
+PRE6.forEach(function(p,k){$('e6p'+k).addEventListener('click',function(){for(var i=0;i<3;i++){$('e6k'+i).value=p[i][0];$('e6a'+i).value=p[i][1];$('e6b'+i).value=p[i][2];}L6draw();});});
+
+/* ── 실험 7 ── */
+function L7draw(){var h=$('e7h').value,fix=+$('e7f').value,d=DATA.l6[fix+'_'+h],P=pred7(fix,h),op=(h==='sp'||h==='cp')?'->':'.';
+  out('e7code',prog7(fix,h));
+  var rd0=d.out.trim();
+  rd('r7','<div class="row"><span>객체의 진짜 종류 <b>Circle</b> → 몸 <b>Circle</b> 의 것이 불림</span><span>h 에 적힌 타입 <b>'+P.st+'</b></span></div>'
+   +'<div class="row"><span>기본값을 정하는 타입 <b>'+(fix?'Shape (draw 는 한 곳에만 있음)':P.st)+'</b> → size = <b>'+P.size+'</b></span></div>'
+   +'<div class="row"><span>실제 실행 출력 <code>'+esc(rd0)+'</code> · 예측 <code>'+esc(P.out)+'</code> 와 같은가 '+ok(rd0===P.out)+'</span></div>');}
+['e7h','e7f'].forEach(function(id){$(id).addEventListener('change',L7draw);});
+
+out('nTerm',String(document.querySelectorAll('b.term').length));
+
+/* ── 풀이 : 화면의 값은 실제 번역 결과에서 가져옵니다 ── */
+(function(){
+  var n=lines(DATA.out.s2_nv);
+  rd('s1','virtual 이 아니므로 호출은 p 에 적힌 타입 Animal 에서 정해집니다. §2 의 첫 프로그램에서 Cat 객체를 Animal* 로 부른 첫 줄이 <code>'+esc(n[0])+'</code> 였고, Cat 이름으로 부른 셋째 줄만 <code>'+esc(n[2])+'</code> 였습니다.');
+  var sl=lines(DATA.out.s2_slice);
+  rd('s2','<code>Animal a = c;</code> 는 7장 §1 의 객체 잘림이 일어나 Animal 객체 하나를 새로 만듭니다. 그 복사본이 진짜 객체이므로 virtual 이어도 Animal 의 함수가 불립니다. §2 의 값으로 받는 프로그램에서 참조로 받은 줄은 <code>'+esc(sl[0])+'</code>, 값으로 받은 줄은 <code>'+esc(sl[1])+'</code> 였습니다.');
+  rd('s3','Circle 의 <code>double area()</code> 는 const 가 빠져 부모의 <code>area() const</code> 와 다른 함수입니다. override 를 적지 않았으니 컴파일러는 새 함수로 받아들이고, <code>Shape*</code> 로 부르면 부모의 몸이 불립니다. §4 의 실험에서 이 모양의 출력은 <code>'+esc(DATA.l3.B_0.out.trim())+'</code> 였고 경고는 <code>'+esc(DATA.l3.B_0.warn)+'</code> 였습니다. override 를 적었다면 번역이 멈췄을 것입니다(<code>'+esc(DATA.l3.B_1.msg)+'</code>).');
+  rd('s4','자식이 순수 가상함수를 구현하지 않으면 Tri 도 추상 클래스입니다. 객체를 만드는 줄에서 번역이 멈추고, 이 환경의 문구는 <code>'+esc(DATA.err.s5_part)+'</code> 였습니다. 실행 중에 0 이 나오거나 멈추는 일은 일어나지 않습니다.');
+  rd('s5','부모 포인터로 지우는데 부모의 소멸자가 virtual 이 아니면 표준이 결과를 정하지 않습니다. 실제로 찍힌 줄이 있더라도 결과로 말할 수 없고, 컴파일러도 <code>'+esc(DATA.warn.s6_nv)+'</code> 라고 경고했습니다.');
+  var b=lines(DATA.out.s9_both);
+  rd('s6','기본값은 호출 줄에서 포인터·참조에 적힌 타입이 정합니다. Circle* 로 부르면 Circle 의 선언에서 5 를 가져옵니다. §9 의 프로그램에서 Shape* 로 부른 줄은 <code>'+esc(b[0])+'</code>, Circle* 로 부른 줄은 <code>'+esc(b[1])+'</code> 였습니다.');
+  Array.prototype.forEach.call(document.querySelectorAll('.ex'),function(ex){
+    var an=+ex.getAttribute('data-a');
+    ex.querySelector('.chk').addEventListener('click',function(){
+      var sel=ex.querySelector('input[type=radio]:checked'),f=ex.querySelector('.fdb');
+      if(!sel){f.innerHTML='보기를 하나 고르세요.';return;}
+      f.innerHTML=(+sel.value===an)?'<span class="ok">✓</span> 정답입니다.':'<span class="no">✗</span> 다시 생각해 보세요.';
+    });
+  });
+})();
+L4draw();L6draw();L7draw();
+
+function drawAll(){L1draw();L2draw();L3draw();L5draw();}
+window.addEventListener('resize',drawAll);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+drawAll();
+
+})();
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>
