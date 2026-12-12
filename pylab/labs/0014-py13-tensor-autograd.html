@@ -1,0 +1,1136 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>텐서와 자동 미분 — 배열이 텐서가 되고 기울기를 코드가 구합니다 · 13장 · 파이썬 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="PyTorch 텐서의 모양·자료형·장치, 텐서 계산, backward 로 구하는 기울기, 경사하강을 코드 한 줄씩 따라가며 배우는 파이썬 13장">
+<meta name="theme-color" content="#8a6400">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#8a6400; --accent2:#b38300; --accent-ink:#ffffff;
+  --ink:#2b2615; --soft:#6f6644; --paper:#fbf9f2; --card:#ffffff;
+  --rule:#e8e0c4; --code:#f3eed9; --tint:#f6efd2;
+  --good:#17855e; --warn:#a8641a; --bad:#c4415a;
+  --f:#8a6400; --d:#a8761a; --r:#c25b1d; --b:#2f6fd0; --p:#cc3f86; --ax:#8a8264; --gr:#ece5c8;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#ffd45a; --accent2:#e6b422; --accent-ink:#231b00;
+  --ink:#f3efdc; --soft:#b5ad8c; --paper:#15140e; --card:#1d1b12;
+  --rule:#3a3620; --code:#12110b; --tint:#26230f;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffd45a; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#a39b7a; --gr:#2f2b15;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#ffd45a; --accent2:#e6b422; --accent-ink:#231b00;
+  --ink:#f3efdc; --soft:#b5ad8c; --paper:#15140e; --card:#1d1b12;
+  --rule:#3a3620; --code:#12110b; --tint:#26230f;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffd45a; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#a39b7a; --gr:#2f2b15;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,#6e4f00,#8a6400);color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+:root[data-theme="dark"] .hero{background:linear-gradient(135deg,#ffd45a,#e6b422)}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.14);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+b.term{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.wrap a{color:var(--accent)}
+/* 인물 카드 */
+.person{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:1.1rem 0}
+.person img{width:104px;height:auto;border-radius:10px;border:1px solid var(--rule);display:block}
+.person .pb{flex:1 1 220px;min-width:0}
+.person .nm{font-size:1.1rem;font-weight:800;margin:0}
+.person .sb{font-size:.88rem;color:var(--soft);margin:.15rem 0 .5rem}
+.person .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.person .go{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .95rem;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:800;text-decoration:none;font-size:.92rem;border:1px solid var(--accent);font-family:inherit;cursor:pointer}
+.wrap .person .go{color:var(--accent-ink)}
+.person button.go.alt,.wrap .person a.go.alt{background:var(--card);color:var(--accent)}
+.person.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+#c1:focus-visible,#c2:focus-visible,#c3:focus-visible,#c4:focus-visible,#c5:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.btns button.on{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 코드 블록 */
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.7rem .85rem;margin:.7rem 0;overflow-x:auto;font-size:.84rem;line-height:1.55}
+code{overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+pre code{font-size:inherit}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:.6rem 0}
+.duo pre{margin:0}
+.duo .cap{font-size:.84rem;font-weight:800;color:var(--accent);margin:0 0 .25rem}
+@media(max-width:640px){.duo{grid-template-columns:1fr}}
+.libs{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;margin:.4rem 0}
+.libs button{min-height:44px;padding:.3rem .5rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.libs button.on{border-color:var(--accent);background:var(--tint);color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+@media(max-width:640px){.libs{grid-template-columns:repeat(2,1fr)}}
+.chip{display:inline-block;font-size:.76rem;font-weight:800;padding:.05rem .5rem;border-radius:999px;border:1px solid var(--accent);color:var(--accent);margin:0 .2rem 0 0;vertical-align:.05em;white-space:nowrap}
+/* 지도 */
+.chs td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.chs .grp td:first-child{white-space:normal;font-weight:800}
+.grp td{background:var(--tint);font-weight:800;color:var(--accent);text-align:left}
+.grp small{font-weight:400;color:var(--soft);margin-left:.4rem}
+.chs a{font-weight:700;text-decoration:none}.chs a:hover{text-decoration:underline}
+.chs small{display:block;color:var(--soft);font-size:.8rem}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}.lab{padding:.75rem}}
+/* 9장 추가 */
+pre.res{margin-top:-.3rem;background:#12110b;border-color:#3a3620;color:#8fe3b5}
+pre.res::before{content:"실행하면";display:block;font:700 .76rem -apple-system,"Apple SD Gothic Neo",sans-serif;color:#b5ad8c;margin-bottom:.2rem}
+.tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:.7rem;margin:.4rem 0;align-items:start}
+@media(max-width:760px){.tr{grid-template-columns:minmax(0,1fr)}}
+ol.cl{list-style:none;margin:0;padding:.35rem 0;background:var(--code);border:1px solid var(--rule);border-radius:9px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;line-height:1.5;overflow-x:auto}
+ol.cl li{display:flex;gap:.55rem;padding:.1rem .6rem;white-space:pre;min-width:max-content}
+ol.cl li::before{content:attr(data-n);color:var(--soft);min-width:1.5em;text-align:right}
+ol.cl li.done{color:var(--soft)}
+ol.cl li.act{background:var(--tint);box-shadow:inset 3px 0 var(--accent);color:var(--ink);font-weight:700}
+pre.tout{background:#12110b;color:#8fe3b5;border:1px solid #3a3620;border-radius:9px;padding:.5rem .7rem;margin:.5rem 0 0;font-size:.82rem;min-height:3.4em;overflow-x:auto}
+pre.tout::before{content:"출력 창";display:block;font:700 .74rem -apple-system,"Apple SD Gothic Neo",sans-serif;color:#b5ad8c;margin-bottom:.15rem}
+pre.dyn{margin-bottom:0}
+pre.dyn+pre.res{margin-top:0}
+.libs{grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr))}
+.libs button{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem}
+.libs.kor button{font-family:inherit;font-size:.86rem}
+.duo{grid-template-columns:minmax(0,1fr)}
+.read{overflow-wrap:anywhere}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;overflow-x:auto;text-align:center;line-height:1.7;margin:.8rem 0}
+.eq .eqlab{display:block;font-size:.85rem;color:var(--soft);margin-bottom:.3rem}
+.eq .note{display:block;font-size:.85rem;color:var(--soft);margin-top:.3rem}
+math{font-size:1.25rem;color:var(--ink)}
+.ctrl.dis{opacity:.5}
+
+#c1:focus-visible,#c2:focus-visible,#c2b:focus-visible,#c3:focus-visible,#c4:focus-visible,#c5:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+tr.cur td,td.cur{background:var(--tint);font-weight:700;color:var(--accent)}
+.eq math[display="block"]{margin:.6rem 0}
+.read sup{font-size:.75em}
+table.t10 th,table.t10 td{min-width:0;padding:.35rem .3rem;word-break:normal}
+table.t10 .lc{white-space:nowrap}
+
+.nw{white-space:nowrap}
+table.t12 th,table.t12 td{min-width:0;padding:.35rem .4rem;word-break:keep-all}
+table.t12 .lc{white-space:nowrap}
+table.t12 td.bad{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad);font-weight:700}
+table.t12 td.best{outline:2px solid var(--accent);outline-offset:-2px;font-weight:800}
+table.t12 td.pk{padding:0}
+table.t12 td.pk button{width:100%;min-height:44px;border:0;background:transparent;color:inherit;font:inherit;font-variant-numeric:tabular-nums;cursor:pointer}
+table.t12 td.pk.sel{box-shadow:inset 0 0 0 2px var(--ink)}
+#c1:focus-visible,#c2:focus-visible,#c3:focus-visible,#c4:focus-visible,#c5:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+pre.tout{white-space:pre}
+.ex pre{margin:.4rem 0}
+.mini{font-size:.86rem;color:var(--soft)}
+canvas{background:#fff}
+.look ol{margin:.3rem 0 0}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">파이썬 13장 · 텐서와 자동 미분</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">PYTHON LAB · 13장 PyTorch 텐서와 자동 미분</p>
+  <h1>배열이 텐서가 되고, 기울기는 코드가 구해 주고, 10장의 직선을 한 걸음씩 걸어서 얻습니다</h1>
+  <p class="goal">10장에서는 <code>fit</code> 한 줄이 직선의 계수와 절편을 한 번에 내놓았습니다. 직선은 그렇게 한 번에 풀 수 있지만, 층이 여러 개 쌓이는 14장의 신경망은 값을 조금씩 고쳐 가는 걸음으로 학습합니다. 이 장은 그 준비입니다. NumPy 배열과 쌍둥이인 그릇은 무엇이고 어디서 갈라질까요(§1)? 배열 계산 가운데 신경망의 한 층은 어느 것일까요(§2)? 기울기를 손으로 식을 짜지 않고 얻을 수 있을까요(§3)? 그 기울기로 10장의 계수와 절편에 걸어서 도착할 수 있을까요, 한 걸음의 크기는 무엇이 정할까요(§4)? 이 걸음을 어떤 순서로 쌓으면 모든 학습의 뼈대가 될까요(§5)?</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="card">
+  <b>이 장 안내.</b> 읽는 순서, 슬라이더와 버튼 쓰는 법, 새 용어 표시, 연습 문제 푸는 법은 <a href="./0001-py00-intro.html#howto">0장의 「이 실험실 읽는 법」</a>에 있습니다. 이 장의 코드 추적 화면(실험 1, 3, 5)은 왼쪽 코드를 한 줄씩 실행할 때마다 오른쪽에서 값과 그림이 어떻게 달라지는지 보여 줍니다. 새 용어는 모두 <b><span id="nTerm"></span>개</b>이고, 처음 나오는 자리에서 뜻을 적습니다. 이 장의 출력은 파이썬 3.11, NumPy 2.4, PyTorch 2.11 에서 돌린 것입니다. 장치(GPU)에 관한 출력은 애플 칩이 든 맥에서 돌린 것이어서 컴퓨터마다 다릅니다.<br>
+  <b>학습 동선.</b> 앞 편은 <a href="./0013-py12-preprocess-validation.html">12장</a>(전처리·교차검증)이고, 이 장 다음은 <a href="../../python.html#scene=py14_01">14장</a>(nn.Module 과 학습 루프)입니다. 6장의 <a href="./0007-py06-numpy.html">NumPy 배열</a>(모양, <code>reshape</code>, 브로드캐스팅), 7장의 <a href="./0008-py07-linear-algebra.html#sec1">행렬곱</a>, 10장의 <a href="./0011-py10-sklearn-regression.html">키·몸무게 24명 직선</a>과 평균제곱오차를 알고 계시면 충분합니다. 기울기가 왜 곱해져 거슬러 오는지를 손으로 푼 설명은 <a href="../../ailab/labs/0008-ai07-backprop-optimization.html#sec1">인공지능 7장 §1</a>·<a href="../../ailab/labs/0008-ai07-backprop-optimization.html#sec2">§2</a>에, 걸음 크기는 <a href="../../ailab/labs/0008-ai07-backprop-optimization.html#sec6">§6</a>에 있습니다. 이 장에서는 그 풀이를 코드로 돌리는 쪽만 다룹니다.
+</div>
+
+<h3>이 장의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">텐서를 만들고 모양·자료형을 읽고, NumPy 와의 다리와 장치(GPU)를 봅니다</td><td class="l">모양, 자료형</td></tr>
+<tr><td>§2</td><td class="l"><code>+</code>·<code>*</code>·<code>@</code>·<code>reshape</code> 를 한 칸씩 따라가고 신경망의 한 층을 만듭니다</td><td class="l">계산, 칸 고르기</td></tr>
+<tr><td>§3</td><td class="l"><code>backward</code> 로 기울기를 얻고, 손으로 구한 값과 견줍니다</td><td class="l">함수, x 값</td></tr>
+<tr><td>§4</td><td class="l">10장의 직선을 기울기를 따라 한 걸음씩 걸어서 얻습니다</td><td class="l">걸음 크기, 걸음 수</td></tr>
+<tr><td>§5</td><td class="l">순전파·손실·역전파·갱신을 한 고리로 묶고, 고리에서 한 줄을 빼 봅니다</td><td class="l">에폭, 줄 지우기</td></tr>
+<tr><td>§6</td><td class="l">처음 물음으로 돌아와 정리하고, 연습 문제를 풉니다</td><td class="l">보기 고르기</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>배열 그릇에서 텐서 그릇으로 — 모양, 자료형, 놓이는 장치</h2>
+<div class="bridge">6장에서 NumPy 배열을 만들고 모양을 바꿨습니다. 이 장의 그릇은 이름만 다른 쌍둥이입니다. 어디까지 같고 어디서 갈라지는지 먼저 확인합니다.</div>
+<p>이 장에서 쓸 라이브러리는 <b class="term">PyTorch</b>(파이토치)이고, 불러올 때의 이름은 <code>torch</code> 입니다. 신경망을 만들고 학습시키는 데 널리 쓰이는 라이브러리입니다. PyTorch 가 숫자를 담는 기본 그릇을 <b class="term">텐서</b>(tensor)라 부릅니다. 같은 종류의 수를 격자에 담은 그릇이라는 점에서 6장의 <code>ndarray</code> 와 같고, 모양(<code>shape</code>)과 자료형(<code>dtype</code>)과 <code>reshape</code> 도 같은 뜻입니다. 칸이 하나뿐인 0차원 텐서(모양이 <code>[]</code>)도 있고, §3 부터 이 모양을 씁니다.</p>
+<p>그렇다면 NumPy 배열로 되는 일을 왜 새 그릇에 담을까요. NumPy 배열 자체에는 없는 것이 둘 있기 때문입니다. 하나는 같은 계산을 다른 장치로 옮겨 돌릴 수 있다는 것(이 절의 끝)이고, 다른 하나는 계산하는 과정을 기억해 두었다가 거슬러 올라가 기울기를 구해 주는 장치입니다(§3). 이 장 전체가 두 번째 것을 쓰기 위한 길입니다. 먼저 텐서를 만들어 모양과 자료형을 읽어 봅니다.</p>
+<p>아래 실험 1 에서 모양과 숫자를 적는 방식을 바꾸면서 줄마다 무슨 일이 일어나는지 봅니다. 6개의 수 1~6 이 메모리에 한 줄로 놓여 있고, 모양은 그 한 줄을 어떻게 끊어 읽을지를 정할 뿐이라는 점도 함께 봅니다(6장 §5 의 <code>reshape</code>).</p>
+
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 같은 수 1~6 에 모양과 자료형을 바꿔 붙여 봅니다</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li><b>다음 ▸</b> 을 눌러 2번 줄까지 갑니다. 위 줄의 여섯 칸이 메모리에 놓인 순서이고, 아래 격자가 같은 여섯 칸을 모양에 맞춰 읽은 것입니다. 칸의 색이 같으면 같은 값입니다.</li>
+      <li>3~5번 줄을 실행하며 출력 창을 봅니다. 3번 줄의 글자(<code>tensor(...)</code>)가 4번 줄의 모양과 어떻게 맞물리는지 확인합니다.</li>
+      <li>아래에서 「정수」를 고르면 점이 사라지고 <code>dtype</code> 이 <code>torch.int64</code> 로 바뀝니다. 「실수 64비트」를 고르면 출력 글자 끝에 <code>dtype=torch.float64</code> 가 붙습니다. 5번 줄의 전체 크기가 어떻게 달라지는지 봅니다.</li>
+    </ol></div>
+  <div class="tr">
+    <ol class="cl" id="cl1" aria-label="실행할 코드 다섯 줄"></ol>
+    <canvas id="c1" tabindex="0" aria-label="메모리에 놓인 여섯 칸과, 그 칸을 고른 모양으로 읽은 격자"></canvas>
+  </div>
+  <pre class="tout" id="to1"></pre>
+  <div class="libs kor" id="v1s" role="group" aria-label="모양 고르기"></div>
+  <div class="libs kor" id="v1k" role="group" aria-label="자료형 고르기"></div>
+  <div class="btns">
+    <button type="button" id="p1b">◂ 이전</button>
+    <button type="button" id="p1n">다음 ▸</button>
+    <button type="button" id="p1z">⏮ 처음으로</button>
+    <button type="button" id="p1e">끝으로 ⏭</button>
+    <button type="button" id="rs1">처음 값으로 (2×3, 실수)</button>
+  </div>
+  <div class="read" id="r1"></div>
+</div>
+
+<p>이제 같은 일을 진짜 PyTorch 로 돌립니다. 먼저 소수점이 있는 수로 텐서를 만들고, 모양과 자료형을 읽습니다.</p>
+<pre><code>import torch
+
+a = torch.tensor([[1., 2., 3.], [4., 5., 6.]])
+print(a)
+print(a.shape, a.dtype)</code></pre>
+<pre class="res"><code>tensor([[1., 2., 3.],
+        [4., 5., 6.]])
+torch.Size([2, 3]) torch.float32</code></pre>
+<p>출력 첫 줄의 <code>tensor(...)</code> 안에 값이 격자 모양 그대로 찍힙니다. 둘째 줄의 <code>torch.Size([2, 3])</code> 은 2행 3열이라는 뜻이고, 자료형은 <code>torch.float32</code>, 곧 32비트 실수입니다. 숫자에 소수점을 붙이지 않고 쓰면 어떻게 되는지, 64비트로 바꾸면 출력 글자가 어떻게 달라지는지도 확인합니다.</p>
+<pre><code>b = torch.tensor([[1, 2, 3], [4, 5, 6]])
+print(b.dtype)
+c = torch.tensor([[1., 2., 3.], [4., 5., 6.]], dtype=torch.float64)
+print(c)</code></pre>
+<pre class="res"><code>torch.int64
+tensor([[1., 2., 3.],
+        [4., 5., 6.]], dtype=torch.float64)</code></pre>
+<p>소수점 없이 쓴 수는 정수(<code>torch.int64</code>)가 되고, 소수점을 붙인 수는 <code>torch.float32</code> 가 됩니다. 이름 끝 숫자는 한 칸이 차지하는 비트 수입니다. 같은 일을 NumPy 로 하면 실수는 64비트(<code>float64</code>)가 되는데, PyTorch 는 기본을 32비트 실수로 잡습니다 <span class="chip">약속</span>. 신경망 학습에서는 32비트로 충분한 경우가 많고 그만큼 메모리와 시간을 아끼기 때문이라고 알려져 있습니다 <span class="chip">경험</span>. 64비트가 필요하면 위처럼 <code>dtype=torch.float64</code> 를 줍니다. 출력에 <code>dtype=torch.float64</code> 가 붙는 것은 「기본이 아닌 실수 자료형이니 알려 둔다」는 뜻입니다. 학습에 쓸 값은 실수여야 하고, 그 까닭은 §3 에서 오류로 확인합니다.</p>
+<p>NumPy 배열에서 텐서를 만드는 길이 둘 있습니다. <code>torch.from_numpy</code> 와 <code>torch.tensor</code> 입니다. 둘은 같아 보이지만 한 곳이 다릅니다. 6장의 <a href="./0007-py06-numpy.html#sec2">뷰와 복사본</a>이 그대로 되살아납니다. 원본 배열을 만든 뒤 두 방법으로 텐서를 만들고, 원본의 첫 칸을 고쳐 봅니다.</p>
+<pre><code>import numpy as np
+
+arr = np.array([1., 2., 3.])
+t = torch.from_numpy(arr)
+copy = torch.tensor(arr)
+arr[0] = 100.
+print(t)
+print(copy)</code></pre>
+<pre class="res"><code>tensor([100.,   2.,   3.], dtype=torch.float64)
+tensor([1., 2., 3.], dtype=torch.float64)</code></pre>
+<p><code>from_numpy</code> 로 만든 <code>t</code> 는 원본과 <b>같은 메모리</b>를 가리키는 창이어서 원본의 첫 칸이 바뀐 것이 그대로 보입니다. <code>torch.tensor</code> 로 만든 <code>copy</code> 는 값을 복사해 담았으므로 원본을 고쳐도 그대로입니다. 의도하지 않게 원본이 바뀌는 것이 싫으면 <code>torch.tensor</code> 를 쓰고, 큰 배열을 복사 없이 넘기고 싶으면 <code>from_numpy</code> 를 씁니다. 출력에 <code>dtype=torch.float64</code> 가 붙은 것은 NumPy 의 64비트 실수를 그대로 받았기 때문입니다.</p>
+<p>이제 장치입니다. 지금까지의 텐서는 모두 컴퓨터의 중앙 처리 장치, 곧 <b class="term">CPU</b>에 놓여 있습니다. 그림을 그리는 일을 하던 <b class="term">GPU</b>(그래픽 처리 장치)는 같은 종류의 계산을 수많은 작은 계산 장치로 한꺼번에 돌리는 데 맞게 만들어져서, 큰 행렬을 곱하는 신경망 학습에 널리 쓰입니다. 텐서는 만들 때와 옮길 때 <b class="term">장치</b>(device)를 가지며, 텐서가 놓인 장치에서 계산이 일어납니다. 장치의 이름은 컴퓨터에 따라 다릅니다. NVIDIA 의 GPU 는 <code>"cuda"</code>, 애플 칩의 GPU 는 <code>"mps"</code> 라 부르며, 그 장치를 쓸 수 있는지는 코드로 묻습니다. 아래는 애플 칩이 든 맥에서 돌린 출력이니 여러분의 컴퓨터에서는 다를 수 있습니다.</p>
+<pre><code>print(torch.cuda.is_available())
+print(torch.backends.mps.is_available())
+try:
+    a.to("cuda")
+except Exception as e:
+    print(type(e).__name__, e)</code></pre>
+<pre class="res"><code>False
+True
+AssertionError Torch not compiled with CUDA enabled</code></pre>
+<p>이 출력을 낸 맥에는 NVIDIA GPU 가 없어서 <code>cuda</code> 를 쓸 수 없고(<code>False</code>), 애플 GPU 는 쓸 수 있습니다(<code>True</code>). 없는 장치로 보내면 위처럼 오류가 납니다. 그래서 어느 컴퓨터에서나 돌아가게 하려면 쓸 수 있는 장치를 먼저 묻고 고릅니다. <code>.to(장치)</code> 는 텐서를 그 장치로 옮긴 새 텐서를 돌려줍니다.</p>
+<pre><code>device = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
+print(device)
+print(a.to(device))</code></pre>
+<pre class="res"><code>mps
+tensor([[1., 2., 3.],
+        [4., 5., 6.]], device='mps:0')</code></pre>
+<p>옮긴 텐서의 출력 끝에 <code>device='mps:0'</code> 처럼 놓인 장치가 붙습니다(CPU 텐서는 아무것도 붙지 않습니다). 장치가 다른 텐서끼리는 한꺼번에 계산할 수 없고, 그렇게 하면 오류가 납니다. 그래서 모델과 자료를 같은 장치로 옮겨 두는 일이 학습 코드의 습관이 됩니다. 이 장의 모든 계산은 24명짜리 작은 자료이므로 CPU 에서 돌립니다. 큰 행렬에서 GPU 가 이득이 큰 것은 경험으로 알려진 사실이고, 이 장에서는 재지 않습니다 <span class="chip">경험</span>.</p>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>텐서 계산 — NumPy 에서 배운 그대로, 그리고 신경망의 한 층</h2>
+<div class="bridge">6장의 칸별 계산과 7장의 행렬곱이 텐서에서도 같은 글자로 쓰입니다. 새로 알 것은 거의 없습니다. 다만 같은 두 텐서에 <code>*</code> 와 <code>@</code> 를 쓰면 전혀 다른 결과가 나온다는 점을 한 칸씩 확인하고, 신경망의 한 층이 어느 쪽인지 봅니다.</div>
+<p>실험 2 에서 아래 텐서로 일곱 가지 계산을 해 봅니다. <code>a</code> 는 2×3 이고 값은 1~6, <code>p</code> 도 2×3 이고 값은 10, 20, …, 60, <code>m</code> 은 3×2 이고 값은 1~6, <code>v</code> 는 길이 3 이고 값은 100, 200, 300 입니다. 계산을 고른 뒤 결과의 칸을 하나 고르면, 그 칸이 어느 값에서 나왔는지 입력 쪽에 테두리가 표시됩니다.</p>
+
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 결과의 한 칸이 입력의 어느 칸에서 나오는지 봅니다</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li><code>a + p</code> 와 <code>a * p</code> 에서 결과의 칸을 바꿔 봅니다. 입력에서 테두리가 쳐지는 칸은 언제나 결과와 <b>같은 자리</b> 한 칸씩입니다.</li>
+      <li><code>a @ m</code> 으로 바꿔 같은 일을 합니다. 이번에는 a 의 한 <b>행</b> 전체와 m 의 한 <b>열</b> 전체에 테두리가 쳐지고, 곱해서 더한 값이 결과의 한 칸이 됩니다.</li>
+      <li><code>a @ p</code> 와 <code>a.reshape(4, 2)</code> 는 오류가 나는 계산입니다. 출력 창의 오류 글에서 왜 안 되는지 읽습니다.</li>
+      <li><code>a + v</code> 는 모양이 다른 두 텐서의 합입니다. 칸을 옮겨 가며 v 의 같은 번호 칸이 행마다 되풀이해 쓰이는지 봅니다.</li>
+    </ol></div>
+  <div class="libs kor" id="v2b" role="group" aria-label="계산 고르기"></div>
+  <canvas id="c2" tabindex="0" aria-label="두 입력 텐서와 계산 결과의 칸. 결과의 한 칸을 고르면 그 칸을 만든 입력 칸에 굵은 테두리가 표시됨."></canvas>
+  <div class="ctrl"><label for="s2">결과에서 볼 칸의 번호 (왼쪽 위가 0)</label><input type="range" id="s2" min="0" max="5" step="1" value="0"><output id="s2o">0</output></div>
+  <p class="mini">실행한 줄: <span id="c2code"></span></p>
+  <pre class="tout" id="to2"></pre>
+  <div class="btns"><button type="button" id="rs2">처음 값으로 (a @ m)</button></div>
+  <div class="read" id="r2"></div>
+</div>
+
+<p>실험에서 본 것을 PyTorch 로 돌립니다. 같은 입력으로 세 가지를 차례로 출력합니다.</p>
+<pre><code>p = torch.tensor([[10., 20., 30.], [40., 50., 60.]])
+m = torch.tensor([[1., 2.], [3., 4.], [5., 6.]])
+print(a + p)
+print(a * p)
+print(a @ m)</code></pre>
+<pre class="res"><code>tensor([[11., 22., 33.],
+        [44., 55., 66.]])
+tensor([[ 10.,  40.,  90.],
+        [160., 250., 360.]])
+tensor([[22., 28.],
+        [49., 64.]])</code></pre>
+<p><code>a + p</code> 와 <code>a * p</code> 는 같은 자리끼리 더하고 곱하는 <b>칸별 계산</b>이어서 두 텐서의 모양이 같아야 합니다. 곱셈 기호 <code>*</code> 가 칸별 곱이라는 점이 행렬곱에 익숙한 눈에는 가장 헷갈립니다. <code>a @ m</code> 은 7장 §1 의 <b>행렬곱</b>이고, 결과의 한 칸은 a 의 한 행과 m 의 한 열을 곱해 더한 값입니다. 입력이 2×3 과 3×2 이므로 결과는 2×2 가 됩니다. 이제 모양을 바꾸는 <code>reshape</code> 와, 모양이 다른 두 텐서의 합을 봅니다.</p>
+<pre><code>print(a.reshape(3, 2))
+print(a + torch.tensor([100., 200., 300.]))</code></pre>
+<pre class="res"><code>tensor([[1., 2.],
+        [3., 4.],
+        [5., 6.]])
+tensor([[101., 202., 303.],
+        [104., 205., 306.]])</code></pre>
+<p><code>reshape</code> 는 값 여섯 개의 순서를 그대로 둔 채 읽는 모양만 바꿉니다. 실험 1 의 위 줄이 그대로 3행 2열로 끊겨 읽힌 것입니다. 두 번째 줄은 <b>브로드캐스팅</b>(6장 §3)입니다. 길이 3 의 텐서를 두 행에 되풀이해 더해서, 한 행이 <code>a</code> 의 행에 같은 수가 더해졌습니다. 규칙은 6장과 같습니다. 모양을 오른쪽 끝부터 견줘서 같거나 한쪽이 1 이면 맞춰 늘립니다. 안 되는 경우 두 가지가 실험 2 에서 보인 오류이고, 실제 오류 글은 이렇습니다.</p>
+<pre><code>try:
+    a @ p
+except Exception as e:
+    print(type(e).__name__, e)
+try:
+    a.reshape(4, 2)
+except Exception as e:
+    print(type(e).__name__, e)</code></pre>
+<pre class="res"><code>RuntimeError mat1 and mat2 shapes cannot be multiplied (2x3 and 2x3)
+RuntimeError shape '[4, 2]' is invalid for input of size 6</code></pre>
+<p>첫째는 <code>a</code> 의 열 수 3 과 <code>p</code> 의 행 수 2 가 달라서 곱할 수 없다는 글이고, 둘째는 새 모양의 칸 수 4×2=8 이 원래 칸 수 6 과 달라서 읽을 수 없다는 글입니다. 오류 글의 정확한 문구는 라이브러리 버전에 따라 조금 달라질 수 있으니, 글자보다 「안쪽 두 수가 같아야 한다」, 「칸 수가 같아야 한다」는 규칙을 기억해 두세요.</p>
+<p>그렇다면 신경망은 이 계산 가운데 무엇을 쓸까요. <b>신경망의 한 층</b>은 입력에 <b class="term">가중치</b>(weight)를 곱한 뒤 <b class="term">편향</b>(bias)을 더하는 것입니다. 입력이 한 사람이면 행 하나, 층의 출력이 셋이면 W 의 열이 셋이어서 <code>x @ W + bias</code> 라는 한 줄이 한 층입니다(7장처럼 입력을 행으로 놓는 관례이고, 인공지능 6장은 입력을 열로 놓아 <code>W @ x</code> 로 쓰지만 같은 계산입니다).</p>
+<pre><code>x = torch.tensor([[2., 3.]])
+W = torch.tensor([[1., 0., -1.], [2., 1., 0.]])
+bias = torch.tensor([0.5, 0.5, 0.5])
+print(x @ W + bias)</code></pre>
+<pre class="res"><code>tensor([[ 8.5000,  3.5000, -1.5000]])</code></pre>
+<p>입력 한 사람(특징 2개)이 W(2×3)와 곱해져 3개의 출력이 되고, 편향이 칸별로 더해졌습니다. 이 한 줄이 §1~§2 의 전부입니다. 10장의 직선 <code>몸무게 = a × 키 + b</code> 는 입력 특징이 하나이고 출력이 하나인 가장 작은 층입니다. 이 장의 이름 규칙을 하나 정해 둡니다. 10장에서 직선의 「기울기」라 부른 <code>a</code> 를 이 장에서는 <b>계수</b>라 부르고(10장의 <code>coef_</code> 와 같은 말입니다), 층의 가중치도 이 계수와 같은 역할입니다. 「기울기」라는 낱말은 §3 부터 오직 <b>손실이 변하는 비율</b>(gradient)만 가리킵니다. 이 비율이 무엇인지가 다음 절의 물음입니다.</p>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>기울기를 코드가 구합니다 — requires_grad 와 backward</h2>
+<div class="bridge">§4 에서는 계수 a 와 절편 b 를 어느 방향으로 얼마만큼 고칠지 알아야 합니다. 그 정보가 바로 기울기입니다. 이것을 사람이 손으로 식을 세워서 구해야 할까요?</div>
+<p>먼저 기울기가 무엇인지 하나의 함수로 확인합니다. <code>y = x²</code> 에서 x 가 3 일 때 y 는 9 입니다. x 를 아주 조금, 예를 들어 0.001 만 밀면 y 는 얼마나 변할까요. <b>변한 양 ÷ 민 양</b>을 재 보면 이렇습니다.</p>
+<div class="tbwrap" id="fd3"></div>
+<p>민 양을 줄일수록 이 비율은 6 에 가까워집니다. 이 6 이 x=3 에서 <code>y = x²</code> 의 <b class="term">기울기</b>(gradient)입니다. 「x 를 조금 움직일 때 y 가 변하는 비율」이라는 뜻이고, 손실에 대해 잴 때는 「계수를 조금 키울 때 손실이 얼마나 변하는가」가 됩니다. 이 값이 크면 그쪽으로 조금만 움직여도 y 가 크게 변하고, 부호가 음수면 반대로 y 가 줄어듭니다. 이 장의 모든 기울기는 이 비율 하나를 가리킵니다.</p>
+<p>함수가 <code>x²</code> 처럼 간단하면 손으로 구해도 됩니다. 신경망은 이런 함수를 수십 겹 포갠 거대한 합성함수여서 손으로 구하는 길은 사실상 막혀 있습니다. 그래서 PyTorch 는 계산을 하면서 <b class="term">계산 그래프</b>(computation graph), 곧 「어떤 값이 어떤 연산을 거쳐 만들어졌는가」를 몰래 기록해 둡니다. 기록을 시작하려면 텐서를 만들 때 <code>requires_grad=True</code> 를 붙입니다. 그러고 <code>y.backward()</code> 를 부르면 PyTorch 가 그 기록을 <b class="term">거꾸로</b> 따라가며 구간마다 변화율을 곱해 <code>x.grad</code> 에 기울기를 채워 줍니다. 겹친 함수의 기울기가 각 구간 변화율의 곱이라는 규칙은 <b class="term">연쇄법칙</b>(chain rule)이고, 왜 그런지는 <a href="../../ailab/labs/0008-ai07-backprop-optimization.html#sec1">인공지능 7장 §1</a>에서 손으로 풀었습니다. 아래 실험 3 은 그 과정을 코드 한 줄씩 따라갑니다.</p>
+
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · backward 가 기록을 거슬러 오며 x.grad 를 채웁니다</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li><b>다음 ▸</b> 을 눌러 4번 줄까지 갑니다. 아래 상자 줄에 앞으로 계산한 값이 기록되고, 그림에는 점이 찍힙니다. 4번 줄(<code>print(y)</code>)까지 실행하면 출력에 <code>grad_fn=&lt;PowBackward0&gt;</code> 가 붙는 것을 봅니다.</li>
+      <li>5번 줄(<code>y.backward()</code>)을 실행합니다. 상자 위에 붉은 수가 생기는데, 오른쪽 끝(y)에서 1 로 시작해 구간마다 변화율을 곱하며 왼쪽으로 거슬러 온 값입니다. 맨 왼쪽의 값이 <code>x.grad</code> 이고, 그림에서는 그 점의 접선 기울기와 같습니다.</li>
+      <li>읽는 칸의 <b>손으로 구한 식</b>과 <b>0.001 만 밀어 본 값</b>이 같은 값을 가리키는지 확인합니다. 둘은 backward 와 독립적인 계산입니다.</li>
+      <li>함수를 <code>(3 * x + 1) ** 2</code> 로 바꾸면 구간이 셋이 됩니다. 붉은 수가 세 번 곱해지는 모습을 봅니다. x 를 움직이면 코드의 첫 줄 수도 함께 바뀝니다.</li>
+    </ol></div>
+  <div class="libs kor" id="v3f" role="group" aria-label="함수 고르기"></div>
+  <div class="ctrl"><label for="s3">x 의 값 (코드 첫 줄)</label><input type="range" id="s3" min="-8" max="8" step="1" value="6"><output id="s3o">3</output></div>
+  <div class="tr">
+    <ol class="cl" id="cl3" aria-label="실행할 코드 여섯 줄"></ol>
+    <canvas id="c3" tabindex="0" aria-label="함수 그래프와 그 점의 접선, 그 아래 계산 그래프 상자들"></canvas>
+  </div>
+  <pre class="tout" id="to3"></pre>
+  <div class="btns">
+    <button type="button" id="p3b">◂ 이전</button>
+    <button type="button" id="p3n">다음 ▸</button>
+    <button type="button" id="p3z">⏮ 처음으로</button>
+    <button type="button" id="p3e">끝으로 ⏭</button>
+    <button type="button" id="rs3">처음 값으로 (x ** 2, x=3)</button>
+  </div>
+  <div class="read" id="r3"></div>
+</div>
+
+<p>같은 일을 PyTorch 로 돌립니다. 0차원 텐서에 <code>requires_grad=True</code> 를 붙이면 출력 글자 끝에 그 표시가 붙고, 연산으로 만든 <code>y</code> 에는 어떤 연산으로 만들어졌는지(<code>grad_fn</code>)가 붙습니다.</p>
+<pre><code>x = torch.tensor(3.0, requires_grad=True)
+print(x)
+y = x ** 2
+print(y)
+y.backward()
+print(x.grad)</code></pre>
+<pre class="res"><code>tensor(3., requires_grad=True)
+tensor(9., grad_fn=&lt;PowBackward0&gt;)
+tensor(6.)</code></pre>
+<p><code>y</code> 의 <code>grad_fn=&lt;PowBackward0&gt;</code> 는 「y 가 거듭제곱(<b>Pow</b>er) 연산으로 만들어졌고, 거슬러 오는 길을 알고 있다」는 표시입니다. <code>x.grad</code> 의 6 은 위의 비율표가 가리키던 값이고, 실험 3 의 손으로 구한 식 <b>2x</b> 에 x=3 을 넣은 값과도 같습니다. 구간이 여럿이면 어떻게 될까요. <code>(3 * x + 1) ** 2</code> 를 x=3 에서 돌려 봅니다. 값 하나를 파이썬 수로 꺼내는 <code>.item()</code> 은 「칸이 하나뿐인 텐서에서 그 수를 꺼낸다」는 뜻입니다.</p>
+<pre><code>x = torch.tensor(3.0, requires_grad=True)
+y = (3 * x + 1) ** 2
+y.backward()
+print(y.item(), x.grad.item())</code></pre>
+<pre class="res"><code>100.0 60.0</code></pre>
+<p>안쪽 값 <code>3x + 1</code> 은 10 이고, 바깥의 제곱은 그 10 에서 변화율이 2 × 10 = 20, 안쪽 <code>3x + 1</code> 은 x 에 대해 변화율이 3 이어서, 곱한 20 × 3 = <b>60</b> 이 <code>x.grad</code> 입니다. 이것이 거꾸로 따라가며 곱하는 일입니다.</p>
+<p>그렇다면 PyTorch 는 각 연산의 변화율을 어디서 알고 있을까요. <b>연산마다 자기 규칙을 하나씩 갖고 있기 때문입니다.</b> 연산으로 만든 텐서의 <code>grad_fn</code> 이름(<code>PowBackward0</code>, <code>MulBackward0</code>, <code>AddBackward0</code>)이 바로 「거슬러 올 때 이 규칙을 쓴다」는 표시입니다. 규칙은 다음과 같고, 거슬러 오며 받은 기울기를 <i>g</i> 라 합니다. 덧셈 <code>u + v</code> 는 <i>g</i> 를 양쪽에 그대로 넘기고, 곱셈 <code>u * v</code> 는 u 쪽에 <i>g</i> × v, v 쪽에 <i>g</i> × u 를 넘깁니다. 거듭제곱 <code>v ** n</code> 은 <i>g</i> × n × v<sup>n−1</sup> 을 넘깁니다. 앞에서 <code>x ** 2</code> 의 <code>x.grad</code> 가 <b>2x</b> 였던 것은 이 마지막 규칙에 n = 2 를 넣은 것이고, 실험 3 의 <code>x ** 3</code> 이 <b>3x²</b> 인 것도 같은 규칙입니다. 규칙이 왜 이 모양인지는 <a href="../../ailab/labs/0008-ai07-backprop-optimization.html#sec1">인공지능 7장 §1</a>·<a href="../../ailab/labs/0008-ai07-backprop-optimization.html#sec2">§2</a>에서 손으로 풀었고, 신경망의 수십 겹도 이 몇 가지 연산 규칙의 곱이어서 PyTorch 가 연산마다 자기 규칙을 꺼내 쓰며 거슬러 오는 것입니다. 곱셈과 덧셈이 만나는 작은 예로 확인합니다. <code>y = x * u + x</code> 에서 x 의 기울기는 곱셈 쪽 길로 오는 u 와 덧셈에서 곧바로 오는 1 이 <b>더해진</b> 값입니다.</p>
+<pre><code>x = torch.tensor(3.0, requires_grad=True)
+u = torch.tensor(4.0, requires_grad=True)
+y = x * u + x
+print(y.grad_fn.name(), [f.name().split("::")[-1] for f, _ in y.grad_fn.next_functions])
+y.backward()
+print(x.grad, u.grad)</code></pre>
+<pre class="res"><code>AddBackward0 ['MulBackward0', 'AccumulateGrad']
+tensor(5.) tensor(3.)</code></pre>
+<p>첫 줄은 y 가 덧셈(<code>AddBackward0</code>)으로 만들어졌고 그 앞에 곱셈(<code>MulBackward0</code>)과 x 자신이 있다는 기록입니다(마지막 이름 <code>AccumulateGrad</code> 는 「기울기를 x.grad 에 쌓는 끝점」이라는 뜻으로, 이름은 버전에 따라 다를 수 있습니다). 둘째 줄에서 x 의 기울기는 곱 쪽에서 u = 4 가 오고 덧셈에서 1 이 와서 4 + 1 = 5 이고, u 의 기울기는 x = 3 입니다. 두 길로 온 기울기를 더하는 이 성질이 바로 다음에 볼 「기울기가 더해진다」는 것의 뿌리입니다.</p>
+<p>이제 §4 로 가기 전에 반드시 알아야 할 성질이 둘 있습니다. 하나는 <code>backward</code> 가 기울기를 <code>x.grad</code> 에 <b>덮어쓰지 않고 더한다</b>는 것입니다. 같은 <code>x</code> 로 계산을 새로 만들어 <code>backward</code> 를 두 번 부르면 어떻게 되는지 봅니다. <code>x.grad.zero_()</code> 는 기울기를 0 으로 되돌립니다(이름 끝의 밑줄은 「그 자리에서 바꾼다」는 PyTorch 의 표시입니다).</p>
+<pre><code>x = torch.tensor(3.0, requires_grad=True)
+for i in range(2):
+    y = x ** 2
+    y.backward()
+    print(x.grad)
+x.grad.zero_()
+print(x.grad)</code></pre>
+<pre class="res"><code>tensor(6.)
+tensor(12.)
+tensor(0.)</code></pre>
+<p>두 번째 출력이 12 인 것은 새 기울기 6 이 앞의 6 에 더해졌기 때문입니다. 학습에서는 매 걸음의 기울기가 필요하지 앞 걸음의 합이 필요하지 않으므로, 걸음마다 기울기를 비워 줘야 합니다(§4, §5). 둘째 성질은 <code>backward</code> 가 쓸 수 있는 조건입니다. 아래 두 오류가 그것을 보여 줍니다. 정수 텐서에는 <code>requires_grad</code> 를 붙일 수 없고(그래서 §1 에서 학습에 쓸 값은 실수여야 한다고 했습니다), 칸이 여럿인 텐서에서는 곧바로 <code>backward</code> 를 부를 수 없어서 칸을 하나로 합친 뒤(<code>.sum()</code>) 부릅니다.</p>
+<pre><code>try:
+    torch.tensor(3, requires_grad=True)
+except Exception as e:
+    print(type(e).__name__, e)
+v = torch.tensor([1., 2.], requires_grad=True)
+try:
+    (v ** 2).backward()
+except Exception as e:
+    print(type(e).__name__, e)
+(v ** 2).sum().backward()
+print(v.grad)</code></pre>
+<pre class="res"><code>RuntimeError Only Tensors of floating point and complex dtype can require gradients
+RuntimeError grad can be implicitly created only for scalar outputs
+tensor([2., 4.])</code></pre>
+<p>마지막 줄의 <code>tensor([2., 4.])</code> 는 v 의 각 칸에 대한 기울기로, <code>[1, 2]</code> 에서 <code>2v</code> 와 같습니다. 오류 글의 문구는 버전에 따라 달라질 수 있으니, 「정수에는 안 된다」, 「칸 하나로 합친 값에서 부른다」는 규칙을 기억해 두세요. 신경망의 손실은 언제나 칸 하나(0차원)로 모은 값이어서 두 번째 조건은 걸림돌이 아닙니다.</p>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>10장의 직선을 걸어서 얻습니다 — 손실의 그릇과 걸음의 크기</h2>
+<div class="bridge">10장에서 <code>fit</code> 한 줄이 계수 0.8086 과 절편 −74.27 을 한 번에 내놓았습니다. 같은 24명에게서 이번에는 그 값에 한 걸음씩 걸어서 도착해 봅니다. 도착할 곳을 이미 알고 있으니 제대로 걸었는지 바로 확인할 수 있습니다.</div>
+<p>먼저 솔직하게 짚어 둘 것이 있습니다. 직선에서는 걷는 쪽이 한 번에 푸는 쪽보다 이득이 없습니다. 10장의 정규방정식이 더 간단하고 더 정확합니다. 이 장이 직선을 고른 까닭은 답(10장의 값)을 알고 있어서, 걷는 고리가 제대로 도는지 확인할 수 있기 때문입니다. 14장의 여러 층 신경망에서는 §3 처럼 구간마다 변화율을 곱하는 일이 층 수만큼 늘어나고, 그 곱을 대신해 주는 <code>backward</code> 와 이 걸음으로 학습합니다. 먼저 10장의 키(<code>h</code>)와 몸무게(<code>w</code>) 24명을 텐서로 바꿉니다. 10장의 정규방정식은 NumPy 의 64비트 실수로 풀었으므로 같은 자릿수로 견주도록 64비트 텐서로 만듭니다.</p>
+<pre><code>h = np.array([
+    157, 160, 173, 177, 165, 176, 157, 160, 163, 159, 171, 165,
+    167, 172, 160, 158, 169, 149, 171, 164, 168, 169, 162, 166,
+])
+w = np.array([
+    55, 58, 65, 72, 56, 72, 53, 56, 61, 54, 66, 58,
+    66, 66, 49, 55, 60, 47, 60, 60, 58, 55, 55, 61,
+])
+h_t = torch.tensor(h, dtype=torch.float64)
+w_t = torch.tensor(w, dtype=torch.float64)
+print(f"{h_t.mean().item():.4f} {w_t.mean().item():.4f}")</code></pre>
+<pre class="res"><code>164.9167 59.0833</code></pre>
+<p>키의 평균은 <span class="x_mh"></span>, 몸무게의 평균은 <span class="x_mw"></span> 입니다(10장에서 직선이 지나던 두 평균 점입니다). 이제 계수 <code>a</code> 와 절편 <code>b</code> 를 0 에서 시작해 손실 하나를 줄여 갑니다. 손실은 10장 §3 에서 만든 평균제곱오차(MSE)이고, 직선이 낸 값과 실제 몸무게의 차이를 제곱해 평균한 값입니다(앞에 1/2 을 붙이지 않습니다). <code>a</code> 와 <code>b</code> 를 모두 0 으로 두면 직선이 어디서나 0 을 답하므로 손실은 몸무게 제곱의 평균인 <span class="x_l0"></span> 입니다.</p>
+<p>그다음이 핵심입니다. <code>loss.backward()</code> 를 부르면 <code>a.grad</code> 에 「<code>a</code> 를 조금 키울 때 손실이 변하는 비율」이 들어옵니다. 이 값이 양수이면 <code>a</code> 를 키우면 손실이 커지니 <code>a</code> 를 줄여야 하고, 음수이면 키워야 합니다. 곧 <b>기울기의 반대 방향</b>으로 움직이면 손실이 줄어듭니다. 한 걸음은 <code>a -= lr * a.grad</code> 입니다. 여기서 <b class="term">학습률</b>(learning rate, 코드의 <code>lr</code>)은 한 걸음의 크기를 정하는 수로, 사람이 직접 정해 줍니다(12장의 하이퍼파라미터와 같은 종류입니다). 이 걸음을 되풀이해 손실의 기울기를 따라 내려가는 방법이 <b class="term">경사하강</b>(gradient descent)입니다.</p>
+<p>가장 단순한 첫 시도를 해 봅니다. 키 열을 그대로 쓰고 학습률을 0.0001 로 두고 여섯 걸음을 걷습니다. 코드에서 <code>with torch.no_grad():</code> 는 「이 안의 계산은 기록하지 않는다」는 구역입니다. 계수를 고치는 일 자체는 손실 계산이 아니라서 기록에 남기면 안 되기 때문입니다. 출력의 서식 <code>.4g</code> 는 유효숫자 네 자리(아주 크면 지수 표기)로 찍으라는 뜻입니다.</p>
+<pre><code>a = torch.tensor(0.0, dtype=torch.float64, requires_grad=True)
+b = torch.tensor(0.0, dtype=torch.float64, requires_grad=True)
+lr = 0.0001
+for step in range(6):
+    loss = ((a * h_t + b - w_t) ** 2).mean()
+    loss.backward()
+    print(step, f"{loss.item():.4g} {a.item():.4g} {b.item():.4g}")
+    with torch.no_grad():
+        a -= lr * a.grad
+        b -= lr * b.grad
+    a.grad.zero_()
+    b.grad.zero_()</code></pre>
+<pre class="res"><code>0 3529 0 0
+1 6.949e+04 1.956 0.01182
+2 1.375e+06 -6.745 -0.04088
+3 2.721e+07 31.96 0.1934
+4 5.384e+08 -140.2 -0.849
+5 1.065e+10 625.7 3.788</code></pre>
+<p>손실이 줄기는커녕 처음 <span class="x_l0"></span> 에서 다음 걸음에 <span class="x_raw1"></span> 로, 걸음마다 약 <b>20 배</b>씩 커지고 있습니다. 계수 <code>a</code> 도 부호를 바꿔 가며 커집니다. 방향은 맞는데 걸음이 목표를 크게 넘어가는 것입니다. 걸음을 작게 하면 나을까요, 얼마나 작아야 할까요. 이유부터 따져 봅니다.</p>
+
+<p><b>손실은 그릇입니다.</b> 손실은 계수 <code>a</code> 와 절편 <code>b</code> 두 수가 정하는 값이므로, <code>(a, b)</code> 평면 위에 바닥이 하나 있는 그릇 모양으로 펼쳐집니다. 걸음은 그 그릇의 비탈을 내려가는 일이고, 그릇은 방향마다 비탈이 가파른 정도가 다릅니다. 한 방향으로 움직일 때 기울기 자체가 얼마나 빨리 변하는지로 가파른 정도를 재고, 이 값을 <b class="term">곡률</b>(curvature)이라 부릅니다. 이 장의 손실(오차 제곱의 평균, 1/2 없음)에서는 곡률이 입력 <code>x</code>(키 열)로 정해집니다. <code>a</code> 를 조금 키우면 모든 사람의 예측이 <code>x</code> 만큼씩 움직이므로 <code>x</code> 가 클수록 가파르고, <code>b</code> 를 키우면 모든 예측이 똑같이 움직이므로 제곱한 오차에서 곡률이 2 로 정해집니다.</p>
+<div class="eq">
+  <span class="eqlab">이 손실에서 방향별 곡률</span>
+  <math display="block"><mrow><mi>a</mi><mtext> 방향 </mtext><mo>=</mo><mn>2</mn><mo>·</mo><mtext>(x 제곱의 평균)</mtext></mrow><mspace width="1.2em"></mspace><mrow><mi>b</mi><mtext> 방향 </mtext><mo>=</mo><mn>2</mn></mrow><mspace width="1.2em"></mspace><mrow><mtext>두 방향이 엮이는 정도 </mtext><mo>=</mo><mn>2</mn><mo>·</mo><mtext>(x 의 평균)</mtext></mrow></math>
+  <span class="note">세 번째 값이 0 이 아니면 두 방향이 비스듬히 엮여 있어서, a 만 또는 b 만 고치려 해도 다른 쪽에 영향이 번집니다.</span>
+</div>
+<p>입력 열을 세 가지로 바꿔 가며 계산한 값이 아래 표입니다. 「키 그대로」는 지금 쓴 열이고, 「키 − 평균」은 평균을 빼 0 근처로 모은 열, 「표준화」는 거기에 표준편차까지 나눈 열입니다(12장의 <code>StandardScaler</code> 가 하는 일입니다).</p>
+<div class="tbwrap" id="bowl4"></div>
+<p>키 그대로의 줄에서 <code>a</code> 방향 곡률은 키 제곱의 평균이라 <b>수만</b>이고 <code>b</code> 방향은 2 입니다. 게다가 두 방향이 엮이는 정도가 키의 평균에 비례해 큽니다. 이 그릇에서 가장 가파른 곳과 가장 완만한 곳의 곡률은 <span class="x_lmax_raw"></span> 과 <span class="x_lmin_raw"></span> 로 <b>천만 배 넘게</b> 차이가 납니다. 이것이 걸음 크기를 정하는 열쇠입니다.</p>
+<p><b>걸음 크기의 상한.</b> 한 방향만 보면 손실은 바닥 위의 포물선입니다. 그 방향의 곡률을 <i>s</i> 라 하면 바닥에서 거리 <i>t − t바닥</i> 만큼 떨어진 곳의 손실과 기울기, 그리고 한 걸음 뒤의 거리는 다음과 같습니다.</p>
+<div class="eq">
+  <span class="eqlab">곡률 s 인 한 방향의 손실 (1/2 이 붙는 것은 곡률의 정의에서 나옵니다)</span>
+  <math display="block"><mrow><mi>L</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>L</mi><mtext>최소</mtext></msub><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>s</mi><msup><mrow><mo stretchy="false">(</mo><mi>t</mi><mo>−</mo><msub><mi>t</mi><mtext>바닥</mtext></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow></math>
+  <math display="block"><mrow><mtext>기울기 </mtext><mo>=</mo><mi>s</mi><mo stretchy="false">(</mo><mi>t</mi><mo>−</mo><msub><mi>t</mi><mtext>바닥</mtext></msub><mo stretchy="false">)</mo></mrow><mspace width="1.2em"></mspace><mrow><mtext>한 걸음 뒤 거리 </mtext><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mtext>lr</mtext><mo>·</mo><mi>s</mi><mo stretchy="false">)</mo><mo>×</mo><mtext>지금 거리</mtext></mrow></math>
+  <math display="block"><mrow><mo stretchy="false">|</mo><mn>1</mn><mo>−</mo><mtext>lr</mtext><mo>·</mo><mi>s</mi><mo stretchy="false">|</mo><mo>&lt;</mo><mn>1</mn><mspace width="0.6em"></mspace><mo>⇔</mo><mspace width="0.6em"></mspace><mn>0</mn><mo>&lt;</mo><mtext>lr</mtext><mo>&lt;</mo><mfrac><mn>2</mn><mi>s</mi></mfrac></mrow></math>
+  <span class="note">한 걸음이 바닥을 건너뛰는 거리가 처음 거리의 두 배를 넘으면 오히려 멀어집니다. 건너뛰는 폭은 곡률에 비례해 커지므로 상한은 곡률에 반비례합니다.</span>
+</div>
+<p>두 방향이 따로 움직이면 방향마다 이 줄이 성립하고, 모든 방향이 줄어야 하므로 <b>가장 가파른 방향이 상한을 정합니다</b>. 엮여 있을 때도 비스듬한 가장 가파른 곳이 정합니다. 표의 마지막 열이 이 상한 <b>2 ÷ (가장 가파른 곡률)</b> 입니다. 키 그대로의 상한은 <span class="x_lim_raw"></span> 이어서 0.0001 은 그 약 <span class="x_over"></span> 배이고, 첫 시도가 폭발한 까닭이 이것입니다. 계산 한 줄로 얻은 이 값이 페이지의 계산과 맞는지 아래 실험에서 확인합니다.</p>
+
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · 입력 열과 걸음 크기를 바꿔 가며 같은 직선에 걸어서 도착해 봅니다</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>처음 설정(키−평균, 걸음 0.02)에서 걸음 수를 0 부터 늘립니다. 빨간 직선이 점 구름으로 다가가 회색 점선(10장의 직선) 위에 겹치고, 오른쪽 그림의 손실이 점선(가장 작은 손실)까지 내려옵니다.</li>
+      <li>「키 그대로 · 걸음 0.0001」을 고르고 걸음 수를 늘립니다. 상한(위 곡률 표의 키 그대로 줄)을 넘어서 손실이 올라갑니다(그림은 지수로 읽습니다. 3 은 1000, 6 은 100 만).</li>
+      <li>「키 그대로 · 걸음 0.00001」은 상한 아래라서 폭발하지 않지만, 걸음 수를 600 까지 늘려도 계수 <code>a</code> 가 거의 그대로입니다. 읽는 칸 아래 표의 맨 오른쪽 열, 목표 근처에 닿는 데 필요한 걸음 수를 봅니다.</li>
+      <li>「키−평균」 설정 가운데 걸음 0.001, 0.01, 0.02, 0.04 를 차례로 골라 같은 걸음 수에서 표의 값을 견줍니다. 0.04 는 상한(0.0228)을 넘습니다.</li>
+      <li>「표준화」 설정에서 걸음 0.5 는 1 걸음에 도착합니다. 표의 마지막 열에서 닿는 걸음 수를 비교합니다.</li>
+    </ol></div>
+  <div class="libs kor" id="v4c" role="group" aria-label="입력 열과 걸음 크기 고르기"></div>
+  <div class="ctrl"><label for="s4">걸음 수</label><input type="range" id="s4" min="0" max="600" step="1" value="300"><output id="s4o">300</output></div>
+  <canvas id="c4" tabindex="0" aria-label="왼쪽은 키와 몸무게 점과 지금의 직선, 오른쪽은 걸음마다 손실의 로그값"></canvas>
+  <div class="btns"><button type="button" id="rs4">처음 값으로 (키−평균, 걸음 0.02, 300걸음)</button></div>
+  <div class="read" id="r4"></div>
+  <div class="tbwrap" id="t4"></div>
+</div>
+
+<p><b>키 그대로 걸으면 왜 안 닿는가.</b> 걸음 0.00001 은 멈춘 것이 아닙니다. 상한(<span class="x_lim_raw"></span>) 아래라서 폭발하지 않지만, 가장 완만한 방향(곡률 <span class="x_lmin_raw"></span>)에서는 한 걸음에 거리가 아주 조금(1 − 0.00001 × <span class="x_lmin_raw"></span>)씩만 줄어서, 600걸음 뒤의 계수 <code>a</code> 가 <span class="x_slow"></span> 에 머물러 사실상 멈춘 것처럼 보일 뿐입니다. 손실이 가장 작은 값(<span class="x_lmin"></span>)보다 0.01 높은 곳 안으로 들어오려면 이 걸음으로 약 <b><span class="x_st1e5"></span></b> 걸음이 필요합니다. 상한 바로 아래(상한의 0.98 배)로 키워도 약 <span class="x_stnear"></span> 걸음입니다. 걸음 수를 늘리면 닿기는 하지만 쓸 수 없는 수입니다. 슬라이더(600)로는 가 볼 수 없는 구간이어서, 이 수는 걸음마다 거리가 (1 − 걸음 크기 × 곡률) 배로 줄어드는 규칙을 그대로 이어 계산한 값입니다 <span class="chip">계산 결과</span>.</p>
+<p><b>평균을 빼면 무엇이 없어지는가.</b> 표의 둘째 줄에서 두 방향이 엮이는 정도가 0 이 되었습니다. 두 방향이 엮이는 정도가 키의 평균에 비례하기 때문에, 평균을 빼 키의 평균을 0 으로 만들면 엮임이 사라지고 <code>a</code> 와 <code>b</code> 가 따로 움직입니다. 또 <code>a</code> 방향 곡률이 키 제곱의 평균에서 <b>분산</b>(키−평균 제곱의 평균, <span class="x_var"></span>)의 두 배인 <span class="x_v2"></span> 로 내려와 상한이 <span class="x_lim"></span> 이 됩니다. 걸음 0.04 가 폭발하고 0.02 가 도착한 것이 이 상한과 맞습니다. 다만 솔직히 말해 둘 사이의 차이는 남아 있습니다. <code>a</code> 방향 곡률 <span class="x_v2"></span> 와 <code>b</code> 방향 곡률 2 는 <span class="x_ratio"></span> 배 차이가 나고, 걸음은 가파른 쪽(<code>a</code>)이 정하므로 <code>b</code> 는 한 걸음에 (1 − 0.02 × 2) = 0.96 배씩만 줄어듭니다. 이래서 절편이 늦게 도착합니다. 최솟값보다 0.01 높은 곳 안으로 들어오는 데 걸음 0.02 에서 <span class="x_st02"></span> 걸음, 걸음 0.01 에서 <span class="x_st01"></span> 걸음이 필요합니다. 평균을 빼는 것은 엮임을 없애고 상한을 크게 올려 주지만, 두 방향의 곡률 차이까지 없애 주지는 않습니다.</p>
+<p><b>곡률까지 맞추는 것이 표준화입니다.</b> 표의 셋째 줄에서는 <code>a</code> 와 <code>b</code> 방향 곡률이 모두 2 이고 엮임도 0 입니다. 상한은 1 이고, 걸음 크기를 상한의 절반(0.5)으로 잡으면 <b>한 걸음 뒤 거리가 (1 − 0.5 × 2) = 0 배</b>가 되어 한 걸음에 도착합니다. 실험 4 의 마지막 두 설정이 그것입니다.</p>
+<p><b>상한 바로 아래와 위.</b> 키−평균 열에서 상한(<span class="x_lim"></span>)의 0.9 배, 0.98 배, 1.02 배, 1.1 배 걸음으로 걸어 손실을 나란히 놓습니다. 상한 아래는 줄어들고, 위는 늘어납니다.</p>
+<div class="tbwrap" id="lim4"></div>
+<p>코드의 순서도 확인합니다. 계수를 고치는 줄에서 <code>with torch.no_grad()</code> 를 빼면 어떻게 될까요. 계수를 담은 텐서(계산 그래프의 끝, 곧 <b class="term">리프 텐서</b>(leaf tensor))를 기록 중에 그 자리에서 고치려 하면 PyTorch 가 막습니다.</p>
+<pre><code>a2 = torch.tensor(1.0, requires_grad=True)
+(a2 * 2).backward()
+try:
+    a2 -= 0.1 * a2.grad
+except Exception as e:
+    print(type(e).__name__, e)</code></pre>
+<pre class="res"><code>RuntimeError a leaf Variable that requires grad is being used in an in-place operation.</code></pre>
+<p>오류 글이 말하는 대로, 기록 중인 리프 텐서를 그 자리에서 고치는 일은 막혀 있습니다. 계수를 고칠 때 <code>torch.no_grad()</code> 구역이 꼭 필요한 이유입니다. 이제 키에서 평균을 뺀 열로 학습률 0.02 로 300걸음을 걷습니다. 앞 코드와 달라진 곳은 <code>x</code> 한 줄과 <code>lr</code> 뿐입니다. 출력은 처음 세 걸음과 마지막 걸음의 손실과 계수·절편이고, 손실은 그 걸음에서 계산한 값, 계수와 절편은 그 걸음의 갱신 <b>전</b> 값입니다.</p>
+<pre><code>x = h_t - h_t.mean()
+a = torch.tensor(0.0, dtype=torch.float64, requires_grad=True)
+b = torch.tensor(0.0, dtype=torch.float64, requires_grad=True)
+lr = 0.02
+for step in range(300):
+    loss = ((a * x + b - w_t) ** 2).mean()
+    loss.backward()
+    if step in (0, 1, 2, 299):
+        print(step, f"{loss.item():.4f} {a.item():.4f} {b.item():.4f}")
+    with torch.no_grad():
+        a -= lr * a.grad
+        b -= lr * b.grad
+    a.grad.zero_()
+    b.grad.zero_()
+print(f"{a.item():.4f} {b.item() - a.item() * h_t.mean().item():.4f}")
+print(np.polyfit(h, w, 1).round(4))</code></pre>
+<pre class="res"><code>0 3529.2500 0.0000 0.0000
+1 3243.2829 1.4203 2.3633
+2 2984.0290 0.3460 4.6321
+299 9.6976 0.8086 59.0830
+0.8086 -74.2744
+[  0.8086 -74.2741]</code></pre>
+<p>손실이 <span class="x_l0"></span> 에서 빠르게 내려오고, 300 걸음 뒤의 계수는 <span class="x_fa"></span> 로 10장의 <span class="x_la"></span> 과 소수 넷째 자리까지 같습니다. 마지막 두 줄이 그 비교입니다. 첫째는 우리가 걸어서 얻은 계수와 절편(0 cm 로 환산)이고, 둘째는 NumPy 의 <code>polyfit</code>(9장에서 같은 직선을 구한 함수)이 한 번에 푼 값입니다. 계수는 일치하고, 절편은 걸어서 얻은 값이 <span class="x_fb"></span>, 정규방정식 값이 <span class="x_lb"></span> 로 <span class="x_bdiff"></span> 모자랍니다. 위에서 본 대로 <code>b</code> 방향이 한 걸음에 0.96 배씩만 줄어서 300 걸음에 0.96<sup>300</sup> 배가 되었기 때문이고, 600 걸음을 걸으면 소수 넷째 자리까지 같아집니다(실험 4 의 걸음 수를 600 으로 올려 보세요). 이것이 이 절의 결론입니다. <b>fit 이 한 번에 푼 답과 걸어서 도착한 답이 같습니다.</b></p>
+<p>이제 열을 표준화해서 걷습니다. 12장의 <code>StandardScaler</code> 와 같이 표준편차는 <code>n</code> 으로 나눕니다(<code>correction=0</code>). 학습률은 상한 1 의 절반인 0.5 입니다. 걸어서 얻은 계수는 표준화한 열에 대한 값이라서, 표준편차로 나누고 절편에서 평균 몫을 빼 <b>원래 단위로 되돌려야</b> 10장의 값과 견줄 수 있습니다.</p>
+<pre><code>sd = h_t.std(correction=0)
+z = (h_t - h_t.mean()) / sd
+a = torch.tensor(0.0, dtype=torch.float64, requires_grad=True)
+b = torch.tensor(0.0, dtype=torch.float64, requires_grad=True)
+lr = 0.5
+for step in range(3):
+    loss = ((a * z + b - w_t) ** 2).mean()
+    loss.backward()
+    print(step, f"{loss.item():.4f} {a.item():.4f} {b.item():.4f}")
+    with torch.no_grad():
+        a -= lr * a.grad
+        b -= lr * b.grad
+    a.grad.zero_()
+    b.grad.zero_()
+a_orig = a.item() / sd.item()
+print(f"{a_orig:.4f} {b.item() - a_orig * h_t.mean().item():.4f}")</code></pre>
+<pre class="res"><code>0 3529.2500 0.0000 0.0000
+1 9.6976 5.3584 59.0833
+2 9.6976 5.3584 59.0833
+0.8086 -74.2741</code></pre>
+<p>손실이 한 걸음 만에 <span class="x_l0"></span> 에서 가장 작은 값 <span class="x_lmin"></span> 으로 떨어지고, 그 뒤로는 움직이지 않습니다. 표준화한 열의 계수와 절편(마지막 걸음의 출력)을 원래 단위로 되돌린 마지막 줄이 <span class="x_la"></span> 과 <span class="x_lb"></span>, 곧 10장의 값입니다. 직선은 열의 단위를 바꿔도 같은 직선이므로, 되돌린 값이 같은 것이 당연합니다. 평균을 빼는 것만으로는 절편이 늦게 도착하던 문제가 표준화에서는 걸음 하나로 사라졌습니다. 표준화는 열 하나가 아니라 열이 여럿일 때 더 값어치가 있고, 그 모습은 이 장 맨 끝의 「내 표에 쓰기」에서 봅니다.</p>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>네 동작의 고리 — 순전파, 손실, 역전파, 갱신</h2>
+<div class="bridge">§4 의 반복문 속 줄들을 다시 보면 같은 네 가지 일이 되풀이됩니다. 모델이 커져도 이 고리는 그대로입니다. 이름과 순서를 정리하고, 한 줄을 빼 보면 어떻게 되는지까지 확인합니다.</div>
+<p>한 바퀴 안의 일은 이렇습니다. 1) 입력으로 예측을 만든다(<code>yhat = a * x + b</code>). 이것을 <b class="term">순전파</b>(forward)라 합니다. 2) 예측이 얼마나 틀렸는지 한 수로 잰다(<code>loss</code>). 3) 손실에서 거슬러 올라가 모든 계수의 기울기를 구한다(<code>loss.backward()</code>, <b class="term">역전파</b>(backpropagation)). 4) 기울기의 반대 방향으로 계수를 고친다. 자료 전체를 한 번 훑는 한 바퀴를 <b class="term">에폭</b>(epoch)이라 부르고, §4 의 반복은 300 에폭입니다. 갱신 4)는 사람이 직접 <code>a -= lr * a.grad</code> 로 쓰는 대신 <b class="term">옵티마이저</b>(optimizer)라는 객체에 맡길 수 있습니다. 옵티마이저는 계수 목록을 받아 두었다가 <code>step()</code> 을 부르면 고쳐 주고, <code>zero_grad()</code> 를 부르면 기울기를 비워 줍니다. 가장 기본이 되는 <code>torch.optim.SGD</code> 는 <code>계수 ← 계수 − lr × 기울기</code> 한 가지만 합니다.</p>
+<p>이름의 SGD 는 확률적 경사하강(stochastic gradient descent)의 줄임말입니다. 이 장의 코드는 매 걸음 24명 전체의 평균 기울기를 쓰므로, 엄밀히는 자료의 일부를 무작위로 뽑는 「확률적」은 아닙니다. 다만 같은 클래스에 자료를 조금씩 나눠 넣으면 확률적 경사하강이 되고, 14장의 학습 루프가 그렇게 합니다. 이 장에서는 규칙이 같다는 점만 확인합니다.</p>
+<p>실험 5 는 이 한 바퀴를 줄 단위로 따라갑니다. 에폭 번호를 슬라이더로 정하고, 한 에폭 안의 5줄을 하나씩 실행합니다.</p>
+
+<div class="lab" id="L5">
+  <p class="labtitle">실험 5 · 한 에폭의 다섯 줄이 계수와 기울기를 어떻게 바꾸는지 따라갑니다</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>에폭 0 에서 <b>다음 ▸</b> 을 5번 누릅니다. 3번 줄 뒤에 직선과 점 사이에 붉은 세로선(오차)이 생기고, 4번 줄에서 손실이 그 오차를 제곱해 평균한 값으로 나옵니다.</li>
+      <li>5번 줄(<code>opt.zero_grad()</code>) 뒤에 <code>a.grad</code> 가 <code>None</code>(비어 있음)이 되고, 6번 줄(<code>backward</code>) 뒤에 값이 들어옵니다. 7번 줄(<code>opt.step()</code>) 뒤에 계수 <code>a</code> 와 <code>b</code> 가 규칙대로 고쳐집니다. 읽는 칸의 식을 손으로 따라 해 봅니다.</li>
+      <li>에폭을 바꿔 가며 같은 5줄을 되풀이합니다. 직선이 회색 점선에 다가가고 오차 세로선이 줄어듭니다.</li>
+      <li>아래에서 「<code>opt.zero_grad()</code> 줄을 지운 고리」를 고르고 에폭을 7 까지 올렸다가 계속 올려 봅니다. 손실이 내려가다 다시 올라가는 것을 봅니다.</li>
+    </ol></div>
+  <div class="libs kor" id="v5m" role="group" aria-label="고리 고르기"></div>
+  <div class="ctrl"><label for="s5">에폭 번호</label><input type="range" id="s5" min="0" max="299" step="1" value="0"><output id="s5o">0</output></div>
+  <div class="tr">
+    <ol class="cl" id="cl5" aria-label="실행할 코드 일곱 줄"></ol>
+    <canvas id="c5" tabindex="0" aria-label="키와 몸무게 점, 지금의 직선, 점과 직선 사이의 오차 세로선"></canvas>
+  </div>
+  <div class="btns">
+    <button type="button" id="p5b">◂ 이전</button>
+    <button type="button" id="p5n">다음 ▸</button>
+    <button type="button" id="p5z">⏮ 처음으로</button>
+    <button type="button" id="p5e">끝으로 ⏭</button>
+    <button type="button" id="rs5">처음 값으로 (에폭 0, 줄 있음)</button>
+  </div>
+  <div class="read" id="r5"></div>
+  <div class="tbwrap" id="t5"></div>
+</div>
+
+<p>같은 고리를 옵티마이저로 쓴 코드를 돌립니다. §4 의 손으로 쓴 줄들(<code>a -= ...</code> 와 <code>a.grad.zero_()</code>)이 <code>opt.step()</code> 과 <code>opt.zero_grad()</code> 두 줄로 줄었습니다. 계수는 0 에서 다시 시작합니다. 번호를 읽을 때 주의할 점이 하나 있습니다. §4 의 출력은 그 걸음의 <b>갱신 전</b> 계수를 찍었고, 아래 출력은 그 에폭의 <b>갱신 후</b> 계수를 찍습니다. 그래서 계수 열의 번호가 한 칸 밀려, §4 의 1 걸음 값(<span class="x_a1"></span> <span class="x_b1"></span>)이 여기서는 에폭 0 줄에 나옵니다. 손실 열은 두 곳 모두 그 걸음에서 계산한 값이라 같은 번호에서 같습니다.</p>
+<pre><code>a = torch.tensor(0.0, dtype=torch.float64, requires_grad=True)
+b = torch.tensor(0.0, dtype=torch.float64, requires_grad=True)
+opt = torch.optim.SGD([a, b], lr=0.02)
+for epoch in range(300):
+    yhat = a * x + b
+    loss = ((yhat - w_t) ** 2).mean()
+    opt.zero_grad()
+    loss.backward()
+    opt.step()
+    if epoch in (0, 1, 2, 299):
+        print(epoch, f"{loss.item():.4f} {a.item():.4f} {b.item():.4f}")
+print(f"{a.item():.4f} {b.item() - a.item() * h_t.mean().item():.4f}")</code></pre>
+<pre class="res"><code>0 3529.2500 1.4203 2.3633
+1 3243.2829 0.3460 4.6321
+2 2984.0290 1.1586 6.8102
+299 9.6976 0.8086 59.0830
+0.8086 -74.2744</code></pre>
+<p>마지막 줄과 손실 열이 §4 와 같고, 계수·절편 열은 위에서 말한 대로 한 칸 밀려 있습니다. 같은 규칙을 밟았으니 같은 값이 나오는 것이 당연하고, 이 장에서 가장 먼저 익힐 것은 이 <b>네 줄의 순서</b>입니다. 14장에서는 직선 대신 <code>nn.Module</code> 이 계수를 묶어 주고, 이 고리가 신경망 학습에 그대로 쓰입니다. 그런데 §3 의 <code>x.grad.zero_()</code> 는 값을 0 으로 채우는데, 실험 5 에서는 <code>zero_grad</code> 뒤 <code>a.grad</code> 가 <code>None</code> 이었습니다. 같은 일일까요? 같은 효과를 내는 다른 동작입니다. 아래가 실제 출력입니다.</p>
+<pre><code>x = torch.tensor(3.0, requires_grad=True)
+opt = torch.optim.SGD([x], lr=0.1)
+(x ** 2).backward()
+opt.zero_grad()
+print(x.grad)
+(x ** 2).backward()
+x.grad.zero_()
+print(x.grad)
+(x ** 2).backward()
+opt.zero_grad(set_to_none=False)
+print(x.grad)</code></pre>
+<pre class="res"><code>None
+tensor(0.)
+tensor(0.)</code></pre>
+<p>이 버전에서 <code>opt.zero_grad()</code> 는 기본으로 <code>grad</code> 를 <code>None</code>(없음)으로 되돌리고, <code>x.grad.zero_()</code> 와 <code>zero_grad(set_to_none=False)</code> 는 0 을 채웁니다. 둘 다 다음 <code>backward</code> 에서 기울기가 쌓이지 않게 한다는 효과는 같습니다(<code>None</code> 에는 쌓일 것이 없고 0 에는 더해도 새 값이 됩니다). 순서 규칙은 하나입니다. <b><code>backward</code> 와 <code>step</code> 사이에서는 비우지 않습니다. <code>step</code> 뒤부터 다음 <code>backward</code> 앞까지는 어디서 비워도 같습니다.</b> 그래서 §4 처럼 <code>step</code> 바로 뒤에 비워도, §5 처럼 다음 에폭의 <code>backward</code> 바로 앞에 비워도 둘 다 맞고, 연습 문제의 <code>backward</code> 와 <code>step</code> 사이에 옮긴 경우만 틀립니다.</p>
+<p>마지막으로 실험 5 의 마지막 선택지, <code>zero_grad</code> 줄이 없으면 어떻게 되는지를 같은 코드에서 그 줄 하나만 빼고 돌려 봅니다. 앞 8 에폭의 손실만 찍습니다.</p>
+<pre><code>a = torch.tensor(0.0, dtype=torch.float64, requires_grad=True)
+b = torch.tensor(0.0, dtype=torch.float64, requires_grad=True)
+opt = torch.optim.SGD([a, b], lr=0.02)
+for epoch in range(8):
+    loss = ((a * x + b - w_t) ** 2).mean()
+    loss.backward()
+    opt.step()
+    print(epoch, f"{loss.item():.4f}")</code></pre>
+<pre class="res"><code>0 3529.2500
+1 1295.1122
+2 43.9951
+3 1577.5072
+4 3687.3912
+5 3335.4141
+6 1028.4229
+7 88.4850</code></pre>
+<p>손실이 내려가다가 에폭 <span class="x_accat"></span> 에서 가장 작은 <span class="x_accmin"></span> 에 이르고, 그 뒤에는 다시 올라갑니다. 40 에폭에서는 <span class="x_acc40"></span> 입니다. §3 에서 본 대로 <code>backward</code> 가 기울기를 더하기만 하므로, 지난 에폭들의 기울기가 쌓여 방향과 크기가 어긋나기 때문입니다. 이 두 줄 가운데 어느 줄이 빠져도 학습이 조용히 망가진다는 점, 곧 <code>opt.zero_grad()</code> 가 <code>backward</code> 앞에 있어야 한다는 점을 기억해 둡니다. 오류는 나지 않고, 결과만 틀립니다.</p>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>정리와 연습</h2>
+<p>처음의 물음에 답합니다. <b>NumPy 배열과 쌍둥이인 그릇은 무엇이고 어디서 갈라지나?</b> 텐서이고, 모양·자료형·<code>reshape</code> 는 같습니다. 기본 실수가 32비트이고, 장치(GPU)로 옮길 수 있다는 점과 계산을 기록한다는 점이 갈라지는 곳입니다(§1). <b>신경망의 한 층은 어느 계산인가?</b> 행렬곱 <code>@</code> 에 편향을 더한 <code>x @ W + bias</code> 입니다. 칸별 곱 <code>*</code> 와 헷갈리지 않아야 합니다(§2). <b>기울기를 손으로 식을 짜지 않고 얻을 수 있나?</b> <code>requires_grad=True</code> 로 기록을 켜고 <code>backward()</code> 를 부르면 <code>x.grad</code> 에 채워집니다(§3). <b>10장의 계수와 절편에 걸어서 도착할 수 있나?</b> 손실은 방향마다 가파른 정도(곡률)가 다른 그릇이고, 걸음의 상한은 가장 가파른 곳이 정합니다. 키를 그대로 쓰면 가장 가파른 곳과 가장 완만한 곳이 천만 배 넘게 달라 걸음이 상한을 넘어 폭발하거나, 폭발을 피하면 너무 느립니다. 평균을 빼면 엮임이 사라지고, 표준편차까지 나누면 한 걸음에 도착합니다(§4). <b>이 걸음의 뼈대는?</b> 순전파, 손실, 역전파, 갱신의 고리이고, 기울기 비우기가 빠지면 조용히 틀립니다(§5). 이 답들의 성격은 이렇습니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th class="l">이 장에서 본 것</th><th>성격</th><th class="l">뜻</th></tr>
+<tr><td class="l">텐서의 모양·자료형·<code>reshape</code> 는 NumPy 배열과 같다</td><td><span class="chip">약속</span></td><td class="l">라이브러리가 정한 규칙(§1, 실험 1)</td></tr>
+<tr><td class="l">소수점 없는 수는 int64, 있는 수는 float32 가 기본이다</td><td><span class="chip">약속</span></td><td class="l">PyTorch 의 기본 규칙. NumPy 의 실수 기본은 64비트(§1)</td></tr>
+<tr><td class="l"><code>from_numpy</code> 는 메모리를 공유하고 <code>torch.tensor</code> 는 복사한다</td><td><span class="chip">계산 결과</span></td><td class="l">§1 의 출력에서 원본을 고친 결과</td></tr>
+<tr><td class="l">GPU 로 옮기면 큰 행렬에서 빠르다</td><td><span class="chip">경험</span></td><td class="l">이 장에서는 재지 않았다. 애플 칩 맥에서는 <code>cuda</code> 없음, <code>mps</code> 있음(§1)</td></tr>
+<tr><td class="l"><code>*</code> 는 칸별 곱, <code>@</code> 는 행렬곱이고 안쪽 수가 같아야 한다</td><td><span class="chip">약속</span></td><td class="l">모양 규칙(§2, 실험 2)</td></tr>
+<tr><td class="l"><code>x.grad</code> 가 손으로 구한 식과 같은 값이다</td><td><span class="chip">계산 결과</span></td><td class="l">세 함수·여러 x 에서 확인(실험 3)</td></tr>
+<tr><td class="l"><code>backward</code> 는 기울기를 더한다</td><td><span class="chip">계산 결과</span></td><td class="l">§3 의 출력 6, 12</td></tr>
+<tr><td class="l">걸음의 상한은 2 ÷ (손실 그릇의 가장 가파른 곡률)이다</td><td><span class="chip">계산 결과</span></td><td class="l">이 장의 손실(오차 제곱의 평균, 1/2 없음)에서의 값. 키 그대로 약 <span class="x_lim_raw"></span>, 키−평균 약 <span class="x_lim"></span>, 표준화 1(§4)</td></tr>
+<tr><td class="l">키를 그대로 쓰면 걸음 0.0001 은 폭발하고, 0.00001 은 폭발하지 않지만 사실상 멈춘 것처럼 보일 만큼 느리다</td><td><span class="chip">계산 결과</span></td><td class="l">이 자료에서의 값. 목표 근처까지 약 <span class="x_st1e5"></span> 걸음(실험 4)</td></tr>
+<tr><td class="l">표준화하고 걸음 0.5 로 걸으면 한 걸음에 도착한다</td><td><span class="chip">계산 결과</span></td><td class="l">이 자료·이 손실에서의 값(§4). 원래 단위로 되돌리면 10장의 값</td></tr>
+<tr><td class="l">300걸음 뒤 계수가 10장의 값과 소수 넷째 자리까지 같다</td><td><span class="chip">계산 결과</span></td><td class="l">키−평균, 학습률 0.02(§4). 절편은 걸음이 더 필요하다</td></tr>
+<tr><td class="l"><code>zero_grad</code> 가 없으면 손실이 내려갔다 올라간다</td><td><span class="chip">계산 결과</span></td><td class="l">이 자료·이 학습률에서의 값(§5)</td></tr>
+</table></div>
+<p>이 장이 다음 장으로 넘기는 것은 이렇습니다. 직선 한 개의 계수 둘을 고치는 일이 전부였습니다. 14장에서는 계수가 수만 개인 층을 <code>nn.Module</code> 이 묶어 주고, 자료를 조금씩 나눠 넣는 학습 루프가 같은 네 줄을 되풀이합니다. 14장은 <a href="../../python.html#scene=py14_01">여기</a>에서 시작합니다.</p>
+
+<h3>내 표에 쓰기</h3>
+<p>내일 엑셀에서 불러온 표(8장의 DataFrame)의 숫자 열로 이 장을 쓰려면 어떻게 할까요? 열의 크기가 150 대가 아니라 0.001 대여도, 열이 여럿이어도 같은 순서로 하면 됩니다. <b>1) 열을 표준화합니다</b>(평균을 빼고 표준편차로 나눕니다. 12장의 <code>StandardScaler</code> 와 같은 일입니다). 표준화는 열의 크기와 상관없이 모든 열을 평균 0, 표준편차 1 로 만들기 때문에, 모든 방향의 곡률이 비슷해지고 걸음의 상한이 1 근처에 놓입니다(§4 표의 셋째 줄). 열이 여럿이고 서로 엮이면 가장 가파른 곳이 더 가팔라져 상한이 1 아래로 내려가는 것이 정해져 있으므로 <b>2) 걸음은 0.01~0.1 근처에서 시작합니다.</b> <b>3) 처음 몇 걸음의 손실을 찍어 봅니다.</b> 걸음마다 손실이 커지면 폭발한 것이니 걸음을 10분의 1 로 줄이고, 줄기는 하는데 너무 천천히 줄면 두 배씩 키워 가며 폭발하는 쪽으로 넘지 않는 가장 큰 값을 찾습니다. 폭발인지 느린 것인지는 손실이 걸음마다 커지는지 줄어드는지로 가려집니다.</p>
+<p>열이 여럿이면 §4 의 코드를 어떻게 넓힐까요. 직선 <code>a * x + b</code> 가 <code>X @ w + b</code> 로 바뀝니다(<code>X</code> 는 사람 × 열 수 표, <code>w</code> 는 열 수만큼의 계수, §2 의 <code>x @ W + bias</code> 입니다). 네 줄의 고리는 그대로입니다. 아래는 sklearn 에 들어 있는 당뇨 자료 442명에서 나이와 체질량지수 두 열만 골라 표준화하고, 걸음 0.1 로 100 에폭 걸은 뒤 원래 단위의 계수로 되돌려 <code>LinearRegression</code> 과 견줍니다. 마지막 줄은 이 자료에서 걸음의 상한(표준화한 열 둘과 절편이 만드는 그릇의 가장 가파른 곳으로 구한 2 ÷ 곡률)입니다.</p>
+<pre><code>from sklearn.datasets import load_diabetes
+from sklearn.linear_model import LinearRegression
+
+d = load_diabetes(scaled=False)
+X = torch.tensor(d.data[:, [0, 2]], dtype=torch.float64)
+y = torch.tensor(d.target, dtype=torch.float64)
+mu, sd = X.mean(dim=0), X.std(dim=0, correction=0)
+Z = (X - mu) / sd
+w = torch.zeros(2, dtype=torch.float64, requires_grad=True)
+b = torch.tensor(0.0, dtype=torch.float64, requires_grad=True)
+opt = torch.optim.SGD([w, b], lr=0.1)
+for epoch in range(100):
+    loss = ((Z @ w + b - y) ** 2).mean()
+    opt.zero_grad()
+    loss.backward()
+    opt.step()
+w_orig = w.detach() / sd
+b_orig = b.item() - (w_orig * mu).sum().item()
+print(w_orig.numpy().round(4), round(b_orig, 4))
+lin = LinearRegression().fit(d.data[:, [0, 2]], d.target)
+print(lin.coef_.round(4), round(lin.intercept_, 4))
+Zb = torch.cat([Z, torch.ones(len(y), 1, dtype=torch.float64)], dim=1)
+print(round(2 / torch.linalg.eigvalsh(2 * Zb.T @ Zb / len(y)).max().item(), 4))</code></pre>
+<pre class="res"><code>[0.4832 9.9678] -134.2176
+[0.4832 9.9678] -134.2176
+0.8438</code></pre>
+<p>걸어서 얻은 계수 둘과 절편이 <code>LinearRegression</code> 과 같은 소수 넷째 자리까지 일치합니다. 상한이 1 보다 작은 값(셋째 줄)인 것은 두 열이 서로 조금 엮여 있기 때문이고, 걸음 0.1 은 그 아래라서 안전했습니다. <b>오늘 이 장만으로 할 수 있는 일</b>은 열을 표준화해 텐서로 바꾸고, 이 고리를 돌려 계수를 얻고, 한 번에 푼 값과 견주어 학습 코드가 맞는지 점검하는 것입니다. <b>이 장에서 다루지 않은 일</b>은 층을 묶는 <code>nn.Module</code>, 자료를 나눠 넣는 <code>DataLoader</code>, 성능 측정입니다. 이름만 알아 두세요(14장).</p>
+
+<h3>연습</h3>
+<p>앞의 실험에서 직접 따라가 본 것만으로 풀 수 있는 문제입니다.</p>
+<div id="exlist"></div>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0013-py12-preprocess-validation.html">← 이전 (12장)</a><a class="ghost" href="../index.html">홈으로</a><a class="ghost" href="../../python.html#scene=py14_01">다음 (14장) →</a></nav>
+
+</main>
+<script>
+/* 파이썬 실험실 13장 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+var MONO='ui-monospace,Menlo,Consolas,monospace';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function ff(v,nd){var neg=v<0||(v===0&&1/v<0),a=Math.abs(v),lg=a.toFixed(nd+30),cut=lg.length-30,head=lg.slice(0,cut),tail=lg.slice(cut),r;
+  if(/^50*$/.test(tail)){var d=head.replace('.','').slice(-1);if(+d%2===0){r=head;if(r.charAt(r.length-1)==='.')r=r.slice(0,-1);}else r=a.toFixed(nd);}
+  else r=a.toFixed(nd);
+  return (neg?'-':'')+r;}
+function sum(a){var s=0;a.forEach(function(v){s+=v;});return s;}
+function mean(a){return sum(a)/a.length;}
+function pick(a,ix){return ix.map(function(i){return a[i];});}
+function range(n){var o=[],i;for(i=0;i<n;i++)o.push(i);return o;}
+/* numpy 의 np.round(v, 1) 와 print(배열) 글자 */
+function rint(v){var f=Math.floor(v),d=v-f;if(d<0.5)return f;if(d>0.5)return f+1;return f%2===0?f:f+1;}
+function round1(v){return rint(v*10)/10;}
+function npNum(v){var s=ff(v,8);if(s.indexOf('.')<0)s+='.';s=s.replace(/0+$/,'');return s;}
+function npArr(a){var ss=a.map(npNum),mf=0;ss.forEach(function(s){mf=Math.max(mf,s.length-s.indexOf('.')-1);});
+  ss=ss.map(function(s){var f=s.length-s.indexOf('.')-1;while(f<mf){s+=' ';f++;}return s;});
+  var w=0;ss.forEach(function(s){w=Math.max(w,s.length);});
+  return '['+ss.map(function(s){while(s.length<w)s=' '+s;return s;}).join(' ')+']';}
+function pyR(v,nd){var s=ff(v,nd);if(s.indexOf('.')>=0){s=s.replace(/0+$/,'');if(s.charAt(s.length-1)==='.')s+='0';}else s+='.0';return s;}
+function mn(a){return Math.min.apply(null,a);}function mx_(a){return Math.max.apply(null,a);}
+function zfix(s){return s==='-0.0000'?'0.0000':s;}
+
+function ff(v,nd){var neg=v<0||(v===0&&1/v<0),a=Math.abs(v),lg=a.toFixed(nd+30),cut=lg.length-30,head=lg.slice(0,cut),tail=lg.slice(cut),r;
+  if(/^50*$/.test(tail)){var d=head.replace('.','').slice(-1);if(+d%2===0){r=head;if(r.charAt(r.length-1)==='.')r=r.slice(0,-1);}else r=a.toFixed(nd);}
+  else r=a.toFixed(nd);
+  return (neg?'-':'')+r;}
+/* 파이썬 format(v,'.4g') */
+function fmtG(v,p){p=p||4;if(v!==v)return 'nan';if(v===Infinity)return 'inf';if(v===-Infinity)return '-inf';if(v===0)return '0';
+  var e=v.toExponential(p-1),m=e.split('e'),ex=+m[1];
+  if(ex<-4||ex>=p){var mant=m[0];if(mant.indexOf('.')>=0)mant=mant.replace(/0+$/,'').replace(/\.$/,'');var sg=ex<0?'-':'+',ae=Math.abs(ex);return mant+'e'+sg+(ae<10?'0'+ae:ae);}
+  var s=v.toFixed(Math.max(0,p-1-ex));if(s.indexOf('.')>=0)s=s.replace(/0+$/,'').replace(/\.$/,'');return s;}
+/* 텐서 글자: flat=값 목록, shape=모양, kind='int'|'f32'|'f64', extra=뒤에 붙는 글(예: "requires_grad=True") */
+function tElem(v,kind,allInt){return kind==='int'?String(v):(allInt?String(v)+'.':ff(v,4));}
+function tRepr(flat,shape,kind,extra){var allInt=flat.every(function(v){return Math.floor(v)===v;}),ss=flat.map(function(v){return tElem(v,kind,allInt);}),w=0;
+  ss.forEach(function(s){w=Math.max(w,s.length);});ss=ss.map(function(s){while(s.length<w)s=' '+s;return s;});
+  if(shape.length===0){var s0=ss[0].replace(/^ +/,'');return 'tensor('+s0+(extra?', '+extra:'')+')';}
+  var pos=0;
+  function rec(d,ind){var n=shape[d],i,parts=[];
+    if(d===shape.length-1){for(i=0;i<n;i++)parts.push(ss[pos++]);return '['+parts.join(', ')+']';}
+    var sep=',\n'+new Array(shape.length-d-1).join('\n')+new Array(ind+2).join(' ');
+    for(i=0;i<n;i++)parts.push(rec(d+1,ind+1));
+    return '['+parts.join(sep)+']';}
+  var body=rec(0,7),suf=[];if(kind==='f64')suf.push('dtype=torch.float64');if(extra)suf.push(extra);
+  return 'tensor('+body+(suf.length?', '+suf.join(', '):'')+')';}
+function scalarRepr(v,extra){return tRepr([v],[],'f32',extra);}
+/* 파이썬 글자(모양 목록 → 중첩 목록 글) */
+function nest(flat,shape,kind){var pos=0;function r(d){var i,o=[];if(d===shape.length-1){for(i=0;i<shape[d];i++){var v=flat[pos++];o.push(kind==='int'?String(v):String(v)+'.');}return '['+o.join(', ')+']';}
+  for(i=0;i<shape[d];i++)o.push(r(d+1));return '['+o.join(', ')+']';}return r(0);}
+function prodOf(a){return a.reduce(function(p,v){return p*v;},1);}
+function shapeStr(s){return 'torch.Size(['+s.join(', ')+'])';}
+/* 아주 작은 자동 미분 : 연산 목록을 앞으로 계산하고 뒤로 거슬러 기울기를 곱한다 */
+function opFwd(op,v){return op.t==='pow'?Math.pow(v,op.n):(op.t==='mul'?v*op.c:v+op.c);}
+function opLocal(op,v){return op.t==='pow'?op.n*Math.pow(v,op.n-1):(op.t==='mul'?op.c:1);}
+function agRun(ops,x0){var vals=[x0],i;for(i=0;i<ops.length;i++)vals.push(opFwd(ops[i],vals[i]));
+  var gs=new Array(vals.length),loc=[];gs[vals.length-1]=1;
+  for(i=ops.length-1;i>=0;i--){var l=opLocal(ops[i],vals[i]);loc[i]=l;gs[i]=gs[i+1]*l;}
+  return {vals:vals,gs:gs,loc:loc,y:vals[vals.length-1],grad:gs[0]};}
+/* 경사하강 : rec[k] = k번 고친 뒤의 a, b 와 그 자리의 손실·기울기(고치기 전) */
+function gdRun(x,w,lr,n,acc){var N=x.length,a=0,b=0,rec=[],k,i,ca=0,cb=0;
+  for(k=0;k<=n;k++){var L=0,ga=0,gb=0,e;
+    for(i=0;i<N;i++){e=a*x[i]+b-w[i];L+=e*e;ga+=2*e*x[i];gb+=2*e;}
+    L/=N;ga/=N;gb/=N;if(acc){ca+=ga;cb+=gb;ga=ca;gb=cb;}
+    rec.push({k:k,a:a,b:b,loss:L,ga:ga,gb:gb});
+    a-=lr*ga;b-=lr*gb;}
+  return rec;}
+function lsq(x,w){var n=x.length,mx=0,my=0,i;for(i=0;i<n;i++){mx+=x[i];my+=w[i];}mx/=n;my/=n;
+  var sxy=0,sxx=0;for(i=0;i<n;i++){sxy+=(x[i]-mx)*(w[i]-my);sxx+=(x[i]-mx)*(x[i]-mx);}
+  var a=sxy/sxx;return {a:a,b:my-a*mx,mx:mx,my:my,sxx:sxx};}
+/* 손실 그릇: 평균제곱오차(1/2 없음)의 가파름(두 번 미분 값)과 걸음 상한 */
+function bowl(x,w){var n=x.length,mx=0,mx2=0,i;for(i=0;i<n;i++){mx+=x[i];mx2+=x[i]*x[i];}mx/=n;mx2/=n;
+  var p=2*mx2,d=2,q=2*mx,disc=Math.sqrt(Math.pow((p-d)/2,2)+q*q),l1=(p+d)/2+disc,l2=(p*d-q*q)/l1;
+  return {sa:p,sb:d,sab:q,lmax:l1,lmin:l2,lim:2/l1,mx:mx,mx2:mx2};}
+/* 0 에서 출발해 학습률 lr 로 k 걸음 걸은 뒤 최솟값보다 얼마나 높은가(그릇의 정확한 계산) */
+function excessAt(x,w,lr,k){var B=bowl(x,w),L=lsq(x,w),p=B.sa,q=B.sab,ev=[B.lmax,B.lmin],out=0,e0=[-L.a,-L.b],i;
+  for(i=0;i<2;i++){var lam=ev[i],vx=q,vy=lam-p,nn=Math.sqrt(vx*vx+vy*vy);if(nn===0){vx=i===0?1:0;vy=i===0?0:1;nn=1;}
+    if(Math.abs(q)<1e-12){vx=i===0?(p>=2?1:0):(p>=2?0:1);vy=1-vx;nn=1;}
+    vx/=nn;vy/=nn;var c=vx*e0[0]+vy*e0[1];out+=0.5*lam*c*c*Math.pow(1-lr*lam,2*k);}
+  return out;}
+function stepsTo(x,w,lr,tol){var B=bowl(x,w);if(!(lr>0&&lr<B.lim))return Infinity;if(excessAt(x,w,lr,0)<=tol)return 0;
+  var hi=1;while(excessAt(x,w,lr,hi)>tol){hi*=2;if(hi>1e15)return Infinity;}var lo=hi/2;
+  while(hi-lo>1){var m=Math.floor((lo+hi)/2);if(excessAt(x,w,lr,m)>tol)lo=m;else hi=m;}return hi;}
+
+var C0='#1f77b4',C1='#ff7f0e',C2='#2ca02c',C3='#d62728',GRY='#9c9a86',PAL=['#1f77b4','#ff7f0e','#2ca02c','#d62728','#9467bd','#8c564b'];
+var HT=[157,160,173,177,165,176,157,160,163,159,171,165,167,172,160,158,169,149,171,164,168,169,162,166];
+var WT=[55,58,65,72,56,72,53,56,61,54,66,58,66,66,49,55,60,47,60,60,58,55,55,61];
+var NP=HT.length,MH=0,i0;for(i0=0;i0<NP;i0++)MH+=HT[i0];MH/=NP;
+var XC=HT.map(function(v){return v-MH;}),LS=lsq(HT,WT);
+function num(v){if(v!==v)return 'nan';if(!isFinite(v))return v>0?'inf':'-inf';return Math.floor(v)===v&&Math.abs(v)<1e6?String(v):ff(v,4).replace(/0+$/,'').replace(/\.$/,'');}
+function fv(v){if(v!==v)return 'nan';if(!isFinite(v))return v>0?'inf':'-inf';var a=Math.abs(v);if(a>=1e6||(a!==0&&a<1e-3))return fmtG(v,4);var s=ff(v,4);return s==='-0.0000'?'0.0000':s;}
+function fg(v){var s=fv(v);return s;}
+function ptxt(x,t){return t;}
+function cellsDraw(x,ox,oy,cw,ch,rows,cols,strs,hl,cols_,lab,fs){
+  var r,c;x.font='bold '+(fs||13)+'px '+FONT;x.textAlign='center';x.textBaseline='middle';
+  for(r=0;r<rows;r++)for(c=0;c<cols;c++){var idx=r*cols+c,px=ox+c*cw,py=oy+r*ch,on=hl&&hl.indexOf(idx)>=0;
+    x.fillStyle=cols_?cols_[idx]:'#eee';x.globalAlpha=on?1:.55;x.fillRect(px+1,py+1,cw-2,ch-2);x.globalAlpha=1;
+    x.strokeStyle=on?'#111':'#555';x.lineWidth=on?3:1;x.strokeRect(px+1,py+1,cw-2,ch-2);
+    x.fillStyle='#111';x.fillText(strs[idx],px+cw/2,py+ch/2+1);}
+  if(lab){x.fillStyle='#222';x.font='12px '+FONT;x.textAlign='left';x.textBaseline='bottom';x.fillText(lab,ox,oy-4);}}
+function fitCw(W,n,gap,maxw){var cw=Math.floor((W-gap)/n);return Math.max(26,Math.min(maxw||54,cw));}
+/* ══ 실험 1 : 텐서 만들기 ══ */
+var SH=[[6],[2,3],[3,2],[1,2,3]],SHL=['(6,) 한 줄','(2, 3) 2행 3열','(3, 2) 3행 2열','(1, 2, 3) 겹 하나'];
+var KD=['int','f32','f64'],KDL=['정수 (소수점 없이)','실수 (소수점 붙임)','실수 64비트 (dtype=torch.float64)'];
+var ISZ={int:8,f32:4,f64:8},DTN={int:'torch.int64',f32:'torch.float32',f64:'torch.float64'};
+var S1={sh:1,kd:1,k:0},FL6=[1,2,3,4,5,6];
+function L1code(){var kd=KD[S1.kd],lit=nest(FL6,SH[S1.sh],kd==='int'?'int':'f');
+  return ['import torch','a = torch.tensor('+lit+(kd==='f64'?', dtype=torch.float64':'')+')','print(a)','print(a.shape, a.dtype)','print(a.element_size() * a.numel())'];}
+function L1out(){var kd=KD[S1.kd],sh=SH[S1.sh];return {repr:tRepr(FL6,sh,kd),shape:shapeStr(sh)+' '+DTN[kd],bytes:String(ISZ[kd]*prodOf(sh))};}
+function L1draw(){var g=GP('c1',250),x=g.x,k=S1.k,kd=KD[S1.kd],sh=SH[S1.sh],o=L1out(),code=L1code();codeList('cl1',code,k);
+  var pr=[];if(k>=3)pr.push(o.repr);if(k>=4)pr.push(o.shape);if(k>=5)pr.push(o.bytes);$('to1').textContent=pr.join('\n');
+  var strs=FL6.map(function(v){return kd==='int'?String(v):v+'.';});
+  if(k<2){x.fillStyle='#444';x.font='13px '+FONT;x.textAlign='center';x.fillText('2번 줄을 실행하면 텐서가 만들어집니다',g.W/2,g.H/2);}
+  else{var cw=fitCw(g.W-20,6,0,60),ox=10;cellsDraw(x,ox,40,cw,34,1,6,strs,null,PAL,'메모리에 놓인 순서 (왼쪽부터 한 줄로)',13);
+    var rows,cols,layers=1;if(sh.length===1){rows=1;cols=sh[0];}else if(sh.length===2){rows=sh[0];cols=sh[1];}else{layers=sh[0];rows=sh[1];cols=sh[2];}
+    var cw2=fitCw(g.W-20,cols,0,60),ch2=34,yy=130;
+    cellsDraw(x,ox,yy,cw2,ch2,rows,cols,strs,null,PAL,'같은 칸을 shape '+shapeStr(sh).replace('torch.Size(','').replace(')','')+' 로 읽은 모양',13);
+    x.fillStyle='#222';x.font='12px '+FONT;x.textAlign='left';x.textBaseline='top';
+    x.fillText((sh.length===3?'바깥 대괄호가 하나 더 있습니다 (겹 '+layers+'개). ':'')+'칸의 색이 같으면 같은 값입니다.',ox,yy+rows*ch2+8);}
+  var rows2=row('실행 단계 <b>'+k+' / 5</b> · '+(k===0?'아직 아무 줄도 실행하지 않았습니다':'방금 실행한 줄 <b>'+k+'</b>번'));
+  if(k>=2)rows2+=row('모양 <b>'+shapeStr(sh)+'</b> · 칸 수 <b>'+prodOf(sh)+'</b> · 자료형 <b>'+DTN[kd]+'</b> · 칸 하나의 크기 <b>'+ISZ[kd]+'</b> 바이트');
+  if(k>=5)rows2+=row('전체 크기 = '+ISZ[kd]+' × '+prodOf(sh)+' = <b>'+o.bytes+'</b> 바이트');
+  rd('r1',rows2);navState(1,k,5);}
+/* ══ 실험 2 : 텐서 계산 ══ */
+var A2=[1,2,3,4,5,6],P2=[10,20,30,40,50,60],M2=[1,2,3,4,5,6],V2=[100,200,300];
+var OPL=['a + p','a * p','a @ m','a @ p','a.reshape(3, 2)','a.reshape(4, 2)','a + v'];
+var S2={op:2,cell:0};
+function op2(i){var r,j,t;
+  if(i===0||i===1){var f=A2.map(function(v,q){return i===0?v+P2[q]:v*P2[q];});return {flat:f,shape:[2,3],B:{f:P2,s:[2,3],n:'p'},hl:function(c){return {a:[c],b:[c],r:c};},
+    ex:function(c){var a=A2[c],p=P2[c];return 'a 의 '+(c/3|0)+'행 '+(c%3)+'열 '+(i===0?'+':'×')+' p 의 같은 자리: '+a+(i===0?' + ':' × ')+p+' = <b>'+(i===0?a+p:a*p)+'</b>';}};}
+  if(i===2){var f2=[],rr,cc;for(rr=0;rr<2;rr++)for(cc=0;cc<2;cc++){var s=0;for(t=0;t<3;t++)s+=A2[rr*3+t]*M2[t*2+cc];f2.push(s);}
+    return {flat:f2,shape:[2,2],B:{f:M2,s:[3,2],n:'m'},hl:function(c){var ri=c>>1,ci=c&1,ha=[],hb=[];for(t=0;t<3;t++){ha.push(ri*3+t);hb.push(t*2+ci);}return {a:ha,b:hb,r:c};},
+      ex:function(c){var ri=c>>1,ci=c&1,parts=[],val=0;for(t=0;t<3;t++){parts.push(A2[ri*3+t]+' × '+M2[t*2+ci]);val+=A2[ri*3+t]*M2[t*2+ci];}return 'a 의 '+ri+'행과 m 의 '+ci+'열을 곱해 더합니다: '+parts.join(' + ')+' = <b>'+val+'</b>';}};}
+  if(i===3)return {err:'RuntimeError: mat1 and mat2 shapes cannot be multiplied ('+2+'x'+3+' and '+2+'x'+3+')',B:{f:P2,s:[2,3],n:'p'},why:'a 의 열 수 3 과 p 의 행 수 2 가 달라서 곱할 수 없습니다.'};
+  if(i===4)return {flat:A2.slice(),shape:[3,2],B:null,hl:function(c){return {a:[c],r:c};},ex:function(c){return '읽는 차례 '+c+'번째 값 <b>'+A2[c]+'</b> 를 새 모양의 '+(c/2|0)+'행 '+(c%2)+'열에 놓습니다 (원래 모양에서는 '+(c/3|0)+'행 '+(c%3)+'열).';}};
+  if(i===5)return {err:'RuntimeError: shape \'[4, 2]\' is invalid for input of size 6',B:null,why:'새 모양의 칸 수 4 × 2 = 8 이 원래 칸 수 6 과 다릅니다.'};
+  var f3=A2.map(function(v,q){return v+V2[q%3];});
+  return {flat:f3,shape:[2,3],B:{f:V2,s:[3],n:'v'},hl:function(c){return {a:[c],b:[c%3],r:c};},ex:function(c){return 'a 의 '+(c/3|0)+'행 '+(c%3)+'열 값 '+A2[c]+' 에 v 의 '+(c%3)+'번 값 '+V2[c%3]+' 을 더합니다 = <b>'+(A2[c]+V2[c%3])+'</b> (v 는 모든 행에 되풀이해 쓰입니다)';}};}
+function L2draw(){var g=GP('c2',190),x=g.x,o=op2(S2.op),W=g.W,cells=o.flat?o.flat.length:0,c=Math.min(S2.cell,Math.max(0,cells-1));
+  $('s2').max=Math.max(0,cells-1);$('s2').disabled=!o.flat;$('s2').value=c;$('s2o').textContent=o.flat?String(c):'-';
+  var hl=o.flat?o.hl(c):{a:[],b:[],r:-1};
+  var nb=o.B?1:0,nsh=nb?4:3,unit=Math.min(58,Math.floor((W-40)/(3+(o.B?Math.max(o.B.s[o.B.s.length-1],2):0)+(o.flat?o.shape[o.shape.length-1]:3)+2.6)));unit=Math.max(26,unit);
+  var ox=8,oy=36,ch=Math.min(46,unit);
+  function strs(f){return f.map(function(v){return String(v)+'.';});}
+  var fs2=unit<34?11:13;cellsDraw(x,ox,oy,unit,ch,2,3,strs(A2),hl.a,null,'a  (2, 3)',fs2);
+  var cx=ox+3*unit+6;
+  x.fillStyle='#222';x.font='bold 16px '+FONT;x.textAlign='center';x.textBaseline='middle';
+  var sym=['+','×','@','@','','','+'][S2.op];if(sym&&o.B){x.fillText(sym,cx+10,oy+ch);}
+  cx+=22;
+  if(o.B){var bs=o.B.s,br=bs.length===1?1:bs[0],bc=bs[bs.length-1];cellsDraw(x,cx,oy,unit,ch,br,bc,strs(o.B.f),hl.b,null,o.B.n+'  ('+bs.join(', ')+')',fs2);cx+=bc*unit+8;}
+  else{x.fillStyle='#222';x.font='bold 16px '+FONT;x.textAlign='center';x.fillText('→',cx+4,oy+ch);cx+=20;}
+  x.fillStyle='#222';x.font='bold 16px '+FONT;x.textAlign='center';x.fillText(o.B?'=':'',cx+8,oy+ch);cx+=22;
+  if(o.flat){var rs=o.shape,rr=rs[0],rc=rs[1];cellsDraw(x,cx,oy,unit,ch,rr,rc,strs(o.flat),[hl.r],null,'결과  ('+rs.join(', ')+')',fs2);}
+  else{x.fillStyle=C3;x.font='bold 13px '+FONT;x.textAlign='left';x.textBaseline='top';x.fillText('결과가 만들어지지 않습니다',cx,oy+ch-8);}
+  var code='print('+OPL[S2.op]+')',out=o.err?o.err:tRepr(o.flat,o.shape,'f32');
+  rd('c2code','<code>'+esc(code)+'</code>');$('to2').textContent=out;
+  var rows=row('고른 계산 <b>'+esc(OPL[S2.op])+'</b>');
+  if(o.err)rows+=row('<span class="no">✗</span> '+o.why);else{rows+=row('결과 모양 <b>('+o.shape.join(', ')+')</b>'+(S2.op===2?' · 규칙: (2, <b>3</b>) @ (<b>3</b>, 2) → (2, 2), 안쪽 두 수가 같아야 합니다':''));rows+=row('결과의 <b>'+c+'</b>번 칸: '+o.ex(c));}
+  rd('r2',rows);
+  var tb=$('v2b');if(tb)Array.prototype.forEach.call(tb.querySelectorAll('button'),function(b,i){b.classList.toggle('on',i===S2.op);b.setAttribute('aria-pressed',i===S2.op?'true':'false');});}
+
+var C0='#1f77b4',C1='#ff7f0e',C2='#2ca02c',C3='#d62728',GRY='#9c9a86';
+function GP(id,H){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));
+  var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:W<560};}
+function niceStep(span,maxn){var raw=span/(maxn-1),mag=Math.pow(10,Math.floor(Math.log10(raw))),c=[1,2,2.5,5,10];for(var i=0;i<c.length;i++)if(c[i]*mag>=raw-1e-12)return c[i]*mag;return 10*mag;}
+function ticksOf(lo,hi,maxn){var st=niceStep(hi-lo,maxn),t=[],v=Math.ceil(lo/st-1e-9)*st;for(;v<=hi+1e-9;v+=st)t.push(Math.round(v/st)*st);return {t:t,st:st};}
+function tkStr(v,st){var d=0;while(d<4&&Math.abs(st*Math.pow(10,d)-Math.round(st*Math.pow(10,d)))>1e-9)d++;return v.toFixed(d);}
+function lim(lo,hi,m){var s=(hi-lo)||1;return [lo-s*m,hi+s*m];}
+function drawAxes(x,r,o){var fs=o.fs||11,X=function(v){return r.x+(v-o.xlim[0])/(o.xlim[1]-o.xlim[0])*r.w;},Y=function(v){return r.y+r.h-(v-o.ylim[0])/(o.ylim[1]-o.ylim[0])*r.h;};
+  x.save();x.fillStyle='#fff';x.fillRect(r.x,r.y,r.w,r.h);
+  x.save();x.beginPath();x.rect(r.x,r.y,r.w,r.h);x.clip();
+  (o.layers||[]).forEach(function(L){
+    if(L.k==='line'||L.k==='seg'){x.strokeStyle=L.c;x.lineWidth=L.lw||1.6;x.setLineDash(L.s==='--'||L.dash?[6,4]:[]);
+      if(L.s!=='o'){x.beginPath();for(var i=0;i<L.x.length;i++){var px=X(L.x[i]),py=Y(L.y[i]);if(i)x.lineTo(px,py);else x.moveTo(px,py);}x.stroke();}
+      x.setLineDash([]);}
+    else if(L.k==='scatter'){for(var q=0;q<L.x.length;q++){x.fillStyle=L.cols?L.cols[q]:C0;x.beginPath();x.arc(X(L.x[q]),Y(L.y[q]),L.rad||3.6,0,6.2832);x.fill();x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=.6;x.stroke();}}
+    else if(L.k==='ring'){x.strokeStyle=L.c;x.lineWidth=2;for(var u=0;u<L.x.length;u++){x.beginPath();x.arc(X(L.x[u]),Y(L.y[u]),L.rad||4.6,0,6.2832);x.stroke();}}
+    else if(L.k==='vseg'){x.strokeStyle=L.c;x.lineWidth=1.4;for(var v=0;v<L.x.length;v++){x.beginPath();x.moveTo(X(L.x[v]),Y(L.y0[v]));x.lineTo(X(L.x[v]),Y(L.y1[v]));x.stroke();}}
+    else if(L.k==='band'){x.fillStyle=L.c;x.fillRect(X(L.x0),r.y,X(L.x1)-X(L.x0),r.h);}
+    else if(L.k==='vline'){x.strokeStyle=L.c;x.lineWidth=1.4;x.setLineDash([4,4]);x.beginPath();x.moveTo(X(L.x),r.y);x.lineTo(X(L.x),r.y+r.h);x.stroke();x.setLineDash([]);}
+    else if(L.k==='hline'){x.strokeStyle=L.c;x.lineWidth=1.4;x.setLineDash(L.dash?[7,4]:[]);x.beginPath();x.moveTo(r.x,Y(L.y));x.lineTo(r.x+r.w,Y(L.y));x.stroke();x.setLineDash([]);}
+    else if(L.k==='star'){x.fillStyle=L.c;x.beginPath();for(var s=0;s<10;s++){var rr=s%2?5:11,an=-1.5708+s*0.6283;x.lineTo(X(L.x)+rr*Math.cos(an),Y(L.y)+rr*Math.sin(an));}x.closePath();x.fill();x.strokeStyle='#222';x.lineWidth=.8;x.stroke();}
+  });
+  x.restore();
+  x.strokeStyle='#222';x.lineWidth=1;x.strokeRect(r.x+.5,r.y+.5,r.w-1,r.h-1);
+  x.fillStyle='#222';x.font=fs+'px '+FONT;x.textBaseline='top';x.textAlign='center';
+  var xk=ticksOf(o.xlim[0],o.xlim[1],r.w>360?8:(r.w>160?6:4));
+  xk.t.forEach(function(v){var px=X(v);x.beginPath();x.moveTo(px,r.y+r.h);x.lineTo(px,r.y+r.h+4);x.stroke();x.fillText(tkStr(v,xk.st),px,r.y+r.h+6);});
+  x.textAlign='right';x.textBaseline='middle';
+  var yk=ticksOf(o.ylim[0],o.ylim[1],r.h>200?7:(r.h>110?5:4));
+  yk.t.forEach(function(v){var py=Y(v);x.beginPath();x.moveTo(r.x-4,py);x.lineTo(r.x,py);x.stroke();x.fillText(tkStr(v,yk.st),r.x-7,py);});
+  x.textAlign='center';x.textBaseline='top';x.font=(fs+1)+'px '+FONT;
+  if(o.xl)x.fillText(o.xl,r.x+r.w/2,r.y+r.h+6+fs+5);
+  if(o.yl){x.save();x.translate(r.x-(o.yw||40),r.y+r.h/2);x.rotate(-Math.PI/2);x.textBaseline='top';x.fillText(o.yl,0,0);x.restore();}
+  if(o.lg&&o.lg.length){var lh=17,bw=0;x.font=fs+'px '+FONT;o.lg.forEach(function(l){bw=Math.max(bw,x.measureText(l.t).width);});bw+=44;var bh=o.lg.length*lh+8,bx=o.lgl?r.x+8:r.x+r.w-bw-6,by=o.lgb?r.y+r.h-bh-6:r.y+6;
+    x.fillStyle='rgba(255,255,255,.92)';x.strokeStyle='#bbb';x.lineWidth=1;x.fillRect(bx,by,bw,bh);x.strokeRect(bx+.5,by+.5,bw-1,bh-1);
+    o.lg.forEach(function(l,i){var yy=by+4+i*lh+lh/2;x.strokeStyle=l.c;x.lineWidth=1.6;x.setLineDash(l.s==='--'?[5,3]:[]);if(l.s!=='o'&&l.s!=='r'){x.beginPath();x.moveTo(bx+6,yy);x.lineTo(bx+28,yy);x.stroke();}x.setLineDash([]);
+      if(l.s==='o'){x.fillStyle=l.c;x.beginPath();x.arc(bx+17,yy,3.6,0,6.2832);x.fill();}
+      if(l.s==='r'){x.lineWidth=2;x.beginPath();x.arc(bx+17,yy,4.4,0,6.2832);x.stroke();}
+      x.fillStyle='#222';x.textAlign='left';x.textBaseline='middle';x.fillText(l.t,bx+34,yy);});}
+  x.restore();
+  return {X:X,Y:Y};}
+function frameRect(g,o){var ml=o.ml||52,mr=o.mr||14,mt=o.mt||14,mb=o.mb||(o.xl?50:30);return {x:ml,y:mt,w:g.W-ml-mr,h:g.H-mt-mb};}
+function pickBtns(id,labels,get,set){var h='';labels.forEach(function(l,i){h+='<button type="button" data-i="'+i+'">'+l+'</button>';});$(id).innerHTML=h;
+  Array.prototype.forEach.call($(id).querySelectorAll('button'),function(b){b.addEventListener('click',function(){set(+b.getAttribute('data-i'));});});
+  return function(){Array.prototype.forEach.call($(id).querySelectorAll('button'),function(b,i){b.classList.toggle('on',i===get());b.setAttribute('aria-pressed',i===get()?'true':'false');});};}
+function codeList(id,code,si){var h='';code.forEach(function(l,i){var cls=i===si-1?'act':(i<si-1?'done':'');h+='<li data-n="'+(i+1)+'"'+(cls?' class="'+cls+'"':'')+'>'+esc(l)+'</li>';});$(id).innerHTML=h;}
+function navState(n,si,last){$('p'+n+'b').disabled=si<=0;$('p'+n+'z').disabled=si<=0;$('p'+n+'n').disabled=si>=last;$('p'+n+'e').disabled=si>=last;}
+function row(h){return '<div class="row"><span>'+h+'</span></div>';}
+/* ══ 실험 3 : 자동으로 기울기 구하기 ══ */
+var FN=[{py:'x ** 2',ops:[{t:'pow',n:2}],hand:function(x){return 2*x;},hl:'2x',hf:function(x){return '2 × '+px(x);}},
+  {py:'x ** 3',ops:[{t:'pow',n:3}],hand:function(x){return 3*x*x;},hl:'3x²',hf:function(x){return '3 × '+px(x)+'²';}},
+  {py:'(3 * x + 1) ** 2',ops:[{t:'mul',c:3},{t:'add',c:1},{t:'pow',n:2}],hand:function(x){return 6*(3*x+1);},hl:'6(3x+1)',hf:function(x){return '6 × (3 × '+px(x)+' + 1)';}}];
+var S3={f:0,xi:6,k:0};
+function px(x){return x<0?'('+num(x)+')':num(x);}
+function pyF(v){return Math.floor(v)===v?v.toFixed(1):String(v);}
+function opTxt(op){return op.t==='pow'?'** '+op.n:(op.t==='mul'?'× '+op.c:'+ '+op.c);}
+function fwdAt(f,x){var v=x,i;for(i=0;i<f.ops.length;i++)v=opFwd(f.ops[i],v);return v;}
+function L3code(){var f=FN[S3.f],x=S3.xi/2;return ['x = torch.tensor('+pyF(x)+', requires_grad=True)','print(x)','y = '+f.py,'print(y)','y.backward()','print(x.grad)'];}
+function L3draw(){var f=FN[S3.f],x0=S3.xi/2,k=S3.k,r=agRun(f.ops,x0),code=L3code();codeList('cl3',code,k);
+  var pr=[];if(k>=2)pr.push(scalarRepr(x0,'requires_grad=True'));if(k>=4)pr.push(scalarRepr(r.y,'grad_fn=<PowBackward0>'));if(k>=6)pr.push(scalarRepr(r.grad));$('to3').textContent=pr.join('\n');
+  var g=GP('c3',360),x=g.x,W=g.W,mob=W<520,ph=222;
+  var xs=[],ys=[],q,ymn=1e9,ymx=-1e9;for(q=-4;q<=4.0001;q+=0.1){xs.push(q);var yy=fwdAt(f,q);ys.push(yy);ymn=Math.min(ymn,yy);ymx=Math.max(ymx,yy);}
+  var pad=(ymx-ymn)*0.1;var rc={x:mob?46:56,y:12,w:W-(mob?46:56)-14,h:ph-12-40};
+  var o={xl:'x',yl:'y',yw:mob?36:44,xlim:[-4.4,4.4],ylim:[ymn-pad,ymx+pad],layers:[{k:'line',x:xs,y:ys,c:C0,lw:2}]};
+  if(k>=5){var sl=r.grad,tx=[x0-1.6,x0+1.6],ty=[r.y-sl*1.6,r.y+sl*1.6];o.layers.push({k:'line',x:tx,y:ty,c:C3,lw:2});}
+  if(k>=3)o.layers.push({k:'scatter',x:[x0],y:[r.y],cols:[C3],rad:5});else if(k>=1)o.layers.push({k:'vline',x:x0,c:GRY});
+  drawAxes(x,rc,o);
+  var cy=ph+34,n=f.ops.length+1,bw=Math.min(88,Math.floor((W-24)/n)-18),gap=(W-24-bw*n)/Math.max(1,n-1),i;
+  x.font='bold 12px '+FONT;x.textAlign='center';x.textBaseline='middle';
+  for(i=0;i<n;i++){var bx=12+i*(bw+gap),lab=i===0?'x':(i===n-1?'y':'u'+i),shown=(i===0&&k>=1)||(i>0&&k>=3);
+    x.fillStyle=shown?'#eef6ff':'#f2f2f2';x.fillRect(bx,cy,bw,34);x.strokeStyle='#555';x.lineWidth=1;x.strokeRect(bx+.5,cy+.5,bw-1,34);
+    x.fillStyle='#111';x.fillText(lab+' = '+(shown?num(r.vals[i]):'?'),bx+bw/2,cy+17);
+    if(i<n-1){var ax=bx+bw,bx2=bx+bw+gap;x.strokeStyle='#555';x.beginPath();x.moveTo(ax,cy+17);x.lineTo(bx2,cy+17);x.stroke();
+      x.fillStyle='#333';x.font='11px '+FONT;x.fillText(opTxt(f.ops[i]),ax+gap/2,cy+6);x.font='bold 12px '+FONT;}
+    if(k>=5){x.fillStyle=C3;x.font='bold 12px '+FONT;x.fillText(num(r.gs[i]),bx+bw/2,cy+52);x.font='bold 12px '+FONT;}}
+  if(k>=5){x.fillStyle=C3;x.font='11px '+FONT;x.textAlign='left';x.fillText('◂ 거슬러 오며 구간마다 곱한 값 (그 칸이 y 에 주는 영향의 크기)',12,cy+70);}
+  else if(k>=3){x.fillStyle='#444';x.font='11px '+FONT;x.textAlign='left';x.fillText('앞으로 계산한 값을 상자에 기록해 둡니다 (계산 그래프)',12,cy+52);}
+  var rows=row('실행 단계 <b>'+k+' / 6</b> · '+(k===0?'아직 아무 줄도 실행하지 않았습니다':'방금 실행한 줄 <b>'+k+'</b>번'));
+  if(k>=1)rows+=row('<code>x</code> = <b>'+num(x0)+'</b> · <code>x.grad</code> = <b>'+(k>=5?num(r.grad):'None')+'</b>'+(k<5?' (아직 <code>backward</code> 를 부르지 않았습니다)':''));
+  if(k>=3)rows+=row('<code>y</code> = <b>'+num(r.y)+'</b> · 연산 기록 <code>grad_fn=&lt;PowBackward0&gt;</code> (마지막 연산이 거듭제곱이라 이 이름이 붙습니다)');
+  if(k>=5){var hv=f.hand(x0),h1=0.001,fd=(fwdAt(f,x0+h1)-r.y)/h1;
+    rows+=row('손으로 구한 식 <b>'+f.hl+'</b> = '+f.hf(x0)+' = <b>'+num(hv)+'</b> '+ok(Math.abs(hv-r.grad)<1e-9));
+    rows+=row('x 를 0.001 만 밀어 본 변화 ÷ 0.001 = <b>'+ff(fd,4)+'</b> (가까워질 뿐 정확히 같지는 않습니다) '+ok(Math.abs(fd-r.grad)<0.01*Math.max(1,Math.abs(r.grad))));
+    var chain=[],j;for(j=f.ops.length-1;j>=0;j--)chain.push(num(r.loc[j])+' (구간 '+opTxt(f.ops[j])+')');
+    rows+=row('거슬러 올라오며 곱한 것: 1 × '+chain.join(' × ')+' = <b>'+num(r.grad)+'</b>');}
+  rd('r3',rows);navState(3,k,6);}
+/* ══ 실험 4 : 한 걸음씩 걷기 ══ */
+var SD=Math.sqrt(LS.sxx/NP),XZ=XC.map(function(v){return v/SD;});
+var CF=[{kind:'raw',lr:0.0001,max:10,lab:'키 그대로 · 걸음 0.0001'},{kind:'raw',lr:0.00001,max:600,lab:'키 그대로 · 걸음 0.00001'},
+  {kind:'c',lr:0.001,max:600,lab:'키−평균 · 걸음 0.001'},{kind:'c',lr:0.01,max:600,lab:'키−평균 · 걸음 0.01'},{kind:'c',lr:0.02,max:600,lab:'키−평균 · 걸음 0.02'},{kind:'c',lr:0.04,max:20,lab:'키−평균 · 걸음 0.04'},
+  {kind:'z',lr:0.1,max:100,lab:'표준화 · 걸음 0.1'},{kind:'z',lr:0.5,max:20,lab:'표준화 · 걸음 0.5'}];
+var S4={ci:4,st:300},GDM={};
+function xsOf(k){return k==='raw'?HT:(k==='c'?XC:XZ);}
+function tfk(k,h){return k==='raw'?h:(k==='c'?h-MH:(h-MH)/SD);}
+function gdGet(ci){if(!GDM[ci]){var c=CF[ci];GDM[ci]=gdRun(xsOf(c.kind),WT,c.lr,c.max);}return GDM[ci];}
+function aOrig(ci,r){return CF[ci].kind==='z'?r.a/SD:r.a;}
+function icept(ci,r){var k=CF[ci].kind;return k==='raw'?r.b:r.b-aOrig(ci,r)*MH;}
+var MINLOSS=(function(){var s=0,i;for(i=0;i<NP;i++){var e=LS.a*HT[i]+LS.b-WT[i];s+=e*e;}return s/NP;})();
+function commas(n){if(!isFinite(n))return '닿지 못함';var s=String(Math.round(n)),o='';while(s.length>3){o=','+s.slice(-3)+o;s=s.slice(0,-3);}return s+o;}
+var STM={};function stepsFor(ci){if(STM[ci]===undefined){var c=CF[ci];STM[ci]=stepsTo(xsOf(c.kind),WT,c.lr,0.01);}return STM[ci];}
+function L4draw(){var c=CF[S4.ci],rec=gdGet(S4.ci),st=Math.min(S4.st,c.max),r=rec[st];S4.st=st;
+  var sl=$('s4');sl.max=c.max;sl.value=st;$('s4o').textContent=st;
+  var g=GP('c4',300),x=g.x,W=g.W,mob=W<600,pw=mob?W-16:(W-24)/2,ph=mob?260:300;
+  if(mob){g=GP('c4',560);x=g.x;}
+  var R0=mob?{x:58,y:28,w:W-74,h:ph-28-54}:{x:52,y:28,w:pw-66,h:ph-28-54},R1=mob?{x:58,y:28+ph+30,w:W-74,h:ph-28-54}:{x:52+pw+12,y:28,w:pw-66,h:ph-28-54};
+  var x0=145,x1=181,o0={xl:'키 (cm)',yl:'몸무게 (kg)',yw:42,xlim:[x0,x1],ylim:[0,82],layers:[
+    {k:'line',x:[x0,x1],y:[LS.a*x0+LS.b,LS.a*x1+LS.b],c:GRY,lw:2,dash:true},{k:'scatter',x:HT,y:WT,cols:HT.map(function(){return C0;}),rad:3.6}]};
+  var yA=r.a*tfk(c.kind,x0)+r.b,yB=r.a*tfk(c.kind,x1)+r.b;o0.layers.push({k:'line',x:[x0,x1],y:[yA,yB],c:C3,lw:2.4});
+  drawAxes(x,R0,o0);x.fillStyle='#222';x.font='bold 12px '+FONT;x.textAlign='left';x.textBaseline='bottom';x.fillText('지금의 직선 (빨강) · 10장의 직선 (회색 점선)',R0.x,R0.y-6);
+  var ls=[],xsx=[],q;for(q=0;q<=c.max;q++){var L=rec[q].loss;ls.push(isFinite(L)&&L>0?Math.log10(L):NaN);xsx.push(q);}
+  var fin=ls.filter(function(v){return v===v;}),lo=Math.min(Math.log10(MINLOSS),Math.min.apply(null,fin)),hi=Math.max.apply(null,fin),pd=(hi-lo)*0.08+0.1;
+  var o1={xl:'걸음 수',yl:'log10(손실)  (3 = 1000)',yw:46,xlim:[0,c.max],ylim:[lo-pd,hi+pd],layers:[{k:'hline',c:GRY,y:Math.log10(MINLOSS),dash:true},{k:'line',x:xsx,y:ls,c:C0,lw:2},{k:'vline',x:st,c:C3}]};
+  drawAxes(x,R1,o1);x.fillStyle='#222';x.font='bold 12px '+FONT;x.textAlign='left';x.textBaseline='bottom';x.fillText('걸음마다의 손실 (점선 = 가장 작은 손실)',R1.x,R1.y-6);
+  var ao=aOrig(S4.ci,r),ic=icept(S4.ci,r),blow=r.loss>rec[0].loss*1e3,B=bowl(xsOf(c.kind),WT);
+  var rows=row('걸음 수 <b>'+st+'</b> · 입력 열 <b>'+(c.kind==='raw'?'키 그대로':(c.kind==='c'?'키 − 평균 ('+ff(MH,4)+')':'표준화 (평균 '+ff(MH,4)+', 표준편차 '+ff(SD,4)+')'))+'</b> · 걸음 크기(학습률) <b>'+c.lr+'</b> · 이 열의 걸음 상한 <b>'+fmtG(B.lim,3)+'</b> '+(c.lr<B.lim?ok(true)+' 상한 아래':'<span class="no">✗</span> 상한 위'));
+  rows+=row('손실 <b>'+fv(r.loss)+'</b> (처음 '+fv(rec[0].loss)+') · 계수 <code>a</code> = <b>'+fv(r.a)+'</b> · 절편 <code>b</code> = <b>'+fv(r.b)+'</b>'+(c.kind==='z'?' (표준화한 열에 대한 값)':''));
+  rows+=row((c.kind==='z'?'원래 단위로 되돌린 계수 = <b>'+fv(ao)+'</b> · 0 cm 로 환산한 절편 = <b>':'키가 0 cm 일 때로 환산한 절편 = <b>')+fv(ic)+'</b> · 10장의 정규방정식 값: 계수 <b>'+ff(LS.a,4)+'</b>, 절편 <b>'+ff(LS.b,4)+'</b>, 가장 작은 손실 <b>'+ff(MINLOSS,4)+'</b>');
+  rows+=row('계수의 차이 |a − 10장 값| = <b>'+fmtG(Math.abs(ao-LS.a),3)+'</b> · 절편의 차이 = <b>'+fmtG(Math.abs(ic-LS.b),3)+'</b> '+(blow?'<span class="no">✗</span> 손실이 처음의 1000 배를 넘었습니다. 걸음이 목표를 넘어 되튕기며 커지고 있습니다':''));
+  rd('r4',rows);
+  var h='<table class="t12"><tr><th class="l">설정</th><th>걸음 수</th><th>손실</th><th>계수 a (원래 단위)</th><th>절편 (환산)</th><th>최솟값 + 0.01 안으로 들어오는 걸음 수</th></tr>';
+  CF.forEach(function(cc,ci){var rr=gdGet(ci),s2=Math.min(st,cc.max),r2=rr[s2];h+='<tr'+(ci===S4.ci?' class="cur"':'')+'><td class="l lc">'+cc.lab+'</td><td>'+s2+'</td><td>'+fv(r2.loss)+'</td><td>'+fv(aOrig(ci,r2))+'</td><td>'+fv(icept(ci,r2))+'</td><td>'+commas(stepsFor(ci))+'</td></tr>';});
+  h+='<tr><td class="l lc">10장의 정규방정식</td><td>-</td><td>'+ff(MINLOSS,4)+'</td><td>'+ff(LS.a,4)+'</td><td>'+ff(LS.b,4)+'</td><td>-</td></tr></table>';rd('t4',h);}
+
+/* ══ 실험 5 : 학습 고리 한 바퀴 ══ */
+var S5={e:0,j:0,acc:0},GD5={};
+function g5(acc){var key=acc?1:0;if(!GD5[key])GD5[key]=gdRun(XC,WT,0.02,acc?40:300,!!acc);return GD5[key];}
+var L5J=['for 줄을 지나 한 바퀴를 시작합니다','yhat = a * x + b 를 실행했습니다','loss = ... 를 실행했습니다','opt.zero_grad() 를 실행했습니다','loss.backward() 를 실행했습니다','opt.step() 을 실행했습니다'];
+function L5code(){return ['opt = torch.optim.SGD([a, b], lr=0.02)','for epoch in range(300):','    yhat = a * x + b','    loss = ((yhat - w_t) ** 2).mean()',S5.acc?'    # opt.zero_grad()   <- 이 줄을 지웠습니다':'    opt.zero_grad()','    loss.backward()','    opt.step()'];}
+function L5draw(){var acc=S5.acc,rec=g5(acc),nE=acc?40:300,e=Math.min(S5.e,nE-1),j=S5.j;S5.e=e;
+  var sl=$('s5');sl.max=nE-1;sl.value=e;$('s5o').textContent=e;
+  codeList('cl5',L5code(),j+2);
+  var r=rec[e],rn=rec[e+1],prev=e>0?rec[e-1]:null;
+  var a0=r.a,b0=r.b,gshow,gbshow;
+  if(j<3||(acc&&j<4)){gshow=prev?prev.ga:null;gbshow=prev?prev.gb:null;}
+  else if(j===3&&!acc){gshow=null;gbshow=null;}
+  else{gshow=r.ga;gbshow=r.gb;}
+  var g=GP('c5',250),x=g.x,W=g.W,rc={x:52,y:22,w:W-52-14,h:250-22-52};
+  var ae=j>=5?rn.a:a0,be=j>=5?rn.b:b0,x0=145,x1=181;
+  var o={xl:'키 (cm)',yl:'몸무게 (kg)',yw:42,xlim:[x0,x1],ylim:[0,80],layers:[{k:'line',x:[x0,x1],y:[LS.a*x0+LS.b,LS.a*x1+LS.b],c:GRY,lw:2,dash:true}]};
+  if(j>=1){var i,yh=HT.map(function(h){return a0*(h-MH)+b0;});o.layers.push({k:'vseg',x:HT,y0:WT,y1:yh,c:'rgba(214,39,40,.55)'});}
+  o.layers.push({k:'scatter',x:HT,y:WT,cols:HT.map(function(){return C0;}),rad:3.6});
+  o.layers.push({k:'line',x:[x0,x1],y:[ae*(x0-MH)+be,ae*(x1-MH)+be],c:C3,lw:2.4});
+  drawAxes(x,rc,o);x.fillStyle='#222';x.font='bold 12px '+FONT;x.textAlign='left';x.textBaseline='bottom';x.fillText('빨강 = 지금의 직선 · 붉은 세로선 = 오차',rc.x,rc.y-6);
+  var yhat=XC.map(function(v){return a0*v+b0;});
+  var pr=[];if(e===299&&j>=5&&!acc)pr.push('');
+  var rows=row('에폭 <b>'+e+'</b> (0 부터 셉니다) · '+(acc&&j===3?'(지운 줄이라 아무 일도 하지 않습니다)':L5J[j]));
+  rows+=row('이 에폭을 시작할 때 <code>a</code> = <b>'+ff(a0,4)+'</b> · <code>b</code> = <b>'+ff(b0,4)+'</b>'+(j>=5?' → 갱신한 뒤 <code>a</code> = <b>'+ff(rn.a,4)+'</b> · <code>b</code> = <b>'+ff(rn.b,4)+'</b>':''));
+  if(j>=1)rows+=row('<code>yhat</code> (24개 중 앞 3개) = <b>'+yhat.slice(0,3).map(function(v){return ff(v,2);}).join(', ')+'</b> … · 실제 몸무게 <b>'+WT.slice(0,3).join(', ')+'</b> …');
+  if(j>=2)rows+=row('<code>loss</code> = <b>'+ff(r.loss,4)+'</b>');
+  rows+=row('<code>a.grad</code> = <b>'+(gshow===null?'None':fv(gshow))+'</b> · <code>b.grad</code> = <b>'+(gbshow===null?'None':fv(gbshow))+'</b>'+(j<3&&e>0?' (앞 에폭의 값이 남아 있습니다)':'')+(j===3&&!acc?' (<code>zero_grad</code> 가 비웠습니다)':'')+(acc&&j>=4&&e>0?' (이번 기울기가 앞 에폭들의 기울기에 더해진 값입니다)':''));
+  if(j>=5)rows+=row('<code>a</code> ← '+ff(a0,4)+' − 0.02 × ('+fv(r.ga)+') = <b>'+ff(rn.a,4)+'</b> · <code>b</code> ← '+ff(b0,4)+' − 0.02 × ('+fv(r.gb)+') = <b>'+ff(rn.b,4)+'</b>');
+  rd('r5',rows);navState(5,j,5);
+  var t5=g5(0),fin=t5[300],h='<table class="t12"><tr><th class="l">300번 걸은 뒤</th><th>손실</th><th>계수 a</th><th>절편 (0 cm 로 환산)</th></tr>';
+  h+='<tr><td class="l lc">경사하강 (§4, §5 의 코드)</td><td>'+ff(fin.loss,4)+'</td><td>'+ff(fin.a,4)+'</td><td>'+ff(fin.b-fin.a*MH,4)+'</td></tr>';
+  h+='<tr><td class="l lc">10장의 정규방정식</td><td>'+ff(MINLOSS,4)+'</td><td>'+ff(LS.a,4)+'</td><td>'+ff(LS.b,4)+'</td></tr>';
+  h+='<tr><td class="l lc">차이</td><td>'+ff(fin.loss-MINLOSS,4)+'</td><td>'+ff(fin.a-LS.a,4)+'</td><td>'+ff(fin.b-fin.a*MH-LS.b,4)+'</td></tr></table>';rd('t5',h);}
+
+/* ── 연습 ── */
+(function(){
+  var Q=[];
+  Q.push({q:'<code>torch.tensor([[1, 2], [3, 4]])</code> 의 <code>dtype</code> 은 무엇입니까?',opts:['torch.int64','torch.float32','torch.float64','torch.bool'],ans:0,sol:'소수점 없이 쓴 수는 정수라서 <b>torch.int64</b> 입니다. 실수 <code>float32</code> 로 만들려면 <code>1.</code> 처럼 소수점을 붙이거나 <code>dtype=torch.float32</code> 를 줍니다(§1).'});
+  Q.push({q:'<code>a</code> 의 모양이 (2, 3), <code>m</code> 의 모양이 (3, 2) 일 때 <code>a @ m</code> 의 모양은?',opts:['(2, 2)','(3, 3)','(2, 3)','계산할 수 없다'],ans:0,sol:'안쪽의 3 과 3 이 같으므로 곱할 수 있고, 남는 바깥 수 2 와 2 가 결과의 모양 <b>(2, 2)</b> 입니다. 반대로 <code>m @ a</code> 는 (3, 2) @ (2, 3) 이라 (3, 3) 입니다(§2).'});
+  (function(){var r=agRun([{t:'pow',n:3}],4);Q.push({q:'<code>x = torch.tensor(4.0, requires_grad=True)</code>, <code>y = x ** 3</code>, <code>y.backward()</code> 뒤에 <code>x.grad</code> 의 값은?',opts:[num(r.grad),num(r.y),num(3*4),num(2*4)],ans:0,sol:'x 가 4 일 때 y = x³ 의 기울기는 3 × x² = 3 × 16 = <b>'+num(r.grad)+'</b> 입니다. y 자체의 값은 '+num(r.y)+' 입니다. 실험 3 에서 함수를 <code>x ** 3</code> 으로 바꿔 x 를 4 로 맞추면 같은 값을 읽습니다(§3).'});})();
+  (function(){var r=agRun([{t:'pow',n:2}],3);Q.push({q:'<code>x = torch.tensor(3.0, requires_grad=True)</code> 로 시작해 <code>y = x ** 2</code>, <code>y.backward()</code> 를 새로 만든 계산마다 두 번 반복하고(두 번 사이에 <code>x.grad.zero_()</code> 없음) 마지막에 <code>x.grad</code> 를 읽으면?',opts:[num(2*r.grad),num(r.grad),'0',num(r.grad*r.grad)],ans:0,sol:'<code>backward</code> 는 <code>x.grad</code> 에 새 기울기를 <b>더합니다</b>. 첫 번째 '+num(r.grad)+', 두 번째에 '+num(r.grad)+' 가 더해져 <b>'+num(2*r.grad)+'</b> 입니다. 이 장의 §3 코드가 보인 값입니다.'});})();
+  (function(){var B=bowl(HT,WT);Q.push({q:'§4 에서 키를 그대로 쓰고 걸음 크기를 0.0001 로 했더니 손실이 줄지 않고 폭발했습니다. 가장 알맞은 설명은?',opts:['키 제곱의 평균이 커서 계수 a 방향 곡률이 수만이 되고, 그래서 걸음의 상한('+fmtG(B.lim,3)+')이 아주 작은데 0.0001 이 그 상한을 넘었다','파이썬이 키를 정수로 읽어서','손실을 평균 대신 합으로 구해서','backward 를 부르지 않아서'],ans:0,sol:'걸음의 상한은 2 ÷ (가장 가파른 곳의 곡률)이고, 키 그대로에서는 가장 가파른 곳의 곡률이 '+fmtG(B.lmax,4)+' 라 상한이 '+fmtG(B.lim,3)+' 입니다. 0.0001 은 그 상한을 넘어서 걸음마다 목표를 건너뛰며 멀어집니다. 키에서 평균을 빼면 엮임이 사라지고 곡률이 분산의 두 배로 줄어 걸음 0.02 도 안정합니다(§4, 실험 4).'});})();
+  (function(){var f=g5(0)[300];Q.push({q:'§4 의 코드(키−평균, 걸음 크기 0.02)로 300번 걸으면 계수 <code>a</code> 는 소수 넷째 자리까지 얼마입니까?',opts:[ff(f.a,4),ff(0.5,4),ff(LS.b,4),ff(f.loss,4)],ans:0,sol:'<b>'+ff(f.a,4)+'</b> 입니다. 10장의 정규방정식 값 '+ff(LS.a,4)+' 과 소수 넷째 자리까지 같습니다. 절편은 0 cm 로 환산해 '+ff(f.b-f.a*MH,4)+' 로, 10장 값 '+ff(LS.b,4)+' 에 아직 조금 모자랍니다(§4, 실험 4 의 표).'});})();
+  (function(){var v=25,lim=2/(2*v);Q.push({q:'이 장의 손실(오차 제곱의 평균, 1/2 없음)에서 평균을 뺀 입력 열의 분산이 25 입니다. 평균을 뺐으니 두 방향이 엮이지 않는다고 할 때, 걸음 크기의 상한은?',opts:[num(lim),num(2*lim),num(v),num(0.5)],ans:0,sol:'<b>'+num(lim)+'</b> 입니다. 계수 방향 곡률은 2 × 분산 = '+num(2*v)+' 이고, 상한은 2 ÷ 곡률 = 2 ÷ '+num(2*v)+' = '+num(lim)+' 입니다. 절편 방향 곡률 2 는 더 완만해 상한을 정하지 않습니다. 이 자료의 분산 '+ff(LS.sxx/NP,2)+' 에서는 '+ff(1/(LS.sxx/NP),4)+' 가 나옵니다(§4).'});})();
+  Q.push({q:'학습 고리에서 <code>opt.zero_grad()</code> 를 <code>loss.backward()</code> 바로 <b>뒤</b>, <code>opt.step()</code> 바로 앞으로 옮기면 어떻게 됩니까?',opts:['기울기가 비워진 채 step 이 실행돼 a 와 b 가 전혀 바뀌지 않는다','결과가 똑같다','a 와 b 가 두 배로 빨리 바뀐다','오류가 나서 멈춘다'],ans:0,sol:'<code>step</code> 은 <code>a.grad</code>·<code>b.grad</code> 에 들어 있는 기울기를 읽어 갱신합니다. 그 직전에 비웠으니 읽을 것이 없고, 값이 바뀌지 않으며 오류도 나지 않습니다. 규칙은 「<code>backward</code> 와 <code>step</code> 사이에서는 비우지 않는다. <code>step</code> 뒤부터 다음 <code>backward</code> 앞까지는 어디서 비워도 같다」입니다. §4 처럼 <code>step</code> 뒤에 비우거나 §5 처럼 <code>backward</code> 앞에서 비우는 것은 맞고, 이 문제의 자리만 틀립니다(§5).'});
+  var box=$('exlist'),h='';
+  Q.forEach(function(q,qi){h+='<div class="ex" data-a="'+q.ans+'"><p><b>문제 '+(qi+1)+'.</b> '+q.q+'</p><div class="opts">';
+    q.opts.forEach(function(o,oi){h+='<label><input type="radio" name="q'+qi+'" value="'+oi+'"> '+(/[<&]/.test(o)?o:esc(o))+'</label>';});
+    h+='</div><div class="exin"><button type="button" class="chk">확인</button></div><div class="fdb" aria-live="polite"></div><details class="sol"><summary>풀이 보기</summary><span>'+q.sol+'</span></details></div>';});
+  box.innerHTML=h;
+  Array.prototype.forEach.call(box.querySelectorAll('.ex'),function(ex){var an=+ex.getAttribute('data-a');
+    ex.querySelector('.chk').addEventListener('click',function(){var sel=ex.querySelector('input[type=radio]:checked'),f=ex.querySelector('.fdb');
+      if(!sel){f.innerHTML='보기를 하나 고르세요.';return;}
+      var good=(+sel.value===an);f.innerHTML=good?'<span class="ok">✓</span> 정답입니다.':'<span class="no">✗</span> 다시 생각해 보세요.';});});
+})();
+/* ── 배선 ── */
+function nav(n,S,key,last,redraw){$('p'+n+'n').addEventListener('click',function(){S[key]=Math.min(last(),S[key]+1);redraw();});$('p'+n+'b').addEventListener('click',function(){S[key]=Math.max(0,S[key]-1);redraw();});
+  $('p'+n+'z').addEventListener('click',function(){S[key]=0;redraw();});$('p'+n+'e').addEventListener('click',function(){S[key]=last();redraw();});
+  $('c'+n).addEventListener('keydown',function(e){if(e.key==='ArrowRight'){S[key]=Math.min(last(),S[key]+1);redraw();e.preventDefault();}else if(e.key==='ArrowLeft'){S[key]=Math.max(0,S[key]-1);redraw();e.preventDefault();}});}
+nav(1,S1,'k',function(){return 5;},L1draw);
+var sel1s=pickBtns('v1s',SHL,function(){return S1.sh;},function(i){S1.sh=i;L1draw();sel1s();});
+var sel1k=pickBtns('v1k',KDL,function(){return S1.kd;},function(i){S1.kd=i;L1draw();sel1k();});
+$('rs1').addEventListener('click',function(){S1.sh=1;S1.kd=1;S1.k=0;L1draw();sel1s();sel1k();});
+var sel2=pickBtns('v2b',OPL,function(){return S2.op;},function(i){S2.op=i;S2.cell=0;L2draw();});
+$('s2').addEventListener('input',function(){S2.cell=+$('s2').value;L2draw();});
+$('rs2').addEventListener('click',function(){S2.op=2;S2.cell=0;L2draw();});
+nav(3,S3,'k',function(){return 6;},L3draw);
+var sel3=pickBtns('v3f',FN.map(function(f){return 'y = '+f.py;}),function(){return S3.f;},function(i){S3.f=i;L3draw();sel3();});
+$('s3').addEventListener('input',function(){S3.xi=+$('s3').value;$('s3o').textContent=num(S3.xi/2);L3draw();});
+$('rs3').addEventListener('click',function(){S3.f=0;S3.xi=6;S3.k=0;$('s3').value=6;$('s3o').textContent='3';L3draw();sel3();});
+var sel4=pickBtns('v4c',CF.map(function(c){return c.lab;}),function(){return S4.ci;},function(i){S4.ci=i;var m=CF[i].max;S4.st=Math.min(S4.st,m);L4draw();sel4();});
+$('s4').addEventListener('input',function(){S4.st=+$('s4').value;L4draw();});
+$('rs4').addEventListener('click',function(){S4.ci=4;S4.st=300;L4draw();sel4();});
+nav(5,S5,'j',function(){return 5;},L5draw);
+var sel5=pickBtns('v5m',['opt.zero_grad() 줄이 있는 고리','opt.zero_grad() 줄을 지운 고리 (40 에폭까지)'],function(){return S5.acc;},function(i){S5.acc=i;S5.j=Math.min(S5.j,5);L5draw();sel5();});
+$('s5').addEventListener('input',function(){S5.e=+$('s5').value;L5draw();});
+$('rs5').addEventListener('click',function(){S5.e=0;S5.j=0;S5.acc=0;L5draw();sel5();});
+$('s3o').textContent=num(S3.xi/2);
+(function(){var T=document.querySelectorAll('b.term');$('nTerm').textContent=String(T.length);})();
+var BR=bowl(HT,WT),BC=bowl(XC,WT);
+(function(){var ga=g5(1),accAt=0,accMin=ga[0].loss,qq;for(qq=1;qq<=40;qq++)if(ga[qq].loss<accMin){accMin=ga[qq].loss;accAt=qq;}
+  var s=g5(0),f=s[300],r0=gdGet(0),r1=gdGet(1),r2=gdGet(4);var m={x_mh:ff(MH,4),x_mw:ff(WT.reduce(function(p,v){return p+v;},0)/NP,4),x_l0:ff(s[0].loss,2),x_la:ff(LS.a,4),x_lb:ff(LS.b,4),x_lmin:ff(MINLOSS,4),x_lim:ff(2/(2*LS.sxx/NP),4),x_v2:ff(2*LS.sxx/NP,2),
+  x_raw1:fv(r0[1].loss),x_raw10:fv(r0[10].loss),x_slow:ff(r1[600].a,4),x_slowl:ff(r1[600].loss,2),x_fa:ff(f.a,4),x_fb:ff(f.b-f.a*MH,4),x_fl:ff(f.loss,4),x_var:ff(LS.sxx/NP,2),x_accat:String(accAt),x_a1:ff(s[1].a,4),x_b1:ff(s[1].b,4),x_lim_raw:fmtG(BR.lim,3),x_lmax_raw:fmtG(BR.lmax,4),x_lmin_raw:fmtG(BR.lmin,4),x_over:ff(0.0001/BR.lim,1),x_st1e5:commas(stepsFor(1)),x_stnear:commas(stepsTo(HT,WT,BR.lim*0.98,0.01)),x_st02:commas(stepsFor(4)),x_st01:commas(stepsFor(3)),x_ratio:ff(BC.sa/BC.sb,2),x_bdiff:ff(Math.abs(f.b-f.a*MH-LS.b),4),x_accmin:ff(accMin,4),x_acc40:ff(ga[40].loss,4)};
+  Object.keys(m).forEach(function(k){Array.prototype.forEach.call(document.querySelectorAll('.'+k),function(e){e.textContent=m[k];});});})();
+(function(){var hs=[1,0.1,0.01,0.001],t='<table class="t12"><tr><th>민 양</th><th>x 를 그만큼 민 뒤의 y</th><th>변한 양 ÷ 민 양</th></tr>';
+  hs.forEach(function(h){var y1=Math.pow(3+h,2),r=(y1-9)/h;t+='<tr><td>'+num(h)+'</td><td>'+ff(y1,6).replace(/0+$/,'').replace(/\.$/,'')+'</td><td>'+ff(r,4)+'</td></tr>';});
+  t+='</table>';rd('fd3',t);})();
+(function(){var h='<table class="t12"><tr><th class="l">입력 열</th><th>a 곡률</th><th>b 곡률</th><th>엮임</th><th>최대 곡률</th><th>최소 곡률</th><th>걸음 상한</th></tr>';
+  function fb(v){return Math.abs(v)<1e-9?'0':fmtG(v,4);}
+  [['키 그대로',HT],['키 − 평균',XC],['표준화',XZ]].forEach(function(p){var B=bowl(p[1],WT);h+='<tr><td class="l lc">'+p[0]+'</td><td>'+fb(B.sa)+'</td><td>'+fb(B.sb)+'</td><td>'+fb(B.sab)+'</td><td>'+fb(B.lmax)+'</td><td>'+fb(B.lmin)+'</td><td>'+fmtG(B.lim,3)+'</td></tr>';});
+  h+='</table>';rd('bowl4',h);
+  var lim=BC.lim,t='<table class="t12"><tr><th class="l">걸음 크기</th><th>상한의 몇 배</th><th>20 걸음 뒤 손실</th><th>100 걸음 뒤 손실</th><th>300 걸음 뒤 손실</th></tr>';
+  [0.9,0.98,1.02,1.1].forEach(function(f){var r=gdRun(XC,WT,lim*f,300);t+='<tr><td class="l lc">'+fmtG(lim*f,3)+'</td><td>'+f+'</td><td>'+fv(r[20].loss)+'</td><td>'+fv(r[100].loss)+'</td><td>'+fv(r[300].loss)+'</td></tr>';});
+  t+='</table>';rd('lim4',t);})();
+function drawAll(){L1draw();L2draw();L3draw();L4draw();L5draw();sel1s();sel1k();sel2();sel3();sel4();sel5();}
+window.addEventListener('resize',drawAll);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+drawAll();
+
+})();
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>

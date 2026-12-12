@@ -55,5 +55,9 @@ window.ADP_LABS = [
   { no:'0013', href:'labs/0013-py12-preprocess-validation.html', part:'파이썬', type:'라이브러리', order:'12장',
     title:'전처리·Pipeline·교차검증·격자 탐색 — 점수를 믿을 수 있게 만든다', sub:'눈금 맞추기 · 데이터 누수 · cross_val_score · GridSearchCV',
     desc:'열의 단위를 표준화하고, 시험 꽃이 새는 누수를 Pipeline 으로 막고, 교차검증과 격자 탐색으로 이웃 수 k를 고르는 과정을 코드 한 줄씩 따라가며 확인합니다',
+    done:true },
+  { no:'0014', href:'labs/0014-py13-tensor-autograd.html', part:'파이썬', type:'라이브러리', order:'13장',
+    title:'PyTorch 텐서와 자동 미분 — 걸어서 직선에 도착하기', sub:'tensor·dtype·device · backward · 곡률과 걸음 상한 · 학습 고리',
+    desc:'텐서의 모양·자료형·장치, 텐서 계산과 신경망 한 층, backward 로 구하는 기울기를 보고, 10장의 키·몸무게 직선을 기울기를 따라 한 걸음씩 걸어서 얻으며 걸음 크기의 상한과 순전파·손실·역전파·갱신 고리를 코드 한 줄씩 따라갑니다',
     done:true }
 ];

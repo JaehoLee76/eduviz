@@ -350,7 +350,7 @@ m = LinearRegression().fit(np.full((5, 1), 165.0), w[:5])
 print(m.coef_, round(m.intercept_, 2), round(w[:5].mean(), 2))</code></pre>
 <pre class="res"><code>1
 [0.] 61.2 61.2</code></pre>
-<p>정리하면 <code>LinearRegression.fit</code> 은 시행착오 없이 이 식(을 수치적으로 더 안정하게 푼 것)을 한 번 계산합니다. sklearn 은 역행렬을 직접 구하지 않고 최소제곱 문제 전용 풀이 함수(<code>scipy.linalg.lstsq</code>)를 쓰는데, 같은 답을 내면서 계산 오차에 더 강합니다. 위 5명의 경우에도 오류 없이 기울기 0, 절편 61.2(몸무게 평균)를 냈습니다. 키로는 몸무게를 구별할 수 없으니 평균만 답한 것이고, 역행렬을 직접 구하는 위 식은 이 경우에 쓸 수 없습니다. 그래서 <code>fit</code> 에는 「조금씩 좋아지는 과정」이 없습니다. 반복해서 조금씩 고치며 배우는 모델도 있지만, 그것은 14장에서 신경망을 학습시킬 때 직접 짭니다.</p>
+<p>정리하면 <code>LinearRegression.fit</code> 은 시행착오 없이 이 식(을 수치적으로 더 안정하게 푼 것)을 한 번 계산합니다. sklearn 은 역행렬을 직접 구하지 않고 최소제곱 문제 전용 풀이 함수(<code>scipy.linalg.lstsq</code>)를 쓰는데, 같은 답을 내면서 계산 오차에 더 강합니다. 위 5명의 경우에도 오류 없이 기울기 0, 절편 61.2(몸무게 평균)를 냈습니다. 키로는 몸무게를 구별할 수 없으니 평균만 답한 것이고, 역행렬을 직접 구하는 위 식은 이 경우에 쓸 수 없습니다. 그래서 <code>fit</code> 에는 「조금씩 좋아지는 과정」이 없습니다. 반복해서 조금씩 고치며 배우는 모델도 있지만, 그것은 <a href="./0014-py13-tensor-autograd.html#sec4">13장 §4</a>에서 이 키·몸무게 자료로 직접 짭니다.</p>
 </section>
 
 <section id="sec3">

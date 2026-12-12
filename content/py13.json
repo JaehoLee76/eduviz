@@ -5,7 +5,17 @@
   "title": "torch.tensor · shape · dtype · GPU",
   "narr": "딥러닝을 하려면 <b>PyTorch</b>를 만나야 합니다. 그런데 겁먹을 필요 없어요 — PyTorch의 텐서(tensor)는 우리가 이미 잘 아는 <b>NumPy의 ndarray와 거의 똑같은 다차원 배열</b>입니다. <code>torch.tensor([[1., 2., 3.], [4., 5., 6.]])</code> 하면 2×3 격자가 만들어지고, <code>.shape</code>로 모양을, <code>.dtype</code>으로 자료형(<code>torch.float32</code>)을 봅니다. 숫자에 소수점을 붙이지 않고 <code>[[1,2,3],[4,5,6]]</code> 로 쓰면 자료형이 <code>torch.int64</code>(정수)가 되니, 학습에 쓸 값은 소수점을 붙여 실수로 만듭니다. 그럼 NumPy로 충분한데 왜 PyTorch일까요? 딱 두 가지가 다릅니다 — 1) <code>.to('cuda')</code> 한 줄로 텐서를 <b>GPU</b>에 올려 수천 개 코어로 한꺼번에 계산하고, 2) 곧 볼 <b>자동미분</b>으로 기울기를 스스로 구합니다. 슬라이더로 cpu ↔ cuda 를 바꿔 보세요. 코드 패널의 줄 커서는 위에서 아래로 실행되는 순서를 따라갑니다.",
   "more": "<b>왜 GPU인가</b>: CPU는 코어가 몇 개~수십 개지만 GPU는 수천 개입니다. 딥러닝의 계산은 거대한 행렬을 더하고 곱하는 일의 반복인데, 이건 ‘서로 독립인 같은 연산 수천 개’라 GPU의 병렬 코어와 완벽히 맞습니다. 그래서 같은 학습이 GPU에서 수십~수백 배 빠르죠. <code>x.to('cuda')</code> 는 텐서를 GPU 메모리로 옮기는 명령이고, 그 뒤 모든 연산은 GPU에서 일어납니다. 다만 NVIDIA GPU(CUDA)가 없는 컴퓨터에서는 이 줄이 오류를 내므로, GPU가 있는 환경(예: Colab의 GPU 런타임)에서 실행합니다.\n\n<b>NumPy와의 다리</b>: <code>torch.from_numpy(arr)</code> 와 <code>tensor.numpy()</code> 로 서로 자유롭게 오갑니다. 그래서 NumPy로 데이터 전처리하고 PyTorch로 학습하는 흐름이 자연스럽죠.",
-  "more_en": "A PyTorch tensor is essentially a NumPy ndarray with two superpowers: it can live on the GPU (.to('cuda')) for massively parallel computation, and it tracks operations for automatic differentiation. .shape gives the dimensions, .dtype the element type (float32 by default)."
+  "more_en": "A PyTorch tensor is essentially a NumPy ndarray with two superpowers: it can live on the GPU (.to('cuda')) for massively parallel computation, and it tracks operations for automatic differentiation. .shape gives the dimensions, .dtype the element type (float32 by default).",
+  "xref": [
+   {
+    "href": "pylab/labs/0014-py13-tensor-autograd.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "텐서·자동 미분",
+    "icon": "📖",
+    "track": "python"
+   }
+  ]
  },
  "py13_02": {
   "ch": "파이썬 제13장 · 딥러닝",
