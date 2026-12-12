@@ -1,66 +1,146 @@
 {
  "cpp14_01": {
-   "ch": "C++ 제14장 · 안전·모던",
-   "sec": "14.1 RAII",
-   "title": "RAII — 자원의 수명을 객체에 묶다",
-   "narr": "13장 「RAII로 예외 안전 완성」에서 소멸자가 뒷정리하는 원리를 만났습니다. 이 장은 그 원리를 자원 전반으로 넓힙니다. fopen엔 fclose, new엔 delete, lock엔 unlock — 손으로 짝을 맞추다 return이나 예외가 튀면 뒷정리를 잊어 자원이 샙니다. RAII는 자원을 객체가 소유하게 하고, 생성자에서 획득·소멸자에서 반납합니다.",
-   "more": "객체가 스코프를 벗어나는 순간 언어가 소멸자를 자동 호출해 뒷정리를 합니다 — return이든 예외든 어떤 경로로 나가도. 파일·락·소켓·메모리를 이 한 원리로 다스립니다. 스마트 포인터는 이 RAII를 메모리에 적용한 표준 도구입니다.\n\n자원을 쥔 클래스는 복사부터 정해야 합니다. 복사하면 같은 FILE*을 두 번 닫으므로 복사는 막아 두고(5장 세 개의 법칙), fopen이 실패해 f가 nullptr이면 fclose를 건너뜁니다.",
-   "more_en": "RAII (Resource Acquisition Is Initialization) ties a resource's lifetime to an object: acquire in the constructor, release in the destructor. Whatever path leaves the scope — return or exception — the destructor cleans up. Smart pointers apply RAII to memory."
+  "ch": "C++ 제14장 · 안전·모던",
+  "sec": "14.1 RAII",
+  "title": "RAII — 자원의 수명을 객체에 묶다",
+  "narr": "13장 「RAII로 예외 안전 완성」에서 소멸자가 뒷정리하는 원리를 만났습니다. 이 장은 그 원리를 자원 전반으로 넓힙니다. fopen엔 fclose, new엔 delete, lock엔 unlock — 손으로 짝을 맞추다 return이나 예외가 튀면 뒷정리를 잊어 자원이 샙니다. RAII는 자원을 객체가 소유하게 하고, 생성자에서 획득·소멸자에서 반납합니다.",
+  "more": "객체가 스코프를 벗어나는 순간 언어가 소멸자를 자동 호출해 뒷정리를 합니다 — return이든 예외든 어떤 경로로 나가도. 파일·락·소켓·메모리를 이 한 원리로 다스립니다. 스마트 포인터는 이 RAII를 메모리에 적용한 표준 도구입니다.\n\n자원을 쥔 클래스는 복사부터 정해야 합니다. 복사하면 같은 FILE*을 두 번 닫으므로 복사는 막아 두고(5장 세 개의 법칙), fopen이 실패해 f가 nullptr이면 fclose를 건너뜁니다.",
+  "more_en": "RAII (Resource Acquisition Is Initialization) ties a resource's lifetime to an object: acquire in the constructor, release in the destructor. Whatever path leaves the scope — return or exception — the destructor cleans up. Smart pointers apply RAII to memory.",
+  "xref": [
+   {
+    "href": "cpplab/labs/0015-cpp14-smart-pointers.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "스마트 포인터",
+    "icon": "📖",
+    "track": "cpp"
+   }
+  ]
  },
  "cpp14_02": {
-   "ch": "C++ 제14장 · 안전·모던",
-   "sec": "14.2 unique_ptr (독점 소유)",
-   "title": "unique_ptr — 홀로 소유하고, 넘겨주다",
-   "narr": "std::make_unique&lt;T>(...)로 만든 unique_ptr 하나만이 힙 객체의 유일한 주인입니다. 주인이 스코프를 벗어나면 자동으로 delete되죠.",
-   "more": "주인은 하나이므로 복사가 금지됩니다 — auto q = p;는 컴파일 에러(둘 다 소멸하며 같은 메모리를 두 번 지울 테니). 대신 std::move(p)로 소유권을 넘기면 p는 nullptr이 됩니다. std::move는 \"옮겨도 좋다\"는 표시이고, 실제 이동의 원리는 15장 4절(이동 시맨틱)에서 풀어 드립니다. 5장 「다섯 개의 법칙」에서 만난 이동 생성자가 그 일을 맡습니다. 크기가 raw 포인터와 같고 비용이 사실상 0이라, 동적 객체엔 기본으로 unique_ptr을 씁니다.",
-   "more_en": "Exactly one unique_ptr owns the object, so copying is forbidden (auto q = p; won't compile). Transfer ownership with std::move(p), leaving p null. Same size and near-zero cost as a raw pointer — make unique_ptr your default for owned dynamic objects."
+  "ch": "C++ 제14장 · 안전·모던",
+  "sec": "14.2 unique_ptr (독점 소유)",
+  "title": "unique_ptr — 홀로 소유하고, 넘겨주다",
+  "narr": "std::make_unique&lt;T>(...)로 만든 unique_ptr 하나만이 힙 객체의 유일한 주인입니다. 주인이 스코프를 벗어나면 자동으로 delete되죠.",
+  "more": "주인은 하나이므로 복사가 금지됩니다 — auto q = p;는 컴파일 에러(둘 다 소멸하며 같은 메모리를 두 번 지울 테니). 대신 std::move(p)로 소유권을 넘기면 p는 nullptr이 됩니다. std::move는 \"옮겨도 좋다\"는 표시이고, 실제 이동의 원리는 15장 4절(이동 시맨틱)에서 풀어 드립니다. 5장 「다섯 개의 법칙」에서 만난 이동 생성자가 그 일을 맡습니다. 크기가 raw 포인터와 같고 비용이 사실상 0이라, 동적 객체엔 기본으로 unique_ptr을 씁니다.",
+  "more_en": "Exactly one unique_ptr owns the object, so copying is forbidden (auto q = p; won't compile). Transfer ownership with std::move(p), leaving p null. Same size and near-zero cost as a raw pointer — make unique_ptr your default for owned dynamic objects.",
+  "xref": [
+   {
+    "href": "cpplab/labs/0015-cpp14-smart-pointers.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "스마트 포인터",
+    "icon": "📖",
+    "track": "cpp"
+   }
+  ]
  },
  "cpp14_03": {
-   "ch": "C++ 제14장 · 안전·모던",
-   "sec": "14.3 shared_ptr (공유 소유)",
-   "title": "shared_ptr — 여럿이 나눠 소유하다",
-   "narr": "한 객체를 여러 곳에서 함께 써야 할 때 shared_ptr을 씁니다. 복사할 때마다 참조 카운트가 오르고, 소멸할 때마다 내리며, 카운트가 0이 되는 순간 객체를 delete합니다.",
-   "more": "블록이 끝나면 그 안에서 만든 b와 c가 함께 사라지므로 카운트는 3에서 곧바로 1이 됩니다(2를 거치지 않습니다). 편리하지만 제어 블록의 원자적 카운트 증감이 unique_ptr보다 무겁습니다. make_shared는 객체와 제어블록을 한 번에 할당해 더 빠릅니다. 정말 공유가 필요할 때만 shared_ptr, 아니면 unique_ptr이 원칙입니다.",
-   "more_en": "Each copy raises a reference count, each destruction lowers it, and the object is deleted the instant the count hits zero. Convenient but heavier than unique_ptr (atomic counting via a control block). make_shared allocates object and control block together. Share only when you truly must."
+  "ch": "C++ 제14장 · 안전·모던",
+  "sec": "14.3 shared_ptr (공유 소유)",
+  "title": "shared_ptr — 여럿이 나눠 소유하다",
+  "narr": "한 객체를 여러 곳에서 함께 써야 할 때 shared_ptr을 씁니다. 복사할 때마다 참조 카운트가 오르고, 소멸할 때마다 내리며, 카운트가 0이 되는 순간 객체를 delete합니다.",
+  "more": "블록이 끝나면 그 안에서 만든 b와 c가 함께 사라지므로 카운트는 3에서 곧바로 1이 됩니다(2를 거치지 않습니다). 편리하지만 제어 블록의 원자적 카운트 증감이 unique_ptr보다 무겁습니다. make_shared는 객체와 제어블록을 한 번에 할당해 더 빠릅니다. 정말 공유가 필요할 때만 shared_ptr, 아니면 unique_ptr이 원칙입니다.",
+  "more_en": "Each copy raises a reference count, each destruction lowers it, and the object is deleted the instant the count hits zero. Convenient but heavier than unique_ptr (atomic counting via a control block). make_shared allocates object and control block together. Share only when you truly must.",
+  "xref": [
+   {
+    "href": "cpplab/labs/0015-cpp14-smart-pointers.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "스마트 포인터",
+    "icon": "📖",
+    "track": "cpp"
+   }
+  ]
  },
  "cpp14_04": {
-   "ch": "C++ 제14장 · 안전·모던",
-   "sec": "14.4 weak_ptr (순환 참조 끊기)",
-   "title": "weak_ptr — 붙잡지 않고 지켜보다",
-   "narr": "두 객체가 shared_ptr로 서로를 가리키면 각자의 참조 카운트가 서로 때문에 0이 되지 않아, 바깥 변수가 다 사라져도 아무도 해제되지 못합니다 — 순환 참조 누수입니다.",
-   "more": "해법은 weak_ptr — 관찰하되 소유하지 않아 참조 카운트를 올리지 않고 사이클을 끊습니다. 대신 유효성을 보장하지 않으니, 접근할 땐 w.lock()으로 잠깐 shared_ptr을 얻어 살아 있는지 확인합니다(죽었으면 빈 shared_ptr). weak 판에서 A의 use_count는 1, B는 2입니다(B는 지역 b와 A.next가 붙잡습니다). 규칙: 소유 방향은 shared_ptr, 되돌아 가리키는 비소유 방향은 weak_ptr.",
-   "more_en": "A shared_ptr cycle keeps both counts above zero forever — a leak. weak_ptr observes without owning, so it doesn't raise the count and breaks the cycle. Since it doesn't guarantee the object lives, access via w.lock() to get a temporary shared_ptr (null if gone). Owning edges: shared_ptr; back-references: weak_ptr."
+  "ch": "C++ 제14장 · 안전·모던",
+  "sec": "14.4 weak_ptr (순환 참조 끊기)",
+  "title": "weak_ptr — 붙잡지 않고 지켜보다",
+  "narr": "두 객체가 shared_ptr로 서로를 가리키면 각자의 참조 카운트가 서로 때문에 0이 되지 않아, 바깥 변수가 다 사라져도 아무도 해제되지 못합니다 — 순환 참조 누수입니다.",
+  "more": "해법은 weak_ptr — 관찰하되 소유하지 않아 참조 카운트를 올리지 않고 사이클을 끊습니다. 대신 유효성을 보장하지 않으니, 접근할 땐 w.lock()으로 잠깐 shared_ptr을 얻어 살아 있는지 확인합니다(죽었으면 빈 shared_ptr). weak 판에서 A의 use_count는 1, B는 2입니다(B는 지역 b와 A.next가 붙잡습니다). 규칙: 소유 방향은 shared_ptr, 되돌아 가리키는 비소유 방향은 weak_ptr.",
+  "more_en": "A shared_ptr cycle keeps both counts above zero forever — a leak. weak_ptr observes without owning, so it doesn't raise the count and breaks the cycle. Since it doesn't guarantee the object lives, access via w.lock() to get a temporary shared_ptr (null if gone). Owning edges: shared_ptr; back-references: weak_ptr.",
+  "xref": [
+   {
+    "href": "cpplab/labs/0015-cpp14-smart-pointers.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "스마트 포인터",
+    "icon": "📖",
+    "track": "cpp"
+   }
+  ]
  },
  "cpp14_05": {
-   "ch": "C++ 제14장 · 안전·모던",
-   "sec": "14.5 자원관리 규칙",
-   "title": "자원관리 규칙 — new를 직접 쓰지 마라",
-   "narr": "동적 자원은 손으로 관리하지 말고 관리 객체에 맡기세요. new 뒤에 delete를 손수 적으면 그 사이 예외나 이른 return이 끼어 delete가 실행되지 못하고 메모리가 샙니다.",
-   "more": "스마트 포인터는 짝맞추기를 언어에 위임합니다 — make_unique/make_shared로 만들면 어떤 경로로 나가든 소멸자가 정리합니다. 기본은 unique_ptr(비용 0), 정말 공유가 필요할 때만 shared_ptr, 되돌아 가리키는 참조는 weak_ptr. 시그니처도 정직해집니다: 소유 이전은 unique_ptr 값 전달, 잠깐 빌려주면 참조/raw 포인터 — 타입만 봐도 주인이 드러납니다. 호출할 때도 보입니다: take(std::move(a))는 a를 넘겨 빈손으로 만들고, use(*b)는 빌려줄 뿐입니다.",
-   "more_en": "Let managing objects own dynamic resources. make_unique/make_shared ensure the destructor cleans up on any exit path. Default to unique_ptr (zero cost), use shared_ptr only when sharing, weak_ptr for back-references. Signatures become honest: pass unique_ptr by value to transfer ownership, a reference/raw pointer to merely borrow."
+  "ch": "C++ 제14장 · 안전·모던",
+  "sec": "14.5 자원관리 규칙",
+  "title": "자원관리 규칙 — new를 직접 쓰지 마라",
+  "narr": "동적 자원은 손으로 관리하지 말고 관리 객체에 맡기세요. new 뒤에 delete를 손수 적으면 그 사이 예외나 이른 return이 끼어 delete가 실행되지 못하고 메모리가 샙니다.",
+  "more": "스마트 포인터는 짝맞추기를 언어에 위임합니다 — make_unique/make_shared로 만들면 어떤 경로로 나가든 소멸자가 정리합니다. 기본은 unique_ptr(비용 0), 정말 공유가 필요할 때만 shared_ptr, 되돌아 가리키는 참조는 weak_ptr. 시그니처도 정직해집니다: 소유 이전은 unique_ptr 값 전달, 잠깐 빌려주면 참조/raw 포인터 — 타입만 봐도 주인이 드러납니다. 호출할 때도 보입니다: take(std::move(a))는 a를 넘겨 빈손으로 만들고, use(*b)는 빌려줄 뿐입니다.",
+  "more_en": "Let managing objects own dynamic resources. make_unique/make_shared ensure the destructor cleans up on any exit path. Default to unique_ptr (zero cost), use shared_ptr only when sharing, weak_ptr for back-references. Signatures become honest: pass unique_ptr by value to transfer ownership, a reference/raw pointer to merely borrow.",
+  "xref": [
+   {
+    "href": "cpplab/labs/0015-cpp14-smart-pointers.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "스마트 포인터",
+    "icon": "📖",
+    "track": "cpp"
+   }
+  ]
  },
  "cpp14_02_pimpl": {
-   "ch": "C++ 제14장 · 안전·모던",
-   "sec": "14.2 심화 · pimpl 관용구",
-   "title": "unique_ptr로 pimpl — 헤더 뒤에 구현을 숨기다",
-   "narr": "헤더에 멤버를 다 적으면 구현 세부가 사용처로 새어 나가, 세부 하나만 바꿔도 그 헤더를 포함한 모든 .cpp가 다시 컴파일됩니다. pimpl은 헤더에 struct Impl; 전방 선언과 unique_ptr&lt;Impl>만 두고 진짜 멤버는 .cpp에 숨깁니다.",
-   "more": "구현 세부를 아무리 바꿔도 헤더가 그대로라 사용처는 재컴파일할 필요가 없습니다 — 컴파일 방화벽입니다. 수명은 unique_ptr&lt;Impl>이 관리하며, 헤더에는 소멸자 선언만 두고, Impl이 완전한 타입이 되는 .cpp에서 Widget::~Widget() = default;로 정의합니다(헤더에 두면 아직 모르는 타입을 지우려 해 컴파일 오류). 헤더에는 #include &lt;memory&gt;도 필요합니다. ABI 안정성과 빌드 속도를 함께 얻는 모범 사례입니다.",
-   "more_en": "Put only a struct Impl; forward declaration and unique_ptr&lt;Impl> in the header, hiding real members in the .cpp — a compile firewall. Changing implementation details no longer forces users to recompile. unique_ptr manages the lifetime; define the destructor in the .cpp (Impl is incomplete in the header)."
+  "ch": "C++ 제14장 · 안전·모던",
+  "sec": "14.2 심화 · pimpl 관용구",
+  "title": "unique_ptr로 pimpl — 헤더 뒤에 구현을 숨기다",
+  "narr": "헤더에 멤버를 다 적으면 구현 세부가 사용처로 새어 나가, 세부 하나만 바꿔도 그 헤더를 포함한 모든 .cpp가 다시 컴파일됩니다. pimpl은 헤더에 struct Impl; 전방 선언과 unique_ptr&lt;Impl>만 두고 진짜 멤버는 .cpp에 숨깁니다.",
+  "more": "구현 세부를 아무리 바꿔도 헤더가 그대로라 사용처는 재컴파일할 필요가 없습니다 — 컴파일 방화벽입니다. 수명은 unique_ptr&lt;Impl>이 관리하며, 헤더에는 소멸자 선언만 두고, Impl이 완전한 타입이 되는 .cpp에서 Widget::~Widget() = default;로 정의합니다(헤더에 두면 아직 모르는 타입을 지우려 해 컴파일 오류). 헤더에는 #include &lt;memory&gt;도 필요합니다. ABI 안정성과 빌드 속도를 함께 얻는 모범 사례입니다.",
+  "more_en": "Put only a struct Impl; forward declaration and unique_ptr&lt;Impl> in the header, hiding real members in the .cpp — a compile firewall. Changing implementation details no longer forces users to recompile. unique_ptr manages the lifetime; define the destructor in the .cpp (Impl is incomplete in the header).",
+  "xref": [
+   {
+    "href": "cpplab/labs/0015-cpp14-smart-pointers.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "스마트 포인터",
+    "icon": "📖",
+    "track": "cpp"
+   }
+  ]
  },
  "cpp14_03_makeshared": {
-   "ch": "C++ 제14장 · 안전·모던",
-   "sec": "14.3 심화 · make_shared의 이점",
-   "title": "make_shared의 이점 — 한 번에 할당하고, 안전하게",
-   "narr": "shared_ptr&lt;T>(new T)는 객체와 제어 블록을 따로 할당합니다(힙 할당 2회) — 느리고 메모리에 흩어집니다. make_shared&lt;T>(...)는 둘을 한 덩어리로 합쳐 단 한 번에 할당합니다(빠르고 캐시 친화적).",
-   "more": "게다가 예외 안전까지 챙깁니다: f(shared_ptr&lt;T>(new T), g())에서 g()가 먼저 던지면 소유되기 전의 T가 누수될 수 있는데, make_shared는 생성과 소유를 한 호출로 묶어 그 틈을 없앱니다. 힙 할당 횟수는 2회 대 1회입니다. 이 예외 안전 이야기는 C++14 이하 기준입니다. C++17부터는 인자 하나의 평가가 끝나기 전에 다른 인자가 끼어들지 못해 이 누수가 사라지지만, 할당 1회라는 이점은 그대로입니다. 기본은 make_shared — 다만 weak_ptr이 오래 살거나 커스텀 deleter가 필요하면 예외입니다.",
-   "more_en": "shared_ptr&lt;T>(new T) allocates object and control block separately (two heap allocations); make_shared fuses them into one — faster and cache-friendly. It's also exception-safe: it binds creation and ownership in one call, closing the leak window that new-in-arguments leaves open. Prefer make_shared by default."
+  "ch": "C++ 제14장 · 안전·모던",
+  "sec": "14.3 심화 · make_shared의 이점",
+  "title": "make_shared의 이점 — 한 번에 할당하고, 안전하게",
+  "narr": "shared_ptr&lt;T>(new T)는 객체와 제어 블록을 따로 할당합니다(힙 할당 2회) — 느리고 메모리에 흩어집니다. make_shared&lt;T>(...)는 둘을 한 덩어리로 합쳐 단 한 번에 할당합니다(빠르고 캐시 친화적).",
+  "more": "게다가 예외 안전까지 챙깁니다: f(shared_ptr&lt;T>(new T), g())에서 g()가 먼저 던지면 소유되기 전의 T가 누수될 수 있는데, make_shared는 생성과 소유를 한 호출로 묶어 그 틈을 없앱니다. 힙 할당 횟수는 2회 대 1회입니다. 이 예외 안전 이야기는 C++14 이하 기준입니다. C++17부터는 인자 하나의 평가가 끝나기 전에 다른 인자가 끼어들지 못해 이 누수가 사라지지만, 할당 1회라는 이점은 그대로입니다. 기본은 make_shared — 다만 weak_ptr이 오래 살거나 커스텀 deleter가 필요하면 예외입니다.",
+  "more_en": "shared_ptr&lt;T>(new T) allocates object and control block separately (two heap allocations); make_shared fuses them into one — faster and cache-friendly. It's also exception-safe: it binds creation and ownership in one call, closing the leak window that new-in-arguments leaves open. Prefer make_shared by default.",
+  "xref": [
+   {
+    "href": "cpplab/labs/0015-cpp14-smart-pointers.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "스마트 포인터",
+    "icon": "📖",
+    "track": "cpp"
+   }
+  ]
  },
  "cpp14_04_customdel": {
-   "ch": "C++ 제14장 · 안전·모던",
-   "sec": "14.5 심화 · 커스텀 deleter",
-   "title": "커스텀 deleter — delete가 아닌 정리를 위임하다",
-   "narr": "스마트 포인터의 기본 정리는 delete입니다. 하지만 FILE*는 fclose, malloc 메모리는 free, 소켓은 close로 닫습니다. 이런 자원엔 스마트 포인터에게 커스텀 deleter를 건네 delete 대신 지정한 정리 함수를 부르게 합니다.",
-   "more": "unique_ptr은 타입에 deleter를 담고(decltype(del)), shared_ptr은 생성자 인자로 받습니다. 스코프가 끝나면 언어가 지정한 정리 함수(fclose·free…)를 예외로 나가든 return으로 나가든 자동 호출합니다 — 손으로 짝맞추다 빠뜨리는 실수가 사라집니다. 화면은 자원 종류를 바꿔 스코프 종료 시 어떤 정리 함수가 불리는지 보여 줍니다.",
-   "more_en": "The default cleanup is delete, but FILE* needs fclose, malloc'd memory needs free, sockets need close. Hand the smart pointer a custom deleter and it calls that instead — unique_ptr stores it in the type (decltype(del)), shared_ptr takes it as a ctor argument. Any exit path triggers the right cleanup automatically."
+  "ch": "C++ 제14장 · 안전·모던",
+  "sec": "14.5 심화 · 커스텀 deleter",
+  "title": "커스텀 deleter — delete가 아닌 정리를 위임하다",
+  "narr": "스마트 포인터의 기본 정리는 delete입니다. 하지만 FILE*는 fclose, malloc 메모리는 free, 소켓은 close로 닫습니다. 이런 자원엔 스마트 포인터에게 커스텀 deleter를 건네 delete 대신 지정한 정리 함수를 부르게 합니다.",
+  "more": "unique_ptr은 타입에 deleter를 담고(decltype(del)), shared_ptr은 생성자 인자로 받습니다. 스코프가 끝나면 언어가 지정한 정리 함수(fclose·free…)를 예외로 나가든 return으로 나가든 자동 호출합니다 — 손으로 짝맞추다 빠뜨리는 실수가 사라집니다. 화면은 자원 종류를 바꿔 스코프 종료 시 어떤 정리 함수가 불리는지 보여 줍니다.",
+  "more_en": "The default cleanup is delete, but FILE* needs fclose, malloc'd memory needs free, sockets need close. Hand the smart pointer a custom deleter and it calls that instead — unique_ptr stores it in the type (decltype(del)), shared_ptr takes it as a ctor argument. Any exit path triggers the right cleanup automatically.",
+  "xref": [
+   {
+    "href": "cpplab/labs/0015-cpp14-smart-pointers.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "스마트 포인터",
+    "icon": "📖",
+    "track": "cpp"
+   }
+  ]
  }
 }

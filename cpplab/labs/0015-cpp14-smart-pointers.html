@@ -1,0 +1,1963 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>스마트 포인터 — 자원을 객체에 묶고, 주인이 하나인지 여럿인지로 가릅니다 · 14장 · C++ 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="RAII 로 자원의 수명을 객체에 묶는 생각에서 출발해 unique_ptr 의 이동, shared_ptr 의 참조 횟수, weak_ptr 와 순환 참조, new 를 직접 쓰지 않는 규칙, pimpl·make_shared·커스텀 deleter 를 실제 번역 결과로 따라가는 C++ 14장">
+<meta name="theme-color" content="#1f5f8a">
+<style>
+
+:root{
+  color-scheme:light;
+  --accent:#1f5f8a; --accent2:#2b74a6; --accent-ink:#ffffff;
+  --ink:#14212e; --soft:#4f6578; --paper:#f6f9fc; --card:#ffffff;
+  --rule:#d6e3ee; --code:#eaf1f8; --tint:#e3eef8;
+  --good:#17855e; --warn:#a8641a; --bad:#c4415a;
+  --f:#1f5f8a; --d:#b57a1a; --r:#c25b1d; --b:#2f6fd0; --p:#cc3f86; --ax:#7c8fa1; --gr:#dbe6ef;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#5ab4e8; --accent2:#3a8fc4; --accent-ink:#06202f;
+  --ink:#e6eef5; --soft:#9db2c4; --paper:#0f141a; --card:#161d25;
+  --rule:#26384a; --code:#0b1016; --tint:#14212e;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5ab4e8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#8aa0b3; --gr:#22313f;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#5ab4e8; --accent2:#3a8fc4; --accent-ink:#06202f;
+  --ink:#e6eef5; --soft:#9db2c4; --paper:#0f141a; --card:#161d25;
+  --rule:#26384a; --code:#0b1016; --tint:#14212e;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5ab4e8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#8aa0b3; --gr:#22313f;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,#174a6c,#1f5f8a);color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+:root[data-theme="dark"] .hero{background:linear-gradient(135deg,#5ab4e8,#3a8fc4)}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.14);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+b.term{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.wrap a{color:var(--accent)}
+/* 인물 카드 */
+.person{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:1.1rem 0}
+.person img{width:104px;height:auto;border-radius:10px;border:1px solid var(--rule);display:block}
+.person .pb{flex:1 1 220px;min-width:0}
+.person .nm{font-size:1.1rem;font-weight:800;margin:0}
+.person .sb{font-size:.88rem;color:var(--soft);margin:.15rem 0 .5rem}
+.person .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.person .go{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .95rem;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:800;text-decoration:none;font-size:.92rem;border:1px solid var(--accent);font-family:inherit;cursor:pointer}
+.wrap .person .go{color:var(--accent-ink)}
+.person button.go.alt,.wrap .person a.go.alt{background:var(--card);color:var(--accent)}
+.person.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+#cH{background:#0b1016;cursor:pointer}
+#c1:focus-visible,#c2:focus-visible,#c3:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.btns button.on{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 코드 블록 */
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.7rem .85rem;margin:.7rem 0;overflow-x:auto;font-size:.84rem;line-height:1.55}
+code{overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+pre code{font-size:inherit}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:.6rem 0}
+.duo pre{margin:0}
+.duo .cap{font-size:.84rem;font-weight:800;color:var(--accent);margin:0 0 .25rem}
+@media(max-width:640px){.duo{grid-template-columns:1fr}}
+.libs{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;margin:.4rem 0}
+.libs button{min-height:44px;padding:.3rem .5rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.libs button.on{border-color:var(--accent);background:var(--tint);color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+@media(max-width:640px){.libs{grid-template-columns:repeat(2,1fr)}}
+.chip{display:inline-block;font-size:.76rem;font-weight:800;padding:.05rem .5rem;border-radius:999px;border:1px solid var(--accent);color:var(--accent);margin:0 .2rem 0 0;vertical-align:.05em;white-space:nowrap}
+/* 지도 */
+.chs td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.chs .grp td:first-child{white-space:normal;font-weight:800}
+.grp td{background:var(--tint);font-weight:800;color:var(--accent);text-align:left}
+.grp small{font-weight:400;color:var(--soft);margin-left:.4rem}
+.chs a{font-weight:700;text-decoration:none}.chs a:hover{text-decoration:underline}
+.chs small{display:block;color:var(--soft);font-size:.8rem}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}.lab{padding:.75rem}}
+
+/* 터미널 모양 출력 */
+pre.shell{background:#0b1016;color:#d6e3ee;border-color:#26384a;margin:.4rem 0}
+pre.shell .er{color:#f0888a}pre.shell .wn{color:#f0b45a}pre.shell .nt{color:#8fd0f5}pre.shell .ok2{color:#8fe3b5}pre.shell .pr{color:#7d8da0}
+.hl{background:color-mix(in srgb,var(--warn) 22%,transparent);border-radius:3px;padding:0 .15em}
+.ptab{width:100%}
+select,input[type=text]{min-height:44px;padding:.3rem .55rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font-family:inherit;font-size:.9rem;max-width:100%}
+input[type=text]{font-family:ui-monospace,Menlo,Consolas,monospace}
+.args{display:flex;flex-wrap:wrap;gap:.5rem 1.1rem;align-items:center;margin:.5rem 0}
+.args label{display:flex;gap:.4rem;align-items:center;font-size:.88rem}
+.args label.chk{min-height:44px;cursor:pointer}
+.args input[type=checkbox],.args input[type=radio]{accent-color:var(--accent);width:1.1rem;height:1.1rem}
+.cand{display:grid;gap:.35rem;margin:.5rem 0}
+.cand div{display:flex;flex-wrap:wrap;gap:.2rem .8rem;align-items:baseline;border:1px solid var(--rule);border-radius:9px;padding:.4rem .65rem;background:var(--paper);font-size:.9rem}
+.cand div.pick{border-color:var(--good);background:color-mix(in srgb,var(--good) 10%,transparent)}
+.cand div.dim{opacity:.62}
+.cand code{font-weight:700}
+.rk{font-size:.8rem;color:var(--soft)}
+.cap{font-size:.84rem;font-weight:800;color:var(--accent);margin:.5rem 0 .25rem}
+.bd{color:var(--bad)}
+
+pre.err code{color:inherit}
+input[type=text]{min-height:44px;width:13em;padding:.3rem .55rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;max-width:100%}
+.libs{grid-template-columns:repeat(4,1fr)}
+@media(max-width:640px){.libs{grid-template-columns:repeat(2,1fr)}}
+.cells{display:flex;flex-wrap:wrap;gap:.3rem;margin:.6rem 0}
+.cell{min-width:3rem;min-height:2.2rem;padding:.25rem .45rem;border:1px solid var(--rule);border-radius:7px;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.84rem;background:var(--paper);color:var(--soft)}
+.cell.on{border-color:var(--accent);background:var(--tint);color:var(--accent);font-weight:700}
+.cell.top{border-style:dashed;color:var(--ink);background:var(--card)}
+td.sel{background:var(--tint);outline:2px solid var(--accent);outline-offset:-2px}
+.read code{overflow-wrap:anywhere}
+.cell small.mk{display:block;font-size:.72rem;font-weight:400;color:var(--soft)}
+.cell.on small.mk{color:var(--accent)}
+
+pre.err code{color:inherit}
+.cells{display:flex;flex-wrap:wrap;gap:.3rem;margin:.6rem 0}
+.read ol{margin:.3rem 0 .3rem;padding-left:1.3rem}
+.read pre{margin:.4rem 0}
+.read code{overflow-wrap:anywhere}
+.cell.empty{border-style:dashed;color:var(--soft);opacity:.7}
+.duo>div{min-width:0}
+.stk{display:flex;flex-direction:column;gap:.25rem;margin:.5rem 0}
+.frm{border:1px solid var(--rule);border-radius:8px;padding:.3rem .55rem;background:var(--card);font-size:.88rem}
+.frm b{font-family:ui-monospace,Menlo,Consolas,monospace}
+.frm .lc{display:inline-block;margin-left:.4rem;padding:.05rem .45rem;border:1px solid var(--accent);border-radius:6px;background:var(--tint);color:var(--accent);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.84rem}
+.frm .lc.nul{border-style:dashed;color:var(--soft);background:transparent}
+.heap{display:flex;flex-wrap:wrap;gap:.45rem;margin:.4rem 0}
+.obj{border:2px solid var(--accent);border-radius:9px;padding:.3rem .6rem;background:var(--tint);font-size:.88rem;font-family:ui-monospace,Menlo,Consolas,monospace}
+.obj small{display:block;font-size:.78rem;color:var(--soft);font-family:inherit}
+.obj.gone{border-style:dashed;border-color:var(--rule);background:transparent;color:var(--soft)}
+.logv{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.86rem;line-height:1.55;margin:.3rem 0;padding:.4rem .6rem;background:var(--code);border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.logv .cur{background:var(--tint);color:var(--accent);font-weight:700;display:block}
+.logv .fut{opacity:.35;display:block}
+.logv .pst{display:block}
+.srcv{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.84rem;line-height:1.5;margin:.3rem 0;padding:.4rem .6rem;background:var(--code);border-radius:8px;overflow-x:auto}
+.srcv span{display:block;white-space:pre}
+.srcv .hl{background:var(--tint);color:var(--accent);font-weight:700}
+.bar{display:flex;gap:2px;margin:.4rem 0}
+.bar span{display:inline-block;min-height:2rem;border:1px solid var(--accent);background:var(--tint);color:var(--accent);font-size:.8rem;text-align:center;padding:.2rem .1rem;font-family:ui-monospace,Menlo,Consolas,monospace;overflow:hidden}
+.bar span.pad{border-style:dashed;color:var(--soft);background:transparent;border-color:var(--rule)}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">C++ 14장 · 스마트 포인터</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">C++ LAB · 14장</p>
+  <h1>스마트 포인터 — 자원을 객체에 묶고, 주인이 하나인지 여럿인지로 가릅니다</h1>
+  <p class="goal">13장 §6 에서 손으로 만든 가드 클래스 <code>IntBuf</code> 는 「정리를 소멸자에 맡기면 어떤 길로 나가도 새지 않는다」는 것을 보였고, 표준에 같은 일을 하는 <code>unique_ptr</code> 이 있다고만 예고했습니다. 이 장은 그 예고를 풉니다. 자원을 객체에 묶는 생각을 파일까지 넓히고(§1), 주인이 하나뿐인 <code>unique_ptr</code> 과 소유를 넘기는 법(§2), 주인이 여럿일 때의 <code>shared_ptr</code>(§3), 붙잡지 않고 지켜보기만 하는 <code>weak_ptr</code> 과 순환 참조(§4), 「<code>new</code> 를 직접 쓰지 말라」는 규칙이 함수 모양에 어떻게 새겨지는지(§5)를 봅니다. 심화로 헤더 뒤에 구현을 숨기는 <code>pimpl</code>(§6), <code>make_shared</code> 가 할당을 정말 줄이는지 세어 보는 일(§7), <code>delete</code> 가 아닌 정리를 맡기는 <code>deleter</code>(§8)를 다룹니다.</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="card">
+  <b>이 편의 선수 지식.</b> 13장 §6 의 <a href="./0014-cpp13-exceptions.html#sec6">RAII 와 가드 클래스 <code>IntBuf</code></a>(이 장의 출발점이니 먼저 읽어 두시면 좋습니다), 2장 §4 의 <a href="./0003-cpp02-references-heap.html#sec4"><code>new</code>·<code>delete</code> 와 누수</a>, 5장 §6 의 <a href="./0006-cpp05-copy.html#sec6">3의 법칙과 <code>= delete</code>·이동 예고</a>, 6장 §1 의 <a href="./0007-cpp06-static-const.html#sec1">static 멤버</a>(살아 있는 객체 수를 세는 데 씁니다), 8장 §6 의 <a href="./0009-cpp08-virtual.html#sec6">가상 소멸자</a>, 11장 §2·§3 의 <a href="./0012-cpp11-containers.html#sec2">재할당과 옛 주소</a>, 12장 §4 의 <a href="./0013-cpp12-algorithms.html#sec4">람다식</a>을 씁니다. 파이썬에서 이름표를 하나 더 붙이는 일은 <a href="../../pylab/labs/0003-py02-collections.html#sec2">파이썬 2장 §2</a>, <code>with</code> 는 <a href="../../pylab/labs/0006-py05-modern-python.html#sec5">파이썬 5장 §5</a> 에 있습니다. 코드 추적 화면과 상태 표시(약속·계산 결과·경험)를 읽는 법은 <a href="./0001-cpp00-intro.html#howto">0장의 「이 실험실 읽는 법」</a>에 있습니다. 새 용어(개념 이름)는 모두 <b><span id="nTerm"></span>개</b>이고, 처음 나오는 자리에서 뜻을 적습니다.
+</div>
+
+<h3>이 편의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">13장의 가드를 파일에도 씌워 보고, 자원마다 가드를 새로 쓰는 불편을 확인합니다</td><td class="l">(읽기)</td></tr>
+<tr><td>§2</td><td class="l"><code>unique_ptr</code> 의 이동으로 소유가 변수 사이를 옮겨 다니는 모습을 봅니다</td><td class="l">네 가지 프로그램, 따라갈 줄</td></tr>
+<tr><td>§3</td><td class="l"><code>shared_ptr</code> 의 참조 횟수가 줄마다 어떻게 변하고 마지막 하나가 사라질 때 객체가 지워지는지 봅니다</td><td class="l">네 가지 프로그램, 따라갈 줄</td></tr>
+<tr><td>§4</td><td class="l">서로 가리키는 <code>shared_ptr</code> 이 왜 영영 안 지워지는지, <code>weak_ptr</code> 이 어떻게 끊는지 봅니다</td><td class="l">되돌아 가리키는 쪽의 종류, 따라갈 줄</td></tr>
+<tr><td>§5</td><td class="l">13장 생성자 누수를 <code>unique_ptr</code> 멤버로 고치고, 소유를 함수 모양에 새깁니다</td><td class="l">(읽기)</td></tr>
+<tr><td>§6</td><td class="l">심화 · <code>unique_ptr</code> 로 헤더 뒤에 구현을 숨깁니다(pimpl)</td><td class="l">(읽기)</td></tr>
+<tr><td>§7</td><td class="l">심화 · <code>make_shared</code> 가 할당을 한 번에 하는지 <code>operator new</code> 호출을 세어 봅니다</td><td class="l">만드는 방법, 개수</td></tr>
+<tr><td>§8</td><td class="l">심화 · <code>delete</code> 대신 다른 정리를 맡기는 deleter 와 그 크기</td><td class="l">deleter 의 종류</td></tr>
+<tr><td>§9</td><td class="l">정리하고 연습 문제를 풉니다</td><td class="l">보기 고르기</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>RAII — 자원은 객체가 쥐고, 소멸자가 돌려줍니다</h2>
+<div class="bridge">13장 §6 의 <code>IntBuf</code> 는 힙의 정수 칸을 쥐고 있다가 소멸자에서 돌려주었습니다. 그런데 돌려줘야 하는 것이 힙 칸뿐일까요. 그 가드의 생각이 칸 밖의 자원에도 그대로 통하는지부터 봅니다.</div>
+
+<p>쓰고 나면 반드시 돌려줘야 하는 것을 이 장에서는 <b class="term">자원</b>(resource, 얻은 뒤 다 쓰면 돌려줘야 하는 것. 힙의 칸, 열린 파일, 잠금, 네트워크 연결 등)이라 부릅니다. 자원에는 얻는 일과 돌려주는 일이 짝으로 따라붙습니다. <code>new</code> 와 <code>delete</code>, <code>fopen</code> 과 <code>fclose</code> 가 그 예이고, 파이썬에서는 <code>with open(...)</code> 이 파일의 짝을 맞춰 주었습니다(<a href="../../pylab/labs/0006-py05-modern-python.html#sec5">파이썬 5장 §5</a>). 짝을 손으로 맞추면 13장에서 본 대로 중간에 예외나 이른 <code>return</code> 이 끼는 순간 돌려주는 줄에 닿지 못합니다.</p>
+<p>13장 §6 의 해법은 「얻는 일은 생성자에, 돌려주는 일은 소멸자에」 두는 것이었고, 이 관용구의 이름이 RAII 였습니다. 이 생각이 파일에도 통하는지 같은 모양의 가드를 파일에 씌워 봅니다. 열기에 성공했을 때만 닫도록, 열기에 실패한 경우(<code>f_</code> 가 <code>nullptr</code>)는 <code>fclose</code> 를 건너뜁니다. 연 파일 수를 세어 닫지 않은 것이 남는지 봅니다.</p>
+<pre><code>#include &lt;cstdio&gt;
+#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+
+int g_open = 0;   // 열었지만 아직 닫지 않은 파일의 수
+
+class File {
+    std::FILE* f_;
+public:
+    File(const char* path) : f_(std::fopen(path, "w")) { if (f_) ++g_open; }
+    ~File() { if (f_) { std::fclose(f_); --g_open; } }
+    File(const File&amp;) = delete;
+    File&amp; operator=(const File&amp;) = delete;
+    bool ok() const { return f_ != nullptr; }
+    void write(const char* s) { std::fputs(s, f_); }
+};
+
+void work(const char* path, bool fail) {
+    File f(path);
+    if (!f.ok()) {
+        std::cout &lt;&lt; "열기 실패: " &lt;&lt; path &lt;&lt; std::endl;
+        return;
+    }
+    f.write("안녕\n");
+    if (fail) throw std::runtime_error("쓰다가 오류");
+    std::cout &lt;&lt; "쓰기 끝" &lt;&lt; std::endl;
+}
+
+int main() {
+    work("/dev/null", false);
+    try {
+        work("/dev/null", true);
+    } catch (const std::exception&amp; e) {
+        std::cout &lt;&lt; "받음: " &lt;&lt; e.what() &lt;&lt; std::endl;
+    }
+    work("/no/such/dir/x.txt", false);
+    std::cout &lt;&lt; "닫지 않은 파일 " &lt;&lt; g_open &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 쓰기 끝
+// 받음: 쓰다가 오류
+// 열기 실패: /no/such/dir/x.txt
+// 닫지 않은 파일 0</code></pre>
+<p>정상으로 끝난 경우, 쓰는 도중 예외가 난 경우, 열기에 실패한 경우를 모두 지나갔는데 닫지 않은 파일은 0 입니다. <code>work</code> 안에는 <code>fclose</code> 를 부르는 줄이 한 줄도 없습니다. 어느 길로 나가든 <code>f</code> 의 소멸자가 닫았기 때문입니다. 13장에서 칸에 쓴 방법이 <b>자원의 종류와 상관없이</b> 같은 모양으로 통했습니다.</p>
+<p>이 클래스에도 복사를 지워 두었습니다(<code>= delete</code>, 5장 §6). 지우지 않으면 복사본이 같은 <code>FILE*</code> 을 쥐어, 소멸자가 두 번 닫으려 하기 때문입니다. 지운 뒤에 복사를 시도하면 번역이 멈춥니다.</p>
+<pre><code>#include &lt;cstdio&gt;
+
+class File {
+    std::FILE* f_;
+public:
+    File(const char* path) : f_(std::fopen(path, "w")) {}
+    ~File() { if (f_) std::fclose(f_); }
+    File(const File&amp;) = delete;
+    File&amp; operator=(const File&amp;) = delete;
+};
+
+int main() {
+    File a("/dev/null");
+    File b = a;   // 복사 시도
+    return 0;
+}
+// 이 줄에서 컴파일이 멈춥니다. 컴파일러가 알린 오류:
+// error: call to deleted constructor of 'File'</code></pre>
+<p>여기까지가 13장의 되풀이입니다. 이제 막히는 곳을 찾아봅니다. 정수 칸용 <code>IntBuf</code> 를 썼고 방금 파일용 <code>File</code> 을 썼습니다. 객체 한 개를 쥘 가드, 도형 객체를 쥘 가드, 배열을 쥘 가드를 자원마다 새로 써야 할까요. 10장에서 <a href="./0011-cpp10-templates.html#sec2">클래스 템플릿</a>은 「어떤 타입이든 담는 그릇」을 한 번에 쓰는 방법이었습니다. 「힙에 만든 <code>T</code> 하나를 쥐고, 소멸자에서 지우고, 복사는 막는 가드」를 <code>T</code> 에 대한 템플릿으로 쓴 것이 표준 라이브러리의 <b class="term">unique_ptr</b>(<code>&lt;memory&gt;</code> 헤더에 있는 클래스 템플릿. 힙의 객체 하나를 쥐고 있다가 자기가 사라질 때 지우는 가드)입니다. 이름의 <code>unique</code> 는 주인이 하나뿐이라는 뜻입니다. 아래 코드의 <code>std::make_unique&lt;T&gt;(…)</code> 는 힙에 <code>T</code> 객체를 만들어 <code>unique_ptr</code> 에 담아 주는 함수입니다. 아래는 같은 오류 상황을 손으로 만든 가드와 <code>unique_ptr</code> 로 나란히 돌린 것입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;stdexcept&gt;
+
+int g_alive = 0;   // 빌려 와 아직 돌려주지 않은 덩어리의 수
+
+void risky(int fail) {
+    if (fail) throw std::runtime_error("작업 실패");
+}
+
+class IntBuf {                                   // 13장 §6 에서 손으로 만든 가드
+    int* p_;
+public:
+    IntBuf(int n) : p_(new int[n]) { ++g_alive; }
+    ~IntBuf() { delete[] p_; --g_alive; }
+    IntBuf(const IntBuf&amp;) = delete;
+    IntBuf&amp; operator=(const IntBuf&amp;) = delete;
+};
+
+struct Counted {                                 // 칸이 생기고 사라질 때 g_alive 를 맞춰 주는 몸
+    Counted() { ++g_alive; }
+    ~Counted() { --g_alive; }
+};
+
+void by_hand(int fail) {
+    IntBuf b(4);
+    risky(fail);
+}
+
+void by_std(int fail) {
+    std::unique_ptr&lt;Counted&gt; b = std::make_unique&lt;Counted&gt;();
+    risky(fail);
+}
+
+int main() {
+    for (int which = 0; which &lt; 2; ++which) {
+        try {
+            if (which == 0) by_hand(1);
+            else by_std(1);
+        } catch (const std::exception&amp; e) {
+            std::cout &lt;&lt; (which == 0 ? "손으로 만든 가드" : "unique_ptr") &lt;&lt; " — 받음: " &lt;&lt; e.what()
+                      &lt;&lt; ", 돌려주지 않은 덩어리 " &lt;&lt; g_alive &lt;&lt; std::endl;
+        }
+    }
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 손으로 만든 가드 — 받음: 작업 실패, 돌려주지 않은 덩어리 0
+// unique_ptr — 받음: 작업 실패, 돌려주지 않은 덩어리 0</code></pre>
+<p>두 길 모두 예외가 났는데도 돌려주지 않은 덩어리가 0 입니다. <code>by_std</code> 안에는 <code>delete</code> 도, 소멸자를 직접 쓴 클래스도 없습니다(<code>Counted</code> 는 이 실험이 덩어리 수를 세기 위해 둔 것입니다). <code>IntBuf</code> 의 각 줄이 <code>unique_ptr</code> 안으로 들어가 있다고 보시면 됩니다.</p>
+<div class="tbwrap"><table>
+<tr><th class="l"><code>IntBuf</code> 에 직접 쓴 것</th><th class="l"><code>unique_ptr</code> 이 대신 하는 일</th></tr>
+<tr><td class="l">생성자에서 <code>new</code></td><td class="l"><code>std::make_unique&lt;T&gt;(…)</code> 이 만들고 그 주소를 넘겨받음</td></tr>
+<tr><td class="l">소멸자에서 <code>delete</code></td><td class="l">자기가 사라질 때 지움(소멸자를 쓸 필요가 없음)</td></tr>
+<tr><td class="l">복사 생성자·대입을 <code>= delete</code></td><td class="l">처음부터 복사가 지워져 있음</td></tr>
+<tr><td class="l"><code>get()</code> 으로 날 포인터 꺼내기</td><td class="l">같은 이름의 <code>get()</code>, 그리고 <code>*</code>·<code>-&gt;</code> 로 곧바로 접근</td></tr>
+<tr><td class="l">(없음 — 복사가 막혀 함수 밖으로 돌려줄 수 없음)</td><td class="l">소유를 넘기는 <b>이동</b>(§2)</td></tr>
+</table></div>
+<p>표의 마지막 줄이 <code>unique_ptr</code> 이 가드 클래스에서 한 걸음 더 나간 곳입니다. 파이썬의 <code>with</code> 는 블록 안에서만 쓰는 도구인데, 소멸자 방식은 객체가 함수를 건너다니며 소유를 넘길 수 있습니다. 그 넘기는 일이 다음 절입니다.</p>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>unique_ptr — 홀로 소유하고, 넘겨줍니다</h2>
+<div class="bridge">§1 에서 복사를 지운 가드는 안전했지만 한 가지를 못 했습니다. 가드를 함수에서 돌려주거나, 다른 곳으로 넘기거나, 컨테이너에 넣는 일입니다. 복사가 막혀 있으니까요. 먼저 <code>unique_ptr</code> 의 기본 모습을 보고, 막힌 그 일을 어떻게 푸는지 따라갑니다.</div>
+
+<p>가장 단순한 사용입니다. <code>std::make_unique&lt;Noisy&gt;("A")</code> 가 객체를 힙에 만들어 <code>unique_ptr</code> 에 담아 줍니다. 아래 <code>Noisy</code> 는 만들어지고 사라질 때 글을 찍고, 6장의 static 멤버로 살아 있는 개수를 셉니다. 이 장의 모든 실험이 이 클래스를 씁니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;
+
+class Noisy {
+    std::string name_;
+public:
+    static int live;                       // 6장의 static: 살아 있는 Noisy 의 수
+    Noisy(const std::string&amp; n) : name_(n) { ++live; std::cout &lt;&lt; "  만듦 " &lt;&lt; name_ &lt;&lt; std::endl; }
+    ~Noisy() { --live; std::cout &lt;&lt; "  소멸 " &lt;&lt; name_ &lt;&lt; std::endl; }
+    Noisy(const Noisy&amp;) = delete;
+    const std::string&amp; name() const { return name_; }
+};
+int Noisy::live = 0;
+
+int main() {
+    std::cout &lt;&lt; "블록 시작" &lt;&lt; std::endl;
+    {
+        std::unique_ptr&lt;Noisy&gt; p = std::make_unique&lt;Noisy&gt;("A");
+        std::cout &lt;&lt; "  p-&gt;name() = " &lt;&lt; p-&gt;name() &lt;&lt; ", (*p).name() = " &lt;&lt; (*p).name() &lt;&lt; std::endl;
+        std::cout &lt;&lt; "  살아 있는 Noisy " &lt;&lt; Noisy::live &lt;&lt; std::endl;
+    }
+    std::cout &lt;&lt; "블록 끝, 살아 있는 Noisy " &lt;&lt; Noisy::live &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 블록 시작
+//   만듦 A
+//   p-&gt;name() = A, (*p).name() = A
+//   살아 있는 Noisy 1
+//   소멸 A
+// 블록 끝, 살아 있는 Noisy 0</code></pre>
+<p><code>p</code> 는 객체가 아니라 객체를 가리키는 <b>가드</b>인데, 포인터처럼 <code>-&gt;</code> 와 <code>*</code> 로 씁니다. 블록이 끝나는 줄에서 소멸자가 찍혔고, 살아 있는 객체는 0 이 되었습니다. <code>delete</code> 는 한 줄도 없습니다.</p>
+
+<h3>복사는 안 되고, 넘기는 것은 됩니다</h3>
+<p>「주인이 하나」라는 약속을 지키려면 복사를 허용할 수 없습니다. 복사하면 주인이 둘이 되어 같은 객체를 두 번 지우게 되기 때문입니다(5장 §2 의 얕은 복사와 같은 사고입니다). 그래서 <code>unique_ptr</code> 은 §1 의 <code>File</code> 처럼 복사를 지워 두었습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;
+
+class Noisy {
+    std::string name_;
+public:
+    static int live;                       // 6장의 static: 살아 있는 Noisy 의 수
+    Noisy(const std::string&amp; n) : name_(n) { ++live; std::cout &lt;&lt; "  만듦 " &lt;&lt; name_ &lt;&lt; std::endl; }
+    ~Noisy() { --live; std::cout &lt;&lt; "  소멸 " &lt;&lt; name_ &lt;&lt; std::endl; }
+    Noisy(const Noisy&amp;) = delete;
+    const std::string&amp; name() const { return name_; }
+};
+int Noisy::live = 0;
+
+int main() {
+    std::unique_ptr&lt;Noisy&gt; a = std::make_unique&lt;Noisy&gt;("A");
+    std::unique_ptr&lt;Noisy&gt; b = a;
+    return 0;
+}
+// 이 줄에서 컴파일이 멈춥니다. 컴파일러가 알린 오류:
+// error: call to implicitly-deleted copy constructor of 'std::unique_ptr&lt;Noisy&gt;'</code></pre>
+<p>그러면 소유를 다른 곳으로 옮길 길이 있어야 합니다. 이 장에서 쓰는 뜻만 먼저 정합니다. <b class="term">이동</b>(move)은 「원본이 쥔 것을 통째로 넘겨받고, 원본은 빈 채로 남기는 일」입니다. 내용을 새로 베끼는 복사와 달리 주소만 옮기고, 그 뒤 원본은 쓸 수 있는 값을 갖지 않습니다. 이동을 요청하는 표시가 <code>std::move(x)</code> 이고, 5장 §6 에서 「<code>x</code> 에 옮겨 가도 된다는 표시를 붙일 뿐 스스로 옮기지는 않는다」고 짚었습니다. 정식 설명은 15장에서 합니다. <code>unique_ptr</code> 은 이동을 정의해 두었고, 이동한 뒤 원본이 <code>nullptr</code>(아무것도 가리키지 않음)이 된다는 것은 표준이 약속한 동작입니다 <span class="chip">약속</span>. 이것은 <code>unique_ptr</code> 이 특별히 받은 약속입니다. 일반 규칙은 따로 있습니다. 표준 라이브러리 타입을 이동한 뒤의 원본은 「유효하지만 지정되지 않은 상태」(valid but unspecified state)입니다. 안에 든 값을 읽어서 쓰면 안 되지만, 새 값을 대입하거나 소멸시키는 것은 안전합니다. 문자열로 확인하면, 이동한 뒤의 값은 싣지 않고 새로 대입한 뒤의 값만 싣습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;
+
+int main() {
+    std::string s = "hello";
+    std::string t = std::move(s);
+    s = "new";                          // 이동한 뒤의 s 에는 새 값을 대입해도 안전하다
+    std::cout &lt;&lt; "t = " &lt;&lt; t &lt;&lt; ", 새로 대입한 s = " &lt;&lt; s &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// t = hello, 새로 대입한 s = new</code></pre>
+<p>그렇다면 소유가 움직일 때 객체는 몇 번 만들어지고 몇 번 사라질까요. 이동할 때 새 객체가 생기는 건 아닌지, 원본 쪽 소멸이 한 번 더 일어나지는 않는지 직접 따라가 봅니다.</p>
+
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · unique_ptr 의 소유가 변수 사이를 옮겨 다닙니다</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li><b>1) 옮기기</b> 를 고르고 <b>따라갈 줄</b> 슬라이더를 끝까지 움직입니다. <code>b = std::move(a)</code> 의 줄에서 <b>객체는 그대로 하나이고 a 의 화살표가 b 로 넘어가며</b> a 가 비는 것, 소멸은 맨 끝에서 <b>한 번뿐</b>인 것을 확인합니다.</li>
+      <li><b>2) 이미 가진 b 에 옮기기</b> 를 고릅니다. b 가 이미 B 를 쥐고 있으면, 옮기는 <b>그 줄에서 B 가 소멸</b>하는 것을 봅니다.</li>
+      <li><b>3) 함수에 넘기기</b> 는 <b>sink 가 끝나는 줄에서</b> 객체가 사라지는 것을, <b>4) release 로 놓기</b> 는 <b>release 만으로는 소멸자가 불리지 않고</b> 내가 <code>delete</code> 해야 사라지는 것을 봅니다.</li>
+    </ol></div>
+  <div class="libs" id="l1v"></div>
+  <p class="cap">실행한 프로그램 전체(고른 것)</p>
+  <pre><code id="c1"></code></pre>
+  <div class="ctrl"><label for="e1k">몇 번째 줄까지 따라가나</label><input type="range" id="e1k" min="0" max="8" step="1" value="0"><output id="e1ko">0</output></div>
+  <div class="read" id="r1"></div>
+  <p class="where">네 가지 프로그램을 실제로 번역·실행해 얻은 출력이 있고, 화면의 모형이 줄마다 소유의 이동과 소멸을 따라가 만든 출력이 줄마다 같은지 비교합니다. 객체 그림의 점선 상자는 이미 소멸한 객체입니다.</p>
+</div>
+<p>실험에서 본 것입니다. 이동은 <b>객체를 만들지도 지우지도 않고</b> 누가 쥐는지만 바꿉니다. 만든 객체 하나에 소멸자가 한 번 불리고, 그 한 번은 그 순간 주인인 쪽이 사라질 때(또는 주인이 새 값으로 바뀔 때) 일어납니다. 그래서 4) 처럼 <code>release()</code> 로 주인 자리를 스스로 놓으면 소멸 책임이 나에게 돌아옵니다. 파이썬은 <code>b = a</code> 가 이름표 하나를 더 붙이는 일이라 객체를 가리키는 이름이 둘이 되었지만(<a href="../../pylab/labs/0003-py02-collections.html#sec2">파이썬 2장 §2</a>), <code>unique_ptr</code> 은 이름표가 둘이 될 수 없고 하나가 비어야만 다른 하나가 쥡니다.</p>
+
+<h3>꺼내고 놓는 도구</h3>
+<p>자주 쓰는 동작을 한 프로그램으로 돌려 봅니다. 새 객체로 <b>갈아 끼울 때</b>는 새 객체가 먼저 만들어지고 옛 객체가 그 뒤에 사라지는 순서에 주목하세요.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;
+
+class Noisy {
+    std::string name_;
+public:
+    static int live;                       // 6장의 static: 살아 있는 Noisy 의 수
+    Noisy(const std::string&amp; n) : name_(n) { ++live; std::cout &lt;&lt; "  만듦 " &lt;&lt; name_ &lt;&lt; std::endl; }
+    ~Noisy() { --live; std::cout &lt;&lt; "  소멸 " &lt;&lt; name_ &lt;&lt; std::endl; }
+    Noisy(const Noisy&amp;) = delete;
+    const std::string&amp; name() const { return name_; }
+};
+int Noisy::live = 0;
+
+int main() {
+    auto p = std::make_unique&lt;Noisy&gt;("A");
+    std::cout &lt;&lt; "bool(p) = " &lt;&lt; static_cast&lt;bool&gt;(p) &lt;&lt; std::endl;
+    p = std::make_unique&lt;Noisy&gt;("B");
+    std::cout &lt;&lt; "B 로 갈아 끼운 뒤 p 는 " &lt;&lt; p-&gt;name() &lt;&lt; std::endl;
+    p.reset();
+    std::cout &lt;&lt; "reset 뒤 bool(p) = " &lt;&lt; static_cast&lt;bool&gt;(p) &lt;&lt; ", 살아 있는 Noisy " &lt;&lt; Noisy::live &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+//   만듦 A
+// bool(p) = 1
+//   만듦 B
+//   소멸 A
+// B 로 갈아 끼운 뒤 p 는 B
+//   소멸 B
+// reset 뒤 bool(p) = 0, 살아 있는 Noisy 0</code></pre>
+<div class="tbwrap"><table>
+<tr><th class="l">쓰는 법</th><th class="l">하는 일</th></tr>
+<tr><td class="l"><code>*p</code>, <code>p-&gt;멤버</code></td><td class="l">가리키는 객체에 접근. 비어 있을 때 쓰면 정의되지 않은 동작(§4 에서 확인)</td></tr>
+<tr><td class="l"><code>if (p)</code> 또는 <code>static_cast&lt;bool&gt;(p)</code></td><td class="l">비어 있지 않은가</td></tr>
+<tr><td class="l"><code>p.get()</code></td><td class="l">날 포인터를 <b>빌려 줌</b>. 주인은 여전히 <code>p</code></td></tr>
+<tr><td class="l"><code>p.reset()</code></td><td class="l">쥐고 있던 객체를 지우고 비움(위 출력의 소멸 B)</td></tr>
+<tr><td class="l"><code>p = std::make_unique&lt;T&gt;(…)</code></td><td class="l">새 객체를 먼저 만들고, 옛 객체를 지움</td></tr>
+<tr><td class="l"><code>p.release()</code></td><td class="l">소유를 놓고 날 포인터를 돌려줌. <b>지우지는 않음</b> — 이 뒤의 <code>delete</code> 는 내 몫</td></tr>
+</table></div>
+<p><code>get()</code> 이 돌려준 날 포인터는 「빌린 것」일 뿐입니다. 주인이 먼저 놓아 버리면 빌린 포인터는 해제된 칸을 가리키게 됩니다. 아래 프로그램은 그 실수를 일부러 합니다. 이 줄의 실행 결과는 정의되지 않은 동작이라 값을 싣지 않고, 새니타이저가 멈추며 낸 보고의 첫 줄만 싣습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;
+
+class Noisy {
+    std::string name_;
+public:
+    static int live;                       // 6장의 static: 살아 있는 Noisy 의 수
+    Noisy(const std::string&amp; n) : name_(n) { ++live; std::cout &lt;&lt; "  만듦 " &lt;&lt; name_ &lt;&lt; std::endl; }
+    ~Noisy() { --live; std::cout &lt;&lt; "  소멸 " &lt;&lt; name_ &lt;&lt; std::endl; }
+    Noisy(const Noisy&amp;) = delete;
+    const std::string&amp; name() const { return name_; }
+};
+int Noisy::live = 0;
+
+int main() {
+    auto p = std::make_unique&lt;Noisy&gt;("A");
+    Noisy* raw = p.get();       // 빌려 쥔 날 포인터: 주인은 여전히 p
+    p.reset();                  // 주인이 놓으면 A 는 사라진다
+    std::cout &lt;&lt; raw-&gt;name() &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+//   만듦 A
+//   소멸 A
+// (이어지는 줄은 정의되지 않은 동작이라 값은 싣지 않습니다. 새니타이저 보고의 첫 줄, 주소는 줄임)
+// ERROR: AddressSanitizer: heap-use-after-free on address 0x… at pc 0x…</code></pre>
+<p><code>unique_ptr</code> 이 있어도 날 포인터를 주인보다 오래 쥐면 같은 사고가 납니다. 스마트 포인터가 막아 주는 것은 「지우는 일을 잊는 것」이지 「지워진 뒤에 쓰는 것」이 아닙니다. 그래서 날 포인터는 <b>주인이 확실히 더 오래 사는 동안만</b> 빌려 쓰는 것으로 약속합니다 <span class="chip">관례</span>.</p>
+
+<h3>컨테이너에 담기</h3>
+<p>8장 §7 에서 <a href="./0009-cpp08-virtual.html#sec7"><code>std::vector&lt;std::unique_ptr&lt;Shape&gt;&gt;</code> 로 도형을 담아 넓이를 더하는 모습</a>을 이미 보았습니다. 같은 모양이 왜 가능한지 11장의 재할당과 이어서 봅니다. 벡터는 칸이 차면 더 큰 칸을 빌려 원소를 옮깁니다(11장 §2). 원소가 <code>unique_ptr</code> 이면 그 옮김이 <b>이동</b>이고, 가리키는 객체 자체는 힙에 그대로 있습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+class Noisy {
+    std::string name_;
+public:
+    static int live;                       // 6장의 static: 살아 있는 Noisy 의 수
+    Noisy(const std::string&amp; n) : name_(n) { ++live; std::cout &lt;&lt; "  만듦 " &lt;&lt; name_ &lt;&lt; std::endl; }
+    ~Noisy() { --live; std::cout &lt;&lt; "  소멸 " &lt;&lt; name_ &lt;&lt; std::endl; }
+    Noisy(const Noisy&amp;) = delete;
+    const std::string&amp; name() const { return name_; }
+};
+int Noisy::live = 0;
+
+int main() {
+    std::vector&lt;std::unique_ptr&lt;Noisy&gt;&gt; v;
+    v.push_back(std::make_unique&lt;Noisy&gt;("A"));
+    Noisy* first = v[0].get();
+    auto b = std::make_unique&lt;Noisy&gt;("B");
+    v.push_back(std::move(b));
+    std::cout &lt;&lt; "크기 " &lt;&lt; v.size() &lt;&lt; ", b 는 " &lt;&lt; (b ? "있음" : "nullptr") &lt;&lt; std::endl;
+    for (int i = 0; i &lt; 6; ++i) v.push_back(std::make_unique&lt;Noisy&gt;("C" + std::to_string(i)));
+    std::cout &lt;&lt; "여덟 개로 늘린 뒤에도 첫 객체의 주소가 그대로인가: " &lt;&lt; (first == v[0].get()) &lt;&lt; std::endl;
+    v.erase(v.begin());
+    std::cout &lt;&lt; "첫 원소를 지운 뒤 크기 " &lt;&lt; v.size() &lt;&lt; ", 살아 있는 Noisy " &lt;&lt; Noisy::live &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+//   만듦 A
+//   만듦 B
+// 크기 2, b 는 nullptr
+//   만듦 C0
+//   만듦 C1
+//   만듦 C2
+//   만듦 C3
+//   만듦 C4
+//   만듦 C5
+// 여덟 개로 늘린 뒤에도 첫 객체의 주소가 그대로인가: 1
+//   소멸 A
+// 첫 원소를 지운 뒤 크기 7, 살아 있는 Noisy 7
+//   소멸 C5
+//   소멸 C4
+//   소멸 C3
+//   소멸 C2
+//   소멸 C1
+//   소멸 C0
+//   소멸 B</code></pre>
+<p><code>push_back(std::move(b))</code> 뒤 <code>b</code> 는 비었고, 여덟 개로 늘리는 사이 벡터는 더 큰 칸으로 옮겨 갔을 텐데도(둘이 들어가는 칸에는 여덟이 들어가지 않습니다) 첫 객체의 주소는 그대로였습니다. 11장 §3 에서 값을 담은 벡터는 재할당 뒤 옛 주소가 댕글링이 된다고 했는데, 포인터를 담은 벡터는 <b>객체의 주소가 안정적</b>입니다. 맨 끝의 소멸 순서(C5 부터 거꾸로)는 이 환경의 벡터가 그렇게 지운 것이고 표준이 정한 순서는 아닙니다 <span class="chip">경험</span>. 이름이 있는 <code>unique_ptr</code> 을 그냥 <code>push_back(b)</code> 로 넣으면 복사가 필요해 번역이 멈춥니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+class Noisy {
+    std::string name_;
+public:
+    static int live;                       // 6장의 static: 살아 있는 Noisy 의 수
+    Noisy(const std::string&amp; n) : name_(n) { ++live; std::cout &lt;&lt; "  만듦 " &lt;&lt; name_ &lt;&lt; std::endl; }
+    ~Noisy() { --live; std::cout &lt;&lt; "  소멸 " &lt;&lt; name_ &lt;&lt; std::endl; }
+    Noisy(const Noisy&amp;) = delete;
+    const std::string&amp; name() const { return name_; }
+};
+int Noisy::live = 0;
+
+int main() {
+    std::vector&lt;std::unique_ptr&lt;Noisy&gt;&gt; v;
+    auto b = std::make_unique&lt;Noisy&gt;("B");
+    v.push_back(b);
+    return 0;
+}
+// 이 줄에서 컴파일이 멈춥니다. 오류 메시지는 표준 라이브러리 안쪽 줄에서 시작해 깁니다.
+// 첫 줄: error: no matching function for call to '__construct_at'
+// 원인을 말하는 부분: …call to implicitly-deleted copy constructor of 'std::unique_ptr&lt;Noisy&gt;'</code></pre>
+<p>배열도 담을 수 있습니다. <code>int[]</code> 처럼 <code>[]</code> 를 붙여 <code>unique_ptr&lt;int[]&gt;</code> 로 쓰면 소멸자가 <code>delete[]</code> 를 부릅니다. <code>[]</code> 를 빠뜨리고 <code>delete</code> 가 불리면 2장에서 본 <code>new[]</code> 와 <code>delete</code> 의 어긋남이 됩니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;memory&gt;
+
+int main() {
+    std::unique_ptr&lt;int[]&gt; p = std::make_unique&lt;int[]&gt;(4);   // 칸이 넷, 모두 0
+    p[2] = 7;
+    int sum = 0;
+    for (int i = 0; i &lt; 4; ++i) sum += p[i];
+    std::cout &lt;&lt; "p[2] = " &lt;&lt; p[2] &lt;&lt; ", 합 " &lt;&lt; sum &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// p[2] = 7, 합 7</code></pre>
+</section>
+<section id="sec3">
+<h2><span class="no">3</span>shared_ptr — 여럿이 나눠 소유하고, 마지막 하나가 지웁니다</h2>
+<div class="bridge">§2 의 약속은 「주인이 하나」였습니다. 단순해서 좋지만 한 객체를 여러 곳이 오래 쓰고, 누가 마지막으로 쓸지 코드에 미리 적을 수 없는 경우가 있습니다. 그때는 어느 한 곳에 지우는 일을 맡길 수가 없습니다.</div>
+
+<p>예를 들어 같은 설정 객체를 화면 둘이 함께 쥐고 있고, 어느 화면이 먼저 닫힐지 모릅니다. 먼저 닫히는 쪽이 지우면 남은 쪽이 해제된 칸을 쓰게 되고, 아무도 안 지우면 샙니다. 필요한 것은 「마지막 사용자가 지운다」는 규칙인데, 누가 마지막인지 알려면 <b>지금 쥐고 있는 쪽이 몇 곳인지 세어 두는 수밖에</b> 없습니다. 하나 늘 때마다 올리고, 하나 사라질 때마다 내리고, 0 이 되는 순간 지우면 됩니다.</p>
+<p>그 세는 일을 맡은 가드가 <b class="term">shared_ptr</b>(여럿이 한 객체를 나눠 소유하는 스마트 포인터. 쥔 곳의 수를 세어 두었다가 마지막 하나가 사라질 때 객체를 지움)입니다. 수를 적어 두는 칸은 객체 옆에 따로 있고 <b class="term">제어 블록</b>(control block, <code>shared_ptr</code> 이 쓰는 힙의 작은 덩어리. 쥔 곳의 수 등을 적어 둠)이라 부릅니다. 제어 블록에는 수를 두 가지 적습니다. 하나는 쥔 <code>shared_ptr</code> 의 수인 <b class="term">강한 수</b>(strong count)이고, 하나는 §4 에서 만날 <code>weak_ptr</code> 의 수인 <b class="term">약한 수</b>(weak count)입니다. 객체는 <b>강한 수가 0 이 될 때</b> 지워지고, 제어 블록 자체는 <b>약한 수까지 0 이 될 때</b> 돌려줍니다. 이 규칙은 §4 와 §7 에서 그대로 다시 쓰입니다. <code>use_count()</code> 가 읽는 값이 강한 수입니다. 같은 제어 블록을 가리키는 <code>shared_ptr</code> 이 복사로 하나 늘 때마다 수가 오르고, 하나가 사라지거나 <code>reset()</code> 으로 놓을 때마다 내려갑니다 <span class="chip">약속</span>.</p>
+<p>파이썬은 이 생각을 모든 값에 적용합니다. 이름표(변수)가 하나 더 붙으면 세는 수가 오르고(<a href="../../pylab/labs/0003-py02-collections.html#sec2">파이썬 2장 §2</a>), 마지막 이름표가 떨어지는 순간 값이 사라집니다. 사라질 때 <code>__del__</code> 이 불리게 해서 따라가 봅니다.</p>
+<pre><code>class Noisy:
+    def __init__(self, name):
+        self.name = name
+        print("  만듦", name)
+    def __del__(self):
+        print("  소멸", self.name)
+
+a = Noisy("S")
+b = a             # 이름표를 하나 더 붙임(복사가 아님)
+print("a 를 뗍니다")
+del a
+print("b 를 뗍니다")
+del b             # 마지막 이름표가 떨어지는 순간
+print("끝")
+# 출력(CPython 3.11):
+#   만듦 S
+# a 를 뗍니다
+# b 를 뗍니다
+#   소멸 S
+# 끝</code></pre>
+<p>이 결과는 CPython(파이썬의 가장 널리 쓰이는 구현)이 세는 방식에서 나온 것입니다 <span class="chip">경험</span>. 다른 구현에서는 사라지는 시점이 다를 수 있습니다. C++ 은 모든 객체를 세지 않고, <b>세고 싶은 객체만 <code>shared_ptr</code> 에 담아서</b> 셉니다. 그러면 줄마다 수가 어떻게 변하는지를 직접 따라가 봅니다.</p>
+
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · shared_ptr 의 참조 횟수(use_count)는 줄마다 어떻게 변하나</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li><b>1) 복사하고 놓기</b> 에서 슬라이더를 끝까지 움직입니다. <code>b = a</code>·<code>c = a</code> 마다 <b>세 변수가 모두 같은 수</b>를 보이고, 마지막 하나를 놓는 줄에서만 <b>소멸</b>이 찍히는 것을 확인합니다.</li>
+      <li><b>2) 블록을 나가면</b> 에서는 블록 안의 수가 3 인데 블록을 나온 뒤 <b>곧바로 1</b> 입니다. 2 를 거치지 않고 b 와 c 가 함께 사라졌기 때문입니다.</li>
+      <li><b>3) 함수에 넘기면</b> 에서 값으로 받은 함수 안은 <b>2</b>, 참조로 받은 함수 안은 <b>1</b> 인 것을 봅니다. <b>4) 대입으로 갈아 끼우면</b> 에서는 <code>b = a</code> 줄에서 <b>옛 객체 T 가 즉시 소멸</b>하는 것을 봅니다.</li>
+    </ol></div>
+  <div class="libs" id="l2v"></div>
+  <p class="cap">실행한 프로그램 전체(고른 것)</p>
+  <pre><code id="c2"></code></pre>
+  <div class="ctrl"><label for="e2k">몇 번째 줄까지 따라가나</label><input type="range" id="e2k" min="0" max="8" step="1" value="0"><output id="e2ko">0</output></div>
+  <div class="read" id="r2"></div>
+  <p class="where">네 가지 프로그램을 실제로 번역·실행해 얻은 출력이 있고, 화면의 모형이 줄마다 수의 오르내림과 소멸을 따라가 만든 출력이 줄마다 같은지 비교합니다. <code>use_count</code> 는 <code>long</code> 이지만 이 실험의 값은 모두 <code>int</code> 범위 안인지 아래에 판정합니다.</p>
+</div>
+<p>실험에서 본 것입니다. 수가 오르는 곳은 <b>복사</b>(<code>auto b = a</code>, <code>b = a</code>, 값 매개변수)이고, 내리는 곳은 <b>사라지는 일</b>(블록 끝, <code>reset()</code>, 다른 값으로 대입)입니다. 객체가 지워지는 순간은 수가 0 이 되는 딱 한 줄이고, 그 줄이 어디인지는 코드에 적혀 있지 않고 실행 중의 수가 정합니다. <code>use_count()</code> 는 지금 이 객체를 쥔 <code>shared_ptr</code> 의 수입니다. 여러 스레드가 동시에 만지는 중에 읽은 값은 근삿값일 수 있다는 점만 알아 두세요(이 장은 스레드를 쓰지 않습니다). 수를 올리고 내리는 일은 <b class="term">원자적</b>(atomic, 다른 스레드가 중간 상태를 볼 수 없게 한 번에 일어나는)으로 이뤄지게 되어 있어서 <code>unique_ptr</code> 보다는 일이 더 많습니다. 얼마나 더 무거운지는 이 장에서 재어 보지 않았습니다 <span class="chip">미측정</span>.</p>
+<p>스레드와 관련해 안전한 것과 안전하지 않은 것을 가려 둡니다 <span class="chip">약속</span>. <b>안전한 것</b>은 스레드마다 자기 <code>shared_ptr</code> 복사본을 만들고 버리는 일(수 세기)입니다. <b>안전하지 않은 것</b>은 두 가지입니다. 가리키는 <b>객체의 멤버를 두 스레드가 동시에 고치는 일</b>, 그리고 <b>같은 <code>shared_ptr</code> 변수 하나를 두 스레드가 동시에 대입하는 일</b>입니다. 이 장은 스레드 실험을 하지 않았습니다 <span class="chip">미측정</span>.</p>
+<div class="tbwrap"><table>
+<tr><th class="l">이 일을 하면</th><th class="l"><code>use_count</code></th></tr>
+<tr><td class="l">복사 생성·복사 대입, 값 매개변수로 넘김</td><td class="l">1 올라감</td></tr>
+<tr><td class="l">참조(<code>const shared_ptr&amp;</code>)로 넘김</td><td class="l">변하지 않음(복사가 없으니)</td></tr>
+<tr><td class="l"><code>reset()</code>, 블록 끝, 다른 값으로 대입</td><td class="l">쥐고 있던 객체의 수가 1 내려감</td></tr>
+<tr><td class="l">수가 0 이 됨</td><td class="l">그 순간 객체의 소멸자가 불리고 칸이 돌아감</td></tr>
+</table></div>
+<p>수를 세는 칸이 제어 블록에 있다는 사실에서 한 가지 함정이 나옵니다. <b>같은 날 포인터에서 <code>shared_ptr</code> 두 개를 따로 만들면 제어 블록이 둘</b> 생겨, 서로의 존재를 모른 채 각자 지웁니다. 아래 프로그램의 두 개 모두 <code>use_count</code> 가 1 인 것을 보세요. 이 프로그램의 실행 결과는 정의되지 않은 동작이라 값은 싣지 않고, 새니타이저 보고의 첫 줄만 싣습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;
+
+class Noisy {
+    std::string name_;
+public:
+    static int live;                       // 6장의 static: 살아 있는 Noisy 의 수
+    Noisy(const std::string&amp; n) : name_(n) { ++live; std::cout &lt;&lt; "  만듦 " &lt;&lt; name_ &lt;&lt; std::endl; }
+    ~Noisy() { --live; std::cout &lt;&lt; "  소멸 " &lt;&lt; name_ &lt;&lt; std::endl; }
+    Noisy(const Noisy&amp;) = delete;
+    const std::string&amp; name() const { return name_; }
+};
+int Noisy::live = 0;
+
+int main() {
+    Noisy* raw = new Noisy("A");
+    std::shared_ptr&lt;Noisy&gt; a(raw);
+    std::shared_ptr&lt;Noisy&gt; b(raw);     // 같은 날 포인터로 따로 만들면 횟수를 세는 칸이 둘이 된다
+    std::cout &lt;&lt; "a.use_count() = " &lt;&lt; a.use_count() &lt;&lt; ", b.use_count() = " &lt;&lt; b.use_count() &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+//   만듦 A
+// a.use_count() = 1, b.use_count() = 1
+//   소멸 A
+// (이어지는 줄은 해제된 칸을 읽은 결과라 싣지 않습니다. 새니타이저 보고의 첫 줄, 주소는 줄임)
+// ERROR: AddressSanitizer: heap-use-after-free on address 0x… at pc 0x…</code></pre>
+<p>첫 소멸 줄까지는 정상이고, 그다음 줄은 이미 돌려준 칸의 이름을 읽은 결과라 싣지 않았습니다. 이중 해제 보고가 아니라 해제된 칸을 읽었다는 보고가 먼저 나오는 까닭은, 두 번째 <code>shared_ptr</code> 이 소멸자를 부르면 그 소멸자가 이미 돌려준 칸의 멤버를 읽는 일이 <code>delete</code> 보다 앞서기 때문입니다.</p>
+<p>복사해서 늘려야 같은 제어 블록을 나눠 쥡니다. 이 줄에는 <code>new</code> 가 직접 쓰였는데, 이런 사고가 §5 에서 「<code>new</code> 를 직접 쓰지 말라」고 하는 이유 하나입니다. <code>shared_ptr</code> 도 값처럼 복사해 늘리고, 만들 때는 <code>make_shared</code> 로 객체와 제어 블록을 한 번에 만드는 길을 씁니다(§7).</p>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>weak_ptr — 붙잡지 않고 지켜보기만 합니다</h2>
+<div class="bridge">§3 의 수는 「나를 쥔 곳이 몇인가」를 셉니다. 그렇다면 두 객체가 서로를 쥐고 있으면 어떻게 될까요. 부모가 자식을 쥐고 자식이 부모를 쥐는, 흔한 모양입니다.</div>
+
+<p><code>Node</code> 두 개가 <code>next</code>(A 가 B 를 쥠)와 <code>prev</code>(B 가 A 를 쥠)를 모두 <code>shared_ptr</code> 로 가졌다고 합시다. 함수 안에서 A 와 B 를 만들어 서로 연결하고 함수가 끝납니다. 함수의 지역 변수 <code>a</code>, <code>b</code> 는 사라지지만, A 는 B 의 <code>prev</code> 가, B 는 A 의 <code>next</code> 가 쥐고 있으니 수가 0 에 닿지 못합니다. 새니타이저 없이 번역해 macOS 의 <code>leaks</code> 도구로 봅니다(이 환경에서는 새니타이저의 누수 검출이 지원되지 않아 앞 장들과 같은 방식입니다).</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;
+
+struct Node {
+    std::string name;
+    std::shared_ptr&lt;Node&gt; next;
+    std::shared_ptr&lt;Node&gt; prev;
+    Node(const std::string&amp; n) : name(n) { std::cout &lt;&lt; "  만듦 " &lt;&lt; name &lt;&lt; std::endl; }
+    ~Node() { std::cout &lt;&lt; "  소멸 " &lt;&lt; name &lt;&lt; std::endl; }
+};
+
+void build() {
+    auto a = std::make_shared&lt;Node&gt;("A");
+    auto b = std::make_shared&lt;Node&gt;("B");
+    a-&gt;next = b;
+    b-&gt;prev = a;
+    std::cout &lt;&lt; "build 안: A 의 use_count " &lt;&lt; a.use_count() &lt;&lt; ", B 의 use_count " &lt;&lt; b.use_count() &lt;&lt; std::endl;
+}
+
+int main() {
+    build();
+    std::cout &lt;&lt; "build 가 끝났습니다" &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+//   만듦 A
+//   만듦 B
+// build 안: A 의 use_count 2, B 의 use_count 2
+// build 가 끝났습니다
+// leaks --atExit 보고: Process …: 2 leaks for 192 total leaked bytes.</code></pre>
+<p>소멸자 출력이 한 줄도 없고 <code>leaks</code> 가 덩어리 두 개를 보고했습니다. 이 모양을 <b class="term">순환 참조</b>(circular reference, 둘 이상의 객체가 서로를 쥐고 있어 바깥의 이름이 모두 사라져도 수가 0 이 되지 못하는 상태)라 합니다. 파이썬도 순환을 만들 수 있습니다. 파이썬에는 순환을 찾아 치우는 수거기(garbage collector, 쓰레기 수거기)가 따로 있어서 어떻게 되는지 봅니다.</p>
+<pre><code>import gc
+
+class Node:
+    def __init__(self, name):
+        self.name = name
+        self.other = None
+    def __del__(self):
+        print("  소멸", self.name)
+
+a = Node("A")
+b = Node("B")
+a.other = b
+b.other = a       # 서로를 붙잡는다
+del a, b
+print("이름표를 모두 뗐습니다")
+found = gc.collect()
+print("gc.collect() 가 찾아 치운 개수:", found)
+print("끝")
+# 출력(CPython 3.11):
+# 이름표를 모두 뗐습니다
+#   소멸 A
+#   소멸 B
+# gc.collect() 가 찾아 치운 개수: 2
+# 끝</code></pre>
+<p><code>del</code> 로 이름표를 모두 뗐는데도 소멸이 바로 일어나지 않았고, <code>gc.collect()</code> 가 순환을 찾아낸 뒤에야 둘이 소멸했습니다 <span class="chip">경험</span>. C++ 에는 이런 수거기가 없습니다. 순환은 사람이 끊어야 하고, 끊는 도구가 이름 그대로 「약한」 포인터 <b class="term">weak_ptr</b>(가리키되 쥐지는 않는 스마트 포인터. 수를 올리지 않아 객체의 수명에 영향을 주지 않음)입니다. 한쪽 방향(되돌아 가리키는 <code>prev</code>)만 <code>weak_ptr</code> 로 바꿔 같은 프로그램을 돌립니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;
+
+struct Node {
+    std::string name;
+    std::shared_ptr&lt;Node&gt; next;
+    std::weak_ptr&lt;Node&gt; prev;
+    Node(const std::string&amp; n) : name(n) { std::cout &lt;&lt; "  만듦 " &lt;&lt; name &lt;&lt; std::endl; }
+    ~Node() { std::cout &lt;&lt; "  소멸 " &lt;&lt; name &lt;&lt; std::endl; }
+};
+
+void build() {
+    auto a = std::make_shared&lt;Node&gt;("A");
+    auto b = std::make_shared&lt;Node&gt;("B");
+    a-&gt;next = b;
+    b-&gt;prev = a;
+    std::cout &lt;&lt; "build 안: A 의 use_count " &lt;&lt; a.use_count() &lt;&lt; ", B 의 use_count " &lt;&lt; b.use_count() &lt;&lt; std::endl;
+}
+
+int main() {
+    build();
+    std::cout &lt;&lt; "build 가 끝났습니다" &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+//   만듦 A
+//   만듦 B
+// build 안: A 의 use_count 1, B 의 use_count 2
+//   소멸 A
+//   소멸 B
+// build 가 끝났습니다
+// leaks --atExit 보고: Process …: 0 leaks for 0 total leaked bytes.</code></pre>
+<p>이번에는 A 의 <code>use_count</code> 가 1 입니다. B 의 <code>prev</code> 가 A 를 가리키지만 세지 않기 때문입니다. 함수가 끝나며 <code>b</code> 가 먼저 사라져 B 의 수가 2 에서 1 이 되고, 이어 <code>a</code> 가 사라져 A 의 수가 0 이 되자 A 가 소멸하면서 자기 <code>next</code> 를 놓아 B 도 이어서 소멸했습니다. <code>leaks</code> 는 0 입니다. 두 프로그램의 차이는 한 단어(<code>shared_ptr</code> → <code>weak_ptr</code>)인데, 줄마다 무슨 일이 달라지는지 따라가 봅니다.</p>
+
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · 되돌아 가리키는 쪽이 shared_ptr 일 때와 weak_ptr 일 때</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li><b>1) shared_ptr</b> 를 고르고 슬라이더를 끝까지 움직입니다. <code>b-&gt;prev = a</code> 줄에서 <b>A 의 수가 2</b> 가 되고, 함수가 끝난 뒤에도 <b>두 객체가 모두 살아 있는</b> 것을 봅니다.</li>
+      <li><b>2) weak_ptr</b> 로 바꿔 같은 줄까지 갑니다. <code>b-&gt;prev = a</code> 에서 A 의 수는 <b>1 그대로</b>이고, 함수가 끝나며 <b>A 가 소멸한 뒤 B 가 이어서 소멸</b>하는 것을 봅니다.</li>
+      <li>마지막 줄에서 화면의 <b>살아남은 객체 수</b>와 <code>leaks</code> 가 보고한 수가 같은지 확인합니다.</li>
+    </ol></div>
+  <div class="libs" id="l3v"></div>
+  <p class="cap">실행한 프로그램 전체(고른 것)</p>
+  <pre><code id="c3"></code></pre>
+  <div class="ctrl"><label for="e3k">몇 번째 줄까지 따라가나</label><input type="range" id="e3k" min="0" max="6" step="1" value="0"><output id="e3ko">0</output></div>
+  <div class="read" id="r3"></div>
+  <p class="where">두 프로그램을 실제로 번역·실행해 얻은 출력과 <code>leaks</code> 보고가 있고, 화면의 모형이 줄마다 수의 오르내림과 소멸의 연쇄를 따라가 만든 출력·살아남은 수가 같은지 비교합니다. <code>leaks</code> 의 보고는 새니타이저 없이 번역한 같은 프로그램에서 얻었고 이 환경의 결과입니다.</p>
+</div>
+<p>실험에서 본 것입니다. 순환에서는 「A 를 쥔 쪽」 중 하나가 B 의 <code>prev</code> 이고 그 <code>prev</code> 가 사라지려면 B 가 먼저 사라져야 하는데, B 는 A 의 <code>next</code> 가 쥐고 있어 서로를 기다리며 영영 안 사라집니다. 한쪽을 <code>weak_ptr</code> 로 바꾸면 기다림이 한 방향뿐이라 사슬이 풀립니다. 규칙은 하나입니다. <b>소유하는 방향은 <code>shared_ptr</code>, 되돌아 가리키는(소유하지 않는) 방향은 <code>weak_ptr</code></b> 입니다 <span class="chip">관례</span>.</p>
+
+<h3>지켜보다가 필요할 때만 쥐어 봅니다 — lock()</h3>
+<p><code>weak_ptr</code> 은 객체를 쥐지 않으니 가리키는 객체가 이미 사라졌을 수 있고, 그래서 <code>*</code> 나 <code>-&gt;</code> 를 지원하지 않습니다. 쓰려면 <code>lock()</code> 으로 <b>잠깐 <code>shared_ptr</code> 을 얻어서</b> 살아 있는지 확인합니다. 살아 있으면 그 <code>shared_ptr</code> 이 사는 동안 객체가 사라지지 않게 붙잡아 주고, 이미 사라졌으면 빈 <code>shared_ptr</code> 이 나옵니다 <span class="chip">약속</span>. §3 에서 세운 두 수로 말하면, <code>weak_ptr</code> 은 약한 수만 올리고, <code>expired()</code> 는 제어 블록의 <b>강한 수가 0 인가</b>를 읽으며, <code>lock()</code> 은 강한 수가 0 이 아닐 때에만 강한 수를 하나 올려 새 <code>shared_ptr</code> 을 줍니다. 강한 수가 이미 0 이면 객체는 지워졌으니 빈 결과를 줍니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;
+
+class Noisy {
+    std::string name_;
+public:
+    static int live;                       // 6장의 static: 살아 있는 Noisy 의 수
+    Noisy(const std::string&amp; n) : name_(n) { ++live; std::cout &lt;&lt; "  만듦 " &lt;&lt; name_ &lt;&lt; std::endl; }
+    ~Noisy() { --live; std::cout &lt;&lt; "  소멸 " &lt;&lt; name_ &lt;&lt; std::endl; }
+    Noisy(const Noisy&amp;) = delete;
+    const std::string&amp; name() const { return name_; }
+};
+int Noisy::live = 0;
+
+int main() {
+    auto sp = std::make_shared&lt;Noisy&gt;("S");
+    std::weak_ptr&lt;Noisy&gt; w = sp;
+    std::cout &lt;&lt; "weak_ptr 를 만든 뒤 use_count " &lt;&lt; w.use_count() &lt;&lt; ", expired " &lt;&lt; w.expired() &lt;&lt; std::endl;
+    if (auto t = w.lock())
+        std::cout &lt;&lt; "lock 성공: " &lt;&lt; t-&gt;name() &lt;&lt; ", 그 동안 use_count " &lt;&lt; sp.use_count() &lt;&lt; std::endl;
+    std::cout &lt;&lt; "lock 이 끝난 뒤 use_count " &lt;&lt; sp.use_count() &lt;&lt; std::endl;
+    sp.reset();
+    std::cout &lt;&lt; "주인이 놓은 뒤 expired " &lt;&lt; w.expired() &lt;&lt; std::endl;
+    auto t2 = w.lock();
+    std::cout &lt;&lt; "lock 의 결과가 비어 있나: " &lt;&lt; (t2 == nullptr) &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+//   만듦 S
+// weak_ptr 를 만든 뒤 use_count 1, expired 0
+// lock 성공: S, 그 동안 use_count 2
+// lock 이 끝난 뒤 use_count 1
+//   소멸 S
+// 주인이 놓은 뒤 expired 1
+// lock 의 결과가 비어 있나: 1</code></pre>
+<p>두 가지를 눈여겨보세요. <code>weak_ptr</code> 을 만들어도 <code>use_count</code> 는 1 그대로이고, <code>lock</code> 으로 얻은 <code>t</code> 가 살아 있는 동안만 2 였다가 블록이 끝나면 1 로 돌아왔습니다. 주인이 놓은 뒤에는 <code>expired()</code> 가 1(참)이고 <code>lock()</code> 의 결과가 비어 있습니다. 그 빈 결과를 확인하지 않고 쓰면 비어 있는 포인터로 멤버 함수를 부르는 정의되지 않은 동작입니다. 값은 싣지 않고 새니타이저의 첫 줄만 싣습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;
+
+class Noisy {
+    std::string name_;
+public:
+    static int live;                       // 6장의 static: 살아 있는 Noisy 의 수
+    Noisy(const std::string&amp; n) : name_(n) { ++live; std::cout &lt;&lt; "  만듦 " &lt;&lt; name_ &lt;&lt; std::endl; }
+    ~Noisy() { --live; std::cout &lt;&lt; "  소멸 " &lt;&lt; name_ &lt;&lt; std::endl; }
+    Noisy(const Noisy&amp;) = delete;
+    const std::string&amp; name() const { return name_; }
+};
+int Noisy::live = 0;
+
+int main() {
+    auto sp = std::make_shared&lt;Noisy&gt;("S");
+    std::weak_ptr&lt;Noisy&gt; w = sp;
+    sp.reset();
+    auto t = w.lock();                  // 만료됐으니 비어 있다
+    std::cout &lt;&lt; t-&gt;name() &lt;&lt; std::endl;   // 비어 있는 것을 확인하지 않고 씀
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+//   만듦 S
+//   소멸 S
+// (이어지는 줄은 정의되지 않은 동작이라 값은 싣지 않습니다. 새니타이저 보고의 첫 줄, 주소는 줄임)
+// s4_nullderef.cpp:22:21: runtime error: member call on null pointer of type 'Noisy'</code></pre>
+<p>그래서 <code>lock()</code> 의 결과는 <code>if (auto t = w.lock())</code> 처럼 <b>확인과 사용을 한 묶음</b>으로 씁니다 <span class="chip">관례</span>. 파이썬에도 같은 도구가 있습니다. <code>weakref.ref(x)</code> 는 객체를 붙잡지 않는 참조이고, 객체가 사라지면 호출한 결과가 <code>None</code> 입니다.</p>
+<pre><code>import weakref
+
+class Noisy:
+    def __init__(self, name):
+        self.name = name
+    def __del__(self):
+        print("  소멸", self.name)
+
+s = Noisy("S")
+w = weakref.ref(s)
+print("살아 있을 때 w() 는 s 인가:", w() is s)
+del s
+print("s 를 뗀 뒤 w():", w())
+# 출력(CPython 3.11):
+# 살아 있을 때 w() 는 s 인가: True
+#   소멸 S
+# s 를 뗀 뒤 w(): None</code></pre>
+<p>이 결과도 CPython 에서의 값입니다 <span class="chip">경험</span>. <code>w()</code> 가 <code>None</code> 인지 확인하는 일은 C++ 에서 <code>lock()</code> 의 결과가 비었는지 확인하는 일과 같은 자리입니다.</p>
+</section>
+<section id="sec5">
+<h2><span class="no">5</span>자원관리 규칙 — new 를 직접 쓰지 말고, 소유를 함수 모양에 새깁니다</h2>
+<div class="bridge">13장 §6 은 생성자에서 칸을 차례로 빌리다 둘째가 실패하면 첫째가 샌다는 것을 보이고, 가드 클래스로 고쳤습니다. 그 고침을 표준의 이름으로 다시 쓰고, 세 가지 스마트 포인터 중 무엇을 언제 고르는지를 정합니다.</div>
+
+<p>13장 §6 의 코드를 그대로 가져옵니다. 날 포인터 멤버 <code>p1_</code>, <code>p2_</code> 를 소멸자가 <code>delete[]</code> 하는 클래스입니다. <code>p2_</code> 를 빌리다 실패하면 <code>Two</code> 의 생성자는 끝까지 가지 못해 소멸자가 불리지 않고, 이미 빌린 <code>p1_</code> 의 칸이 샌다고 했습니다(새니타이저 없이 번역해 <code>leaks</code> 로 확인).</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+
+int* grab(int n, bool fail) {
+    if (fail) throw std::runtime_error("빌리기 실패");
+    return new int[n];
+}
+
+class Two {
+    int* p1_;
+    int* p2_;
+public:
+    Two(bool failSecond) : p1_(grab(4, false)), p2_(grab(4, failSecond)) {}
+    ~Two() { delete[] p1_; delete[] p2_; }
+};
+
+int main() {
+    try {
+        Two t(true);
+    } catch (const std::exception&amp; e) {
+        std::cout &lt;&lt; "받음: " &lt;&lt; e.what() &lt;&lt; std::endl;
+    }
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 받음: 빌리기 실패
+// leaks --atExit 보고: Process …: 1 leak for 32 total leaked bytes.</code></pre>
+<p>이제 두 멤버를 <code>unique_ptr&lt;int[]&gt;</code> 로 바꾸고 <code>grab</code> 도 <code>make_unique</code> 로 만든 칸을 돌려주게 합니다. 13장 §3 의 규칙(「생성자가 끝까지 가지 못해도 <b>이미 만든 멤버는 소멸한다</b>」)이 이번에는 그 멤버가 <code>unique_ptr</code> 이라 칸을 돌려주는 일까지 해 줍니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;stdexcept&gt;
+
+std::unique_ptr&lt;int[]&gt; grab(int n, bool fail) {
+    if (fail) throw std::runtime_error("빌리기 실패");
+    return std::make_unique&lt;int[]&gt;(n);
+}
+
+class Two {
+    std::unique_ptr&lt;int[]&gt; p1_;
+    std::unique_ptr&lt;int[]&gt; p2_;
+public:
+    Two(bool failSecond) : p1_(grab(4, false)), p2_(grab(4, failSecond)) {}
+};
+
+int main() {
+    try {
+        Two t(true);
+    } catch (const std::exception&amp; e) {
+        std::cout &lt;&lt; "받음: " &lt;&lt; e.what() &lt;&lt; std::endl;
+    }
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 받음: 빌리기 실패
+// leaks --atExit 보고: Process …: 0 leaks for 0 total leaked bytes.</code></pre>
+<p><code>leaks</code> 의 보고가 1 개에서 0 개가 되었고, <code>Two</code> 에는 소멸자도 정리 코드도 한 줄 없습니다. 5장 §6 에서 본 「특수 함수를 하나도 쓰지 않아도 되는 설계(0의 법칙)」가 이렇게 얻어집니다. 자원을 쥐는 일을 멤버로 둔 스마트 포인터가 모두 맡으니, 클래스 자신은 아무 정리도 쓰지 않는 쪽이 가장 안전합니다.</p>
+
+<h3>왜 new 와 delete 를 직접 쓰지 않는가</h3>
+<p>그래서 규칙은 이렇게 정리됩니다. <b><code>new</code> 와 <code>delete</code> 를 코드에 직접 쓰지 않습니다.</b> 만들 때는 <code>make_unique</code>·<code>make_shared</code> 를 쓰고, 지우는 일은 스마트 포인터의 소멸자에 맡깁니다 <span class="chip">관례</span>. 이유는 이 장에서 이미 세 번 보았습니다.</p>
+<ul>
+<li>짝을 맞추는 줄(<code>delete</code>)이 예외나 이른 <code>return</code> 에 가려 실행되지 못하는 사고를 막습니다(§1, 13장 §6).</li>
+<li>같은 날 포인터에서 소유자 둘이 따로 생기는 사고를 막습니다(§3). <code>make_*</code> 는 날 포인터가 밖으로 드러나지 않습니다.</li>
+<li>타입 이름을 한 번만 씁니다. <code>std::make_unique&lt;Noisy&gt;("A")</code> 와 <code>std::unique_ptr&lt;Noisy&gt;(new Noisy("A"))</code> 를 비교해 보세요.</li>
+</ul>
+<p>오래된 글에는 하나가 더 나옵니다. <code>f(std::shared_ptr&lt;T&gt;(new T), g())</code> 에서 <code>g()</code> 가 던지면, <code>new T</code> 로 만든 객체가 아직 어떤 <code>shared_ptr</code> 에도 담기기 전이라 샐 수 있다는 함정입니다. C++17 부터는 함수 인자 하나의 계산이 끝나기 전에 다른 인자의 계산이 끼어들 수 없다는 규칙이 들어가 이 함정이 사라졌습니다 <span class="chip">약속</span>. 이 장은 C++20 으로 번역하므로 이 누수를 재현해 보지는 않았습니다 <span class="chip">미측정</span>.</p>
+
+<h3>소유를 함수 모양에 새깁니다</h3>
+<p>스마트 포인터가 가진 또 하나의 힘은, 소유가 <b>타입에 적힌다</b>는 점입니다. 매개변수와 반환형만 보면 이 함수가 객체를 빌리는지, 넘겨받는지, 새로 돌려주는지 알 수 있습니다. 세 모양을 한 프로그램에 담았습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;
+
+class Noisy {
+    std::string name_;
+public:
+    static int live;                       // 6장의 static: 살아 있는 Noisy 의 수
+    Noisy(const std::string&amp; n) : name_(n) { ++live; std::cout &lt;&lt; "  만듦 " &lt;&lt; name_ &lt;&lt; std::endl; }
+    ~Noisy() { --live; std::cout &lt;&lt; "  소멸 " &lt;&lt; name_ &lt;&lt; std::endl; }
+    Noisy(const Noisy&amp;) = delete;
+    const std::string&amp; name() const { return name_; }
+};
+int Noisy::live = 0;
+
+void use(const Noisy&amp; n) {
+    std::cout &lt;&lt; "  use: " &lt;&lt; n.name() &lt;&lt; " 를 빌려 읽습니다" &lt;&lt; std::endl;
+}
+
+void take(std::unique_ptr&lt;Noisy&gt; p) {
+    std::cout &lt;&lt; "  take: " &lt;&lt; p-&gt;name() &lt;&lt; " 의 주인이 되었습니다" &lt;&lt; std::endl;
+}   // 주인이 여기서 사라지니 객체도 여기서 사라진다
+
+std::unique_ptr&lt;Noisy&gt; make(const std::string&amp; n) {
+    return std::make_unique&lt;Noisy&gt;(n);   // 새 주인을 돌려준다(복사도 std::move 도 필요 없다)
+}
+
+int main() {
+    auto a = make("A");
+    use(*a);
+    std::cout &lt;&lt; "use 뒤 a: " &lt;&lt; (a ? a-&gt;name() : "nullptr") &lt;&lt; std::endl;
+    take(std::move(a));
+    std::cout &lt;&lt; "take 뒤 a: " &lt;&lt; (a ? a-&gt;name() : "nullptr") &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+//   만듦 A
+//   use: A 를 빌려 읽습니다
+// use 뒤 a: A
+//   take: A 의 주인이 되었습니다
+//   소멸 A
+// take 뒤 a: nullptr</code></pre>
+<p><code>use</code> 는 참조로 빌리기만 해서 호출 뒤에도 <code>a</code> 가 그대로입니다. <code>take</code> 는 값으로 받아 <b>주인이 되었으므로</b> 자기가 끝나는 줄에서 객체가 사라졌고, 호출하는 쪽은 <code>std::move(a)</code> 를 써서 「넘긴다」는 것을 코드에 드러내야 했으며 그 뒤 <code>a</code> 는 비었습니다. <code>make</code> 는 만든 주인을 돌려줍니다. 지역 변수를 <code>return</code> 하는 줄에는 <code>std::move</code> 를 붙이지 않는 것이 맞습니다. 붙이지 않아도 되는 까닭은, 지역 변수를 돌려줄 때는 컴파일러가 <b>먼저 이동으로 돌려주기를 시도하도록 약속되어 있기</b> 때문입니다 <span class="chip">약속</span>(정식 규칙은 15장에서 다룹니다). 그래서 복사가 지워진 <code>unique_ptr</code> 도 이름만 적은 <code>return p;</code> 가 번역됩니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;
+
+class Noisy {
+    std::string name_;
+public:
+    static int live;                       // 6장의 static: 살아 있는 Noisy 의 수
+    Noisy(const std::string&amp; n) : name_(n) { ++live; std::cout &lt;&lt; "  만듦 " &lt;&lt; name_ &lt;&lt; std::endl; }
+    ~Noisy() { --live; std::cout &lt;&lt; "  소멸 " &lt;&lt; name_ &lt;&lt; std::endl; }
+    Noisy(const Noisy&amp;) = delete;
+    const std::string&amp; name() const { return name_; }
+};
+int Noisy::live = 0;
+
+std::unique_ptr&lt;Noisy&gt; make(const std::string&amp; n) {
+    auto p = std::make_unique&lt;Noisy&gt;(n);
+    return p;   // 복사가 지워진 unique_ptr 인데도 번역된다
+}
+
+int main() {
+    auto a = make("A");
+    std::cout &lt;&lt; "받은 a: " &lt;&lt; a-&gt;name() &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+//   만듦 A
+// 받은 a: A
+//   소멸 A</code></pre>
+<p>여기에 <code>std::move</code> 를 붙이면 오히려 컴파일러가 경고합니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;
+
+class Noisy {
+    std::string name_;
+public:
+    static int live;                       // 6장의 static: 살아 있는 Noisy 의 수
+    Noisy(const std::string&amp; n) : name_(n) { ++live; std::cout &lt;&lt; "  만듦 " &lt;&lt; name_ &lt;&lt; std::endl; }
+    ~Noisy() { --live; std::cout &lt;&lt; "  소멸 " &lt;&lt; name_ &lt;&lt; std::endl; }
+    Noisy(const Noisy&amp;) = delete;
+    const std::string&amp; name() const { return name_; }
+};
+int Noisy::live = 0;
+
+std::unique_ptr&lt;Noisy&gt; make(const std::string&amp; n) {
+    auto p = std::make_unique&lt;Noisy&gt;(n);
+    return std::move(p);   // 지역 변수를 돌려주며 std::move 를 붙이면
+}
+
+int main() {
+    auto a = make("A");
+    return 0;
+}
+// warning: moving a local object in a return statement prevents copy elision [-Wpessimizing-move]
+// 출력(Apple clang 21 · arm64 · libc++):
+//   만듦 A
+//   소멸 A</code></pre>
+<p>지역 변수를 돌려줄 때 컴파일러는 알아서 이동(또는 복사 생략)을 고르는데, <code>std::move</code> 를 붙이면 그 선택을 막을 수 있다는 경고입니다. 위 경고의 글은 컴파일러가 낸 것이고, 이 줄이 틀리게 동작한 것은 아닙니다. 소유가 타입에 드러나는 모양을 표로 모읍니다.</p>
+<div class="tbwrap"><table>
+<tr><th class="l">함수 모양</th><th class="l">뜻</th><th class="l">부르는 모양</th></tr>
+<tr><td class="l"><code>void f(const T&amp;)</code>, <code>void f(T*)</code></td><td class="l">빌려 씁니다. 주인은 그대로</td><td class="l"><code>f(*a)</code>, <code>f(a.get())</code></td></tr>
+<tr><td class="l"><code>void f(std::unique_ptr&lt;T&gt;)</code></td><td class="l">소유를 넘겨받습니다</td><td class="l"><code>f(std::move(a))</code> — <code>a</code> 는 빈다</td></tr>
+<tr><td class="l"><code>std::unique_ptr&lt;T&gt; f()</code></td><td class="l">새 주인을 돌려줍니다</td><td class="l"><code>auto a = f();</code></td></tr>
+<tr><td class="l"><code>void f(std::shared_ptr&lt;T&gt;)</code></td><td class="l">나도 주인 하나가 됩니다</td><td class="l"><code>f(a)</code> — 수가 1 오른다(실험 2)</td></tr>
+<tr><td class="l"><code>void f(const std::shared_ptr&lt;T&gt;&amp;)</code></td><td class="l">주인 수를 늘리지 않고 빌립니다</td><td class="l"><code>f(a)</code> — 수가 그대로(실험 2)</td></tr>
+</table></div>
+
+<h3>무엇을 고를까요</h3>
+<div class="tbwrap"><table>
+<tr><th class="l">상황</th><th class="l">고르는 것</th></tr>
+<tr><td class="l">그 블록 안에서만 필요한 객체</td><td class="l">포인터가 필요 없습니다. 지역 변수(값)로 둡니다(2장, 4장)</td></tr>
+<tr><td class="l">힙에 만들어야 하고 주인이 하나</td><td class="l"><code>unique_ptr</code> — <b>기본으로 고르는 것</b> <span class="chip">관례</span></td></tr>
+<tr><td class="l">여러 곳이 오래 쥐고 누가 마지막인지 모름</td><td class="l"><code>shared_ptr</code> — 정말 필요할 때만</td></tr>
+<tr><td class="l">쥐지 않고 지켜보기만, 되돌아 가리키는 쪽</td><td class="l"><code>weak_ptr</code></td></tr>
+<tr><td class="l">빌려 쓰기만</td><td class="l">참조나 날 포인터(주인이 확실히 더 오래 삽니다)</td></tr>
+</table></div>
+<p>기본이 <code>unique_ptr</code> 인 까닭은 §3 의 수 세기 같은 부담이 없고, 소유가 하나라는 사실이 읽는 사람에게 가장 분명하게 드러나기 때문입니다. 크기가 날 포인터와 같은지는 §8 에서 재어 봅니다.</p>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>심화 · pimpl — 헤더 뒤에 구현을 숨깁니다</h2>
+<div class="bridge">지금까지는 객체의 수명을 다뤘습니다. 이제 <code>unique_ptr</code> 의 다른 쓰임을 봅니다. 클래스의 private 멤버를 바꿀 때마다 그 헤더를 쓰는 파일 전부를 다시 번역해야 하는 문제를 어떻게 줄일까요.</div>
+
+<p>0장에서 보았듯 번역은 파일마다 따로 이뤄지고 마지막에 합칩니다. 어떤 <code>.cpp</code> 가 클래스 <code>Widget</code> 의 헤더를 포함하면, 컴파일러는 <code>Widget</code> 객체 하나가 몇 바이트인지를 <b>그 헤더만 보고</b> 정해 번역 결과에 박아 넣습니다. 그렇다면 private 멤버를 하나 더하는 것만으로도 크기가 바뀌어 그 헤더를 포함한 모든 파일을 다시 번역해야 합니다. 멤버 하나 더하기 전과 뒤의 헤더입니다.</p>
+<pre><code>// plain1.h
+#pragma once
+
+class Widget {
+public:
+    explicit Widget(int start) : v_(start) {}
+    int value() const { return v_; }
+private:
+    int v_;
+};</code></pre>
+<pre><code>// plain2.h
+#pragma once
+#include &lt;vector&gt;
+
+class Widget {
+public:
+    explicit Widget(int start) : v_(start) {}
+    int value() const { return v_; }
+private:
+    int v_;
+    std::vector&lt;int&gt; history_;              // private 멤버 하나를 더했을 뿐이다
+};</code></pre>
+<p>같은 <code>size_main.cpp</code>(<code>sizeof(Widget)</code> 를 찍는 파일)를 두 헤더로 각각 번역해 실행합니다.</p>
+<pre><code>$ clang++ $F -DHDR="plain1.h" size_main.cpp -o size_p1
+$ ./size_p1
+sizeof(Widget) = 4
+$ clang++ $F -DHDR="plain2.h" size_main.cpp -o size_p2
+$ ./size_p2
+sizeof(Widget) = 32</code></pre>
+<p>4 에서 32 로 바뀌었습니다(크기는 이 환경의 값입니다 <span class="chip">경험</span>). private 멤버는 바깥이 쓰지 못하는데도 헤더에 적혀 있다는 이유로 바깥 파일이 다시 번역돼야 합니다. 해법은 <b>구현 세부를 클래스 밖의 구조체에 넣고, 헤더에는 그것을 가리키는 포인터만 두는 것</b>입니다. 포인터는 가리키는 것이 무엇이든 크기가 같기 때문입니다. 헤더에는 이름만 알리는 선언 <code>struct Impl;</code> 만 쓰고, 이 <b class="term">전방 선언</b>(forward declaration, 이름만 알리고 몸은 나중에 정의하는 선언)된 타입은 크기를 모르는 <b class="term">불완전한 타입</b>(incomplete type)이지만 그 포인터는 가질 수 있습니다. 이 관용구를 <b class="term">pimpl</b>(pointer to implementation, 구현을 가리키는 포인터)이라 하고, 포인터가 가리키는 구현의 수명을 §2 의 <code>unique_ptr</code> 이 맡습니다. 헤더와 구현을 이렇게 나눕니다.</p>
+<pre><code>// widget.h
+#pragma once
+#include &lt;memory&gt;
+
+class Widget {
+public:
+    explicit Widget(int start);
+    ~Widget();                              // 몸은 widget.cpp 에 둔다
+    Widget(Widget&amp;&amp;) noexcept;              // 이동도 몸은 widget.cpp 에 둔다
+    Widget&amp; operator=(Widget&amp;&amp;) noexcept;
+    void add(int d);
+    int value() const;
+private:
+    struct Impl;                            // 이름만 알린다(전방 선언)
+    std::unique_ptr&lt;Impl&gt; impl_;
+};</code></pre>
+<pre><code>// widget1.cpp
+#include "widget.h"
+
+struct Widget::Impl {
+    int v;
+};
+
+Widget::Widget(int start) : impl_(std::make_unique&lt;Impl&gt;(Impl{start})) {}
+Widget::~Widget() = default;
+Widget::Widget(Widget&amp;&amp;) noexcept = default;
+Widget&amp; Widget::operator=(Widget&amp;&amp;) noexcept = default;
+
+void Widget::add(int d) { impl_-&gt;v += d; }
+int Widget::value() const { return impl_-&gt;v; }</code></pre>
+<pre><code>// main.cpp
+#include "widget.h"
+#include &lt;iostream&gt;
+#include &lt;utility&gt;
+
+int main() {
+    Widget w(90);
+    w.add(7);
+    w.add(7);
+    Widget moved = std::move(w);
+    std::cout &lt;&lt; "값 " &lt;&lt; moved.value() &lt;&lt; ", sizeof(Widget) " &lt;&lt; sizeof(Widget) &lt;&lt; std::endl;
+    return 0;
+}</code></pre>
+<p>소멸자와 이동 둘의 선언만 헤더에 있고 몸은 <code>widget1.cpp</code> 에 있다는 점은 아래에서 설명합니다. 먼저 <code>main.cpp</code> 를 한 번만 번역해 둔 채, <code>widget1.cpp</code> 로 실행 파일을 만들어 돌립니다. 그다음 <b>구현을 바꾼</b> <code>widget2.cpp</code> 를 보겠습니다. 안쪽 구조체에 기록용 벡터가 생겼고 값에 상한 100 이 생겼습니다. 헤더는 한 글자도 바꾸지 않았습니다.</p>
+<pre><code>// widget2.cpp
+#include "widget.h"
+#include &lt;vector&gt;
+
+struct Widget::Impl {
+    int v;
+    std::vector&lt;int&gt; history;               // 새로 생긴 멤버
+};
+
+Widget::Widget(int start) : impl_(std::make_unique&lt;Impl&gt;(Impl{start, {}})) {}
+Widget::~Widget() = default;
+Widget::Widget(Widget&amp;&amp;) noexcept = default;
+Widget&amp; Widget::operator=(Widget&amp;&amp;) noexcept = default;
+
+void Widget::add(int d) {
+    impl_-&gt;history.push_back(d);
+    impl_-&gt;v += d;
+    if (impl_-&gt;v &gt; 100) impl_-&gt;v = 100;     // 상한이 새로 생겼다
+}
+int Widget::value() const { return impl_-&gt;v; }</code></pre>
+<p>번역해 둔 <code>main.o</code> 를 <b>다시 번역하지 않고</b> 그대로 두고, 새 구현만 번역해 합쳐 돌립니다. 한 줄의 <code>$F</code> 는 <code>-std=c++20 -Wall -Wextra -fsanitize=address,undefined</code> 입니다.</p>
+<pre><code>$ clang++ $F -c main.cpp -o main.o
+$ clang++ $F -c widget1.cpp -o widget1.o
+$ clang++ $F main.o widget1.o -o run1
+$ ./run1
+값 104, sizeof(Widget) 8
+$ clang++ $F -c widget2.cpp -o widget2.o
+$ clang++ $F main.o widget2.o -o run2
+$ ./run2
+값 100, sizeof(Widget) 8</code></pre>
+<p>같은 <code>main.o</code> 가 두 구현 모두와 맞았고 동작만 바뀌었습니다(104 에서 100). <code>sizeof(Widget)</code> 은 8(포인터 하나)로 그대로입니다 <span class="chip">경험</span>. 헤더가 약속하는 것이 포인터 하나의 크기뿐이니, 구현은 헤더를 건드리지 않고 마음대로 바꿀 수 있습니다. 이 성질을 <b class="term">컴파일 방화벽</b>(compilation firewall, 구현을 바꿔도 헤더를 쓰는 쪽을 다시 번역하지 않아도 되게 막아 주는 구조)이라 부르기도 합니다.</p>
+
+<h3>소멸자와 이동을 .cpp 에 두는 까닭</h3>
+<p>헤더에서 <code>~Widget() = default;</code> 로 몸을 주면 어떻게 될까요. <code>unique_ptr&lt;Impl&gt;</code> 의 소멸자는 <code>Impl</code> 을 지우려면 <code>Impl</code> 의 크기를 알아야 하는데, 헤더만 본 <code>main.cpp</code> 에서는 <code>Impl</code> 이 아직 불완전합니다.</p>
+<pre><code>// bad1.h
+#pragma once
+#include &lt;memory&gt;
+
+class Widget {
+public:
+    explicit Widget(int start);
+    ~Widget() = default;                    // 헤더에서 몸을 주었다
+    int value() const;
+private:
+    struct Impl;
+    std::unique_ptr&lt;Impl&gt; impl_;
+};</code></pre>
+<pre><code>// bad1_main.cpp
+#include "bad1.h"
+
+int main() {
+    Widget w(1);
+    return 0;
+}</code></pre>
+<pre><code>$ clang++ $F -c bad1_main.cpp -o bad1.o
+→ error: invalid application of 'sizeof' to an incomplete type 'Widget::Impl'</code></pre>
+<p>번역이 멈췄습니다(오류 문구는 컴파일러마다 다릅니다). 그래서 소멸자의 <b>몸은 <code>Impl</code> 이 완전해지는 <code>widget.cpp</code> 에</b> 둡니다(<code>Widget::~Widget() = default;</code>). 하나가 더 있습니다. 소멸자만 선언하고 이동은 적지 않으면 어떻게 될까요. 5장 §6 에서 소멸자를 적으면 이동이 자동으로 만들어지지 않는다고 했습니다. 복사는 <code>unique_ptr</code> 때문에 지워져 있으니 복사도 이동도 안 되는 클래스가 됩니다.</p>
+<pre><code>// bad2.h
+#pragma once
+#include &lt;memory&gt;
+
+class Widget {
+public:
+    explicit Widget(int start);
+    ~Widget();                              // 소멸자만 선언하고 이동은 적지 않았다
+    int value() const;
+private:
+    struct Impl;
+    std::unique_ptr&lt;Impl&gt; impl_;
+};</code></pre>
+<pre><code>// bad2_main.cpp
+#include "bad2.h"
+#include &lt;utility&gt;
+
+int main() {
+    Widget a(1);
+    Widget b = std::move(a);
+    return 0;
+}</code></pre>
+<pre><code>$ clang++ $F -c bad2_main.cpp -o bad2.o
+→ error: call to implicitly-deleted copy constructor of 'Widget'</code></pre>
+<p>그래서 widget.h 에는 이동 생성자와 이동 대입을 선언해 두고, 몸을 .cpp 에서 <code>= default</code> 로 주었습니다. 이 방식에는 대가가 있습니다. 구현이 힙의 따로 만든 덩어리라 객체를 만들 때 할당이 한 번 더 있고, 접근할 때 포인터를 한 번 더 건너갑니다. 그 비용이 얼마나 되는지는 이 장에서 재지 않았습니다 <span class="chip">미측정</span>.</p>
+</section>
+
+<section id="sec7">
+<h2><span class="no">7</span>심화 · make_shared — 할당이 정말 한 번인지 세어 봅니다</h2>
+<div class="bridge">§3 에서 <code>shared_ptr</code> 은 객체와 제어 블록, 두 덩어리를 쓴다고 했습니다. 그렇다면 만들 때 힙에서 칸을 두 번 빌릴까요, 한 번 빌릴까요. 만드는 방법에 따라 달라진다는 말이 있어 직접 세어 봅니다.</div>
+
+<p>방법이 둘 있습니다. <code>std::shared_ptr&lt;T&gt;(new T)</code> 는 <code>new T</code> 가 객체 칸을 먼저 빌리고, <code>shared_ptr</code> 의 생성자가 제어 블록 칸을 또 빌립니다. <code>std::make_shared&lt;T&gt;()</code> 는 한 함수가 둘을 함께 만들 수 있으니 한 덩어리로 합쳐 빌릴 수 있습니다. 표준은 <code>make_shared</code> 가 할당을 한 번만 하도록 <b>권하기만</b> 하고 의무로 정하지는 않았습니다 <span class="chip">약속</span>. 그러니 이 환경에서 실제로 몇 번인지를 재야 합니다. 전역 <code>operator new</code> 를 우리 것으로 바꿔 호출 횟수를 세고, 만드는 방법을 바꿔 가며 같은 개수를 만들어 봅니다.</p>
+
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · 같은 개수를 만들 때 operator new 가 몇 번 불리나</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li><b>make_shared</b> 로 개수를 1, 3, 5 로 바꿔 봅니다. 호출 수가 <b>개수와 같은 것</b>을 확인합니다.</li>
+      <li><b>shared_ptr(new T)</b> 로 바꾸면 호출 수가 <b>개수의 두 배</b>입니다. 그림에서 객체와 제어 블록이 <b>따로 빌려진 칸 둘</b>로 그려지는 것을 봅니다.</li>
+      <li>아래 <b>weak_ptr 이 남아 있을 때</b> 에서 주인이 놓은 직후와 weak 까지 놓은 뒤, <b>operator delete 가 몇 번 불렸는지</b>가 두 방법에서 다른 것을 확인합니다.</li>
+    </ol></div>
+  <p class="cap">호출 수를 세는 프로그램(만드는 방법 번호와 개수를 실행 인자로 받습니다)</p>
+  <pre><code id="c4"></code></pre>
+  <div class="libs" id="l4m"></div>
+  <div class="libs" id="l4n"></div>
+  <div class="read" id="r4"></div>
+  <p class="cap">weak_ptr 이 남아 있을 때 — 실행한 프로그램(방법 번호를 실행 인자로 받습니다)</p>
+  <pre><code id="c4w"></code></pre>
+  <div class="libs" id="l4w"></div>
+  <div class="read" id="r4w"></div>
+  <p class="where">두 가지 프로그램을 실제로 번역·실행해 얻은 호출 횟수(만드는 방법 4가지 × 개수 3가지)와, 화면의 모형이 「제어 블록과 객체를 각각 한 번씩 빌리는가, 합쳐 빌리는가」로 센 호출 수가 같은지 비교합니다. 개수와 횟수가 <code>int</code> 범위 안인지 판정합니다. 호출 횟수는 이 환경의 결과입니다.</p>
+</div>
+<p>실험에서 본 것입니다. 이 환경에서는 <code>make_shared</code> 가 개수만큼, <code>shared_ptr&lt;T&gt;(new T)</code> 가 두 배만큼 불렀습니다 <span class="chip">경험</span>. <code>unique_ptr</code> 은 어느 쪽이든 제어 블록이 없어 개수만큼입니다. 「한 번에 빌린다」는 말이 실제 호출 수로 확인된 것이지, 그 덕에 얼마나 빠르거나 메모리가 한곳에 모이는지는 재지 않았습니다 <span class="chip">미측정</span>.</p>
+<p>합쳐 빌린 덩어리에는 대가가 있습니다. 한 덩어리 안에 객체와 제어 블록이 같이 있으니, 객체가 사라져도(수가 0) 제어 블록이 아직 쓰이는 동안은 칸을 돌려줄 수 없습니다. 제어 블록은 <code>weak_ptr</code> 이 남아 있는 동안 필요하기 때문입니다. 위 실험의 아래쪽에서 보았듯 <code>Big</code> 의 소멸자는 둘 다 <code>reset()</code> 직후 불렸지만, <code>make_shared</code> 로 만든 쪽은 칸이 <code>weak_ptr</code> 이 사라질 때까지 남았습니다. §3 에서 세운 규칙 그대로입니다. 객체는 강한 수가 0 이 될 때 소멸자가 불리고, 제어 블록은 약한 수까지 0 이 되어야 돌려줍니다. <code>make_shared</code> 는 객체와 제어 블록이 한 덩어리라 객체 몫의 칸도 제어 블록과 함께 돌아갑니다. 그래서 <b>크고 오래 남는 <code>weak_ptr</code> 이 있다면</b> 객체와 제어 블록을 따로 만드는 쪽이 칸을 일찍 돌려주는 장점이 있습니다. <code>make_shared</code> 는 deleter 를 넘기는 자리가 없다는 점(§8 에서 실제 오류로 확인합니다)과 함께 「기본은 <code>make_shared</code>, 이 두 경우는 예외」로 기억해 두시면 됩니다 <span class="chip">관례</span>.</p>
+</section>
+
+<section id="sec8">
+<h2><span class="no">8</span>심화 · 커스텀 deleter — delete 가 아닌 정리를 맡깁니다</h2>
+<div class="bridge">지금까지의 스마트 포인터는 사라질 때 <code>delete</code> 를 불렀습니다. 그런데 <code>fopen</code> 으로 연 파일은 <code>delete</code> 가 아니라 <code>fclose</code> 로 닫아야 합니다. 이런 자원에도 같은 가드를 쓸 수 있을까요. §1 에서 파일마다 <code>File</code> 클래스를 새로 쓴 불편이 여기서 풀립니다.</div>
+
+<p>스마트 포인터에게 <b class="term">deleter</b>(지우는 이, 스마트 포인터가 사라질 때 객체 대신 불러 줄 정리 함수)를 건네면 <code>delete</code> 대신 그것을 부릅니다. <code>unique_ptr</code> 은 deleter 의 타입을 <b>둘째 타입 인자</b>로 받고, 12장 §4 의 람다식을 그대로 쓸 수 있습니다. 람다의 타입은 이름이 없으니 <code>decltype(람다)</code> 로 받습니다. 열기에 성공한 파일에는 <code>fclose</code> 가 불리고, 열기에 실패해 <code>nullptr</code> 인 포인터에는 <b>deleter 가 불리지 않는다</b>는 점에 주목하세요.</p>
+<pre><code>#include &lt;cstdio&gt;
+#include &lt;iostream&gt;
+#include &lt;memory&gt;
+
+int main() {
+    auto closer = [](std::FILE* f) {
+        std::cout &lt;&lt; "  fclose 호출" &lt;&lt; std::endl;
+        std::fclose(f);
+    };
+    {
+        std::unique_ptr&lt;std::FILE, decltype(closer)&gt; f(std::fopen("/dev/null", "w"), closer);
+        std::cout &lt;&lt; "열렸나: " &lt;&lt; (f != nullptr) &lt;&lt; std::endl;
+        std::fputs("안녕", f.get());
+    }
+    std::cout &lt;&lt; "첫 블록 뒤" &lt;&lt; std::endl;
+    {
+        std::unique_ptr&lt;std::FILE, decltype(closer)&gt; g(std::fopen("/no/such/dir/x", "w"), closer);
+        std::cout &lt;&lt; "열렸나: " &lt;&lt; (g != nullptr) &lt;&lt; std::endl;
+    }
+    std::cout &lt;&lt; "둘째 블록 뒤 — 열기에 실패한 g 에는 fclose 가 불리지 않았습니다" &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 열렸나: 1
+//   fclose 호출
+// 첫 블록 뒤
+// 열렸나: 0
+// 둘째 블록 뒤 — 열기에 실패한 g 에는 fclose 가 불리지 않았습니다</code></pre>
+<p>§1 에서 <code>File</code> 클래스에 쓴 소멸자 몸이 람다 하나로 줄었습니다. 이번에는 C 라이브러리가 주는 연결 핸들을 흉내 낸 <code>conn_open</code>·<code>conn_close</code> 로, deleter 를 건네는 세 모양을 보겠습니다. 함수 포인터 타입을 쓰는 <code>unique_ptr</code>, 람다를 쓰는 <code>unique_ptr</code>, 생성자 인자로 건네는 <code>shared_ptr</code> 입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;memory&gt;
+
+struct Conn { int id; };
+
+int g_open = 0;                                   // 열고 아직 닫지 않은 연결 수
+Conn* conn_open(int id) { ++g_open; return new Conn{id}; }
+void conn_close(Conn* c) {
+    std::cout &lt;&lt; "  conn_close(" &lt;&lt; c-&gt;id &lt;&lt; ")" &lt;&lt; std::endl;
+    --g_open;
+    delete c;
+}
+
+using ConnPtr = std::unique_ptr&lt;Conn, void (*)(Conn*)&gt;;
+
+ConnPtr open_conn(int id) { return ConnPtr(conn_open(id), conn_close); }
+
+int main() {
+    {
+        ConnPtr a = open_conn(1);
+        auto lam = [](Conn* c) { std::cout &lt;&lt; "  (람다) 정리: " &lt;&lt; c-&gt;id &lt;&lt; std::endl; conn_close(c); };
+        std::unique_ptr&lt;Conn, decltype(lam)&gt; b(conn_open(2), lam);
+        std::shared_ptr&lt;Conn&gt; c(conn_open(3), conn_close);
+        std::cout &lt;&lt; "블록 안: 열린 연결 " &lt;&lt; g_open &lt;&lt; std::endl;
+    }
+    std::cout &lt;&lt; "블록 뒤: 열린 연결 " &lt;&lt; g_open &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 블록 안: 열린 연결 3
+//   conn_close(3)
+//   (람다) 정리: 2
+//   conn_close(2)
+//   conn_close(1)
+// 블록 뒤: 열린 연결 0</code></pre>
+<p>그런데 <code>make_unique</code> 와 <code>make_shared</code> 에는 deleter 를 넘길 자리가 없습니다. 이 함수들이 받는 인자는 <b>모두 객체 <code>T</code> 의 생성자로 전달되기</b> 때문입니다. 둘째 인자로 deleter 를 넘기려 하면 <code>T</code> 의 생성자를 찾다가 멈춥니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;memory&gt;
+
+struct Conn {
+    int id;
+    Conn(int i) : id(i) {}
+};
+void conn_close(Conn* c) { delete c; }
+
+int main() {
+    auto p = std::make_shared&lt;Conn&gt;(1, conn_close);   // 둘째 인자를 deleter 로 넘기려 해 본다
+    return 0;
+}
+// 이 줄에서 컴파일이 멈춥니다. 오류 메시지는 표준 라이브러리 안쪽 줄에서 시작해 깁니다.
+// 첫 줄: error: no matching function for call to '__construct_at'
+// 원인을 말하는 부분: …no matching constructor for initialization of 'Conn'</code></pre>
+<p>그래서 deleter 가 필요하면 위 프로그램처럼 <code>shared_ptr</code> 의 생성자(또는 <code>unique_ptr</code> 의 생성자)에 직접 건네야 하고, 그 경우 §7 의 「한 덩어리 할당」은 쓸 수 없습니다.</p>
+<p>세 모양 모두 블록을 나올 때 <code>conn_close</code> 가 불렸고 열린 연결은 0 입니다. 만든 순서의 반대(3, 2, 1)로 닫혔습니다. 한편 <code>shared_ptr</code> 에서는 deleter 의 자리가 다릅니다. <code>unique_ptr</code> 은 deleter 가 <b>타입의 일부</b>라 <code>unique_ptr&lt;Conn, 람다&gt;</code> 와 <code>unique_ptr&lt;Conn, 함수 포인터&gt;</code> 는 서로 다른 타입이지만, <code>shared_ptr</code> 은 deleter 를 제어 블록 안에 담아 두어 타입에 드러나지 않습니다. 이 차이가 쓸모를 보이는 예가 있습니다. 8장 §6 에서 부모 포인터로 지우려면 소멸자가 <code>virtual</code> 이어야 한다고 했는데, <code>shared_ptr</code> 은 <b>만들 때의 타입</b>으로 지우는 법을 기억합니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;
+
+struct Base {
+    ~Base() { std::cout &lt;&lt; "  Base 소멸" &lt;&lt; std::endl; }   // virtual 이 아니다
+};
+struct Derived : Base {
+    ~Derived() { std::cout &lt;&lt; "  Derived 소멸" &lt;&lt; std::endl; }
+};
+
+int main() {
+    {
+        std::shared_ptr&lt;Base&gt; p = std::make_shared&lt;Derived&gt;();
+        std::cout &lt;&lt; "Base 를 가리키는 shared_ptr 하나를 쥐고 있습니다" &lt;&lt; std::endl;
+    }
+    std::cout &lt;&lt; "블록 끝" &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// Base 를 가리키는 shared_ptr 하나를 쥐고 있습니다
+//   Derived 소멸
+//   Base 소멸
+// 블록 끝</code></pre>
+<p><code>Base</code> 의 소멸자는 <code>virtual</code> 이 아닌데도 <code>Derived</code> 소멸자가 먼저 불렸습니다. 이것은 <code>make_shared</code> 때문이 아니라, 제어 블록이 <b>만들 때 넘겨받은 포인터의 타입(<code>Derived*</code>)으로 지우는 법을 기억하기</b> 때문입니다. 아래에서 <code>make_shared</code> 없이 <code>shared_ptr&lt;Base&gt; a(new Derived)</code> 로 만들어도 같은 결과이고, 같은 객체를 먼저 <code>Base*</code> 변수에 담았다가 넘기면 기억하는 타입이 <code>Base*</code> 로 바뀝니다. 뒤의 경우는 비가상 소멸자의 <code>Base</code> 포인터로 <code>Derived</code> 객체를 지우는 일이라 정의되지 않은 동작이고, 값은 싣지 않습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;
+
+struct Base {
+    ~Base() { std::cout &lt;&lt; "  Base 소멸" &lt;&lt; std::endl; }   // virtual 이 아니다
+};
+struct Derived : Base {
+    ~Derived() { std::cout &lt;&lt; "  Derived 소멸" &lt;&lt; std::endl; }
+};
+
+int main() {
+    {
+        std::shared_ptr&lt;Base&gt; a(new Derived);        // 넘긴 포인터의 타입은 Derived*
+        std::cout &lt;&lt; "a 블록 끝" &lt;&lt; std::endl;
+    }
+    Base* b = new Derived;                           // 같은 객체지만 Base* 에 담았다
+    std::shared_ptr&lt;Base&gt; s(b);                      // 제어 블록은 Base* 로 지우는 법을 기억한다
+    std::cout &lt;&lt; "s 를 만들었습니다" &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// a 블록 끝
+//   Derived 소멸
+//   Base 소멸
+// s 를 만들었습니다
+// (이 환경에서는 새니타이저도 컴파일러 경고도 보고하지 않았습니다. 그래도 정의되지 않은 동작이라 이어지는 줄은 싣지 않습니다)</code></pre>
+<p>이 환경에서는 새니타이저도 컴파일러도 이 줄을 보고하지 않았지만, 보고가 없다고 안전한 것은 아닙니다. 정의되지 않은 동작입니다. 같은 일을 <code>unique_ptr&lt;Base&gt;</code> 에 기대할 수도 없습니다. 결론은 8장 §6 그대로입니다. <b>부모로 쓰는 클래스의 소멸자는 여전히 <code>virtual</code> 로 둡니다.</b></p>
+<p>deleter 가 <code>nullptr</code> 를 받는지도 두 가지가 다릅니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;memory&gt;
+
+struct Conn { int id; };
+
+int g_open = 0;                                   // 열고 아직 닫지 않은 연결 수
+Conn* conn_open(int id) { ++g_open; return new Conn{id}; }
+void conn_close(Conn* c) {
+    std::cout &lt;&lt; "  conn_close(" &lt;&lt; c-&gt;id &lt;&lt; ")" &lt;&lt; std::endl;
+    --g_open;
+    delete c;
+}
+
+int main() {
+    auto d = [](Conn* c) { std::cout &lt;&lt; "  deleter 가 불림, 받은 것이 nullptr 인가: " &lt;&lt; (c == nullptr) &lt;&lt; std::endl; };
+    {
+        std::unique_ptr&lt;Conn, decltype(d)&gt; u(nullptr, d);
+        std::cout &lt;&lt; "unique_ptr 블록 끝" &lt;&lt; std::endl;
+    }
+    {
+        std::shared_ptr&lt;Conn&gt; s(static_cast&lt;Conn*&gt;(nullptr), d);
+        std::cout &lt;&lt; "shared_ptr 블록 끝" &lt;&lt; std::endl;
+    }
+    std::cout &lt;&lt; "끝" &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// unique_ptr 블록 끝
+// shared_ptr 블록 끝
+//   deleter 가 불림, 받은 것이 nullptr 인가: 1
+// 끝</code></pre>
+<p><code>unique_ptr</code> 은 비어 있으면 deleter 를 부르지 않았는데, <code>shared_ptr</code> 은 <b>deleter 를 불렀고 받은 것이 <code>nullptr</code></b> 이었습니다. 그러니 <code>std::shared_ptr&lt;FILE&gt;(std::fopen(…), std::fclose)</code> 로 쓰면 열기에 실패했을 때 <code>fclose(nullptr)</code> 이 불립니다. 열기에 실패할 수 있는 자원은 만들기 전에 확인하거나, deleter 안에서 <code>nullptr</code> 을 걸러야 합니다. 마지막으로, deleter 가 스마트 포인터의 크기에 주는 영향을 재어 봅니다. 이 프로그램은 deleter 종류마다 <code>sizeof(deleter)</code>, 상태가 없는지(<code>std::is_empty</code>), <code>sizeof(unique_ptr)</code> 를 찍습니다.</p>
+
+<div class="lab" id="L5">
+  <p class="labtitle">실험 5 · deleter 의 종류에 따라 unique_ptr 의 크기가 어떻게 달라지나</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li><b>기본 deleter</b> 와 <b>캡처 없는 람다</b> 를 고릅니다. deleter 가 <b>상태가 없는 빈 객체</b>(<code>is_empty</code> 가 참)이고, <code>unique_ptr</code> 의 크기가 <b>날 포인터와 같은 8</b>인 것을 확인합니다.</li>
+      <li><b>int 하나를 캡처한 람다</b>, <b>long 둘을 캡처한 람다</b>, <b>함수 포인터</b>, <b>std::function</b> 을 차례로 고릅니다. deleter 가 <b>상태를 들고 있어</b> 크기가 늘고, 합이 8 의 배수로 올림되는 것을 봅니다.</li>
+      <li>맨 아래 <b>shared_ptr</b> 행에서 deleter 를 넘겨 만들어도 <b>크기가 그대로 16</b>인 것을 확인합니다.</li>
+    </ol></div>
+  <p class="cap">크기를 찍는 프로그램 전체</p>
+  <pre><code id="c5"></code></pre>
+  <div class="libs" id="l5d"></div>
+  <div class="read" id="r5"></div>
+  <p class="where">프로그램을 실제로 번역·실행해 얻은 크기가 있고, 화면의 모형은 「날 포인터 8 바이트에 deleter 의 상태 크기를 더하고 8 의 배수로 올림한다(상태가 없으면 0)」는 규칙으로 계산해 실제 크기와 비교합니다. 크기는 모두 이 환경의 값이고, 같은 표준이어도 구현에 따라 달라질 수 있습니다.</p>
+</div>
+<p>실험에서 본 것입니다. 상태가 없는 deleter 는 크기를 차지하지 않도록 이 환경의 구현이 처리해서 <code>unique_ptr</code> 이 날 포인터와 같은 8 이었습니다 <span class="chip">경험</span>. 상태가 있으면(캡처한 값이나 함수 포인터) 그만큼 커졌습니다. 그래서 크기가 신경 쓰인다면 <b>기본 deleter</b> 나 <b>캡처 없는 람다</b> 쪽이 유리합니다. <code>shared_ptr</code> 은 deleter 를 제어 블록에 두어 크기가 16(객체를 가리키는 포인터와 제어 블록을 가리키는 포인터)으로 같았습니다. 8 의 배수로 올림하는 까닭은 <b class="term">정렬</b>(alignment, 값이 놓일 수 있는 자리의 간격 제약)입니다. <code>unique_ptr</code> 안의 포인터(8 바이트)는 8 의 배수 자리에 놓여야 해서, 이 환경에서 <code>alignof</code> 가 8 이고 전체 크기도 8 의 배수가 되어야 이어 붙여도(배열이나 벡터에서도) 다음 칸의 포인터가 제자리에 놓입니다 <span class="chip">경험</span>. 10장 §4 의 <a href="./0011-cpp10-templates.html#sec4"><code>alignof</code></a> 와 같은 말입니다. 크기가 같은 것이지 속도까지 같다는 뜻은 아닙니다. 속도는 재지 않았습니다 <span class="chip">미측정</span>.</p>
+</section>
+
+<section id="sec9">
+<h2><span class="no">9</span>정리와 연습</h2>
+<div class="tbwrap"><table>
+<tr><th class="l">알아 둘 것</th><th class="l">한 줄</th></tr>
+<tr><td class="l">자원과 RAII</td><td class="l">얻는 일은 생성자에, 돌려주는 일은 소멸자에. 어느 길로 나가도 돌려줍니다(파일에도 통함)</td></tr>
+<tr><td class="l"><code>unique_ptr</code></td><td class="l">주인이 하나. 복사는 지워져 있고 이동으로 소유를 넘기면 원본은 빕니다</td></tr>
+<tr><td class="l"><code>get()</code>·<code>release()</code></td><td class="l"><code>get</code> 은 빌려 줌, <code>release</code> 는 소유를 놓을 뿐 지우지 않음. 빌린 포인터는 주인보다 오래 쥐지 않습니다</td></tr>
+<tr><td class="l"><code>shared_ptr</code></td><td class="l">쥔 곳의 수(<code>use_count</code>)를 세어 마지막 하나가 사라질 때 지웁니다. 같은 날 포인터에서 따로 만들면 안 됩니다</td></tr>
+<tr><td class="l">순환 참조와 <code>weak_ptr</code></td><td class="l">서로 쥐면 수가 0 에 닿지 못합니다. 되돌아 가리키는 쪽을 <code>weak_ptr</code> 로, 쓸 때는 <code>lock()</code> 의 결과를 확인합니다</td></tr>
+<tr><td class="l">규칙</td><td class="l"><code>new</code>·<code>delete</code> 를 직접 쓰지 않고 <code>make_*</code> 를 씁니다. 기본은 <code>unique_ptr</code></td></tr>
+<tr><td class="l">소유를 함수 모양에</td><td class="l">값 <code>unique_ptr</code> 매개변수 = 넘겨받음, 반환 = 새 주인, 참조·날 포인터 = 빌림</td></tr>
+<tr><td class="l">pimpl</td><td class="l">구현을 <code>unique_ptr&lt;Impl&gt;</code> 뒤로 숨겨 헤더가 안 바뀌게 합니다. 소멸자·이동의 몸은 .cpp 에</td></tr>
+<tr><td class="l"><code>make_shared</code></td><td class="l">이 환경에서 할당 횟수가 절반입니다. <code>weak_ptr</code> 이 오래 남으면 칸 반환이 늦어집니다</td></tr>
+<tr><td class="l">deleter</td><td class="l"><code>delete</code> 아닌 정리를 맡깁니다. 상태 없는 deleter 는 크기를 늘리지 않습니다(이 환경)</td></tr>
+</table></div>
+
+<div class="ex" data-a="1">
+  <p><b>문제 1.</b> <code>b</code> 가 B 를, <code>a</code> 가 A 를 쥐고 있을 때 <code>b = std::move(a);</code> 를 실행합니다. 무슨 일이 일어나나요?</p>
+  <div class="opts">
+    <label><input type="radio" name="q1" value="0"> 아무 객체도 사라지지 않는다</label>
+    <label><input type="radio" name="q1" value="1"> 그 줄에서 B 가 소멸하고 <code>a</code> 는 빈다. A 는 <code>b</code> 가 사라질 때 소멸한다</label>
+    <label><input type="radio" name="q1" value="2"> 그 줄에서 A 와 B 가 모두 소멸한다</label>
+    <label><input type="radio" name="q1" value="3"> 번역이 멈춘다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s1"></span></details>
+</div>
+
+<div class="ex" data-a="1">
+  <p><b>문제 2.</b> <code>auto a = std::make_shared&lt;Noisy&gt;("S"); auto b = a; { auto c = b; auto d = c; }</code> 에서 블록을 나온 직후 <code>a.use_count()</code> 는?</p>
+  <div class="opts">
+    <label><input type="radio" name="q2" value="0"> 1</label>
+    <label><input type="radio" name="q2" value="1"> 2</label>
+    <label><input type="radio" name="q2" value="2"> 3</label>
+    <label><input type="radio" name="q2" value="3"> 4</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s2"></span></details>
+</div>
+
+<div class="ex" data-a="2">
+  <p><b>문제 3.</b> 부모가 자식을, 자식이 부모를 <code>shared_ptr</code> 로 쥐어 객체가 영영 안 사라집니다. 가장 알맞은 고침은?</p>
+  <div class="opts">
+    <label><input type="radio" name="q3" value="0"> 둘 다 <code>unique_ptr</code> 로 바꾼다</label>
+    <label><input type="radio" name="q3" value="1"> 소멸자에서 <code>delete this</code> 를 부른다</label>
+    <label><input type="radio" name="q3" value="2"> 되돌아 가리키는 쪽(자식 → 부모)을 <code>weak_ptr</code> 로 바꾼다</label>
+    <label><input type="radio" name="q3" value="3"> 날 포인터를 한 번 더 복사해 둔다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s3"></span></details>
+</div>
+
+<div class="ex" data-a="1">
+  <p><b>문제 4.</b> 실험 4 의 환경에서 <code>T</code> 를 4 개 만들 때 <code>operator new</code> 호출 수는 <code>make_shared</code> 와 <code>shared_ptr&lt;T&gt;(new T)</code> 가 각각 몇 번인가요?</p>
+  <div class="opts">
+    <label><input type="radio" name="q4" value="0"> 4 번과 4 번</label>
+    <label><input type="radio" name="q4" value="1"> 4 번과 8 번</label>
+    <label><input type="radio" name="q4" value="2"> 8 번과 4 번</label>
+    <label><input type="radio" name="q4" value="3"> 8 번과 8 번</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s4"></span></details>
+</div>
+
+<div class="ex" data-a="2">
+  <p><b>문제 5.</b> 실험 5 의 환경에서 <code>unique_ptr&lt;Conn, 캡처 없는 람다&gt;</code> 와 <code>unique_ptr&lt;Conn, int 하나를 캡처한 람다&gt;</code> 의 크기는 각각 몇 바이트인가요?</p>
+  <div class="opts">
+    <label><input type="radio" name="q5" value="0"> 8 과 8</label>
+    <label><input type="radio" name="q5" value="1"> 8 과 12</label>
+    <label><input type="radio" name="q5" value="2"> 8 과 16</label>
+    <label><input type="radio" name="q5" value="3"> 16 과 16</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s5"></span></details>
+</div>
+
+<div class="ex" data-a="1">
+  <p><b>문제 6.</b> <code>void take(std::unique_ptr&lt;T&gt; p)</code> 를 <code>take(a)</code> 로 부릅니다(<code>a</code> 는 이름이 있는 <code>unique_ptr</code>). 무슨 일이 일어나나요?</p>
+  <div class="opts">
+    <label><input type="radio" name="q6" value="0"> <code>a</code> 가 비고 소유가 넘어간다</label>
+    <label><input type="radio" name="q6" value="1"> 복사가 필요해 번역이 멈춘다</label>
+    <label><input type="radio" name="q6" value="2"> 같은 객체를 두 주인이 쥐게 된다</label>
+    <label><input type="radio" name="q6" value="3"> 아무 일 없이 <code>a</code> 를 빌려 쓴다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s6"></span></details>
+</div>
+
+<div class="ex" data-a="0">
+  <p><b>문제 7.</b> pimpl 에서 헤더에 <code>~Widget() = default;</code> 로 몸을 주고, <code>Impl</code> 은 .cpp 에서만 정의했습니다. <code>Widget</code> 을 만드는 .cpp 를 번역하면?</p>
+  <div class="opts">
+    <label><input type="radio" name="q7" value="0"> 불완전한 <code>Impl</code> 을 지우려 해 번역이 멈춘다</label>
+    <label><input type="radio" name="q7" value="1"> 문제 없이 번역되고 누수만 생긴다</label>
+    <label><input type="radio" name="q7" value="2"> 이동이 자동으로 만들어진다</label>
+    <label><input type="radio" name="q7" value="3"> 실행할 때 예외가 던져진다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s7"></span></details>
+</div>
+
+<div class="ex" data-a="1">
+  <p><b>문제 8.</b> <code>std::shared_ptr&lt;FILE&gt;(std::fopen("없는 경로", "w"), std::fclose)</code> 에서 열기에 실패했습니다. 이 <code>shared_ptr</code> 이 사라질 때 <code>fclose</code> 는?</p>
+  <div class="opts">
+    <label><input type="radio" name="q8" value="0"> 불리지 않는다</label>
+    <label><input type="radio" name="q8" value="1"> <code>nullptr</code> 을 받고 불린다</label>
+    <label><input type="radio" name="q8" value="2"> 번역이 멈춘다</label>
+    <label><input type="radio" name="q8" value="3"> 예외가 던져진다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s8"></span></details>
+</div>
+
+<p>이 장에서 소유를 넘길 때 쓴 <code>std::move</code> 와 「이동」의 정식 설명, 그리고 이동을 위해 클래스에 더하는 두 함수는 다음 장의 주제입니다. 아직 문서형으로 옮기지 않은 장은 <a href="../../cpp.html#scene=cpp15_01">C++ 15장</a>에서 이어 읽으실 수 있습니다.</p>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0014-cpp13-exceptions.html">← 이전 (13장)</a><a class="ghost" href="../index.html">홈으로</a></nav>
+</main>
+
+<script>
+/* C++ 실험실 14 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+function $(id){return document.getElementById(id);}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+var DATA={"u": [{"lab": "옮기기", "ir": [["make", "a", "A", true], ["decl", "b"], ["show", "준비"], ["move", "b", "a"], ["show", "move 뒤"], ["say", "main 끝"]], "src": "#include <iostream>\n#include <memory>\n#include <string>\n#include <utility>\n\nclass Noisy {\n    std::string name_;\npublic:\n    static int live;                       // 6장의 static: 살아 있는 Noisy 의 수\n    Noisy(const std::string& n) : name_(n) { ++live; std::cout << \"  만듦 \" << name_ << std::endl; }\n    ~Noisy() { --live; std::cout << \"  소멸 \" << name_ << std::endl; }\n    Noisy(const Noisy&) = delete;\n    const std::string& name() const { return name_; }\n};\nint Noisy::live = 0;\n\nstd::string who(const std::unique_ptr<Noisy>& p) { return p ? p->name() : \"nullptr\"; }\n\nint main() {\n    auto a = std::make_unique<Noisy>(\"A\");\n    std::unique_ptr<Noisy> b;\n    std::cout << \"준비: a=\" << who(a) << \" b=\" << who(b) << std::endl;\n    b = std::move(a);\n    std::cout << \"move 뒤: a=\" << who(a) << \" b=\" << who(b) << std::endl;\n    std::cout << \"main 끝\" << std::endl;\n    return 0;\n}", "out": "  만듦 A\n준비: a=A b=nullptr\nmove 뒤: a=nullptr b=A\nmain 끝\n  소멸 A\n"}, {"lab": "이미 가진 b 에 옮기기", "ir": [["make", "a", "A", true], ["make", "b", "B", true], ["show", "준비"], ["move", "b", "a"], ["show", "move 뒤"], ["say", "main 끝"]], "src": "#include <iostream>\n#include <memory>\n#include <string>\n#include <utility>\n\nclass Noisy {\n    std::string name_;\npublic:\n    static int live;                       // 6장의 static: 살아 있는 Noisy 의 수\n    Noisy(const std::string& n) : name_(n) { ++live; std::cout << \"  만듦 \" << name_ << std::endl; }\n    ~Noisy() { --live; std::cout << \"  소멸 \" << name_ << std::endl; }\n    Noisy(const Noisy&) = delete;\n    const std::string& name() const { return name_; }\n};\nint Noisy::live = 0;\n\nstd::string who(const std::unique_ptr<Noisy>& p) { return p ? p->name() : \"nullptr\"; }\n\nint main() {\n    auto a = std::make_unique<Noisy>(\"A\");\n    auto b = std::make_unique<Noisy>(\"B\");\n    std::cout << \"준비: a=\" << who(a) << \" b=\" << who(b) << std::endl;\n    b = std::move(a);\n    std::cout << \"move 뒤: a=\" << who(a) << \" b=\" << who(b) << std::endl;\n    std::cout << \"main 끝\" << std::endl;\n    return 0;\n}", "out": "  만듦 A\n  만듦 B\n준비: a=A b=B\n  소멸 B\nmove 뒤: a=nullptr b=A\nmain 끝\n  소멸 A\n"}, {"lab": "함수에 넘기기", "ir": [["make", "a", "A", true], ["decl", "b"], ["show", "넘기기 전"], ["sink", "a"], ["show", "넘긴 뒤"], ["say", "main 끝"]], "src": "#include <iostream>\n#include <memory>\n#include <string>\n#include <utility>\n\nclass Noisy {\n    std::string name_;\npublic:\n    static int live;                       // 6장의 static: 살아 있는 Noisy 의 수\n    Noisy(const std::string& n) : name_(n) { ++live; std::cout << \"  만듦 \" << name_ << std::endl; }\n    ~Noisy() { --live; std::cout << \"  소멸 \" << name_ << std::endl; }\n    Noisy(const Noisy&) = delete;\n    const std::string& name() const { return name_; }\n};\nint Noisy::live = 0;\n\nstd::string who(const std::unique_ptr<Noisy>& p) { return p ? p->name() : \"nullptr\"; }\n\nvoid sink(std::unique_ptr<Noisy> p) {\n    std::cout << \"  sink 안: \" << p->name() << std::endl;\n}   // 매개변수 p 가 여기서 사라진다\n\nint main() {\n    auto a = std::make_unique<Noisy>(\"A\");\n    std::unique_ptr<Noisy> b;\n    std::cout << \"넘기기 전: a=\" << who(a) << \" b=\" << who(b) << std::endl;\n    sink(std::move(a));\n    std::cout << \"넘긴 뒤: a=\" << who(a) << \" b=\" << who(b) << std::endl;\n    std::cout << \"main 끝\" << std::endl;\n    return 0;\n}", "out": "  만듦 A\n넘기기 전: a=A b=nullptr\n  sink 안: A\n  소멸 A\n넘긴 뒤: a=nullptr b=nullptr\nmain 끝\n"}, {"lab": "release 로 놓기", "ir": [["make", "a", "A", true], ["decl", "b"], ["show", "준비"], ["release", "a"], ["show", "release 뒤"], ["live"], ["delraw"], ["live"], ["say", "main 끝"]], "src": "#include <iostream>\n#include <memory>\n#include <string>\n#include <utility>\n\nclass Noisy {\n    std::string name_;\npublic:\n    static int live;                       // 6장의 static: 살아 있는 Noisy 의 수\n    Noisy(const std::string& n) : name_(n) { ++live; std::cout << \"  만듦 \" << name_ << std::endl; }\n    ~Noisy() { --live; std::cout << \"  소멸 \" << name_ << std::endl; }\n    Noisy(const Noisy&) = delete;\n    const std::string& name() const { return name_; }\n};\nint Noisy::live = 0;\n\nstd::string who(const std::unique_ptr<Noisy>& p) { return p ? p->name() : \"nullptr\"; }\n\nint main() {\n    auto a = std::make_unique<Noisy>(\"A\");\n    std::unique_ptr<Noisy> b;\n    std::cout << \"준비: a=\" << who(a) << \" b=\" << who(b) << std::endl;\n    Noisy* raw = a.release();\n    std::cout << \"release 뒤: a=\" << who(a) << \" b=\" << who(b) << std::endl;\n    std::cout << \"  살아 있는 Noisy \" << Noisy::live << std::endl;\n    delete raw;\n    std::cout << \"  살아 있는 Noisy \" << Noisy::live << std::endl;\n    std::cout << \"main 끝\" << std::endl;\n    return 0;\n}", "out": "  만듦 A\n준비: a=A b=nullptr\nrelease 뒤: a=nullptr b=nullptr\n  살아 있는 Noisy 1\n  소멸 A\n  살아 있는 Noisy 0\nmain 끝\n"}], "s": [{"lab": "복사하고 놓기", "ir": [["decl", "a"], ["decl", "b"], ["decl", "c"], ["make", "a", "S", false], ["show", "만든 뒤", ["a", "b", "c"]], ["assign", "b", "a"], ["show", "b = a", ["a", "b", "c"]], ["assign", "c", "a"], ["show", "c = a", ["a", "b", "c"]], ["reset", "a"], ["show", "a.reset()", ["a", "b", "c"]], ["reset", "b"], ["show", "b.reset()", ["a", "b", "c"]], ["reset", "c"], ["show", "c.reset()", ["a", "b", "c"]], ["say", "main 끝"]], "src": "#include <iostream>\n#include <memory>\n#include <string>\n#include <utility>\n\nclass Noisy {\n    std::string name_;\npublic:\n    static int live;                       // 6장의 static: 살아 있는 Noisy 의 수\n    Noisy(const std::string& n) : name_(n) { ++live; std::cout << \"  만듦 \" << name_ << std::endl; }\n    ~Noisy() { --live; std::cout << \"  소멸 \" << name_ << std::endl; }\n    Noisy(const Noisy&) = delete;\n    const std::string& name() const { return name_; }\n};\nint Noisy::live = 0;\n\nstd::string cnt(const std::shared_ptr<Noisy>& p) { return p ? std::to_string(p.use_count()) : \"비어 있음\"; }\n\nint main() {\n    std::shared_ptr<Noisy> a;\n    std::shared_ptr<Noisy> b;\n    std::shared_ptr<Noisy> c;\n    a = std::make_shared<Noisy>(\"S\");\n    std::cout << \"만든 뒤:\" << \" a=\" << cnt(a) << \" b=\" << cnt(b) << \" c=\" << cnt(c) << std::endl;\n    b = a;\n    std::cout << \"b = a:\" << \" a=\" << cnt(a) << \" b=\" << cnt(b) << \" c=\" << cnt(c) << std::endl;\n    c = a;\n    std::cout << \"c = a:\" << \" a=\" << cnt(a) << \" b=\" << cnt(b) << \" c=\" << cnt(c) << std::endl;\n    a.reset();\n    std::cout << \"a.reset():\" << \" a=\" << cnt(a) << \" b=\" << cnt(b) << \" c=\" << cnt(c) << std::endl;\n    b.reset();\n    std::cout << \"b.reset():\" << \" a=\" << cnt(a) << \" b=\" << cnt(b) << \" c=\" << cnt(c) << std::endl;\n    c.reset();\n    std::cout << \"c.reset():\" << \" a=\" << cnt(a) << \" b=\" << cnt(b) << \" c=\" << cnt(c) << std::endl;\n    std::cout << \"main 끝\" << std::endl;\n    return 0;\n}", "out": "  만듦 S\n만든 뒤: a=1 b=비어 있음 c=비어 있음\nb = a: a=2 b=2 c=비어 있음\nc = a: a=3 b=3 c=3\na.reset(): a=비어 있음 b=2 c=2\nb.reset(): a=비어 있음 b=비어 있음 c=1\n  소멸 S\nc.reset(): a=비어 있음 b=비어 있음 c=비어 있음\nmain 끝\n"}, {"lab": "블록을 나가면", "ir": [["make", "a", "S", true], ["show", "만든 뒤", ["a"]], ["open"], ["copy", "b", "a"], ["copy", "c", "b"], ["show", "블록 안", ["a", "b", "c"]], ["close"], ["show", "블록 뒤", ["a"]], ["say", "main 끝"]], "src": "#include <iostream>\n#include <memory>\n#include <string>\n#include <utility>\n\nclass Noisy {\n    std::string name_;\npublic:\n    static int live;                       // 6장의 static: 살아 있는 Noisy 의 수\n    Noisy(const std::string& n) : name_(n) { ++live; std::cout << \"  만듦 \" << name_ << std::endl; }\n    ~Noisy() { --live; std::cout << \"  소멸 \" << name_ << std::endl; }\n    Noisy(const Noisy&) = delete;\n    const std::string& name() const { return name_; }\n};\nint Noisy::live = 0;\n\nstd::string cnt(const std::shared_ptr<Noisy>& p) { return p ? std::to_string(p.use_count()) : \"비어 있음\"; }\n\nint main() {\n    auto a = std::make_shared<Noisy>(\"S\");\n    std::cout << \"만든 뒤:\" << \" a=\" << cnt(a) << std::endl;\n    {\n        auto b = a;\n        auto c = b;\n        std::cout << \"블록 안:\" << \" a=\" << cnt(a) << \" b=\" << cnt(b) << \" c=\" << cnt(c) << std::endl;\n    }\n    std::cout << \"블록 뒤:\" << \" a=\" << cnt(a) << std::endl;\n    std::cout << \"main 끝\" << std::endl;\n    return 0;\n}", "out": "  만듦 S\n만든 뒤: a=1\n블록 안: a=3 b=3 c=3\n블록 뒤: a=1\nmain 끝\n  소멸 S\n"}, {"lab": "함수에 넘기면", "ir": [["make", "a", "S", true], ["show", "만든 뒤", ["a"]], ["byval", "a"], ["byref", "a"], ["show", "호출 뒤", ["a"]], ["say", "main 끝"]], "src": "#include <iostream>\n#include <memory>\n#include <string>\n#include <utility>\n\nclass Noisy {\n    std::string name_;\npublic:\n    static int live;                       // 6장의 static: 살아 있는 Noisy 의 수\n    Noisy(const std::string& n) : name_(n) { ++live; std::cout << \"  만듦 \" << name_ << std::endl; }\n    ~Noisy() { --live; std::cout << \"  소멸 \" << name_ << std::endl; }\n    Noisy(const Noisy&) = delete;\n    const std::string& name() const { return name_; }\n};\nint Noisy::live = 0;\n\nstd::string cnt(const std::shared_ptr<Noisy>& p) { return p ? std::to_string(p.use_count()) : \"비어 있음\"; }\n\nvoid by_value(std::shared_ptr<Noisy> p) {\n    std::cout << \"  by_value 안: use_count \" << p.use_count() << std::endl;\n}\n\nvoid by_ref(const std::shared_ptr<Noisy>& p) {\n    std::cout << \"  by_ref 안: use_count \" << p.use_count() << std::endl;\n}\n\nint main() {\n    auto a = std::make_shared<Noisy>(\"S\");\n    std::cout << \"만든 뒤:\" << \" a=\" << cnt(a) << std::endl;\n    by_value(a);\n    by_ref(a);\n    std::cout << \"호출 뒤:\" << \" a=\" << cnt(a) << std::endl;\n    std::cout << \"main 끝\" << std::endl;\n    return 0;\n}", "out": "  만듦 S\n만든 뒤: a=1\n  by_value 안: use_count 2\n  by_ref 안: use_count 1\n호출 뒤: a=1\nmain 끝\n  소멸 S\n"}, {"lab": "대입으로 갈아 끼우면", "ir": [["make", "a", "S", true], ["make", "b", "T", true], ["show", "만든 뒤", ["a", "b"]], ["assign", "b", "a"], ["show", "b = a 뒤", ["a", "b"]], ["reset", "a"], ["show", "a.reset() 뒤", ["a", "b"]], ["say", "main 끝"]], "src": "#include <iostream>\n#include <memory>\n#include <string>\n#include <utility>\n\nclass Noisy {\n    std::string name_;\npublic:\n    static int live;                       // 6장의 static: 살아 있는 Noisy 의 수\n    Noisy(const std::string& n) : name_(n) { ++live; std::cout << \"  만듦 \" << name_ << std::endl; }\n    ~Noisy() { --live; std::cout << \"  소멸 \" << name_ << std::endl; }\n    Noisy(const Noisy&) = delete;\n    const std::string& name() const { return name_; }\n};\nint Noisy::live = 0;\n\nstd::string cnt(const std::shared_ptr<Noisy>& p) { return p ? std::to_string(p.use_count()) : \"비어 있음\"; }\n\nint main() {\n    auto a = std::make_shared<Noisy>(\"S\");\n    auto b = std::make_shared<Noisy>(\"T\");\n    std::cout << \"만든 뒤:\" << \" a=\" << cnt(a) << \" b=\" << cnt(b) << std::endl;\n    b = a;\n    std::cout << \"b = a 뒤:\" << \" a=\" << cnt(a) << \" b=\" << cnt(b) << std::endl;\n    a.reset();\n    std::cout << \"a.reset() 뒤:\" << \" a=\" << cnt(a) << \" b=\" << cnt(b) << std::endl;\n    std::cout << \"main 끝\" << std::endl;\n    return 0;\n}", "out": "  만듦 S\n  만듦 T\n만든 뒤: a=1 b=1\n  소멸 T\nb = a 뒤: a=2 b=2\na.reset() 뒤: a=비어 있음 b=1\nmain 끝\n  소멸 S\n"}], "cyc": {"shared": {"src": "#include <iostream>\n#include <memory>\n#include <string>\n#include <utility>\n\nstruct Node {\n    std::string name;\n    std::shared_ptr<Node> next;\n    std::shared_ptr<Node> prev;\n    Node(const std::string& n) : name(n) { std::cout << \"  만듦 \" << name << std::endl; }\n    ~Node() { std::cout << \"  소멸 \" << name << std::endl; }\n};\n\nvoid build() {\n    auto a = std::make_shared<Node>(\"A\");\n    auto b = std::make_shared<Node>(\"B\");\n    a->next = b;\n    b->prev = a;\n    std::cout << \"build 안: A 의 use_count \" << a.use_count() << \", B 의 use_count \" << b.use_count() << std::endl;\n}\n\nint main() {\n    build();\n    std::cout << \"build 가 끝났습니다\" << std::endl;\n    return 0;\n}", "out": "  만듦 A\n  만듦 B\nbuild 안: A 의 use_count 2, B 의 use_count 2\nbuild 가 끝났습니다\n", "leaks": "Process …: 2 leaks for 192 total leaked bytes."}, "weak": {"src": "#include <iostream>\n#include <memory>\n#include <string>\n#include <utility>\n\nstruct Node {\n    std::string name;\n    std::shared_ptr<Node> next;\n    std::weak_ptr<Node> prev;\n    Node(const std::string& n) : name(n) { std::cout << \"  만듦 \" << name << std::endl; }\n    ~Node() { std::cout << \"  소멸 \" << name << std::endl; }\n};\n\nvoid build() {\n    auto a = std::make_shared<Node>(\"A\");\n    auto b = std::make_shared<Node>(\"B\");\n    a->next = b;\n    b->prev = a;\n    std::cout << \"build 안: A 의 use_count \" << a.use_count() << \", B 의 use_count \" << b.use_count() << std::endl;\n}\n\nint main() {\n    build();\n    std::cout << \"build 가 끝났습니다\" << std::endl;\n    return 0;\n}", "out": "  만듦 A\n  만듦 B\nbuild 안: A 의 use_count 1, B 의 use_count 2\n  소멸 A\n  소멸 B\nbuild 가 끝났습니다\n", "leaks": "Process …: 0 leaks for 0 total leaked bytes."}}, "alloc": {"runs": {"0_1": 1, "0_3": 3, "0_5": 5, "1_1": 2, "1_3": 6, "1_5": 10, "2_1": 1, "2_3": 3, "2_5": 5, "3_1": 1, "3_3": 3, "3_5": 5}, "src": "#include <cstdlib>\n#include <iostream>\n#include <memory>\n#include <new>\n#include <vector>\n\nstatic int g_new = 0;   // operator new 가 불린 횟수\n\nvoid* operator new(std::size_t n) {\n    ++g_new;\n    void* p = std::malloc(n);\n    if (!p) throw std::bad_alloc();\n    return p;\n}\nvoid operator delete(void* p) noexcept { std::free(p); }\nvoid operator delete(void* p, std::size_t) noexcept { std::free(p); }\n\nstruct T { int v[4]; };   // 16 바이트짜리 몸\n\nint main(int argc, char** argv) {\n    int mode = argc > 1 ? std::atoi(argv[1]) : 0;\n    int n = argc > 2 ? std::atoi(argv[2]) : 1;\n    std::vector<std::shared_ptr<T>> shared;\n    std::vector<std::unique_ptr<T>> unique;\n    shared.reserve(n);                 // 벡터의 칸은 미리 빌려 두어 세지 않는다\n    unique.reserve(n);\n    int before = g_new;\n    for (int i = 0; i < n; ++i) {\n        if (mode == 0) shared.push_back(std::make_shared<T>());\n        else if (mode == 1) shared.push_back(std::shared_ptr<T>(new T));\n        else if (mode == 2) unique.push_back(std::make_unique<T>());\n        else unique.push_back(std::unique_ptr<T>(new T));\n    }\n    std::cout << \"operator new 호출 \" << g_new - before << \"번\" << std::endl;\n    return 0;\n}", "weakout": ["  Big 소멸자가 불렸습니다\nshared_ptr 를 놓은 뒤: expired 1, operator delete 호출 0번\nweak_ptr 도 놓은 뒤: operator delete 호출 1번\n", "  Big 소멸자가 불렸습니다\nshared_ptr 를 놓은 뒤: expired 1, operator delete 호출 1번\nweak_ptr 도 놓은 뒤: operator delete 호출 2번\n"], "weaksrc": "#include <cstdlib>\n#include <iostream>\n#include <memory>\n#include <new>\n\nstatic int g_del = 0;   // operator delete 가 불린 횟수\n\nvoid* operator new(std::size_t n) {\n    void* p = std::malloc(n);\n    if (!p) throw std::bad_alloc();\n    return p;\n}\nvoid operator delete(void* p) noexcept { ++g_del; std::free(p); }\nvoid operator delete(void* p, std::size_t) noexcept { ++g_del; std::free(p); }\n\nstruct Big {\n    char pad[64];\n    ~Big() { std::cout << \"  Big 소멸자가 불렸습니다\" << std::endl; }\n};\n\nint main(int argc, char** argv) {\n    int mode = argc > 1 ? std::atoi(argv[1]) : 0;\n    std::weak_ptr<Big> w;\n    int d0 = g_del;\n    {\n        std::shared_ptr<Big> sp = mode == 0 ? std::make_shared<Big>() : std::shared_ptr<Big>(new Big);\n        w = sp;\n        sp.reset();\n        std::cout << \"shared_ptr 를 놓은 뒤: expired \" << w.expired() << \", operator delete 호출 \" << g_del - d0 << \"번\" << std::endl;\n    }\n    w.reset();\n    std::cout << \"weak_ptr 도 놓은 뒤: operator delete 호출 \" << g_del - d0 << \"번\" << std::endl;\n    return 0;\n}"}, "size": [{"lab": "unique_ptr<Conn>(기본 deleter)", "d": 1, "empty": 1, "u": 8}, {"lab": "람다(캡처 없음)", "d": 1, "empty": 1, "u": 8}, {"lab": "람다(int 하나 캡처)", "d": 4, "empty": 0, "u": 16}, {"lab": "람다(long 둘 캡처)", "d": 16, "empty": 0, "u": 24}, {"lab": "함수 포인터", "d": 8, "empty": 0, "u": 16}, {"lab": "std::function", "d": 32, "empty": 0, "u": 40}], "sizeother": [{"lab": "alignof(unique_ptr<Conn, int 캡처 람다>)", "n": 8}, {"lab": "날 포인터 Conn*", "n": 8}, {"lab": "shared_ptr<Conn>", "n": 16}, {"lab": "shared_ptr<Conn>(deleter 를 넘겨 만든 것)", "n": 16}], "sizesrc": "#include <iostream>\n#include <functional>\n#include <memory>\n#include <type_traits>\n\nstruct Conn { int id; };\nvoid close_fn(Conn*) {}\n\ntemplate <class D>\nvoid row(const char* label) {\n    std::cout << label << \" | \" << sizeof(D) << \" | \" << std::is_empty_v<D> << \" | \"\n              << sizeof(std::unique_ptr<Conn, D>) << std::endl;\n}\n\nint main() {\n    int tag = 7;\n    long a = 1, b = 2;\n    auto none = [](Conn*) {};\n    auto one = [tag](Conn*) { (void)tag; };\n    auto two = [a, b](Conn*) { (void)a; (void)b; };\n    std::cout << \"unique_ptr<Conn>(기본 deleter) | \" << sizeof(std::default_delete<Conn>) << \" | \"\n              << std::is_empty_v<std::default_delete<Conn>> << \" | \" << sizeof(std::unique_ptr<Conn>) << std::endl;\n    row<decltype(none)>(\"람다(캡처 없음)\");\n    row<decltype(one)>(\"람다(int 하나 캡처)\");\n    row<decltype(two)>(\"람다(long 둘 캡처)\");\n    row<void (*)(Conn*)>(\"함수 포인터\");\n    row<std::function<void(Conn*)>>(\"std::function\");\n    std::cout << \"alignof(unique_ptr<Conn, int 캡처 람다>) | \" << alignof(std::unique_ptr<Conn, decltype(one)>) << std::endl;\n    std::cout << \"날 포인터 Conn* | \" << sizeof(Conn*) << std::endl;\n    std::cout << \"shared_ptr<Conn> | \" << sizeof(std::shared_ptr<Conn>) << std::endl;\n    std::shared_ptr<Conn> withdel(nullptr, close_fn);\n    std::cout << \"shared_ptr<Conn>(deleter 를 넘겨 만든 것) | \" << sizeof(withdel) << std::endl;\n    return 0;\n}", "nullout": "unique_ptr 블록 끝\nshared_ptr 블록 끝\n  deleter 가 불림, 받은 것이 nullptr 인가: 1\n끝\n"};
+
+/* ── 모형: 화면의 모든 값은 아래 순수 함수가 계산합니다 ── */
+/*MODEL-START*/
+var IMIN=-2147483648n,IMAX=2147483647n;
+function inInt(n){var b=BigInt(n);return b>=IMIN&&b<=IMAX;}
+function clone(o){return JSON.parse(JSON.stringify(o));}
+
+/* 실험 1: unique_ptr — 변수가 객체 이름을 쥐고, 이동하면 원본은 비고, 쥔 것이 바뀌거나 사라질 때 소멸한다 */
+function uModel(ir){
+  var vars={},order=[],live=0,raw=null,alive={},names=[],ev=[];
+  function who(v){return vars[v]||'nullptr';}
+  function snap(i,out){ev.push({i:i,out:out,vars:clone(vars),order:order.slice(),live:live,raw:raw,alive:clone(alive),names:names.slice()});}
+  function die(n,out){alive[n]=false;live--;out.push('  소멸 '+n);}
+  snap(-1,[]);
+  ir.forEach(function(op,i){
+    var out=[],k=op[0],old,o;
+    if(k==='decl'){vars[op[1]]=null;order.push(op[1]);}
+    else if(k==='make'){
+      if(op[3]){vars[op[1]]=null;order.push(op[1]);}
+      live++;alive[op[2]]=true;names.push(op[2]);out.push('  만듦 '+op[2]);
+      old=vars[op[1]];vars[op[1]]=op[2];if(old)die(old,out);   /* 새 객체를 먼저 만든 뒤 옛 객체를 지운다 */
+    }
+    else if(k==='move'){old=vars[op[1]];vars[op[1]]=vars[op[2]];vars[op[2]]=null;if(old)die(old,out);}
+    else if(k==='sink'){o=vars[op[1]];vars[op[1]]=null;out.push('  sink 안: '+o);die(o,out);}
+    else if(k==='release'){raw=vars[op[1]];vars[op[1]]=null;}
+    else if(k==='delraw'){die(raw,out);raw=null;}
+    else if(k==='show')out.push(op[1]+': a='+who('a')+' b='+who('b'));
+    else if(k==='live')out.push('  살아 있는 Noisy '+live);
+    else if(k==='say')out.push(op[1]);
+    snap(i,out);
+  });
+  var out=[];
+  order.slice().reverse().forEach(function(v){var o=vars[v];if(o){vars[v]=null;die(o,out);}});
+  snap(ir.length,out);
+  return ev;
+}
+
+/* 실험 2: shared_ptr — 객체마다 쥔 곳의 수(c)를 두고, 0 이 되는 순간 소멸한다 */
+function sModel(ir){
+  var vars={},scopes=[[]],objs={},names=[],ev=[];
+  function cnt(v){var o=vars[v];return o?String(objs[o].c):'비어 있음';}
+  function snap(i,out){ev.push({i:i,out:out,vars:clone(vars),objs:clone(objs),names:names.slice()});}
+  function dec(n,out){objs[n].c--;if(objs[n].c===0){objs[n].alive=false;out.push('  소멸 '+n);}}
+  function declare(v){vars[v]=null;scopes[scopes.length-1].push(v);}
+  function leave(s,out){s.slice().reverse().forEach(function(v){var o=vars[v];delete vars[v];if(o)dec(o,out);});}
+  snap(-1,[]);
+  ir.forEach(function(op,i){
+    var out=[],k=op[0],n,old,s;
+    if(k==='decl')declare(op[1]);
+    else if(k==='make'){
+      objs[op[2]]={c:1,alive:true};names.push(op[2]);out.push('  만듦 '+op[2]);
+      if(op[3])declare(op[1]);
+      old=vars[op[1]];vars[op[1]]=op[2];if(old)dec(old,out);
+    }
+    else if(k==='copy'){declare(op[1]);vars[op[1]]=vars[op[2]];objs[vars[op[1]]].c++;}
+    else if(k==='assign'){n=vars[op[2]];if(n)objs[n].c++;old=vars[op[1]];vars[op[1]]=n;if(old)dec(old,out);}
+    else if(k==='reset'){old=vars[op[1]];vars[op[1]]=null;if(old)dec(old,out);}
+    else if(k==='byval'){n=vars[op[1]];objs[n].c++;out.push('  by_value 안: use_count '+objs[n].c);objs[n].c--;}
+    else if(k==='byref'){n=vars[op[1]];out.push('  by_ref 안: use_count '+objs[n].c);}
+    else if(k==='open')scopes.push([]);
+    else if(k==='close'){s=scopes.pop();leave(s,out);}
+    else if(k==='show'){var t=op[1]+':';op[2].forEach(function(v){t+=' '+v+'='+cnt(v);});out.push(t);}
+    else if(k==='say')out.push(op[1]);
+    snap(i,out);
+  });
+  var out=[];
+  while(scopes.length){leave(scopes.pop(),out);}
+  snap(ir.length,out);
+  return ev;
+}
+
+/* 실험 3: 노드 A, B — next 는 항상 shared_ptr, prev 는 shared_ptr 또는 weak_ptr */
+function cycModel(weak){
+  var N={A:{n:'A',s:0,w:0,alive:false,made:false,next:null,prev:null},B:{n:'B',s:0,w:0,alive:false,made:false,next:null,prev:null}};
+  var vars={a:null,b:null},ev=[];
+  function snap(i,out,lab){ev.push({i:i,out:out,lab:lab,nodes:clone(N),vars:clone(vars)});}
+  function rel(n,out){
+    n.s--;
+    if(n.s===0){
+      n.alive=false;out.push('  소멸 '+n.n);
+      if(n.prev){var p=N[n.prev];n.prev=null;if(weak)p.w--;else rel(p,out);}
+      if(n.next){var q=N[n.next];n.next=null;rel(q,out);}
+    }
+  }
+  snap(-1,[],'');
+  var out=[];
+  N.A.s=1;N.A.alive=true;N.A.made=true;vars.a='A';out.push('  만듦 A');snap(0,out,'');out=[];
+  N.B.s=1;N.B.alive=true;N.B.made=true;vars.b='B';out.push('  만듦 B');snap(1,out,'');out=[];
+  N.A.next='B';N.B.s++;snap(2,out,'');out=[];
+  N.B.prev='A';if(weak)N.A.w++;else N.A.s++;snap(3,out,'');out=[];
+  out.push('build 안: A 의 use_count '+N.A.s+', B 의 use_count '+N.B.s);snap(4,out,'');out=[];
+  var b=vars.b,a=vars.a;vars.b=null;rel(N[b],out);vars.a=null;rel(N[a],out);snap(5,out,'');
+  return ev;
+}
+function cycLeaks(ev){var n=ev[ev.length-1].nodes,c=0;['A','B'].forEach(function(k){if(n[k].made&&n[k].alive)c++;});return c;}
+
+/* 실험 4: 할당 횟수 — 만드는 방법마다 빌리는 덩어리(블록)의 목록 */
+var MODES=['make_shared&lt;T&gt;()','shared_ptr&lt;T&gt;(new T)','make_unique&lt;T&gt;()','unique_ptr&lt;T&gt;(new T)'];
+function blocksOf(mode){
+  if(mode===0)return [{obj:true,ctrl:true}];
+  if(mode===1)return [{obj:true,ctrl:false},{obj:false,ctrl:true}];
+  return [{obj:true,ctrl:false}];
+}
+function allocCount(mode,n){return blocksOf(mode).length*n;}
+function freedAfter(mode,strongZero,weakZero){
+  var c=0;
+  blocksOf(mode).forEach(function(b){if((b.obj?strongZero:true)&&(b.ctrl?weakZero:true))c++;});
+  return c;
+}
+
+/* 실험 5: unique_ptr 의 크기 = 날 포인터 8 + (deleter 가 비었으면 0, 아니면 deleter 의 크기), 8 의 배수로 올림 */
+function uptrSize(d){var extra=d.empty?0:d.d;return Math.ceil((8+extra)/8)*8;}
+/*MODEL-END*/
+
+function bindEv(id,ev,fn){var e=$(id);if(e)e.addEventListener(ev,fn);}
+function btnGroup(id,items,set,pre){
+  var el=$(id);el.innerHTML='';
+  items.forEach(function(it,i){var b=document.createElement('button');b.type='button';b.id=(pre||id)+i;b.innerHTML=it;b.addEventListener('click',function(){set(i);});el.appendChild(b);});
+}
+function markBtns(id,n,sel){for(var i=0;i<n;i++){var b=$(id+i);if(b)b.className=(i===sel?'on':'');}}
+function val(id){return +$(id).value;}
+function bodyOf(src,startLine,endLine){
+  var L=src.replace(/\s+$/,'').split('\n'),s=L.indexOf(startLine),e=L.indexOf(endLine,s+1);
+  return L.slice(s+1,e);
+}
+function srcView(lines,hl,tail){
+  var h='<div class="srcv">';
+  lines.forEach(function(l,i){h+='<span'+(i===hl?' class="hl"':'')+'>'+(i===hl?'▶ ':'  ')+esc(l)+'</span>';});
+  if(tail!==undefined)h+='<span'+(hl===lines.length?' class="hl"':'')+'>'+(hl===lines.length?'▶ ':'  ')+esc(tail)+'</span>';
+  return h+'</div>';
+}
+function logView(evs,k){
+  var h='<div class="logv">',any=false;
+  evs.forEach(function(e,i){if(i>k)return;e.out.forEach(function(t){any=true;h+='<span class="'+(i===k?'cur':'pst')+'">'+esc(t)+'</span>';});});
+  if(!any)h+='<span class="fut">(아직 찍힌 글이 없습니다)</span>';
+  return h+'</div>';
+}
+function allOut(evs){var t='';evs.forEach(function(e){e.out.forEach(function(x){t+=x+'\n';});});return t;}
+
+/* 실험 1 · unique_ptr 이동 (§2) */
+var S1={v:1,k:0};
+function L1draw(){
+  markBtns('l1v',DATA.u.length,S1.v);
+  var u=DATA.u[S1.v],ev=uModel(u.ir),last=ev.length-1,k=Math.min(S1.k,last);
+  var body=bodyOf(u.src,'int main() {','    return 0;').map(function(l){return l.replace(/^    /,'');});
+  $('e1k').max=last;$('e1k').value=k;$('e1ko').textContent=k+' / '+last;
+  var e=ev[k],hl=k===0?-1:k-1;
+  var vh='';
+  e.order.forEach(function(v){var o=e.vars[v];vh+='<div class="frm"><b>'+v+'</b> '+(o?'<span class="lc">→ '+o+'</span>':'<span class="lc nul">→ nullptr</span>')+'</div>';});
+  if(e.raw)vh+='<div class="frm"><b>raw</b> <span class="lc">→ '+e.raw+'</span> <span class="where">날 포인터: 지우는 일은 내 몫</span></div>';
+  var oh='<div class="heap">';
+  e.names.forEach(function(n){oh+='<span class="obj'+(e.alive[n]?'':' gone')+'">'+n+'<small>'+(e.alive[n]?'살아 있음':'소멸함')+'</small></span>';});
+  if(!e.names.length)oh+='<span class="where">(아직 만든 객체가 없습니다)</span>';
+  oh+='</div>';
+  var rows='<p class="cap">실제로 번역·실행한 프로그램의 main (줄마다 ▶ 가 방금 실행한 줄)</p>'+srcView(body,hl,'}');
+  rows+='<div class="read"><div class="row"><span>변수가 쥔 것(스택의 가드)</span></div><div class="stk">'+vh+'</div>';
+  rows+='<div class="row"><span>힙의 객체 · 살아 있는 Noisy <b>'+e.live+'</b> 개</span></div>'+oh;
+  rows+='<div class="row"><span>지금까지 찍힌 글(굵은 줄이 방금 줄)</span></div>'+logView(ev,k);
+  var mo=allOut(ev),made=0,dead=0;ev.forEach(function(x){x.out.forEach(function(t){if(/^  만듦/.test(t))made++;if(/^  소멸/.test(t))dead++;});});
+  rows+='<div class="row"><span>모형이 만든 전체 출력과 실제 실행의 출력이 줄마다 같은가 '+ok(mo===u.out)+'</span><span>만든 객체 '+made+' 개, 소멸자 호출 '+dead+' 번 — 같은가 '+ok(made===dead)+'</span><span>출력 줄 수는 <code>int</code> 범위 '+ok(inInt(mo.split('\n').length))+'</span></div>';
+  if(S1.v===3&&k>=1&&k<last)rows+='<div class="row"><span><code>release()</code> 만으로는 소멸자가 불리지 않습니다. 쥔 변수가 없어도 객체는 살아 있고, <code>delete</code> 해야 사라집니다 <span class="chip">약속</span></span></div>';
+  if(k===last)rows+='<div class="row"><span>main 이 끝나며 지역 변수가 만든 순서의 반대로 사라집니다. 비어 있는 변수는 아무것도 지우지 않습니다 <span class="chip">약속</span></span></div>';
+  rows+='</div>';
+  rd('r1',rows);
+  rd('c1',esc(u.src.replace(/\s+$/,'')));
+}
+btnGroup('l1v',DATA.u.map(function(u,i){return (i+1)+') '+u.lab;}),function(i){S1.v=i;S1.k=0;L1draw();},'l1v');
+bindEv('e1k','input',function(){S1.k=val('e1k');L1draw();});
+
+/* 실험 2 · shared_ptr 참조 횟수 (§3) */
+var S2={v:0,k:0};
+function L2draw(){
+  markBtns('l2v',DATA.s.length,S2.v);
+  var u=DATA.s[S2.v],ev=sModel(u.ir),last=ev.length-1,k=Math.min(S2.k,last);
+  var body=bodyOf(u.src,'int main() {','    return 0;').map(function(l){return l.replace(/^    /,'');});
+  $('e2k').max=last;$('e2k').value=k;$('e2ko').textContent=k+' / '+last;
+  var e=ev[k],hl=k===0?-1:k-1,vh='';
+  Object.keys(e.vars).forEach(function(v){var o=e.vars[v];vh+='<div class="frm"><b>'+v+'</b> '+(o?'<span class="lc">→ '+o+'</span>':'<span class="lc nul">→ 비어 있음</span>')+'</div>';});
+  if(!Object.keys(e.vars).length)vh='<div class="frm"><span class="where">(살아 있는 변수가 없습니다)</span></div>';
+  var oh='<div class="heap">';
+  e.names.forEach(function(n){var o=e.objs[n];oh+='<span class="obj'+(o.alive?'':' gone')+'">'+n+'<small>'+(o.alive?'use_count '+o.c:'소멸함')+'</small></span>';});
+  if(!e.names.length)oh+='<span class="where">(아직 만든 객체가 없습니다)</span>';
+  oh+='</div>';
+  var rows='<p class="cap">실제로 번역·실행한 프로그램의 main (줄마다 ▶ 가 방금 실행한 줄)</p>'+srcView(body,hl,'}');
+  rows+='<div class="read"><div class="row"><span>변수가 쥔 것(스택의 shared_ptr)</span></div><div class="stk">'+vh+'</div>';
+  rows+='<div class="row"><span>힙의 객체와 쥔 곳의 수</span></div>'+oh;
+  rows+='<div class="row"><span>지금까지 찍힌 글(굵은 줄이 방금 줄)</span></div>'+logView(ev,k);
+  var mo=allOut(ev),mx=0;ev.forEach(function(x){Object.keys(x.objs).forEach(function(n){if(x.objs[n].c>mx)mx=x.objs[n].c;});});
+  rows+='<div class="row"><span>모형이 만든 전체 출력과 실제 실행의 출력이 줄마다 같은가 '+ok(mo===u.out)+'</span><span>수의 최댓값 '+mx+' 은 <code>int</code> 범위 '+ok(inInt(mx))+'</span></div>';
+  if(S2.v===1&&k>=1&&k<last&&e.names.length)rows+='<div class="row"><span>블록을 나올 때 b 와 c 가 같은 줄에서 함께 사라져서, 바깥에서 본 수는 3 에서 곧바로 1 입니다. 중간 값 2 는 어디에도 찍히지 않습니다 <span class="chip">계산 결과</span></span></div>';
+  if(S2.v===2&&k>=1)rows+='<div class="row"><span>값으로 받은 함수 안은 복사가 하나 생겨 수가 하나 더 크고, 함수가 끝나면 그 복사가 사라져 원래대로 돌아옵니다. 참조로 받으면 복사가 없습니다 <span class="chip">약속</span></span></div>';
+  rows+='</div>';
+  rd('r2',rows);
+  rd('c2',esc(u.src.replace(/\s+$/,'')));
+}
+btnGroup('l2v',DATA.s.map(function(u,i){return (i+1)+') '+u.lab;}),function(i){S2.v=i;S2.k=0;L2draw();},'l2v');
+bindEv('e2k','input',function(){S2.k=val('e2k');L2draw();});
+
+/* 실험 3 · 순환 참조와 weak_ptr (§4) */
+var S3={w:0,k:0};
+function L3draw(){
+  markBtns('l3v',2,S3.w);
+  var weak=S3.w===1,real=weak?DATA.cyc.weak:DATA.cyc.shared,ev=cycModel(weak),last=ev.length-1,k=Math.min(S3.k,last);
+  var body=bodyOf(real.src,'void build() {','}').map(function(l){return l.replace(/^    /,'');});
+  $('e3k').max=last;$('e3k').value=k;$('e3ko').textContent=k+' / '+last;
+  var e=ev[k],hl=k===0?-1:k-1,N=e.nodes,vh='';
+  ['a','b'].forEach(function(v){vh+='<div class="frm"><b>'+v+'</b> '+(e.vars[v]?'<span class="lc">→ '+e.vars[v]+'</span>':'<span class="lc nul">'+(k>=last?'→ 사라짐':'→ (아직)')+'</span>')+'</div>';});
+  var oh='<div class="heap">';
+  ['A','B'].forEach(function(n){var o=N[n];
+    if(!o.made){oh+='<span class="obj gone">'+n+'<small>아직 안 만듦</small></span>';return;}
+    var links=[];if(o.next)links.push('next → '+o.next+' (shared)');if(o.prev)links.push('prev → '+o.prev+(weak?' (weak)':' (shared)'));
+    oh+='<span class="obj'+(o.alive?'':' gone')+'">'+n+'<small>'+(o.alive?'use_count '+o.s+(o.w?' · weak '+o.w:''):'소멸함')+'</small><small>'+(links.join(' · ')||'연결 없음')+'</small></span>';});
+  oh+='</div>';
+  var rows='<p class="cap">실제로 번역·실행한 프로그램의 build 함수 (▶ 가 방금 실행한 줄. 마지막은 함수가 끝나는 중괄호)</p>'+srcView(body,hl,'}');
+  rows+='<div class="read"><div class="row"><span>지역 변수(스택)</span></div><div class="stk">'+vh+'</div><div class="row"><span>힙의 노드와 쥔 곳의 수</span></div>'+oh;
+  rows+='<div class="row"><span>지금까지 찍힌 글(굵은 줄이 방금 줄)</span></div>'+logView(ev,k);
+  var mo=allOut(ev),leaked=cycLeaks(ev),rl=/(\d+) leaks?/.exec(real.leaks);
+  rows+='<div class="row"><span>모형이 만든 출력과 실제 출력(함수가 끝난 뒤 한 줄 제외)이 줄마다 같은가 '+ok(mo+'build 가 끝났습니다\n'===real.out)+'</span></div>';
+  if(k===last)rows+='<div class="row"><span>함수가 끝난 뒤 살아남은 객체: 모형 <b>'+leaked+'</b> 개 · <code>leaks</code> 보고 <code>'+esc(real.leaks)+'</code> — 같은가 '+ok(rl&&+rl[1]===leaked)+' <span class="chip">경험</span></span></div>';
+  else rows+='<div class="row"><span>끝까지(마지막 줄까지) 가면 살아남은 객체 수를 <code>leaks</code> 의 보고와 비교합니다.</span></div>';
+  rows+='<div class="row"><span>수는 <code>int</code> 범위 '+ok(inInt(Math.max(N.A.s,N.B.s)))+'</span></div></div>';
+  rd('r3',rows);
+  rd('c3',esc(real.src.replace(/\s+$/,'')));
+}
+btnGroup('l3v',['1) 되돌아 가리키는 쪽이 shared_ptr','2) 되돌아 가리키는 쪽이 weak_ptr'],function(i){S3.w=i;S3.k=0;L3draw();},'l3v');
+bindEv('e3k','input',function(){S3.k=val('e3k');L3draw();});
+
+/* 실험 4 · 할당 횟수 (§7) */
+var S4={m:0,n:3,w:0};
+var NS=[1,3,5];
+function L4draw(){
+  markBtns('l4m',4,S4.m);markBtns('l4n',3,NS.indexOf(S4.n));markBtns('l4w',2,S4.w);
+  var n=S4.n,m=S4.m,model=allocCount(m,n),real=DATA.alloc.runs[m+'_'+n];
+  var pic='<div class="heap">';
+  for(var i=0;i<n;i++){
+    if(m===0)pic+='<span class="obj">한 덩어리<small>제어 블록 + T</small></span>';
+    else if(m===1)pic+='<span class="obj">T<small>new 가 빌림</small></span><span class="obj">제어 블록<small>생성자가 또 빌림</small></span>';
+    else pic+='<span class="obj">T<small>제어 블록 없음</small></span>';
+  }
+  pic+='</div>';
+  var rows='<p class="cap">고른 방법: <code>'+MODES[m]+'</code> 로 '+n+' 개를 만듭니다</p>'+pic;
+  rows+='<div class="read"><div class="row"><span>그림의 덩어리 수(모형) <b>'+model+'</b> 개 · 실제 실행의 <code>operator new</code> 호출 <b>'+real+'</b> 번 — 같은가 '+ok(model===real)+' <span class="chip">경험</span></span></div>';
+  rows+='<div class="row"><span>개수 '+n+' 와 호출 수 '+model+' 은 <code>int</code> 범위 '+ok(inInt(n)&&inInt(model))+'</span></div></div>';
+  rd('r4',rows);
+  /* weak 가 남아 있을 때 */
+  var wm=S4.w,out=DATA.alloc.weakout[wm],nums=out.match(/호출 (\d+)번/g).map(function(t){return +/(\d+)/.exec(t)[1];});
+  var mA=freedAfter(wm===0?0:1,true,false),mB=freedAfter(wm===0?0:1,true,true);
+  var r2='<div class="read"><div class="row"><span>고른 방법: <code>'+MODES[wm===0?0:1]+'</code> 로 만든 하나를 <code>weak_ptr</code> 이 가리킨 채 주인이 놓습니다</span></div>';
+  r2+='<div class="logv">'+esc(out.replace(/\n$/,''))+'</div>';
+  r2+='<div class="row"><span>주인이 놓은 직후 <code>operator delete</code> 호출: 모형 <b>'+mA+'</b> · 실제 <b>'+nums[0]+'</b> — 같은가 '+ok(mA===nums[0])+'</span><span>weak 까지 놓은 뒤: 모형 <b>'+mB+'</b> · 실제 <b>'+nums[1]+'</b> — 같은가 '+ok(mB===nums[1])+'</span></div>';
+  r2+='<div class="row"><span>'+(wm===0?'객체와 제어 블록이 한 덩어리라, 소멸자는 불렸어도 <code>weak_ptr</code> 이 남은 동안 칸을 돌려줄 수 없습니다.':'객체 칸은 주인이 놓자 돌아갔고, 제어 블록 칸만 <code>weak_ptr</code> 이 사라질 때 돌아갔습니다.')+' <span class="chip">경험</span></span></div></div>';
+  rd('r4w',r2);
+  rd('c4',esc(DATA.alloc.src.replace(/\s+$/,'')));
+  rd('c4w',esc(DATA.alloc.weaksrc.replace(/\s+$/,'')));
+}
+btnGroup('l4m',MODES,function(i){S4.m=i;L4draw();},'l4m');
+btnGroup('l4n',NS.map(function(n){return n+' 개';}),function(i){S4.n=NS[i];L4draw();},'l4n');
+btnGroup('l4w',['make_shared 로 만든 것','shared_ptr(new T) 로 만든 것'],function(i){S4.w=i;L4draw();},'l4w');
+
+/* 실험 5 · deleter 와 크기 (§8) */
+var S5={d:0};
+function L5draw(){
+  var rowsD=DATA.size;markBtns('l5d',rowsD.length,S5.d);
+  var d=rowsD[S5.d],model=uptrSize(d);
+  var bar='<div class="bar"><span style="flex:8">포인터 8</span>';
+  if(!d.empty)bar+='<span style="flex:'+d.d+'">deleter '+d.d+'</span>';
+  var pad=model-8-(d.empty?0:d.d);if(pad>0)bar+='<span class="pad" style="flex:'+pad+'">여백 '+pad+'</span>';
+  bar+='</div>';
+  var rows='<p class="cap">고른 것: <code>'+esc(d.lab)+'</code> 를 deleter 로 쓰는 <code>unique_ptr&lt;Conn, …&gt;</code></p>'+bar;
+  rows+='<div class="read"><div class="row"><span>deleter 의 크기 <b>'+d.d+'</b> · 상태가 없는 빈 객체인가 <b>'+(d.empty?'그렇다':'아니다')+'</b></span></div>';
+  rows+='<div class="row"><span>모형: 8'+(d.empty?'':' + '+d.d)+' → 8 의 배수로 올림 = <b>'+model+'</b> · 실제 <code>sizeof(unique_ptr)</code> = <b>'+d.u+'</b> — 같은가 '+ok(model===d.u)+' <span class="chip">경험</span></span></div>';
+  var raw=DATA.sizeother.filter(function(x){return /날 포인터/.test(x.lab);})[0],sh=DATA.sizeother.filter(function(x){return /^shared_ptr<Conn>$/.test(x.lab);})[0],shd=DATA.sizeother.filter(function(x){return /deleter 를 넘겨/.test(x.lab);})[0];
+  rows+='<div class="row"><span>비교: 날 포인터 <b>'+raw.n+'</b> · <code>shared_ptr</code> <b>'+sh.n+'</b> · deleter 를 넘겨 만든 <code>shared_ptr</code> <b>'+shd.n+'</b> (같은 타입이라 크기가 그대로) '+ok(sh.n===shd.n)+'</span></div>';
+  var al=DATA.sizeother.filter(function(x){return /alignof/.test(x.lab);})[0];
+  rows+='<div class="row"><span>정렬 <code>alignof</code> = <b>'+al.n+'</b> (포인터가 놓일 자리의 간격). 크기 '+d.u+' 이 이 간격의 배수인가 '+ok(d.u%al.n===0)+' <span class="chip">경험</span></span></div>';
+  rows+='<div class="row"><span>크기들은 <code>int</code> 범위 '+ok(rowsD.every(function(x){return inInt(x.u)&&inInt(x.d);}))+'</span></div></div>';
+  rd('r5',rows);
+  rd('c5',esc(DATA.sizesrc.replace(/\s+$/,'')));
+}
+btnGroup('l5d',DATA.size.map(function(x){return esc(x.lab);}),function(i){S5.d=i;L5draw();},'l5d');
+
+rd('nTerm',String(document.querySelectorAll('b.term').length));
+
+/* 연습 */
+(function(){
+  Array.prototype.forEach.call(document.querySelectorAll('.ex'),function(ex){
+    var an=+ex.getAttribute('data-a');
+    ex.querySelector('.chk').addEventListener('click',function(){
+      var sel=ex.querySelector('input[type=radio]:checked'),f=ex.querySelector('.fdb');
+      if(!sel){f.innerHTML='보기를 하나 고르세요.';return;}
+      f.innerHTML=(+sel.value===an)?'<span class="ok">✓</span> 정답입니다.':'<span class="no">✗</span> 다시 생각해 보세요.';
+    });
+  });
+  var e1=uModel(DATA.u[1].ir),moveOut=e1[4].out.join(' / '),endOut=e1[e1.length-1].out.join(' / ');
+  var e2=sModel([['make','a','S',true],['copy','b','a'],['open'],['copy','c','b'],['copy','d','c'],['close'],['show','블록 뒤',['a']]]);
+  var c2=/a=(\d+)/.exec(e2[7].out[0])[1];
+  var cy=cycModel(false),cw=cycModel(true);
+  var sz=DATA.size;
+  rd('s1','옮기는 줄에서 모형이 찍은 글은 「'+moveOut+'」 입니다. 옮겨 받는 쪽 <code>b</code> 가 쥐고 있던 B 는 새 값으로 바뀌는 그 줄에서 소멸하고, <code>a</code> 는 비며, A 는 main 이 끝날 때 <code>b</code> 가 사라지면서 소멸합니다(끝에서 「'+endOut+'」, 실험 1 의 2)).');
+  rd('s2','블록 안의 <code>c</code> 와 <code>d</code> 는 블록이 끝나면 함께 사라지고, 블록 밖의 <code>a</code> 와 <code>b</code> 둘이 남습니다. 그래서 모형이 센 값은 <b>'+c2+'</b> 입니다(실험 2 의 2)).');
+  rd('s3','서로 쥐는 순환은 어느 한쪽을 놓지 않으면 수가 0 에 닿지 못합니다. 되돌아 가리키는 쪽만 <code>weak_ptr</code> 로 바꾸면 실험 3 에서 A 의 수가 '+cy[5-1].nodes.A.s+'(순환) 에서 '+cw[5-1].nodes.A.s+'(weak) 로 내려가 함수가 끝날 때 사슬이 풀립니다. 둘 다 <code>unique_ptr</code> 로 바꾸면 서로를 쥘 수 없는 구조가 되어 목적이 달라집니다.');
+  rd('s4','실험 4 의 모형은 <code>make_shared</code> 가 개수만큼('+allocCount(0,4)+'), <code>shared_ptr&lt;T&gt;(new T)</code> 가 두 배('+allocCount(1,4)+')입니다. 이 환경의 결과입니다.');
+  rd('s5','캡처 없는 람다는 상태가 없어 '+sz[1].u+', int 하나를 캡처한 람다는 4 바이트 상태가 더해져 8 + 4 = 12 를 8 의 배수로 올림한 '+sz[2].u+' 입니다(실험 5, 이 환경의 값).');
+  rd('s6','복사가 필요해 번역이 멈춥니다. 소유를 넘기려면 <code>take(std::move(a))</code> 로 불러야 하고, 그때 <code>a</code> 는 비게 됩니다(§2, §5 의 표).');
+  rd('s7','헤더만 본 .cpp 에서는 <code>Impl</code> 이 불완전한 타입이라 <code>unique_ptr</code> 의 소멸자가 <code>Impl</code> 의 크기를 필요로 하는 곳에서 번역이 멈춥니다. 소멸자의 몸은 <code>Impl</code> 이 완전해지는 .cpp 에 둡니다(§6).');
+  rd('s8','<code>shared_ptr</code> 은 deleter 를 제어 블록에 담고 <b>비어 있어도 부릅니다</b>. §8 의 실험에서 deleter 가 불렸고 받은 것이 <code>nullptr</code> 이었습니다. 그러니 열기에 실패할 수 있는 자원은 만들기 전에 확인하거나 deleter 안에서 <code>nullptr</code> 을 걸러야 합니다.');
+})();
+
+L1draw();L2draw();L3draw();L4draw();L5draw();
+
+})();
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>

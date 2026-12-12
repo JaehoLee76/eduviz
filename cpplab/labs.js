@@ -59,5 +59,9 @@ window.ADP_LABS = [
   { no:'0014', href:'labs/0014-cpp13-exceptions.html', part:'C++', type:'안전', order:'13장',
     title:'예외 — 오류를 던지고, 지나는 길의 객체를 소멸자가 정리합니다', sub:'13장 · throw·try·catch · 예외 계통과 catch 순서 · 스택 풀기 · 예외 안전성 · noexcept 와 terminate · RAII · noexcept 이동',
     desc:'반환값으로 오류를 알릴 때의 빈틈과 throw·try·catch 의 흐름, 예외 객체가 사는 곳, 예외 계통과 catch 순서·잘림·재던지기, 스택 풀기와 생성자에서 던질 때, 예외 안전성의 세 단계와 copy-and-swap, 알고리즘 안의 람다가 던질 때, noexcept 와 std::terminate, RAII 와 그 범위, noexcept 이동과 벡터의 선택을 실제 번역 결과로 따라갑니다',
+    done:true },
+  { no:'0015', href:'labs/0015-cpp14-smart-pointers.html', part:'C++', type:'안전', order:'14장',
+    title:'스마트 포인터 — 자원을 객체에 묶고, 주인이 하나인지 여럿인지로 가릅니다', sub:'14장 · RAII · unique_ptr 이동 · shared_ptr 강한 수·약한 수 · weak_ptr 과 순환 참조 · new 를 쓰지 않는 규칙 · pimpl · make_shared · deleter',
+    desc:'RAII 를 파일까지 넓히고, unique_ptr 의 이동과 소유 넘기기, shared_ptr 의 제어 블록과 use_count, 순환 참조와 weak_ptr·lock, 13장 생성자 누수의 unique_ptr 멤버 수리와 소유 시그니처, pimpl, make_shared 의 할당 횟수, 기억하는 타입과 가상 소멸자, 커스텀 deleter 와 정렬을 실제 번역 결과로 따라갑니다',
     done:true }
 ];
