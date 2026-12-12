@@ -67,5 +67,9 @@ window.ADP_LABS = [
   { no:'0016', href:'labs/0016-cpp15-modern.html', part:'C++', type:'모던', order:'15장',
     title:'모던 C++ — 타입은 컴파일러가 채우고, 값은 복사하지 않고 넘깁니다', sub:'15장 · auto·decltype · 범위 기반 for·구조적 바인딩 · nullptr·enum class·constexpr · 값 범주와 이동 · 5의 법칙 · 보편 참조·완벽 전달 · this 캡처 · consteval',
     desc:'auto 추론 규칙과 decltype(auto) 의 괄호, 범위 기반 for 와 구조적 바인딩, nullptr·enum class·constexpr, 값 범주와 이동 생성자·이동 대입, 반환할 때의 복사 생략과 이동, 5의 법칙과 0의 법칙, 보편 참조와 참조 접힘, std::forward 의 실체, 람다 this 캡처 함정, consteval 을 실제 번역·실행 결과로 따라갑니다',
+    done:true },
+  { no:'0017', href:'labs/0017-cpp16-algorithms-impl.html', part:'C++', type:'알고리즘 구현', order:'16장',
+    title:'주요 알고리즘 구현 — 앞 장의 도구로 고전 알고리즘을 직접 짭니다', sub:'16장 · 퀵정렬·병합정렬 · 이진 탐색 · BFS·DFS · 다익스트라 · 0/1 배낭',
+    desc:'구간 [lo, hi)·템플릿·비교 함수·queue·stack·priority_queue·구조적 바인딩으로 고전 알고리즘을 직접 구현하고, 피벗과 비교 횟수·호출 깊이, 두 분할 방식과 비교 약속, 병합정렬의 안정성, 이진 탐색과 lower_bound, 방문 표시 위치, 음수 간선과 무한대 값의 조건, 배낭 되짚기를 실제 번역·실행 결과로 따라갑니다',
     done:true }
 ];

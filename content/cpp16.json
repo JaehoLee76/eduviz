@@ -5,7 +5,17 @@
   "title": "정렬 — 퀵정렬과 병합정렬",
   "narr": "입력 <code>[5,2,8,1,9,3]</code>을 두 명작 알고리즘이 서로 다른 지혜로 정돈합니다. <b>퀵정렬</b>은 피벗 하나를 골라 “그보다 작은 것은 왼쪽, 큰 것은 오른쪽”으로 자리를 나누고(파티션), 두 쪽을 재귀로 반복하죠 — 평균 <b>O(n log n)</b>, 제자리(추가 메모리 거의 0). <b>병합정렬</b>은 반대로 끝까지 반으로 쪼갠 뒤, 정렬된 두 조각을 지퍼처럼 맞물려 합칩니다 — <b>항상 O(n log n)</b>, 안정 정렬. 슬라이더로 두 방식을 오가며, 화면 탭으로 한 단계씩 진행해 보세요. 코드 줄 커서가 호출 줄에서 함수 첫 줄로 들어갔다가 return 뒤 호출 줄로 돌아오는 모습과, 그때 쌓이는 호출 스택을 함께 보세요(재귀는 17장에서 본격적으로 다룹니다).",
   "more": "<b>퀵정렬(분할 정복)</b>: Lomuto 파티션은 마지막 원소를 피벗으로 삼아, 피벗보다 작은 원소를 앞쪽으로 모은 뒤 피벗을 그 경계에 놓습니다. 이제 피벗은 제자리 확정. 좌·우 부분을 재귀. 이 화면의 코드는 단순하게 마지막 원소를 피벗으로 쓰므로, 이미 정렬된 입력에서는 한쪽 구간만 줄어 O(n²)이 됩니다. 실전에서는 무작위·중앙값 피벗으로 이를 피하며, 상수가 작아 가장 빠른 축에 듭니다. (함수 이름을 quick_sort·merge_sort 로 쓴 것은 C 표준 라이브러리의 qsort 와 헷갈리지 않게 하려는 것입니다.)\n\n<b>병합정렬(분할 정복)</b>: 항상 절반씩 나눠 O(log n) 깊이, 각 층에서 O(n) 병합 → 최악에도 O(n log n) 보장. 두 정렬 구간을 앞에서부터 비교해 작은 쪽을 뽑아 합칩니다. 안정(같은 값의 상대 순서 보존)하지만 O(n) 추가 배열이 필요.\n\n<b>C++ 표준</b>: 실무에선 <code>std::sort</code>(introsort=퀵+힙+삽입 혼합)를, 안정성이 필요하면 <code>std::stable_sort</code>를 씁니다.",
-  "more_en": "Sort [5,2,8,1,9,3] two ways. Quicksort picks a pivot, partitions smaller/larger, recurses — average O(n log n), in-place. Mergesort splits fully in half then zips sorted halves together — always O(n log n), stable, needs O(n) extra space. Every bar color, comparison, swap and final result shown is computed by actually running the code step by step."
+  "more_en": "Sort [5,2,8,1,9,3] two ways. Quicksort picks a pivot, partitions smaller/larger, recurses — average O(n log n), in-place. Mergesort splits fully in half then zips sorted halves together — always O(n log n), stable, needs O(n) extra space. Every bar color, comparison, swap and final result shown is computed by actually running the code step by step.",
+  "xref": [
+   {
+    "href": "cpplab/labs/0017-cpp16-algorithms-impl.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "알고리즘 구현",
+    "icon": "📖",
+    "track": "cpp"
+   }
+  ]
  },
  "cpp16_02": {
   "ch": "C++ 제16장 · 알고리즘",
@@ -17,7 +27,17 @@
   "problem": {
    "q": "정렬되지 않은 배열에 이진 탐색을 쓰면 어떻게 될까요?",
    "solution": "<b>틀린 답이 나올 수 있습니다.</b> 이진 탐색은 ‘한쪽 절반을 버려도 된다’는 판단을 정렬 순서에 의존합니다. 정렬돼 있지 않으면 버린 쪽에 실제 답이 있을 수 있어, 값이 있어도 못 찾을 수 있습니다. 반드시 먼저 정렬해야 합니다."
-  }
+  },
+  "xref": [
+   {
+    "href": "cpplab/labs/0017-cpp16-algorithms-impl.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "알고리즘 구현",
+    "icon": "📖",
+    "track": "cpp"
+   }
+  ]
  },
  "cpp16_03": {
   "ch": "C++ 제16장 · 알고리즘",
@@ -25,7 +45,17 @@
   "title": "그래프 탐색 — BFS와 DFS",
   "narr": "정점과 간선으로 이루어진 그래프를 어떻게 빠짐없이 훑을까요? 두 가지 성격이 있습니다. <b>BFS(너비 우선)</b>는 <b>큐</b>를 써서 “시작점에서 가까운 이웃부터 물결처럼” 퍼져 나갑니다 — 간선 수 기준 최단 경로를 찾을 때 씁니다. <b>DFS(깊이 우선)</b>는 <b>재귀(스택)</b>로 “한 길을 끝까지 파고들다 막히면 되돌아” 옵니다 — 연결 요소·사이클·위상정렬에 씁니다. 같은 그래프라도 방문 순서가 달라지죠. 슬라이더로 둘을 오가고 탭으로 한 노드씩 진행하세요. DFS 쪽에서는 호출 스택이 쌓였다 줄어드는 순간(되돌아옴)과 아래 줄의 인접 리스트(adj)를 함께 보세요.",
   "more": "<b>인접 리스트</b>: <code>vector&lt;int&gt; adj[N]</code>로 각 정점의 이웃을 저장합니다. 간선이 적은 희소 그래프에 메모리 효율적(O(V+E)).\n\n<b>BFS</b>: 큐 + 방문 표시. 정점을 꺼낼 때마다 미방문 이웃을 큐에 넣고 방문 표시. <b>가중치 없는</b> 그래프의 최단 경로(간선 수)를 층별로 보장합니다. 시간 O(V+E).\n\n<b>DFS</b>: 재귀 또는 명시적 스택. 이웃으로 최대한 깊이 내려갔다가 되돌아옵니다(백트래킹). 방문 순서에 진입/종료 시각을 붙이면 위상정렬·강연결요소·사이클 검출로 확장됩니다. 시간 O(V+E).\n\n<b>재귀 깊이 주의</b>: DFS를 재귀로 구현하면 매우 깊은 그래프에서 스택 오버플로가 날 수 있어, 큰 입력엔 명시적 스택을 쓰기도 합니다.",
-  "more_en": "Traverse a graph two ways. BFS uses a queue to spread outward level by level from the start — it finds shortest paths (by edge count) in unweighted graphs. DFS uses recursion (a stack) to plunge down one path until stuck, then backtracks — used for connected components, cycles, topological sort. Both run in O(V+E). Visit order (#numbers) and queue contents are computed by running the algorithm."
+  "more_en": "Traverse a graph two ways. BFS uses a queue to spread outward level by level from the start — it finds shortest paths (by edge count) in unweighted graphs. DFS uses recursion (a stack) to plunge down one path until stuck, then backtracks — used for connected components, cycles, topological sort. Both run in O(V+E). Visit order (#numbers) and queue contents are computed by running the algorithm.",
+  "xref": [
+   {
+    "href": "cpplab/labs/0017-cpp16-algorithms-impl.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "알고리즘 구현",
+    "icon": "📖",
+    "track": "cpp"
+   }
+  ]
  },
  "cpp16_04": {
   "ch": "C++ 제16장 · 알고리즘",
@@ -37,7 +67,17 @@
   "problem": {
    "q": "다익스트라는 왜 음의 가중치 간선에서 실패하나요?",
    "solution": "<b>탐욕적 확정 가정이 깨지기 때문</b>입니다. 다익스트라는 ‘가장 가까운 미확정 정점의 거리는 최종값’이라 믿고 확정하는데, 뒤에 음의 간선이 있으면 이미 확정한 정점의 거리가 더 줄어들 수 있습니다. 이럴 땐 벨만-포드(O(VE))로 모든 간선을 반복 완화해야 합니다."
-  }
+  },
+  "xref": [
+   {
+    "href": "cpplab/labs/0017-cpp16-algorithms-impl.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "알고리즘 구현",
+    "icon": "📖",
+    "track": "cpp"
+   }
+  ]
  },
  "cpp16_05": {
   "ch": "C++ 제16장 · 알고리즘",
@@ -45,6 +85,16 @@
   "title": "동적계획법 — 0/1 배낭",
   "narr": "용량이 정해진 배낭에 아이템을 골라 담아 <b>가치를 최대로</b> — 각 아이템은 통째로 넣거나 빼거나(0/1)입니다. 무식하게 모든 부분집합을 시도하면 2ⁿ이지만, <b>DP</b>는 작은 문제의 답을 표에 적어 재활용합니다. <code>dp[i][c]</code> = “처음 <b>i</b>개 아이템으로 용량 <b>c</b>를 채운 최대 가치”이고, 각 칸은 딱 두 선택의 <b>max</b> — 이 아이템을 <b>빼거나</b>(위 칸 그대로), <b>담거나</b>(그만큼 용량을 뺀 이전 답 + 이 가치). 표를 왼쪽 위부터 채워 <code>dp[n][W]</code>가 답입니다. 탭으로 셀을 하나씩 채우고, 마지막에는 표를 거꾸로 되짚어 어떤 아이템을 골랐는지 복원해 보세요.",
   "more": "<b>점화식</b>: <code>dp[i][c] = max(dp[i-1][c], dp[i-1][c-wt[i]]+val[i])</code>. 첫 항은 ‘i번째를 안 담음’, 둘째 항은 ‘담음’(단 <code>wt[i] ≤ c</code>일 때만). 무게가 용량보다 크면 담을 수 없어 위 칸 값을 그대로 가져옵니다.\n\n<b>왜 DP인가</b>: 겹치는 부분 문제(같은 (i,c)를 여러 경로가 다시 물음)와 최적 부분 구조(부분 최적이 전체 최적을 이룸)를 가진 문제에 DP가 통합니다. 표 크기 O(nW), 각 칸 O(1) → 전체 <b>O(nW)</b>(의사 다항).\n\n<b>선택 복원</b>: 표를 오른쪽 아래에서 되짚어(<code>dp[i][c] ≠ dp[i-1][c]</code>이면 i번째를 담은 것) 어떤 아이템을 골랐는지 복원합니다 — 여기선 C(w3,v10)+D(w2,v7)=w5, v17.\n\n<b>변형</b>: 무한 개수 허용이면 무한 배낭(unbounded), 부분 담기 허용이면 탐욕이 통하는 분수 배낭. LCS·편집거리·동전 교환도 같은 표 채우기 패턴입니다.",
-  "more_en": "0/1 knapsack: fill a capacity-W bag to maximize value, each item taken whole or not. Brute force is 2ⁿ; DP records subproblem answers in a table. dp[i][c] = max value using the first i items within capacity c = max(skip: dp[i-1][c], take: dp[i-1][c-wt[i]]+val[i]). Fill top-left to bottom-right; dp[n][W] is the answer. Runs in O(nW). Here the optimum is 17 (items C+D). Every cell is computed via the real recurrence."
+  "more_en": "0/1 knapsack: fill a capacity-W bag to maximize value, each item taken whole or not. Brute force is 2ⁿ; DP records subproblem answers in a table. dp[i][c] = max value using the first i items within capacity c = max(skip: dp[i-1][c], take: dp[i-1][c-wt[i]]+val[i]). Fill top-left to bottom-right; dp[n][W] is the answer. Runs in O(nW). Here the optimum is 17 (items C+D). Every cell is computed via the real recurrence.",
+  "xref": [
+   {
+    "href": "cpplab/labs/0017-cpp16-algorithms-impl.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "알고리즘 구현",
+    "icon": "📖",
+    "track": "cpp"
+   }
+  ]
  }
 }
