@@ -63,5 +63,9 @@ window.ADP_LABS = [
   { no:'0015', href:'labs/0015-py14-nn-module-dataloader.html', part:'파이썬', type:'라이브러리', order:'14장',
     title:'nn.Module 과 DataLoader — 손글씨 숫자 알아보기', sub:'층 묶기 · 묶음·에폭 · 크로스엔트로피 · 검증으로 고르고 시험은 한 번',
     desc:'층을 nn.Module 클래스로 묶고, 손글씨 자료를 DataLoader 로 묶음씩 넣어 다섯 줄의 고리로 학습시킨 뒤, 검증으로 에폭을 고르고 시험 자료는 한 번만 열어 정직하게 채점하며, 같은 모양이 MNIST 에서도 도는지를 코드 한 줄씩 따라갑니다',
+    done:true },
+  { no:'0016', href:'labs/0016-py15-cnn.html', part:'파이썬', type:'라이브러리', order:'15장',
+    title:'합성곱 신경망(CNN) — 필터와 풀링으로 그림 읽기', sub:'nn.Conv2d · 출력 크기 · nn.MaxPool2d · MLP 와 같은 조건 비교',
+    desc:'필터를 미끄러뜨리는 합성곱과 출력 크기 공식, 풀링, CNN 의 모양과 학습할 수를 코드 한 줄씩 따라가고, 14장의 MLP 와 같은 조건에서 비교해 픽셀 섞기·그림 크기·이동에 따라 언제 CNN 이 앞서는지 직접 잽니다',
     done:true }
 ];

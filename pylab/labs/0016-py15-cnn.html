@@ -1,0 +1,1516 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>합성곱 신경망 — 이웃한 칸을 함께 보는 층으로 손글씨 숫자를 알아봅니다 · 15장 · 파이썬 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="nn.Conv2d 합성곱과 필터, 출력 크기 공식, nn.MaxPool2d 풀링, 합성곱 신경망의 모양과 학습할 수, 14장의 MLP 와 같은 조건 비교까지 코드 한 줄씩 따라가며 배우는 파이썬 15장">
+<meta name="theme-color" content="#8a6400">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#8a6400; --accent2:#b38300; --accent-ink:#ffffff;
+  --ink:#2b2615; --soft:#6f6644; --paper:#fbf9f2; --card:#ffffff;
+  --rule:#e8e0c4; --code:#f3eed9; --tint:#f6efd2;
+  --good:#17855e; --warn:#a8641a; --bad:#c4415a;
+  --f:#8a6400; --d:#a8761a; --r:#c25b1d; --b:#2f6fd0; --p:#cc3f86; --ax:#8a8264; --gr:#ece5c8;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#ffd45a; --accent2:#e6b422; --accent-ink:#231b00;
+  --ink:#f3efdc; --soft:#b5ad8c; --paper:#15140e; --card:#1d1b12;
+  --rule:#3a3620; --code:#12110b; --tint:#26230f;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffd45a; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#a39b7a; --gr:#2f2b15;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#ffd45a; --accent2:#e6b422; --accent-ink:#231b00;
+  --ink:#f3efdc; --soft:#b5ad8c; --paper:#15140e; --card:#1d1b12;
+  --rule:#3a3620; --code:#12110b; --tint:#26230f;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffd45a; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#a39b7a; --gr:#2f2b15;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,#6e4f00,#8a6400);color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+:root[data-theme="dark"] .hero{background:linear-gradient(135deg,#ffd45a,#e6b422)}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.14);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+b.term{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.wrap a{color:var(--accent)}
+/* 인물 카드 */
+.person{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:1.1rem 0}
+.person img{width:104px;height:auto;border-radius:10px;border:1px solid var(--rule);display:block}
+.person .pb{flex:1 1 220px;min-width:0}
+.person .nm{font-size:1.1rem;font-weight:800;margin:0}
+.person .sb{font-size:.88rem;color:var(--soft);margin:.15rem 0 .5rem}
+.person .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.person .go{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .95rem;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:800;text-decoration:none;font-size:.92rem;border:1px solid var(--accent);font-family:inherit;cursor:pointer}
+.wrap .person .go{color:var(--accent-ink)}
+.person button.go.alt,.wrap .person a.go.alt{background:var(--card);color:var(--accent)}
+.person.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+#c1:focus-visible,#c2:focus-visible,#c3:focus-visible,#c4:focus-visible,#c5:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.btns button.on{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 코드 블록 */
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.7rem .85rem;margin:.7rem 0;overflow-x:auto;font-size:.84rem;line-height:1.55}
+code{overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+pre code{font-size:inherit}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:.6rem 0}
+.duo pre{margin:0}
+.duo .cap{font-size:.84rem;font-weight:800;color:var(--accent);margin:0 0 .25rem}
+@media(max-width:640px){.duo{grid-template-columns:1fr}}
+.libs{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;margin:.4rem 0}
+.libs button{min-height:44px;padding:.3rem .5rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.libs button.on{border-color:var(--accent);background:var(--tint);color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+@media(max-width:640px){.libs{grid-template-columns:repeat(2,1fr)}}
+.chip{display:inline-block;font-size:.76rem;font-weight:800;padding:.05rem .5rem;border-radius:999px;border:1px solid var(--accent);color:var(--accent);margin:0 .2rem 0 0;vertical-align:.05em;white-space:nowrap}
+/* 지도 */
+.chs td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.chs .grp td:first-child{white-space:normal;font-weight:800}
+.grp td{background:var(--tint);font-weight:800;color:var(--accent);text-align:left}
+.grp small{font-weight:400;color:var(--soft);margin-left:.4rem}
+.chs a{font-weight:700;text-decoration:none}.chs a:hover{text-decoration:underline}
+.chs small{display:block;color:var(--soft);font-size:.8rem}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}.lab{padding:.75rem}}
+/* 9장 추가 */
+pre.res{margin-top:-.3rem;background:#12110b;border-color:#3a3620;color:#8fe3b5}
+pre.res::before{content:"실행하면";display:block;font:700 .76rem -apple-system,"Apple SD Gothic Neo",sans-serif;color:#b5ad8c;margin-bottom:.2rem}
+.tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:.7rem;margin:.4rem 0;align-items:start}
+@media(max-width:760px){.tr{grid-template-columns:minmax(0,1fr)}}
+ol.cl{list-style:none;margin:0;padding:.35rem 0;background:var(--code);border:1px solid var(--rule);border-radius:9px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;line-height:1.5;overflow-x:auto}
+ol.cl li{display:flex;gap:.55rem;padding:.1rem .6rem;white-space:pre;min-width:max-content}
+ol.cl li::before{content:attr(data-n);color:var(--soft);min-width:1.5em;text-align:right}
+ol.cl li.done{color:var(--soft)}
+ol.cl li.act{background:var(--tint);box-shadow:inset 3px 0 var(--accent);color:var(--ink);font-weight:700}
+pre.tout{background:#12110b;color:#8fe3b5;border:1px solid #3a3620;border-radius:9px;padding:.5rem .7rem;margin:.5rem 0 0;font-size:.82rem;min-height:3.4em;overflow-x:auto}
+pre.tout::before{content:"출력 창";display:block;font:700 .74rem -apple-system,"Apple SD Gothic Neo",sans-serif;color:#b5ad8c;margin-bottom:.15rem}
+pre.dyn{margin-bottom:0}
+pre.dyn+pre.res{margin-top:0}
+.libs{grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr))}
+.libs button{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem}
+.libs.kor button{font-family:inherit;font-size:.86rem}
+.duo{grid-template-columns:minmax(0,1fr)}
+.read{overflow-wrap:anywhere}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;overflow-x:auto;text-align:center;line-height:1.7;margin:.8rem 0}
+.eq .eqlab{display:block;font-size:.85rem;color:var(--soft);margin-bottom:.3rem}
+.eq .note{display:block;font-size:.85rem;color:var(--soft);margin-top:.3rem}
+math{font-size:1.25rem;color:var(--ink)}
+.ctrl.dis{opacity:.5}
+
+#c1:focus-visible,#c2:focus-visible,#c2b:focus-visible,#c3:focus-visible,#c4:focus-visible,#c5:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+tr.cur td,td.cur{background:var(--tint);font-weight:700;color:var(--accent)}
+.eq math[display="block"]{margin:.6rem 0}
+.read sup{font-size:.75em}
+table.t10 th,table.t10 td{min-width:0;padding:.35rem .3rem;word-break:normal}
+table.t10 .lc{white-space:nowrap}
+
+.nw{white-space:nowrap}
+table.t12 th,table.t12 td{min-width:0;padding:.35rem .4rem;word-break:keep-all}
+table.t12 .lc{white-space:nowrap}
+table.t12 td.bad{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad);font-weight:700}
+table.t12 td.best{outline:2px solid var(--accent);outline-offset:-2px;font-weight:800}
+table.t12 td.pk{padding:0}
+table.t12 td.pk button{width:100%;min-height:44px;border:0;background:transparent;color:inherit;font:inherit;font-variant-numeric:tabular-nums;cursor:pointer}
+table.t12 td.pk.sel{box-shadow:inset 0 0 0 2px var(--ink)}
+#c1:focus-visible,#c2:focus-visible,#c3:focus-visible,#c4:focus-visible,#c5:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+pre.tout{white-space:pre}
+.ex pre{margin:.4rem 0}
+.mini{font-size:.86rem;color:var(--soft)}
+canvas{background:#fff}
+.look ol{margin:.3rem 0 0}
+.cm th,.cm td{padding:.25rem .15rem;min-width:0;font-size:.8rem}
+.cm td.best{outline:none;background:color-mix(in srgb,var(--good) 14%,transparent);font-weight:800}
+.cm td.bad{font-weight:800}
+#c2:focus-visible,#c4:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.look ol{margin:.3rem 0 0}
+
+.look ol{margin:.3rem 0 0}
+.route.wide td:first-child{white-space:normal;font-weight:400;color:inherit}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">파이썬 15장 · 합성곱 신경망(CNN)</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">PYTHON LAB · 15장 합성곱 신경망으로 손글씨 숫자 알아보기</p>
+  <h1>그림을 펴지 않고 이웃한 칸을 함께 봅니다 — 합성곱과 풀링을 쌓아 14장의 모델과 겨뤄 봅니다</h1>
+  <p class="goal">14장의 모델은 8 × 8 그림을 64개의 한 줄로 펴서 넣었습니다. 14장은 「합성곱 신경망은 같은 자료에서 더 높다」를 잰 적이 없는 말로 남겨 두었습니다. 이 장이 그 말을 같은 조건에서 직접 잽니다(§5). 그 전에 세 가지를 알아야 합니다. 그림을 펴면 무엇이 문제가 될까요(§1)? 이웃한 칸을 함께 보는 계산은 무엇이고 <code>nn.Conv2d</code> 는 무엇을 하며 출력 크기는 어떻게 정해질까요(§2)? 결과를 줄이는 <code>nn.MaxPool2d</code> 는 무엇을 남기고 무엇을 지울까요(§3)? 이 부품들을 쌓으면 모양과 수는 어떻게 변할까요(§4)?</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="card">
+  <b>이 장 안내.</b> 읽는 순서, 슬라이더와 버튼 쓰는 법, 새 용어 표시, 연습 문제 푸는 법은 <a href="./0001-py00-intro.html#howto">0장의 「이 실험실 읽는 법」</a>에 있습니다. 이 장의 실험 2 와 3 은 값을 바꿔 보는 화면이고, 실험 4 는 코드를 한 줄씩 실행하며 텐서의 모양이 변하는 모습을 따라가는 화면이며, 실험 1 과 5 는 그림과 측정값을 읽는 화면입니다. 새 용어는 모두 <b><span id="nTerm"></span>개</b>이고, 처음 나오는 자리에서 뜻을 적습니다. 이 장의 출력은 파이썬 3.11, NumPy 2.4, scikit-learn 1.8, PyTorch 2.11, torchvision 0.26 에서 돌린 것입니다. 난수가 들어가는 출력은 버전과 컴퓨터에 따라 다를 수 있습니다.<br>
+  <b>미리 알아 둘 것.</b> 14장(<code>nn.Module</code>, <code>DataLoader</code>, 학습 고리, 검증으로 고르고 시험은 한 번)과 13장(텐서)을 따라온 분을 기준으로 합니다. 합성곱 원리를 손으로 푼 이야기는 인공지능 8장에 있습니다. 그 문서의 절 안내는 이렇습니다. 그림을 펴면 잃는 것은 <a href="../../ailab/labs/0009-ai08-cnn.html#sec1">인공지능 8장 §1</a>, 합성곱은 <a href="../../ailab/labs/0009-ai08-cnn.html#sec2">인공지능 8장 §2</a>, 에지 필터와 ReLU 는 <a href="../../ailab/labs/0009-ai08-cnn.html#sec3">인공지능 8장 §3</a>, 풀링은 <a href="../../ailab/labs/0009-ai08-cnn.html#sec4">인공지능 8장 §4</a>, 층을 쌓으면 한 칸이 보는 범위는 <a href="../../ailab/labs/0009-ai08-cnn.html#sec5">인공지능 8장 §5</a>, 필터 숫자를 학습으로 찾는 일은 <a href="../../ailab/labs/0009-ai08-cnn.html#sec6">인공지능 8장 §6</a>입니다. 이 장 자체의 절은 아래 「이 장의 길」 표를 따릅니다. 이 장은 같은 일을 코드로 합니다.
+</div>
+
+<h3>이 장의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">14장 모델이 그림을 한 줄로 펴서 받을 때 생기는 두 가지 막힘을 봅니다</td><td class="l">시험 그림 번호, 옮기는 칸 수</td></tr>
+<tr><td>§2</td><td class="l">3 × 3 필터를 그림 위에서 미끄러뜨리는 합성곱과 <code>nn.Conv2d</code>, 출력 크기 공식</td><td class="l">필터, 패딩, 스트라이드, 자리 번호</td></tr>
+<tr><td>§3</td><td class="l">특징맵을 줄이는 풀링과, 그림을 옮기면 풀링 결과가 어떻게 달라지는지</td><td class="l">옮기는 칸 수, 묶음 번호, 풀링 종류</td></tr>
+<tr><td>§4</td><td class="l">합성곱·ReLU·풀링을 쌓은 <code>nn.Module</code> 에서 모양과 수가 변하는 모습</td><td class="l">코드 줄, 그림 크기, 패딩</td></tr>
+<tr><td>§5</td><td class="l">14장의 모델과 같은 조건에서 비교하고, 그림을 옮긴 경우도 잽니다</td><td class="l">에폭 수, 그림 상태</td></tr>
+<tr><td>§6</td><td class="l">처음 물음으로 돌아와 정리하고, 연습 문제를 풉니다</td><td class="l">보기 고르기</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>그림을 한 줄로 펴면 생기는 두 가지 막힘</h2>
+<div class="bridge">14장의 모델은 그림 한 장을 64개의 수로 펴서 받았습니다. 그 모델에게 그림의 위아래, 좌우는 어디에 적혀 있을까요?</div>
+<p>먼저 14장과 같은 자료를 같은 방식으로 불러 옵니다. 다른 점은 하나입니다. 14장은 한 줄 64개(<code>d.data</code>)를 썼고, 이 장은 8 × 8 격자(<code>d.images</code>)를 그대로 둡니다. 섞는 순서와 훈련 1000장·검증 200장·시험 300장으로 나누는 방법은 같습니다. 그래서 이 장의 「시험 그림 7번」은 14장 실험 1 의 7번과 같은 그림입니다.</p>
+<pre><code>import numpy as np
+import torch
+from torch import nn
+import torch.nn.functional as F
+from sklearn.datasets import load_digits
+
+torch.set_default_dtype(torch.float64)
+d = load_digits()
+order = np.random.RandomState(0).permutation(len(d.target))
+X = torch.tensor(d.images[order] / 16)
+y = torch.tensor(d.target[order])
+X_tr, y_tr = X[:1000], y[:1000]
+X_va, y_va = X[1000:1200], y[1000:1200]
+X_te, y_te = X[1200:1500], y[1200:1500]
+print(X.shape, X_te.shape)</code></pre>
+<pre class="res"><code>torch.Size([1797, 8, 8]) torch.Size([300, 8, 8])</code></pre>
+<p>14장의 첫째 층은 입력 64개 각각에 곱하는 수를 따로 하나씩 가집니다. 그래서 이 모델은 그림을 「칸 64개의 목록」으로 받고, 칸 사이에 이웃 관계가 있다는 사실은 모델 어디에도 적혀 있지 않습니다. 이 때문에 두 가지가 막힙니다.</p>
+<p><b>막힘 하나, 그림이 한 칸 옮겨 가면 전혀 다른 입력이 됩니다.</b> 숫자 모양이 오른쪽으로 한 칸 간 그림은 사람에게는 같은 숫자이지만, 한 줄로 펴면 밝은 칸의 번호가 모두 바뀝니다. 시험 그림 7번을 오른쪽으로 한 칸 옮겨(밀려난 가장자리 열은 버리고, 빈 열은 0 으로 채웁니다) 몇 칸의 값이 달라지는지 셉니다.</p>
+<pre><code>def shift_right(a):
+    b = torch.zeros_like(a)
+    b[..., 1:] = a[..., :-1]
+    return b
+
+img = X_te[7]
+print(img.flatten().shape)
+print((img.flatten() != shift_right(img).flatten()).sum().item())</code></pre>
+<pre class="res"><code>torch.Size([64])
+33</code></pre>
+<p>펴진 64칸 가운데 <b><span class="x_sh7"></span>칸</b>의 값이 달라졌습니다. 아래 실험 1 에서 그림과 옮기는 칸 수를 바꿔 같은 수를 봅니다. 이 숫자를 <b>시험 300장 전체</b>에서 재면 한 장당 평균 <b><span class="x_shavg"></span>칸</b>입니다 <span class="chip">계산 결과</span>.</p>
+
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 그림을 옮기면 펴진 입력 64칸 가운데 몇 칸이 달라지는가</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>처음 값(그림 7, 가로 +1)에서 오른쪽 그림의 표시된 칸 수가 위 코드의 출력 <span class="x_sh7"></span> 과 같은지 봅니다.</li>
+      <li>가로 슬라이더를 0 으로 옮깁니다. 아무것도 옮기지 않았으니 달라진 칸이 0 이어야 합니다.</li>
+      <li>그림 번호를 바꿔 가며 같은 한 칸 이동에서 달라지는 칸 수가 그림마다 어떻게 다른지, 가로 +2 에서는 어떻게 달라지는지 봅니다.</li>
+    </ol></div>
+  <div class="ctrl"><label for="s1">시험 그림 번호</label><input type="range" id="s1" min="0" max="299" step="1" value="7"><output id="s1o">7</output></div>
+  <div class="ctrl"><label for="s1x">가로로 옮기는 칸 수 (오른쪽이 +)</label><input type="range" id="s1x" min="-2" max="2" step="1" value="1"><output id="s1xo">1</output></div>
+  <div class="ctrl"><label for="s1y">세로로 옮기는 칸 수 (아래쪽이 +)</label><input type="range" id="s1y" min="-2" max="2" step="1" value="0"><output id="s1yo">0</output></div>
+  <canvas id="c1" tabindex="0" aria-label="원래 그림, 옮긴 그림, 값이 달라진 칸"></canvas>
+  <div class="btns"><button type="button" id="rs1">처음 값으로 (그림 7, 가로 +1, 세로 0)</button></div>
+  <div class="read" id="r1"></div>
+</div>
+
+<p><b>막힘 둘, 수가 너무 많아집니다.</b> 그림에서 8가지 무늬를 찾아 8 × 8 칸짜리 결과 8장(모두 512칸)을 만든다고 합시다. 14장의 방식으로는 64칸에서 512칸을 만드는 <code>nn.Linear(64, 512)</code> 가 필요합니다. 학습할 수는 몇 개일까요? §2 에서 풀 합성곱 층 <code>nn.Conv2d(1, 8, 3, padding=1)</code> 이 같은 크기의 결과를 만드는 데 드는 수와 나란히 세어 봅니다.</p>
+<pre><code>fc = nn.Linear(64, 8 * 8 * 8)
+conv = nn.Conv2d(1, 8, 3, padding=1)
+print(sum(p.numel() for p in fc.parameters()))
+print(sum(p.numel() for p in conv.parameters()))</code></pre>
+<pre class="res"><code>33280
+80</code></pre>
+<p>같은 크기의 결과(8 × 8 칸이 8장)를 만드는 데 완전연결은 <b><span class="x_fc512"></span>개</b>, 합성곱은 <b><span class="x_cv80"></span>개</b>입니다. <span class="x_ratio"></span>배 차이입니다 <span class="chip">계산 결과</span>. 합성곱이 이렇게 적은 수로 되는 까닭과 <code>nn.Conv2d(1, 8, 3, padding=1)</code> 의 인수가 무엇인지는 §2 에서 풉니다. 28 × 28 의 MNIST 처럼 그림이 커지면 이 차이는 더 벌어집니다.</p>
+<p>그럼 이웃 관계를 모른다는 말이 정말 맞을까요? 맞는지는 §5 에서 그림 칸의 위치를 한 번 뒤섞은 자료(8 × 8 과 MNIST)로 두 모델을 다시 학습시켜 잽니다. 14장 모델은 칸의 번호를 보지 이웃을 보지 않으므로, 위치를 섞어도 같은 계산을 하는 모델이 존재해 점수가 같아질 수 있습니다. 이 장의 CNN 은 이웃을 쓰므로 점수가 달라질 수 있습니다. 결과와 이유는 그곳에서 확인합니다.</p>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>작은 창 하나를 그림 전체에 미끄러뜨립니다 — 합성곱과 nn.Conv2d</h2>
+<div class="bridge">§1 의 두 막힘은 같은 원인에서 나왔습니다. 입력 칸마다 따로 곱하는 수를 둔 것입니다. 그 수를 위치마다 따로 두지 않고 한 세트만 두면 어떻게 될까요?</div>
+<p>아이디어는 이렇습니다. 곱하는 수 3 × 3 = 9개를 한 세트 만들어 두고, 그 세트를 그림의 모든 자리에 똑같이 대 봅니다. 한 자리에서는 창이 덮은 3 × 3 칸의 밝기와 세트의 아홉 수를 칸끼리 곱해 모두 더합니다. 이웃한 아홉 칸이 한 번에 계산에 들어가므로 이웃 관계가 계산에 쓰입니다. 같은 세트를 모든 자리에 쓰므로 §1 의 수가 크게 줄어듭니다. 이 곱하는 수 9개의 세트를 <b class="term">필터</b>(filter, 커널 kernel 이라고도 부릅니다)라 하고, 창을 한 자리에 대어 곱해 더하는 계산을 <b class="term">합성곱</b>(convolution)이라 합니다. 모든 자리의 결과를 그 자리에 맞춰 늘어놓은 표가 <b class="term">특징맵</b>(feature map)입니다. 한 자리의 계산은 다음 식입니다. 여기서 w 는 필터의 곱하는 수, x 는 그림의 밝기, b 는 더하는 수(편향)입니다.</p>
+<div class="eq">
+  <span class="eqlab">합성곱 한 자리의 값 — 3 × 3 필터, 창의 왼쪽 위 칸이 (i, j) 일 때</span>
+  <math display="block"><mrow><msub><mi>y</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><mo>=</mo><mi>b</mi><mo>+</mo><munderover><mo>∑</mo><mrow><mi>u</mi><mo>=</mo><mn>0</mn></mrow><mn>2</mn></munderover><munderover><mo>∑</mo><mrow><mi>v</mi><mo>=</mo><mn>0</mn></mrow><mn>2</mn></munderover><msub><mi>w</mi><mrow><mi>u</mi><mo>,</mo><mi>v</mi></mrow></msub><mo>·</mo><msub><mi>x</mi><mrow><mi>i</mi><mo>+</mo><mi>u</mi><mo>,</mo><mi>j</mi><mo>+</mo><mi>v</mi></mrow></msub></mrow></math>
+  <span class="note">창이 덮은 아홉 칸에 같은 위치의 필터 값을 곱해 더합니다. 이 장의 손으로 쓴 필터는 더하는 수 b 가 0 입니다. 인공지능 8장 §2 에서 손으로 푼 같은 계산입니다.</span>
+</div>
+<p>먼저 한 가지 필터로 계산해 봅니다. 아래 필터는 「오른쪽 칸에서 왼쪽 칸을 뺀 값」을 세 줄에 걸쳐 모으는 소벨(Sobel) 필터이고, 밝기가 가로로 변하는 자리, 곧 그림 속 세로 선(경계선을 영어로 에지, edge 라 부르므로 「세로 에지」 필터라 합니다)에서 큰 값이 나옵니다. 그림은 시험 7번의 원래 밝기(0~16)를 그대로 씁니다. 14장은 16 으로 나눠 0~1 로 맞췄지만, 여기서는 곱하고 더하는 계산이 눈에 보이도록 정수 그대로 둡니다. <code>F.conv2d</code> 는 이 계산을 한 번에 해 주는 PyTorch 의 함수입니다. 입력은 (그림 수, 색 층 수, 세로, 가로) 순서의 4차원이라 <code>view(1, 1, 8, 8)</code> 로 모양을 맞춥니다.</p>
+<pre><code>raw = torch.tensor(d.images[order][1207])
+w = torch.tensor([[-1.0, 0, 1], [-2, 0, 2], [-1, 0, 1]])
+out = F.conv2d(raw.view(1, 1, 8, 8), w.view(1, 1, 3, 3))
+print(out.shape)
+print(out[0, 0])</code></pre>
+<pre class="res"><code>torch.Size([1, 1, 6, 6])
+tensor([[ 51.,  58.,   5., -61., -56.,   0.],
+        [ 53.,  63.,   6., -64., -59.,   0.],
+        [ 59.,  64.,  -6., -63., -53.,  -1.],
+        [ 61.,  64., -12., -62., -49.,  -2.],
+        [ 61.,  64., -10., -58., -51.,  -6.],
+        [ 61.,  64.,  -3., -46., -57., -18.]])</code></pre>
+<p>8 × 8 그림에 3 × 3 창을 가장자리를 넘지 않게 대면 가로로 6자리, 세로로 6자리라 결과는 6 × 6 입니다. 첫 줄의 <code>torch.Size([1, 1, 6, 6])</code> 가 그것입니다. 필터가 「오른쪽 칸 − 왼쪽 칸」이므로 양수인 자리는 오른쪽이 더 밝은 자리이고 음수인 자리는 반대입니다. 첫 줄이 51, 58 에서 −61, −56 으로 부호가 바뀌는 곳이 그 경계입니다. 이 숫자들이 정말 「창 아래 아홉 칸 곱해 더하기」인지는 두 겹 반복문으로 직접 계산해 맞춰 봅니다. 하나 더, <code>nn.Conv2d</code> 는 수학책의 합성곱과 달리 필터를 뒤집지 않고 그대로 대는데(엄밀한 이름은 상호상관, cross-correlation), 그것도 같이 확인합니다. 필터를 위아래·좌우로 뒤집어 계산하면 같은 결과일까요?</p>
+<pre><code>hand = torch.zeros(6, 6)
+for i in range(6):
+    for j in range(6):
+        hand[i, j] = (raw[i:i + 3, j:j + 3] * w).sum()
+print(torch.equal(hand, out[0, 0]))
+flip = torch.flip(w, dims=[0, 1])
+flipped = F.conv2d(raw.view(1, 1, 8, 8), flip.view(1, 1, 3, 3))
+print(torch.equal(flipped[0, 0], hand), torch.equal(flipped[0, 0], -hand))</code></pre>
+<pre class="res"><code>True
+False True</code></pre>
+<p>첫 줄 <code>True</code> 는 손으로 쓴 반복문의 결과가 <code>F.conv2d</code> 와 완전히 같다는 뜻입니다. 둘째 줄의 <code>False True</code> 는 필터를 뒤집으면 결과가 달라지고, 이 필터는 뒤집으면 부호가 반대가 되므로 결과가 정확히 <code>-hand</code> 와 같다는 뜻입니다. 따라서 이 장의 합성곱은 뒤집지 않는 계산입니다. 신경망은 필터의 수를 학습으로 정하므로 뒤집은 필터와 같은 모델도 만들 수 있어, 뒤집느냐가 모델이 표현할 수 있는 범위를 바꾸지는 않습니다.</p>
+<p>아래 실험 2 에서 창을 한 자리씩 옮기며 한 칸의 계산을 직접 따라갑니다. 필터를 바꾸고, 패딩과 스트라이드도 바꿔 봅니다. 두 말을 먼저 정의합니다. <b class="term">패딩</b>(padding)은 그림의 둘레를 0 으로 채워 넣는 칸 수이고, <b class="term">스트라이드</b>(stride)는 창이 한 번에 움직이는 칸 수입니다. 14장의 학습 걸음 크기(learning rate)와는 다른 것입니다. 이 장에서 「걸음 크기」는 학습의 것이고, 창의 움직임은 스트라이드라고 부릅니다.</p>
+
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 필터를 한 자리씩 옮기며 한 칸씩 계산합니다</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>처음 값(세로 에지 필터, 패딩 0, 스트라이드 1)에서 자리 번호를 0 으로 둡니다. 결과 창에 첫 자리의 계산(곱 아홉 개와 합)이 나오고, 위 코드의 첫 결과 <span class="x_c00"></span> 와 같은지 봅니다.</li>
+      <li>자리 번호를 끝까지 옮기며 그림의 창이 오른쪽으로 가다 아래 줄로 내려가는 모습과, 결과 표가 한 칸씩 채워지는 모습을 봅니다.</li>
+      <li>패딩을 1 로 바꾸면 결과 표의 크기가 어떻게 달라지는지, 스트라이드를 2 로 바꾸면 어떻게 달라지는지 봅니다. 결과 창의 크기 공식과 실제로 센 크기가 같은지도 봅니다.</li>
+    </ol></div>
+  <div class="libs kor" id="v2f" role="group" aria-label="필터 고르기"></div>
+  <div class="libs kor" id="v2p" role="group" aria-label="패딩 고르기"></div>
+  <div class="libs kor" id="v2s" role="group" aria-label="스트라이드 고르기"></div>
+  <div class="ctrl"><label for="s2i">시험 그림 번호</label><input type="range" id="s2i" min="0" max="299" step="1" value="7"><output id="s2io">7</output></div>
+  <div class="ctrl"><label for="s2">자리 번호 (0 은 아직 계산 전)</label><input type="range" id="s2" min="0" max="36" step="1" value="1"><output id="s2o">1</output></div>
+  <canvas id="c2" tabindex="0" aria-label="그림 위의 창과 결과 표"></canvas>
+  <div class="btns"><button type="button" id="rs2">처음 값으로 (세로 에지, 패딩 0, 스트라이드 1, 그림 7, 자리 1)</button></div>
+  <div class="read" id="r2"></div>
+</div>
+
+<p>이제 크기가 무엇으로 정해지는지 식으로 적습니다. 그림 한 변이 n 칸, 필터 한 변이 k 칸, 패딩이 p, 스트라이드가 s 일 때 창이 놓일 수 있는 자리는 한 변에 다음과 같이 셉니다. 그림 둘레에 p 칸을 두르면 한 변이 n + 2p 칸이 되고, 거기서 첫 창의 폭 k 를 빼면 남은 칸이 (n + 2p − k) 이며, 창이 s 칸씩 움직이므로 남은 칸을 s 로 나눈 몫이 더 움직일 수 있는 횟수이고, 첫 자리 하나를 더해 1 을 더합니다. 나머지가 남으면(나누어 떨어지지 않으면) 마지막 창은 그림 밖으로 나가므로 내림합니다.</p>
+<div class="eq">
+  <span class="eqlab">합성곱 결과의 한 변 크기</span>
+  <math display="block"><mrow><msub><mi>n</mi><mtext>출력</mtext></msub><mo>=</mo><mo stretchy="true">⌊</mo><mfrac><mrow><mi>n</mi><mo>+</mo><mn>2</mn><mi>p</mi><mo>−</mo><mi>k</mi></mrow><mi>s</mi></mfrac><mo stretchy="true">⌋</mo><mo>+</mo><mn>1</mn></mrow></math>
+  <span class="note">⌊ ⌋ 는 소수 아래를 버리는 내림입니다. n = 8, k = 3 일 때 패딩 0·스트라이드 1 은 6, 패딩 1·스트라이드 1 은 8(그림 크기 그대로), 패딩 0·스트라이드 2 는 3, 패딩 1·스트라이드 2 는 4 입니다.</span>
+</div>
+<p>식이 PyTorch 의 실제 출력과 같은지 확인합니다. 먼저 <code>nn.Conv2d</code> 로 같은 필터를 쓰면 <code>F.conv2d</code> 와 같은 결과가 나오는지, 그리고 패딩과 스트라이드 네 가지의 결과 크기가 위 식의 값과 같은지 봅니다. 인수 순서는 <code>nn.Conv2d(들어오는 층 수, 나가는 층 수, 필터 한 변, padding=…, stride=…)</code> 입니다.</p>
+<pre><code>layer = nn.Conv2d(1, 1, 3, bias=False)
+layer.weight.data = w.view(1, 1, 3, 3)
+print(torch.equal(layer(raw.view(1, 1, 8, 8)), out))
+for p, s in [(0, 1), (1, 1), (0, 2), (1, 2)]:
+    c = nn.Conv2d(1, 1, 3, padding=p, stride=s)
+    print(p, s, tuple(c(raw.view(1, 1, 8, 8)).shape[2:]))</code></pre>
+<pre class="res"><code>True
+0 1 (6, 6)
+1 1 (8, 8)
+0 2 (3, 3)
+1 2 (4, 4)</code></pre>
+<p>첫 줄 <code>True</code> 는 <code>nn.Conv2d</code> 층에 필터를 직접 넣으면(<code>bias=False</code> 로 더하는 수를 없앴습니다) §2 의 첫 코드와 같은 결과가 나온다는 뜻입니다. 이어지는 네 줄이 (패딩, 스트라이드, 결과 크기)이고, 식의 값과 같습니다. 실험 2 의 결과 창은 식으로 센 크기와 창을 실제로 놓아 센 크기를 나란히 보여 줍니다.</p>
+<p>이제 <code>nn.Conv2d(1, 8, 3, padding=1)</code> 의 앞의 두 수를 알 차례입니다. 앞의 수 <b class="term">들어오는 층 수</b>(in_channels)는 그림이 가진 색 층(<b class="term">채널</b>, channel)의 수입니다. 흑백 그림은 1, 컬러 그림은 빨강·초록·파랑 3 입니다. 뒤의 수 <b>나가는 층 수</b>(out_channels)는 만들 필터의 개수이고, 필터 하나가 특징맵 한 장을 만드니 특징맵도 그만큼 생깁니다. §1 에서 센 8개의 특징맵이 이것입니다.</p>
+<pre><code>torch.manual_seed(0)
+c8 = nn.Conv2d(1, 8, 3, padding=1)
+print(c8.weight.shape, c8.bias.shape)
+print(c8(raw.view(1, 1, 8, 8)).shape)
+print(sum(p.numel() for p in c8.parameters()))</code></pre>
+<pre class="res"><code>torch.Size([8, 1, 3, 3]) torch.Size([8])
+torch.Size([1, 8, 8, 8])
+80</code></pre>
+<p>필터가 담긴 곱하는 수의 모양은 <code>(8, 1, 3, 3)</code> 입니다. 필터 8개, 각각 색 층 1개짜리, 3 × 3 이라는 뜻입니다. 더하는 수는 필터마다 하나씩 8개입니다. 결과는 (1, 8, 8, 8)이고, 수는 8 × 9 + 8 = <b><span class="x_cv80"></span></b>개로 §1 에서 센 값과 같습니다. 같은 필터를 모든 자리에 쓰기 때문에 그림이 8 × 8 이든 28 × 28 이든 이 수는 변하지 않습니다.</p>
+<p>이 절에서는 필터의 수를 사람이 정해 넣었습니다. 실제 CNN 에서는 필터의 수를 정하지 않고 14장처럼 난수로 시작해 학습이 정합니다. 학습 전과 후의 필터가 얼마나 다른지는 §5 에서 확인합니다.</p>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>특징맵을 줄입니다 — 풀링과 nn.MaxPool2d</h2>
+<div class="bridge">§2 의 합성곱은 패딩 1 이면 그림과 같은 크기의 특징맵을 만듭니다. 층을 쌓으면 뒤 층의 계산이 계속 무거워지는데, 특징맵에서 무엇을 남기고 무엇을 버려도 될까요?</div>
+<p>합성곱 뒤에는 14장의 ReLU(음수를 0 으로)를 먼저 붙입니다. 필터가 찾는 모양이 없는 자리의 값은 음수이거나 작아서, 음수를 0 으로 바꿔도 「찾았다 / 못 찾았다」의 정보는 남습니다. 그다음 특징맵을 겹치지 않는 2 × 2 묶음으로 나눠, 묶음마다 값 하나만 남기는 일이 <b class="term">풀링</b>(pooling)입니다. 묶음에서 가장 큰 값을 남기면 <b class="term">최대 풀링</b>(max pooling), 평균을 남기면 평균 풀링(average pooling)입니다. 결과의 가로·세로는 절반이 되어 뒤 층의 계산이 가벼워집니다. 풀링에는 학습할 수가 없습니다. 크기 공식은 패딩이 없는 합성곱과 같은 모양입니다(창 k, 스트라이드 s).</p>
+<div class="eq">
+  <span class="eqlab">풀링 결과의 한 변 크기 (패딩 없음)</span>
+  <math display="block"><mrow><msub><mi>n</mi><mtext>출력</mtext></msub><mo>=</mo><mo stretchy="true">⌊</mo><mfrac><mrow><mi>n</mi><mo>−</mo><mi>k</mi></mrow><mi>s</mi></mfrac><mo stretchy="true">⌋</mo><mo>+</mo><mn>1</mn></mrow></math>
+  <span class="note"><code>nn.MaxPool2d(2)</code> 는 창 2, 스트라이드는 따로 주지 않으면 창과 같은 2 가 됩니다. 한 변이 홀수이면 남는 한 줄은 버립니다.</span>
+</div>
+<p>§2 의 결과(6 × 6)에 ReLU 와 풀링을 적용해 크기와 값을 확인합니다. 한 변이 5 로 홀수인 경우와 스트라이드의 기본값도 같이 봅니다.</p>
+<pre><code>fmap = torch.relu(out)
+pooled = F.max_pool2d(fmap, 2)
+print(pooled.shape)
+print(pooled[0, 0])
+print(F.max_pool2d(torch.arange(25.0).view(1, 1, 5, 5), 2).shape)
+print(nn.MaxPool2d(2).kernel_size, nn.MaxPool2d(2).stride)</code></pre>
+<pre class="res"><code>torch.Size([1, 1, 3, 3])
+tensor([[63.,  6.,  0.],
+        [64.,  0.,  0.],
+        [64.,  0.,  0.]])
+torch.Size([1, 1, 2, 2])
+2 2</code></pre>
+<p>6 × 6 이 3 × 3 이 되었습니다. 음수 칸은 0 이 되었고, 각 2 × 2 묶음에서 가장 큰 값이 남았습니다(첫 묶음의 값 51, 58, 53, 63 에서 63). 5 × 5 는 2 × 2 가 됩니다. 마지막 줄에서 <code>kernel_size</code> 와 <code>stride</code> 가 둘 다 2 인 것이 스트라이드의 기본값이 창 크기를 따른다는 확인입니다. 실험 3 에서 묶음을 하나씩 고르며 최댓값이 정해지는 모습을 봅니다.</p>
+<p>풀링은 「특징이 한두 칸 옮겨 가도 같은 값이 나오므로 작은 이동에 둔감하다」고 흔히 설명됩니다. 이 설명이 이 자료에서 얼마나 맞는지 잽니다. 그림을 오른쪽으로 한 칸 옮기고 같은 필터와 ReLU 를 거친 결과를 원래의 결과와 비교합니다. 먼저 합성곱 결과는 그림과 함께 한 칸 옮겨 갈 뿐 같은 값이어야 합니다. 그다음 풀링 결과가 몇 칸이나 다른지 셉니다.</p>
+<pre><code>def feat(a):
+    return F.relu(F.conv2d(a.view(-1, 1, 8, 8), w.view(1, 1, 3, 3), padding=1))
+
+f0 = feat(raw)
+f1 = feat(shift_right(raw))
+print(torch.equal(f1[0, 0, :, 1:7], f0[0, 0, :, 0:6]))
+p0 = F.max_pool2d(f0, 2)
+p1 = F.max_pool2d(f1, 2)
+print((p0 != p1).sum().item(), p0.numel())
+raws = torch.tensor(d.images[order][1200:1500])
+q0 = F.max_pool2d(feat(raws), 2)
+q1 = F.max_pool2d(feat(shift_right(raws)), 2)
+print(((q0 != q1).flatten(1).sum(dim=1).double().mean().item()))
+print((raws != shift_right(raws)).flatten(1).sum(dim=1).double().mean().item())
+q2 = F.max_pool2d(feat(shift_right(shift_right(raws))), 2)
+print(torch.equal(q2[..., 1:3], q0[..., 0:2]))</code></pre>
+<pre class="res"><code>True
+7 16
+9.286666666666667
+38.46
+True</code></pre>
+<p>첫 줄 <code>True</code> 는 합성곱 결과가 그림을 옮긴 만큼 그대로 옮겨 간다는 뜻입니다(옮긴 쪽의 1~6열이 원래의 0~5열과 같습니다). 풀링 뒤에는 시험 7번에서 16칸 중 <b>7칸</b>이 달라졌습니다. 시험 300장 평균으로는 풀링 결과 16칸 중 <b><span class="x_poolavg"></span>칸</b>이 달라졌고, 같은 이동에서 입력 64칸 중 달라진 칸은 평균 <b><span class="x_shavg"></span>칸</b>입니다 <span class="chip">계산 결과</span>. 마지막 출력 <code>True</code> 는 두 칸(풀링 창의 크기) 옮기면 풀링 결과가 300장 모두에서 한 칸 옮겨 간 같은 값이라는 뜻입니다. 풀링 창이 2 칸 단위로 묶기 때문에 그 단위만큼 옮길 때만 결과가 그대로 따라옵니다.</p>
+<p>그러면 한 칸 옮긴 경우에 풀링은 무엇을 해 줄까요? 위의 「달라진 칸 수」로는 답하기 어렵습니다. 비율로 바꾸면 풀링 뒤 <span class="x_poolfrac"></span>, 입력 <span class="x_pixfrac"></span> 로 비슷해 보이지만, 이 세기에는 한계가 있습니다. 입력 64칸의 대부분은 값이 0 인 <b>배경</b>이라 그림이 움직여도 0 이 0 으로 남아 「달라지지 않은 칸」으로 세어집니다. 풀링 뒤 16칸은 칸 하나가 창 안의 최댓값이라 배경이 차지하는 비율이 다릅니다. 분모의 성격이 다른 두 비율을 견준 셈입니다. 그래서 두 척도를 더 씁니다. 하나는 원래 그림과 옮긴 그림 중 한쪽이라도 0 이 아닌 칸(배경이 아닌 칸)만 모아 그중 값이 달라진 칸의 비율입니다. 다른 하나는 두 그림을 한 줄로 펴서 방향이 얼마나 같은지 보는 <b class="term">코사인 유사도</b>(cosine similarity)입니다. 같은 모양이면 1 이고, 겹치는 곳이 없으면 0 입니다. 이 장에서는 코사인 유사도가 더 맞는 척도입니다. 칸 수를 세는 척도는 값이 조금만 달라져도 한 칸으로 세지만, 코사인 유사도는 같은 자리에서 큰 값이 서로 얼마나 겹치는지를 한 수로 보여 주기 때문입니다. 아래 코드가 시험 300장 평균을 셉니다. 세 줄은 입력, 풀링 전 특징맵, 풀링 뒤입니다. 각 줄은 이름, 한 장의 칸 수, 배경이 아닌 칸 중 달라진 비율, 코사인 유사도의 차례입니다.</p>
+<pre><code>def changed_live(a, b):
+    a, b = a.flatten(1), b.flatten(1)
+    live = (a != 0) | (b != 0)
+    return (((a != b) &amp; live).sum(dim=1).double() / live.sum(dim=1)).mean().item()
+
+def cosine(a, b):
+    return F.cosine_similarity(a.flatten(1), b.flatten(1), dim=1).mean().item()
+
+g0, g1 = feat(raws), feat(shift_right(raws))
+for name, a, b in [("input", raws, shift_right(raws)), ("fmap", g0, g1), ("pooled", q0, q1)]:
+    print(name, a[0].numel(), round(changed_live(a, b), 4), round(cosine(a, b), 4))</code></pre>
+<pre class="res"><code>input 64 0.9461 0.6591
+fmap 64 0.9937 0.5249
+pooled 16 0.7761 0.7455</code></pre>
+<p>배경이 아닌 칸 중 달라진 비율은 입력 <span class="x_p3_in_chg"></span>, 풀링 뒤 <span class="x_p3_pl_chg"></span> 이고, 코사인 유사도는 입력 <span class="x_p3_in_cos"></span>, 풀링 뒤 <span class="x_p3_pl_cos"></span> 입니다 <span class="chip">계산 결과</span>. 두 척도 모두 풀링 뒤 쪽이 입력보다 덜 달라집니다. 칸 수 비율로는 둘이 비슷해 보였지만 이 두 척도에서는 풀링 뒤 쪽이 덜 달라집니다. 풀링은 한 칸 이동에 불변을 주지는 않지만 입력보다는 덜 달라지게 합니다. 풀링 전 특징맵의 유사도가 <span class="x_p3_fm_cos"></span> 로 입력보다도 낮은 까닭은, 합성곱의 결과가 그림과 함께 옮겨 가서 같은 자리끼리 견주면 어긋나 보이기 때문입니다. 풀링이 그 어긋남의 일부를 되돌립니다. 그래서 풀링이 만드는 성질은 「이동에 불변」이 아니라 「창 크기에 맞춘 이동에서는 같이 움직이고, 그 밖의 이동에서는 입력보다 덜 달라짐」입니다. 그림을 옮겼을 때 모델의 정확도가 실제로 어떻게 달라지는지는 §5 에서 잽니다.</p>
+
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · 합성곱 → ReLU → 풀링, 그림을 옮기면 결과가 어떻게 달라지는가</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>묶음 번호를 바꿔 가며 2 × 2 묶음(굵은 테두리)의 네 값과 남은 최댓값을 봅니다. 풀링 칸 하나는 묶음 하나의 최댓값입니다.</li>
+      <li>옮기는 칸 수를 1 로 바꾸고 아래 결과 창의 「달라진 칸」과 코사인 유사도를 봅니다(그림 7 에서 7칸). 2 로 바꾸면 풀링 결과가 풀링 칸 하나만큼 옮겨진 같은 값이 되어, 결과 창의 「같은 칸」이 모두 같다고 나옵니다.</li>
+      <li>풀링 종류를 평균으로 바꾸면 값이 어떻게 달라지는지, 다른 필터에서 옮겨도 같은 성질이 나오는지 봅니다.</li>
+    </ol></div>
+  <div class="libs kor" id="v3f" role="group" aria-label="필터 고르기"></div>
+  <div class="libs kor" id="v3t" role="group" aria-label="풀링 종류 고르기"></div>
+  <div class="ctrl"><label for="s3i">시험 그림 번호</label><input type="range" id="s3i" min="0" max="299" step="1" value="7"><output id="s3io">7</output></div>
+  <div class="ctrl"><label for="s3x">오른쪽으로 옮기는 칸 수</label><input type="range" id="s3x" min="0" max="3" step="1" value="1"><output id="s3xo">1</output></div>
+  <div class="ctrl"><label for="s3">묶음 번호 (0~15)</label><input type="range" id="s3" min="0" max="15" step="1" value="0"><output id="s3o">0</output></div>
+  <canvas id="c3" tabindex="0" aria-label="합성곱과 ReLU 를 거친 특징맵, 풀링 결과, 옮긴 그림의 풀링 결과"></canvas>
+  <div class="btns"><button type="button" id="rs3">처음 값으로 (세로 에지, 최대 풀링, 그림 7, 한 칸, 묶음 0)</button></div>
+  <div class="read" id="r3"></div>
+</div>
+
+<p>평균 풀링 말고도, 특징맵 전체를 하나의 평균으로 줄이는 <code>nn.AdaptiveAvgPool2d(1)</code> 도 있습니다. 결과의 크기를 그림 크기와 관계없이 정한 값(여기서는 1 × 1)으로 맞춰 주는 풀링이고, §4 에서 마지막 층 크기 문제와 함께 씁니다.</p>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>부품을 쌓습니다 — 모양과 수를 따라가기</h2>
+<div class="bridge">합성곱, ReLU, 풀링을 14장처럼 <code>nn.Module</code> 에 담아 쌓으면 텐서의 모양은 층마다 어떻게 변하고, 마지막 <code>nn.Linear</code> 의 입력 수는 얼마가 되어야 할까요?</div>
+<p>이 장의 CNN 은 [합성곱 → ReLU → 풀링]을 두 번 하고, 남은 특징을 한 줄로 펴서 점수 10개를 내는 층으로 마칩니다. 한 줄로 펴는 일은 <code>flatten</code> 이 합니다. 합성곱의 필터 수 8 과 16, 필터 한 변 3, 패딩 1, 풀링 창 2 는 학습으로 정해지는 수가 아니라 <b>사람이 미리 정하는 값</b>입니다. 이런 값을 <b class="term">하이퍼파라미터</b>(hyperparameter)라 부릅니다. 14장의 은닉 칸 수와 학습 걸음 크기도 같은 종류였습니다. 학습으로 정해지는 수(필터와 곱하는 수·더하는 수)와 구분됩니다.</p>
+<pre><code>class CNN(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.conv1 = nn.Conv2d(1, 8, 3, padding=1)
+        self.conv2 = nn.Conv2d(8, 16, 3, padding=1)
+        self.pool = nn.MaxPool2d(2)
+        self.fc = nn.Linear(16 * 2 * 2, 10)
+
+    def forward(self, x):
+        x = self.conv1(x)
+        x = torch.relu(x)
+        x = self.pool(x)
+        x = self.conv2(x)
+        x = torch.relu(x)
+        x = self.pool(x)
+        x = x.flatten(1)
+        return self.fc(x)
+
+torch.manual_seed(0)
+model = CNN()
+print(model)
+for name, p in model.named_parameters():
+    print(name, tuple(p.shape), p.numel())
+print(sum(p.numel() for p in model.parameters()))</code></pre>
+<pre class="res"><code>CNN(
+  (conv1): Conv2d(1, 8, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+  (conv2): Conv2d(8, 16, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+  (pool): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+  (fc): Linear(in_features=64, out_features=10, bias=True)
+)
+conv1.weight (8, 1, 3, 3) 72
+conv1.bias (8,) 8
+conv2.weight (16, 8, 3, 3) 1152
+conv2.bias (16,) 16
+fc.weight (10, 64) 640
+fc.bias (10,) 10
+1898</code></pre>
+<p>클래스의 앞부분 <code>__init__</code> 은 14장과 같은 방식으로 층을 속성으로 답니다. <code>forward</code> 는 입력이 지나가는 길입니다. 출력 아래쪽이 학습할 수의 개수입니다. conv1 이 <b><span class="x_n1"></span></b>(72 + 8), conv2 가 <b><span class="x_n2"></span></b>(1152 + 16), 마지막 층이 <b><span class="x_n3"></span></b>(640 + 10), 합계는 <b><span class="x_np"></span>개</b>입니다. 14장 모델(1210개)보다 조금 크고, §5 에서는 은닉 25짜리 MLP(1885개)와 짝을 맞춥니다. 모양이 어떻게 변하는지 한 단계씩 찍어 봅니다. 입력은 (그림 수, 색 층 수, 세로, 가로)이므로 시험 그림 한 장을 <code>unsqueeze(1)</code> 로 색 층 하나를 끼워 넣습니다.</p>
+<pre><code>x = X_te[:1].unsqueeze(1)
+h = model.conv1(x);  print("conv1", tuple(h.shape))
+h = torch.relu(h);   print("relu ", tuple(h.shape))
+h = model.pool(h);   print("pool ", tuple(h.shape))
+h = model.conv2(h);  print("conv2", tuple(h.shape))
+h = torch.relu(h);   print("relu ", tuple(h.shape))
+h = model.pool(h);   print("pool ", tuple(h.shape))
+h = h.flatten(1);    print("flat ", tuple(h.shape))
+h = model.fc(h);     print("fc   ", tuple(h.shape))</code></pre>
+<pre class="res"><code>conv1 (1, 8, 8, 8)
+relu  (1, 8, 8, 8)
+pool  (1, 8, 4, 4)
+conv2 (1, 16, 4, 4)
+relu  (1, 16, 4, 4)
+pool  (1, 16, 2, 2)
+flat  (1, 64)
+fc    (1, 10)</code></pre>
+<p>그림 (1, 1, 8, 8)이 첫째 합성곱에서 8층(패딩 1 이라 크기 그대로 8 × 8), 풀링에서 4 × 4, 둘째 합성곱에서 16층, 풀링에서 2 × 2 가 되어, <code>flatten</code> 이 16 × 2 × 2 = 64개를 한 줄로 폅니다. 마지막 층의 입력 수 64 는 이 계산에서 나온 값이고, <code>__init__</code> 의 <code>nn.Linear(16 * 2 * 2, 10)</code> 이 그 수를 사람이 적은 곳입니다. 이 수를 틀리면 어떻게 될까요? 아래 실험 4 에서 코드를 한 줄씩 실행하며 모양과 수의 변화를 따라갑니다. 그림 크기와 패딩을 바꿔 오류가 나는 경우도 봅니다.</p>
+
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · CNN 코드를 한 줄씩 실행하며 텐서의 모양과 학습할 수를 따라갑니다</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li><b>다음 ▸</b> 을 눌러 클래스 정의, <code>model = CNN()</code>, 그림 준비, <code>model(x)</code> 를 지납니다. 층을 만드는 줄에서 학습할 수가 쌓여 <span class="x_np"></span> 개가 됩니다.</li>
+      <li>17번 줄까지 가며 각 줄 뒤의 모양을 봅니다. 화면의 모양이 위 코드의 출력과 같은지 비교합니다.</li>
+      <li>패딩을 0 으로 바꿉니다. 둘째 풀링에서 크기가 1 × 1 이라 오류가 납니다. 패딩 0 으로 그림 크기 28 를 넣으면 마지막 층의 입력 수가 맞지 않아 오류가 납니다. 그림 크기를 28 로 바꾸면 코드의 마지막 층 입력 수도 784(16 × 7 × 7)로 바뀝니다.</li>
+    </ol></div>
+  <div class="libs kor" id="v4n" role="group" aria-label="그림 크기 고르기"></div>
+  <div class="libs kor" id="v4p" role="group" aria-label="패딩 고르기"></div>
+  <div class="tr">
+    <ol class="cl" id="cl4" aria-label="실행할 코드"></ol>
+    <canvas id="c4" tabindex="0" aria-label="층마다 텐서의 모양"></canvas>
+  </div>
+  <pre class="tout" id="to4"></pre>
+  <div class="btns">
+    <button type="button" id="p4b">◂ 이전</button>
+    <button type="button" id="p4n">다음 ▸</button>
+    <button type="button" id="p4z">⏮ 처음으로</button>
+    <button type="button" id="p4e">끝으로 ⏭</button>
+    <button type="button" id="rs4">처음 값으로 (8 × 8, 패딩 1)</button>
+  </div>
+  <div class="read" id="r4"></div>
+</div>
+
+<p>패딩을 0 으로 둔 경우와 28 × 28 그림을 같은 구조에 넣은 경우를 실제로 돌려 PyTorch 가 내는 오류를 확인합니다. 둘째 모델은 28 × 28 에서 마지막 층의 입력 수를 <code>16 * 7 * 7</code> 로 잡았지만 패딩이 0 이라 실제로는 다른 수가 나옵니다.</p>
+<pre><code>class CNN0(CNN):
+    def __init__(self):
+        super().__init__()
+        self.conv1 = nn.Conv2d(1, 8, 3)
+        self.conv2 = nn.Conv2d(8, 16, 3)
+
+try:
+    CNN0()(x)
+except RuntimeError as e:
+    print(e)
+
+net28 = nn.Sequential(
+    nn.Conv2d(1, 8, 3), nn.ReLU(), nn.MaxPool2d(2),
+    nn.Conv2d(8, 16, 3), nn.ReLU(), nn.MaxPool2d(2),
+    nn.Flatten(), nn.Linear(16 * 7 * 7, 10))
+try:
+    net28(torch.zeros(1, 1, 28, 28))
+except RuntimeError as e:
+    print(e)</code></pre>
+<pre class="res"><code>Given input size: (16x1x1). Calculated output size: (16x0x0). Output size is too small
+mat1 and mat2 shapes cannot be multiplied (1x400 and 784x10)</code></pre>
+<p>첫째 오류는 둘째 풀링에 1 × 1 이 들어와 창 2 가 들어갈 수 없다는 말(출력 크기 0)이고, 둘째 오류는 한 줄로 편 것이 400개인데 마지막 층은 784개를 기대한다는 말입니다. 문장은 PyTorch 버전마다 다를 수 있습니다. 그림 크기가 달라질 때마다 이 수를 다시 세는 일을 피하는 방법이 있습니다. 마지막 합성곱 뒤에 <code>nn.AdaptiveAvgPool2d(1)</code> 을 두면 층마다 특징맵 전체를 평균 하나로 줄여 그림 크기와 상관없이 16개가 나옵니다.</p>
+<pre><code>gap = nn.Sequential(
+    nn.Conv2d(1, 8, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
+    nn.Conv2d(8, 16, 3, padding=1), nn.ReLU(),
+    nn.AdaptiveAvgPool2d(1), nn.Flatten(), nn.Linear(16, 10))
+print(gap(torch.zeros(1, 1, 8, 8)).shape, gap(torch.zeros(1, 1, 28, 28)).shape)
+print(sum(p.numel() for p in gap.parameters()))</code></pre>
+<pre class="res"><code>torch.Size([1, 10]) torch.Size([1, 10])
+1418</code></pre>
+<p>같은 모델이 8 × 8 과 28 × 28 모두에서 (1, 10)을 냅니다. 수는 <span class="x_gap"></span>개로 위 CNN 의 <span class="x_np"></span>개보다 적습니다. 마지막 층의 입력이 16개로 줄었기 때문입니다. 대신 이 방식은 특징맵의 평균만 쓰기 때문에 특징이 그림의 어디에 있었는지를 버리는데, 이것이 점수에 어떤 영향을 주는지는 이 장에서 재지 않았습니다 <span class="chip">미측정</span>.</p>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>14장에서 넘긴 물음 — 같은 조건에서 비교합니다</h2>
+<div class="bridge">14장은 「합성곱 신경망은 같은 자료에서 더 높다」를 잰 적 없이 <span class="chip">경험</span>으로만 적고 이 장으로 넘겼습니다. 같은 자료, 같은 규칙으로 직접 재면 어떻게 나올까요?</div>
+<p>조건을 먼저 밝힙니다. <b>자료</b>는 14장과 같은 손글씨 1797장 가운데 섞은 뒤 훈련 1000장·검증 200장·시험 300장이고, 밝기는 16 으로 나눠 0~1 로 맞춥니다. <b>규칙</b>은 14장과 같습니다. 묶음 64장의 확률적 경사하강, 에폭마다 검증 정확도를 재고, 검증이 가장 높은 에폭의 수로 시험 300장을 한 번 잽니다. 걸음 크기(학습률)는 모델마다 후보 여섯 가지(0.05, 0.1, 0.2, 0.5, 1, 2)를 열 씨앗의 평균 검증 정확도로 골랐습니다. 시험 자료는 고르는 데 쓰지 않았습니다. <b>모델</b>은 셋입니다. 14장의 MLP(은닉 16, 수 1210개), 수를 CNN 과 비슷하게 맞춘 MLP(은닉 25), 그리고 §4 의 CNN(수 <span class="x_np"></span>개)입니다. MLP 는 14장과 같이 그림을 펴서 받습니다(<code>x.flatten(1)</code>). 에폭은 14장의 10 과, 더 오래 돌린 30 두 가지입니다. 씨앗 0~9 열 번을 반복합니다. 아래 코드가 이 모두를 돌립니다.</p>
+<pre><code>import copy
+from torch.utils.data import DataLoader, TensorDataset
+
+class MLP(nn.Module):
+    def __init__(self, h):
+        super().__init__()
+        self.fc1 = nn.Linear(64, h)
+        self.fc2 = nn.Linear(h, 10)
+
+    def forward(self, x):
+        return self.fc2(torch.relu(self.fc1(x.flatten(1))))
+
+def accuracy(m, Xs, ys):
+    m.eval()
+    with torch.no_grad():
+        return (m(Xs.unsqueeze(1)).argmax(dim=1) == ys).double().mean().item()
+
+def train(make, seed, lr, epochs, data=(X_tr, y_tr, X_va, y_va)):
+    Xa, ya, Xb, yb_ = data
+    torch.manual_seed(seed)
+    model = make()
+    loader = DataLoader(TensorDataset(Xa, ya), batch_size=64, shuffle=True)
+    opt = torch.optim.SGD(model.parameters(), lr=lr)
+    loss_fn = nn.CrossEntropyLoss()
+    best_acc, best_state, best_ep = -1.0, None, 0
+    for epoch in range(1, epochs + 1):
+        model.train()
+        for xb, yb in loader:
+            loss = loss_fn(model(xb.unsqueeze(1)), yb)
+            opt.zero_grad()
+            loss.backward()
+            opt.step()
+        acc = accuracy(model, Xb, yb_)
+        if acc &gt; best_acc:
+            best_acc, best_state, best_ep = acc, copy.deepcopy(model.state_dict()), epoch
+    model.load_state_dict(best_state)
+    return model, best_acc, best_ep</code></pre>
+<pre><code>KINDS = {"mlp16": lambda: MLP(16), "mlp25": lambda: MLP(25), "cnn": CNN}
+LRS = [0.05, 0.1, 0.2, 0.5, 1.0, 2.0]
+chosen = {}
+for epochs in (10, 30):
+    for name, make in KINDS.items():
+        runs = {lr: [train(make, s, lr, epochs) for s in range(10)] for lr in LRS}
+        mean_val = {lr: sum(r[1] for r in runs[lr]) / 10 for lr in LRS}
+        lr = max(LRS, key=lambda k: (mean_val[k], -k))
+        chosen[(epochs, name)] = [r[0] for r in runs[lr]]
+        print(epochs, name, "lr", lr, "params", sum(p.numel() for p in runs[lr][0][0].parameters()))
+        print("  val ", [round(r[1], 4) for r in runs[lr]])
+        print("  test", [accuracy(r[0], X_te, y_te) for r in runs[lr]])</code></pre>
+<pre class="res"><code>10 mlp16 lr 1.0 params 1210
+  val  [0.945, 0.94, 0.94, 0.945, 0.945, 0.95, 0.96, 0.945, 0.92, 0.92]
+  test [0.9233333333333333, 0.96, 0.9466666666666667, 0.94, 0.9433333333333334, 0.9533333333333334, 0.9466666666666667, 0.9666666666666667, 0.93, 0.9166666666666666]
+10 mlp25 lr 1.0 params 1885
+  val  [0.96, 0.92, 0.93, 0.955, 0.945, 0.94, 0.95, 0.96, 0.94, 0.945]
+  test [0.9533333333333334, 0.91, 0.94, 0.9633333333333334, 0.9566666666666667, 0.94, 0.96, 0.9466666666666667, 0.9533333333333334, 0.9466666666666667]
+10 cnn lr 0.5 params 1898
+  val  [0.935, 0.945, 0.955, 0.95, 0.97, 0.94, 0.965, 0.93, 0.97, 0.985]
+  test [0.9233333333333333, 0.9533333333333334, 0.9433333333333334, 0.9533333333333334, 0.9633333333333334, 0.9333333333333333, 0.9666666666666667, 0.93, 0.9466666666666667, 0.9466666666666667]
+30 mlp16 lr 1.0 params 1210
+  val  [0.955, 0.96, 0.95, 0.96, 0.96, 0.965, 0.965, 0.96, 0.96, 0.96]
+  test [0.97, 0.96, 0.9433333333333334, 0.9533333333333334, 0.95, 0.9633333333333334, 0.9566666666666667, 0.96, 0.9466666666666667, 0.96]
+30 mlp25 lr 1.0 params 1885
+  val  [0.96, 0.96, 0.96, 0.96, 0.97, 0.97, 0.965, 0.965, 0.965, 0.97]
+  test [0.9533333333333334, 0.9733333333333334, 0.9766666666666667, 0.9533333333333334, 0.96, 0.96, 0.96, 0.9766666666666667, 0.9733333333333334, 0.9666666666666667]
+30 cnn lr 0.5 params 1898
+  val  [0.965, 0.985, 0.975, 0.98, 0.985, 0.97, 0.975, 0.98, 0.985, 0.985]
+  test [0.9566666666666667, 0.98, 0.9733333333333334, 0.98, 0.9833333333333333, 0.9266666666666666, 0.9733333333333334, 0.9466666666666667, 0.9633333333333334, 0.9466666666666667]</code></pre>
+<p>출력의 첫 줄은 에폭, 모델 이름, 고른 걸음 크기, 수입니다. <code>val</code> 줄은 씨앗 열 개의 검증 정확도(고르는 데 쓴 점수), <code>test</code> 줄은 같은 씨앗들의 시험 정확도입니다. 아래 실험 5 에서 이 숫자로 평균과 표준오차를 계산해 비교합니다. 그 전에, 이 장의 비교에 나오는 <b>표준오차가 두 종류</b>라는 것을 갈라 둡니다. 하나는 <b>씨앗 표준오차</b>로, 같은 훈련·검증·시험 자료에서 학습의 난수(처음 곱하는 수와 묶음 순서)만 바꿔 열 번 돌렸을 때 평균이 흔들리는 폭입니다(씨앗 열 개의 표준편차 ÷ √10). 다른 하나는 <b>시험 그림 표준오차</b>로, 시험 300장이 한 번 뽑힌 표본이라서 생기는 폭입니다(14장의 정의, 맞힌 비율 p 를 n장으로 잴 때 √(p(1−p)/n)). 다른 300장으로 재면 달라질 수 있는 폭이 이쪽입니다. 아래 코드가 두 값을 나란히 셉니다. 두 모델이 같은 그림을 채점하므로, 그림마다 맞혔는지를 씨앗 열 개로 평균한 뒤 두 모델의 차이를 그림 300장에 걸쳐 센 표준오차도 함께 냅니다(<code>cnn-mlp16</code> 줄은 평균 차이와 그 표준오차). 검증도 200장이라 씨앗 하나의 검증 정확도에는 약 <span class="x_vse"></span>%p 의 표준오차가 있고(14장 §4), 그래서 걸음 크기는 씨앗 열 개의 평균으로 골랐습니다.</p>
+<pre><code>import math
+n = len(y_te)
+for name in ("mlp16", "mlp25", "cnn"):
+    accs = torch.tensor([accuracy(m, X_te, y_te) for m in chosen[(10, name)]])
+    p = accs.mean().item()
+    print(name, round(p, 4), round(accs.std().item(), 4), round(accs.std().item() / math.sqrt(10), 4), round(math.sqrt(p * (1 - p) / n), 4))
+
+def hits(name):
+    with torch.no_grad():
+        return torch.stack([(m.eval()(X_te.unsqueeze(1)).argmax(dim=1) == y_te).double() for m in chosen[(10, name)]]).mean(dim=0)
+
+for other in ("mlp16", "mlp25"):
+    d = hits("cnn") - hits(other)
+    print("cnn-" + other, round(d.mean().item(), 4), round(d.std().item() / math.sqrt(n), 4))</code></pre>
+<pre class="res"><code>mlp16 0.9427 0.0158 0.005 0.0134
+mlp25 0.947 0.0152 0.0048 0.0129
+cnn 0.946 0.014 0.0044 0.013
+cnn-mlp16 0.0033 0.0065
+cnn-mlp25 -0.001 0.0055</code></pre>
+<p>줄마다 모델 이름, 시험 정확도 평균, 씨앗 열 개의 표준편차, 씨앗 표준오차, 시험 그림 표준오차의 차례입니다. 세 모델 모두 시험 그림 표준오차(<span class="x_binrange"></span>%p)가 씨앗 표준오차(<span class="x_seedrange"></span>%p)의 <span class="x_binratio"></span>배쯤입니다 <span class="chip">계산 결과</span>. 그래서 「구별되지 않는다」는 판정을 가로막는 더 큰 제약은 씨앗 수가 아니라 <b>시험 그림 수(300장)</b>입니다. 씨앗을 열 개에서 더 늘려도 씨앗 표준오차만 줄 뿐 시험 300장의 폭은 그대로입니다. 두 폭을 이 장은 합치지 않고 따로 읽습니다. 그림별 정오를 씨앗 열 개로 평균한 값에는 씨앗의 흔들림이 이미 일부 들어 있어, 더하면 같은 흔들림을 두 번 세게 됩니다. 실험 5 의 판정은 씨앗 표준오차 두 개를 제곱해 더한 뒤 제곱근을 씌운 폭(두 모델의 학습이 서로 독립이라서 그렇게 합칩니다)을 쓰는데, 이것은 「이 300장에서 학습 난수가 만드는 차이」만 본 폭이라 좁은 편입니다. 시험 그림 쪽 폭으로 다시 보면 CNN − MLP 16 은 <span class="x_pair16"></span>%p, 표준오차 <span class="x_pair16se"></span>%p 로 차이가 표준오차의 <span class="x_pair16r"></span>배, CNN − MLP 25 는 <span class="x_pair25"></span>%p, 표준오차 <span class="x_pair25se"></span>%p 로 <span class="x_pair25r"></span>배입니다. 어느 쪽 폭으로 보아도 구별되지 않지만, 시험 그림 쪽 폭으로는 대략 ±<span class="x_pairband"></span>%p 안쪽의 차이는 이 시험으로 보이지 않는다고 읽어야 합니다.</p>
+
+<div class="lab" id="L5">
+  <p class="labtitle">실험 5 · 씨앗 열 개의 시험 정확도를 비교합니다 (이 화면은 위 코드의 출력을 읽어 계산합니다)</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>에폭 10, 원래 시험 그림에서 세 모델의 평균과 그 표준오차(씨앗 열 개의 표준편차 ÷ √10)를 봅니다. 평균 차이가 두 모델의 표준오차를 합친 폭 안인지 아래 결과 창이 알려 줍니다.</li>
+      <li>에폭을 30 으로 바꿉니다. 검증 점수(고르는 데 쓴 점수)는 CNN 이 앞서지만 시험 점수는 어떤지 봅니다.</li>
+      <li>그림 상태를 「오른쪽으로 한 칸 옮김」으로 바꿉니다. 같은 모델의 점수가 얼마나 내려가는지, 두 모델의 차이가 폭 안인지 봅니다.</li>
+    </ol></div>
+  <div class="libs kor" id="v5e" role="group" aria-label="에폭 고르기"></div>
+  <div class="libs kor" id="v5s" role="group" aria-label="그림 상태 고르기"></div>
+  <canvas id="c5" tabindex="0" aria-label="씨앗 열 개의 시험 정확도를 모델별로 찍은 그림"></canvas>
+  <div class="tbwrap" id="t5"></div>
+  <div class="btns"><button type="button" id="rs5">처음 값으로 (에폭 10, 원래 그림)</button></div>
+  <div class="read" id="r5"></div>
+</div>
+
+<p>결과를 읽습니다. 14장의 조건(에폭 10)에서 <b>CNN 과 MLP 의 시험 정확도는 구별되지 않습니다</b> <span class="chip">계산 결과</span>. CNN 의 평균 <span class="x_c10"></span> 과 14장 MLP 의 평균 <span class="x_m1610"></span> 의 차이 <span class="x_d10"></span>%p 는 두 평균의 표준오차를 합친 폭 <span class="x_sed10"></span>%p 안쪽이고, 수를 비슷하게 맞춘 MLP(<span class="x_m2510"></span>)와의 차이도 같은 폭 안입니다. 에폭을 30 으로 늘려도 CNN 과 MLP 의 차이는 폭의 두 배 안쪽입니다(가장 큰 것은 MLP 16 과의 차이로 폭의 <span class="x_r30a"></span>배). 같은 MLP 에서 은닉 수만 16 에서 25 로 바꾼 차이는 <span class="x_hid30"></span> 입니다. 은닉 수 같은 하이퍼파라미터를 바꾼 효과가 구조를 바꾼 효과보다 컸습니다. 흥미로운 점은 검증 정확도입니다. 에폭 30 에서 CNN 의 검증 평균은 <span class="x_cv30"></span>, MLP 는 <span class="x_mv30"></span> 입니다. CNN 이 높게 나오지만, 이 값은 에폭과 걸음 크기를 고르는 데 쓴 점수라 낙관적이고 시험 점수는 그 차이를 확인해 주지 않았습니다. 따라서 이 자료(8 × 8 그림, 훈련 1000장)와 이 규칙에서 14장이 남겨 둔 「CNN 이 같은 자료에서 더 높다」는 말은 <b>확인되지 않았습니다</b>. 틀렸다는 뜻이 아니라 이 조건에서는 가려지지 않는다는 뜻입니다. 시험이 300장뿐이라 정확도 한 칸이 0.33%p 이고 표준오차가 1%p 를 넘어, 이보다 작은 차이는 이 시험으로 보이지 않습니다.</p>
+<p>그러면 이 장의 모델에 풀링은 왜 필요할까요? §3 에서 풀링의 이유로 든 것은 계산이 가벼워지는 것과 한 칸 이동에 입력보다 덜 달라지는 것이었습니다. 점수가 오르는 것이 이유인지 직접 잽니다. §4 의 CNN 에서 풀링 두 개만 빼고, 마지막 <code>nn.Linear</code> 의 입력 수만 8 × 8 × 16 = 1024 로 맞춘 모델(<code>CNNFlat</code>)을 같은 조건(걸음 크기 후보 여섯 개, 에폭 10·30, 씨앗 열 개)으로 돌립니다. 그림 한 장이 모델을 지날 때의 곱셈 횟수는 모양에서 셉니다(한 층의 곱셈 횟수 = 출력 칸 수 × 필터 수 × 들어오는 층 수 × 9, 마지막 층은 입력 수 × 10).</p>
+<pre><code>class CNNFlat(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.conv1 = nn.Conv2d(1, 8, 3, padding=1)
+        self.conv2 = nn.Conv2d(8, 16, 3, padding=1)
+        self.fc = nn.Linear(16 * 8 * 8, 10)
+
+    def forward(self, x):
+        x = torch.relu(self.conv1(x))
+        x = torch.relu(self.conv2(x))
+        return self.fc(x.flatten(1))
+
+def mults(h, w, c_in, c_out):
+    return h * w * c_out * c_in * 9
+
+print("pool  ", mults(8, 8, 1, 8) + mults(4, 4, 8, 16) + 64 * 10)
+print("nopool", mults(8, 8, 1, 8) + mults(8, 8, 8, 16) + 1024 * 10)
+for epochs in (10, 30):
+    runs = {lr: [train(CNNFlat, s, lr, epochs) for s in range(10)] for lr in LRS}
+    mean_val = {lr: sum(r[1] for r in runs[lr]) / 10 for lr in LRS}
+    lr = max(LRS, key=lambda k: (mean_val[k], -k))
+    chosen[(epochs, "flat")] = [r[0] for r in runs[lr]]
+    print(epochs, "flat", "lr", lr, "params", sum(p.numel() for p in runs[lr][0][0].parameters()))
+    print("  val ", [round(r[1], 4) for r in runs[lr]])
+    print("  test", [accuracy(r[0], X_te, y_te) for r in runs[lr]])</code></pre>
+<pre class="res"><code>pool   23680
+nopool 88576
+10 flat lr 0.2 params 11498
+  val  [0.945, 0.95, 0.94, 0.95, 0.955, 0.945, 0.94, 0.95, 0.94, 0.96]
+  test [0.9533333333333334, 0.9566666666666667, 0.9466666666666667, 0.9566666666666667, 0.96, 0.9333333333333333, 0.93, 0.9733333333333334, 0.9566666666666667, 0.9533333333333334]
+30 flat lr 0.2 params 11498
+  val  [0.96, 0.96, 0.955, 0.965, 0.96, 0.965, 0.975, 0.965, 0.96, 0.96]
+  test [0.96, 0.97, 0.95, 0.9633333333333334, 0.9733333333333334, 0.97, 0.97, 0.97, 0.97, 0.9533333333333334]</code></pre>
+<p>첫 두 줄이 곱셈 횟수입니다. 풀링이 없으면 둘째 합성곱이 8 × 8 칸 전부에서 계산되어 곱셈 횟수가 <span class="x_mul_np"></span> 으로 풀링이 있을 때의 <span class="x_mul_p"></span> 보다 <span class="x_mul_r"></span>배 많고, 학습할 수도 <span class="x_flat_par"></span>개로 CNN 의 <span class="x_np"></span>개보다 <span class="x_par_r"></span>배 많습니다 <span class="chip">계산 결과</span>. 점수는 어떨까요? 시험 정확도 평균은 에폭 10 에서 풀링이 없는 모델 <span class="x_f10"></span>, CNN <span class="x_c10"></span> 으로 차이 <span class="x_fd10"></span>%p(표준오차를 합친 폭의 <span class="x_fr10"></span>배)이고, 에폭 30 에서는 <span class="x_f30"></span> 대 <span class="x_c30"></span> 로 차이 <span class="x_fd30"></span>%p(폭의 <span class="x_fr30"></span>배)입니다. 검증 평균은 에폭 10 에서 <span class="x_fv10"></span> 대 <span class="x_cv10"></span>, 에폭 30 에서 <span class="x_fv30"></span> 대 <span class="x_cv30"></span> 입니다. 정리하면 이 자료에서 풀링을 두어 얻는 것은 점수가 아니라 <b>계산량과 학습할 수를 줄이는 것</b>이었고, 풀링을 뺀 모델이 점수로 나빠지지는 않았습니다(두 에폭 모두 차이가 폭의 1배 안팎이라 어느 쪽이 높다고도 말할 수 없습니다) <span class="chip">계산 결과</span>. 풀링이 점수에 도움이 되는지는 그림이 커지고 층이 깊어질 때(곱셈 횟수와 학습할 수의 차이가 더 벌어질 때)의 문제이고, 이 장에서는 재지 않았습니다 <span class="chip">미측정</span>.</p>
+
+<p>이어서 코드가 같은 모델들을 그림을 한 칸 옮긴 시험 그림으로 채점합니다(훈련할 때는 옮긴 그림을 쓰지 않았습니다). 옮기는 방법은 §1 과 같고 네 방향을 모두 쟀습니다. <code>acc</code> 는 옮긴 그림의 정확도의 씨앗 평균, <code>same</code> 은 옮기기 전과 같은 답을 낸 그림의 비율입니다. 「오른쪽」만 씨앗별 값을 같이 찍었습니다.</p>
+<pre><code>def shifted(a, dy, dx):
+    b = torch.zeros_like(a)
+    H = 8
+    src = (slice(max(-dy, 0), H - max(dy, 0)), slice(max(-dx, 0), H - max(dx, 0)))
+    dst = (slice(max(dy, 0), H - max(-dy, 0)), slice(max(dx, 0), H - max(-dx, 0)))
+    b[:, dst[0], dst[1]] = a[:, src[0], src[1]]
+    return b
+
+MOVES = {"right": (0, 1), "left": (0, -1), "down": (1, 0), "up": (-1, 0)}
+for epochs in (10, 30):
+    for name in KINDS:
+        models = chosen[(epochs, name)]
+        for mv, (dy, dx) in MOVES.items():
+            Xm = shifted(X_te, dy, dx)
+            accs = [accuracy(m, Xm, y_te) for m in models]
+            same = [(m(Xm.unsqueeze(1)).argmax(dim=1) == m(X_te.unsqueeze(1)).argmax(dim=1)).double().mean().item() for m in models]
+            line = [epochs, name, mv, "acc", round(sum(accs) / 10, 4), "same", round(sum(same) / 10, 4)]
+            if mv == "right":
+                line.append(accs)
+            print(*line)</code></pre>
+<pre class="res"><code>10 mlp16 right acc 0.472 same 0.4793 [0.47, 0.44, 0.48, 0.4633333333333333, 0.4866666666666667, 0.5266666666666666, 0.4266666666666667, 0.52, 0.44333333333333336, 0.4633333333333333]
+10 mlp16 left acc 0.3877 same 0.4
+10 mlp16 down acc 0.4527 same 0.449
+10 mlp16 up acc 0.481 same 0.4863
+10 mlp25 right acc 0.4777 same 0.4867 [0.5, 0.42, 0.4533333333333333, 0.47, 0.5766666666666667, 0.48, 0.44333333333333336, 0.52, 0.47, 0.44333333333333336]
+10 mlp25 left acc 0.3957 same 0.4073
+10 mlp25 down acc 0.464 same 0.462
+10 mlp25 up acc 0.4777 same 0.481
+10 cnn right acc 0.613 same 0.6163 [0.6866666666666666, 0.57, 0.6366666666666667, 0.4266666666666667, 0.66, 0.65, 0.6466666666666666, 0.5833333333333334, 0.6433333333333333, 0.6266666666666667]
+10 cnn left acc 0.5707 same 0.58
+10 cnn down acc 0.546 same 0.546
+10 cnn up acc 0.543 same 0.5453
+30 mlp16 right acc 0.5107 same 0.5167 [0.5333333333333333, 0.45666666666666667, 0.5066666666666667, 0.49, 0.5433333333333333, 0.5566666666666666, 0.5133333333333333, 0.48333333333333334, 0.5333333333333333, 0.49]
+30 mlp16 left acc 0.4273 same 0.435
+30 mlp16 down acc 0.459 same 0.4487
+30 mlp16 up acc 0.4377 same 0.4373
+30 mlp25 right acc 0.51 same 0.5173 [0.5, 0.52, 0.48333333333333334, 0.5033333333333333, 0.5433333333333333, 0.5033333333333333, 0.5266666666666666, 0.49333333333333335, 0.5066666666666667, 0.52]
+30 mlp25 left acc 0.4397 same 0.4463
+30 mlp25 down acc 0.4467 same 0.4417
+30 mlp25 up acc 0.482 same 0.479
+30 cnn right acc 0.6393 same 0.6403 [0.6733333333333333, 0.6066666666666667, 0.6866666666666666, 0.51, 0.7166666666666667, 0.5733333333333334, 0.68, 0.6366666666666667, 0.6833333333333333, 0.6266666666666667]
+30 cnn left acc 0.6233 same 0.6303
+30 cnn down acc 0.5677 same 0.564
+30 cnn up acc 0.5683 same 0.5677</code></pre>
+<p>결과가 크게 달라집니다 <span class="chip">계산 결과</span>. 에폭 10 에서 오른쪽으로 한 칸 옮긴 그림의 정확도는 MLP(은닉 16)가 <span class="x_sm10"></span>, CNN 이 <span class="x_sc10"></span> 입니다. CNN 이 앞섭니다. 그 차이 <span class="x_sd10"></span>%p 는 표준오차를 합친 폭 <span class="x_ssed10"></span>%p 의 <span class="x_sratio10"></span>배로 폭 밖입니다. 네 방향 모두 CNN 이 높습니다. 그러나 CNN 도 원래 그림의 <span class="x_c10"></span> 에서 <span class="x_sc10"></span> 로 크게 내려가므로 「이동에 강하다」기보다 「이동에 덜 약하다」가 맞습니다. 옮긴 그림에서 같은 답을 낸 비율(<code>same</code>)도 네 방향 평균으로 MLP 약 <span class="x_samem10"></span>, CNN 약 <span class="x_samec10"></span> 입니다. 한 칸 옮기면 8 × 8 그림은 한 열(또는 한 행)이 사라지므로 이 자료에서는 가장자리 정보 손실도 섞여 있습니다. 옮긴 그림을 훈련에 함께 쓰면 어떻게 되는지는 재지 않았습니다 <span class="chip">미측정</span>.</p>
+<p>§1 의 물음, 곧 14장 모델이 정말 이웃 관계를 쓰지 않는가를 재 봅니다. 그림의 칸을 한 번 정한 순서로 뒤섞습니다(훈련·검증·시험 모두 같은 순서로). 사람 눈에는 알아볼 수 없는 그림이 됩니다. 먼저 MLP 는 섞기에 이론상 영향을 받지 않는다는 점을 짚습니다. MLP 의 첫 층은 칸마다 곱하는 수를 따로 하나씩 가지므로, 입력 칸을 섞은 순서대로 첫 층 곱하는 수의 열도 같은 순서로 바꿔 두면 섞은 그림에서 섞기 전과 똑같은 계산을 하는 모델이 됩니다. 이름만 다른 같은 모델이 존재한다는 뜻이고, 그래서 섞기 전후의 점수가 같아도 이상하지 않습니다. 합성곱은 이웃한 칸을 묶어 계산하므로 칸을 섞으면 같은 계산을 하는 짝이 없습니다. 먼저 8 × 8 에서 두 모델을 섞은 자료로 다시 학습시킵니다. 걸음 크기는 위에서 고른 값을 그대로 쓰고 에폭은 10 입니다.</p>
+<pre><code>perm = torch.tensor(np.random.RandomState(1).permutation(64))
+def scramble(a):
+    return a.flatten(1)[:, perm].view(-1, 8, 8)
+
+data_p = (scramble(X_tr), y_tr, scramble(X_va), y_va)
+for name in ("mlp16", "cnn"):
+    lr = 1.0 if name == "mlp16" else 0.5
+    runs = [train(KINDS[name], s, lr, 10, data_p) for s in range(10)]
+    print(name, "lr", lr, [accuracy(r[0], scramble(X_te), y_te) for r in runs])</code></pre>
+<pre class="res"><code>mlp16 lr 1.0 [0.9, 0.9466666666666667, 0.9433333333333334, 0.9533333333333334, 0.9, 0.9333333333333333, 0.9433333333333334, 0.9033333333333333, 0.93, 0.95]
+cnn lr 0.5 [0.93, 0.9166666666666666, 0.9333333333333333, 0.9233333333333333, 0.9133333333333333, 0.9233333333333333, 0.9266666666666666, 0.91, 0.92, 0.9166666666666666]</code></pre>
+<p>MLP 의 평균은 섞기 전 <span class="x_m1610"></span> 에서 섞은 뒤 <span class="x_pm"></span> 로 <span class="x_pmd"></span>%p, CNN 은 <span class="x_c10"></span> 에서 <span class="x_pc"></span> 로 <span class="x_pcd"></span>%p 내려갔습니다 <span class="chip">계산 결과</span>. 각각 섞기 전후의 표준오차를 합친 폭에 대한 배수는 MLP <span class="x_pmr"></span>배, CNN <span class="x_pcr"></span>배입니다. 이론으로는 MLP 가 내려가면 안 되는데 <span class="x_pmd"></span>%p 내려갔습니다. 이것이 섞기 때문인지는 위의 「이름만 다른 같은 모델」로 직접 확인할 수 있습니다. 같은 씨앗으로 학습해도 섞은 자료에서는 처음 곱하는 수가 입력 칸에 놓이는 방식이 달라져 다른 시작점에서 출발한 모델이 됩니다. 아래 코드는 시작점을 같은 순서로 바꿔 줍니다(<code>mlp_moved</code>). 섞은 자료로 학습한 쪽도 섞은 시험 그림으로 채점해 두 점수를 비교합니다.</p>
+<pre><code>def mlp_moved():
+    m = MLP(16)
+    m.fc1.weight.data = m.fc1.weight.data[:, perm].clone()
+    return m
+
+for s in range(5):
+    a = train(lambda: MLP(16), s, 1.0, 10)[0]
+    b = train(mlp_moved, s, 1.0, 10, data_p)[0]
+    with torch.no_grad():
+        la, lb = a(X_te.unsqueeze(1)), b(scramble(X_te).unsqueeze(1))
+    print(s, accuracy(a, X_te, y_te), accuracy(b, scramble(X_te), y_te), "%.0e" % (la - lb).abs().max().item())</code></pre>
+<pre class="res"><code>0 0.9233333333333333 0.9233333333333333 1e-14
+1 0.96 0.96 1e-13
+2 0.9466666666666667 0.9466666666666667 3e-14
+3 0.94 0.94 2e-14
+4 0.9433333333333334 0.9433333333333334 4e-14</code></pre>
+<p>다섯 씨앗 모두 두 모델의 시험 정확도가 소수점 끝까지 같고, 두 모델이 내는 점수의 최대 차이는 1e-13 이하입니다(마지막 수) <span class="chip">계산 결과</span>. 같은 시작점에서는 섞기 전후의 학습이 완전히 같습니다. 그러므로 MLP 가 내려간 <span class="x_pmd"></span>%p 는 섞기 자체가 아니라 시작점이 달라진 데서 온 것으로 읽습니다(열 씨앗의 폭으로는 <span class="x_pmr"></span>배에 해당합니다). 반면 CNN 은 같은 방법으로 짝을 만들 수 없고 <span class="x_pcd"></span>%p 내려갔으며, 이는 폭의 <span class="x_pcr"></span>배라 우연으로 보기 어렵습니다. 다만 같은 방법으로 잰 MLP 도 <span class="x_pmd"></span>%p 내려가서 이 자료의 우연 수준이 그만큼이라는 점을 감안하면, 두 하락의 차이(<span class="x_pdiff"></span>%p)가 열 씨앗의 폭(<span class="x_psed"></span>%p) 근처라 이 자료만으로 「CNN 은 이웃을 쓴다」를 못박기에는 약합니다.</p>
+<p>이웃을 쓰는 정도가 더 분명히 드러나는 28 × 28 MNIST 에서 한 번 더 잽니다. 784칸의 순서를 한 번 정해 섞고(훈련·검증·시험 모두 같은 순서), 위의 MNIST 와 같은 모델·같은 걸음 크기(0.1)로 학습합니다. 시간을 아끼려고 에폭은 3, 씨앗은 0 과 1 두 개만 썼고, 섞기 전과 섞은 뒤를 같은 설정으로 새로 돌렸습니다.</p>
+<pre><code>import numpy as np
+pidx = torch.tensor(np.random.RandomState(1).permutation(784))
+def scramble(X):
+    return X.flatten(1)[:, pidx].view(-1, 1, 28, 28)
+
+orig = (X_tr, X_va, X_te)
+mixed = (scramble(X_tr), scramble(X_va), scramble(X_te))
+for name, make in [("mlp", lambda: MLP(11)), ("cnn", CNN)]:
+    for cond, (X_tr, X_va, X_te) in [("orig", orig), ("perm", mixed)]:
+        runs = [train(make, s, 0.1, epochs=3) for s in (0, 1)]
+        print(name, cond, "val", [round(r[1], 4) for r in runs], "test", [accuracy(r[0], X_te, y_te) for r in runs], flush=True)</code></pre>
+<pre class="res"><code>mlp orig val [0.9416, 0.9312] test [0.9278, 0.914]
+mlp perm val [0.9414, 0.9284] test [0.9284, 0.9099]
+cnn orig val [0.976, 0.9806] test [0.9726, 0.9754]
+cnn perm val [0.9146, 0.9446] test [0.8973, 0.9296]</code></pre>
+<p>씨앗 두 개의 평균으로 MLP 는 섞기 전 <span class="x_mp_mo"></span> 에서 섞은 뒤 <span class="x_mp_mp"></span> 로 <span class="x_mp_md"></span>%p 변했고, CNN 은 <span class="x_mp_co"></span> 에서 <span class="x_mp_cp"></span> 로 <span class="x_mp_cd"></span>%p 내려갔습니다 <span class="chip">계산 결과</span>. 씨앗이 2개라 폭을 말할 수는 없지만, MLP 는 섞기 전후 차이가 씨앗 사이의 가장 큰 차이(<span class="x_mp_msp"></span>%p) 안쪽이고, CNN 은 섞은 뒤의 두 씨앗이 모두 섞기 전의 두 씨앗보다 낮으며 하락이 씨앗 사이의 가장 큰 차이(<span class="x_mp_csp"></span>%p)의 약 2배입니다. 정리하면, <b>합성곱이 이웃 관계를 쓴다는 증거는 28 × 28 에서 분명하고</b>(칸을 섞으면 CNN 만 크게 내려갑니다), 8 × 8 에서는 같은 방향이지만 열 씨앗의 폭으로 확정하기에는 약합니다. 에폭 3 과 씨앗 2개라는 짧은 설정이므로 하락의 정확한 크기는 단정하지 않습니다.</p>
+<p>다음은 필터를 학습이 정한다는 말과, ReLU 뒤에 값이 0 만 남는 필터(14장의 죽은 ReLU)가 CNN 에서도 생기는지입니다. 먼저 씨앗 0 의 첫 합성곱 필터 8개를 학습 전(난수)과 학습 후(에폭 10)로 모두 찍습니다. 한 줄이 필터 하나이고, 3 × 3 의 세 줄을 <code>|</code> 로 나눠 적었습니다. 필터 하나만 보여 드리면 골라 낸 예시가 되므로 8개를 전부 보입니다.</p>
+<pre><code>def show(w):
+    for k in range(w.shape[0]):
+        print(k, " | ".join(" ".join("%5.2f" % v for v in row) for row in w[k, 0].tolist()))
+
+torch.manual_seed(0)
+print("학습 전")
+show(CNN().conv1.weight.detach())
+print("학습 후")
+show(chosen[(10, "cnn")][0].conv1.weight.detach())</code></pre>
+<pre class="res"><code>학습 전
+0  0.31  0.14 -0.03 |  0.28  0.10  0.19 | -0.21 -0.10  0.05
+1 -0.14 -0.03 -0.22 | -0.10  0.08 -0.01 | -0.04 -0.06 -0.20
+2  0.11  0.19 -0.19 |  0.12 -0.26  0.02 | -0.18  0.04  0.06
+3  0.12  0.16 -0.18 |  0.21  0.09 -0.20 | -0.23 -0.01  0.28
+4  0.05 -0.01  0.20 | -0.09 -0.15 -0.31 |  0.17 -0.11  0.03
+5 -0.02  0.24 -0.31 |  0.33  0.25  0.18 | -0.16 -0.21  0.33
+6  0.19 -0.09  0.04 |  0.16 -0.33  0.06 |  0.05 -0.30 -0.22
+7  0.33  0.07 -0.23 | -0.07  0.24 -0.26 |  0.21  0.19  0.20
+학습 후
+0  0.59  0.04 -0.06 |  0.28  0.08 -0.02 | -0.91 -0.78 -0.62
+1 -0.37 -0.27 -0.48 | -0.43 -0.05 -0.13 | -0.04 -0.06 -0.15
+2  0.12  0.20 -0.19 |  0.13 -0.26  0.02 | -0.18  0.04  0.06
+3  0.41 -0.26 -0.68 |  0.47  0.21 -0.53 | -0.37  0.56  1.00
+4  0.13  0.09  0.34 | -0.11 -0.14 -0.32 |  0.18 -0.07  0.05
+5  0.03 -0.74 -0.95 |  1.34  1.53  1.24 | -0.27 -0.09  0.06
+6  0.53  0.20 -0.03 |  0.82 -0.49 -0.31 |  0.30 -0.62 -0.48
+7  1.41  0.08 -0.34 |  1.09  0.76 -0.22 |  0.26  0.64 -0.09</code></pre>
+<p>학습 후의 값을 보이는 대로 읽습니다. 0번은 아래 줄이 모두 크게 음수(−0.91, −0.78, −0.62)이고 위쪽 두 줄은 0 근처이거나 양수(0.59, 0.28)라, 모양만 보면 위쪽이 밝고 아래쪽이 어두운 자리를 찾는 필터입니다. 다만 뒤에서 보듯 이 0번 필터는 훈련 그림 어디에서도 ReLU 뒤에 양수를 내지 않은 죽은 필터입니다. 5번은 가운데 줄이 모두 크게 양수(1.34, 1.53, 1.24)이고 위 줄이 음수라 가로로 뻗은 획에 반응하는 모양입니다. 7번은 왼쪽 열이 양수(1.41, 1.09, 0.26)이고 오른쪽 열이 음수(−0.34, −0.22, −0.09)라 왼쪽이 밝고 오른쪽이 어두운 세로 가장자리에 반응합니다. 3번과 6번은 왼쪽이 양수이고 오른쪽이 음수인 점은 7번과 비슷하지만 가운데나 아래 줄에서 부호가 엇갈려 한 문장으로 말하기 어렵습니다. 1번은 아홉 칸이 모두 음수이고, 4번은 처음 값에서 크게 달라지지 않았으며, 2번은 처음 값과 소수 둘째 자리까지 거의 같습니다. 그러니 8개 가운데 모양을 읽을 수 있는 것은 0, 5, 7번 세 개이고(그중 0번은 죽은 필터), 나머지 다섯 개는 읽히지 않거나 처음 값에 가깝습니다 <span class="chip">계산 결과</span>. 「학습이 쓸모 있는 필터를 만든다」기보다 「일부 필터는 읽을 수 있는 모양으로 움직이고, 일부는 그렇지 않으며, 모양이 읽혀도 쓰이지 못하는 필터가 있다」가 보이는 그대로입니다. 씨앗 하나의 결과이므로 다른 씨앗에서 같은 번호의 필터가 같은 모양이 된다고는 말하지 않습니다.</p>
+<p>죽은 필터는 14장의 죽은 ReLU 와 같은 기준으로 셉니다. 14장은 훈련 1000장 모두에서 출력이 0 인 칸을 센 것이므로, 이 장도 훈련 1000장 전체의 모든 자리에서 ReLU 뒤 값이 0 인 필터(채널)를 죽은 필터로 셉니다. 씨앗마다 (첫 합성곱의 죽은 필터 수, 둘째 합성곱의 죽은 필터 수), 씨앗별 시험 정확도, 씨앗 0 의 첫 층에서 죽은 필터의 번호를 찍습니다.</p>
+<pre><code>dead = []
+for m in chosen[(10, "cnn")]:
+    with torch.no_grad():
+        a1 = torch.relu(m.conv1(X_tr.unsqueeze(1)))
+        a2 = torch.relu(m.conv2(m.pool(a1)))
+    dead.append((int((a1.amax(dim=(0, 2, 3)) == 0).sum()), int((a2.amax(dim=(0, 2, 3)) == 0).sum())))
+    if len(dead) == 1:
+        first_dead = (a1.amax(dim=(0, 2, 3)) == 0).nonzero().flatten().tolist()
+print(dead)
+print([round(accuracy(m, X_te, y_te), 4) for m in chosen[(10, "cnn")]])
+print("씨앗 0 의 첫 층에서 죽은 필터 번호", first_dead)</code></pre>
+<pre class="res"><code>[(1, 1), (0, 0), (0, 0), (1, 0), (1, 0), (0, 0), (0, 0), (1, 0), (0, 0), (0, 0)]
+[0.9233, 0.9533, 0.9433, 0.9533, 0.9633, 0.9333, 0.9667, 0.93, 0.9467, 0.9467]
+씨앗 0 의 첫 층에서 죽은 필터 번호 [0]</code></pre>
+<p>열 씨앗 중 <b><span class="x_dead"></span>개</b>에서 한 필터 이상이 죽어 있었고, 한 층에서 죽은 필터는 씨앗마다 <span class="x_deadmax"></span>개 이하였습니다 <span class="chip">계산 결과</span>. 14장에서 본 죽은 ReLU 는 CNN 에서도 생깁니다. 씨앗 0 의 죽은 첫 층 필터는 <span class="x_dead0idx"></span>번으로, 위에서 모양을 읽은 바로 그 필터입니다. 모양은 학습이 만들었지만 이 필터는 훈련 그림 어디에서도 쓰이지 못했습니다. 이것이 8 × 8 에서 CNN 이 MLP 를 못 이긴 이유와 관련이 있는지도 잽니다. 죽은 필터가 있는 씨앗 <span class="x_dw_n"></span>개의 시험 정확도 평균은 <span class="x_dw_m"></span>, 없는 씨앗 <span class="x_dn_n"></span>개는 <span class="x_dn_m"></span> 으로, 차이는 <span class="x_dd"></span>%p 이고 두 집단의 표준오차를 합친 폭 <span class="x_dsed"></span>%p 의 <span class="x_dr"></span>배입니다 <span class="chip">계산 결과</span>. 폭 안이라 <b>관련이 보이지 않습니다</b>. 다만 씨앗이 <span class="x_dw_n"></span>개와 <span class="x_dn_n"></span>개뿐이라 그보다 작은 관련은 이 자료로 알 수 없습니다. 죽은 필터가 없는 씨앗만 모아도 CNN 평균 <span class="x_dn_m"></span> 은 MLP 16 의 <span class="x_m1610"></span> 과 구별되지 않아, 죽은 필터가 CNN 이 앞서지 못한 이유라는 설명은 이 측정으로 지지되지 않습니다.</p>
+<p>이제 같은 구조를 실무 크기의 자료에 대 봅니다. MNIST 는 28 × 28 그림 7만 장이고, 훈련 6만 장 가운데 앞 55000장으로 학습하고 뒤 5000장을 검증으로 씁니다. 시험 1만 장은 마지막에 한 번 씁니다. MLP 의 은닉 수는 CNN 의 수 9098개와 비슷하도록 11 로 잡았고(8755개), 걸음 크기는 0.05·0.1·0.5 가운데 씨앗 0 의 검증 점수로 골랐습니다. 에폭 5, 씨앗 3개입니다. 앞의 코드와 따로 32비트 실수(기본값)로 돌렸습니다. 이 코드는 CPU 에서 수 분 걸립니다.</p>
+<pre><code>import copy
+import torch
+from torch import nn
+from torch.utils.data import DataLoader, TensorDataset
+from torchvision import datasets, transforms
+
+train_set = datasets.MNIST("data", train=True, download=True, transform=transforms.ToTensor())
+test_set = datasets.MNIST("data", train=False, download=True, transform=transforms.ToTensor())
+X_all = (train_set.data.float() / 255).unsqueeze(1)
+y_all = train_set.targets
+X_tr, y_tr = X_all[:55000], y_all[:55000]
+X_va, y_va = X_all[55000:], y_all[55000:]
+X_te, y_te = (test_set.data.float() / 255).unsqueeze(1), test_set.targets
+
+class MLP(nn.Module):
+    def __init__(self, h):
+        super().__init__()
+        self.fc1 = nn.Linear(784, h)
+        self.fc2 = nn.Linear(h, 10)
+    def forward(self, x):
+        return self.fc2(torch.relu(self.fc1(x.flatten(1))))
+
+class CNN(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.conv1 = nn.Conv2d(1, 8, 3, padding=1)
+        self.conv2 = nn.Conv2d(8, 16, 3, padding=1)
+        self.pool = nn.MaxPool2d(2)
+        self.fc = nn.Linear(16 * 7 * 7, 10)
+    def forward(self, x):
+        x = self.pool(torch.relu(self.conv1(x)))
+        x = self.pool(torch.relu(self.conv2(x)))
+        return self.fc(x.flatten(1))
+
+def accuracy(m, Xs, ys):
+    m.eval()
+    with torch.no_grad():
+        hit = sum((m(Xs[i:i + 2000]).argmax(dim=1) == ys[i:i + 2000]).sum().item() for i in range(0, len(ys), 2000))
+    return hit / len(ys)
+
+def train(make, seed, lr, epochs=5):
+    torch.manual_seed(seed)
+    model = make()
+    loader = DataLoader(TensorDataset(X_tr, y_tr), batch_size=64, shuffle=True)
+    opt = torch.optim.SGD(model.parameters(), lr=lr)
+    loss_fn = nn.CrossEntropyLoss()
+    best_acc, best_state = -1.0, None
+    for epoch in range(epochs):
+        model.train()
+        for xb, yb in loader:
+            loss = loss_fn(model(xb), yb)
+            opt.zero_grad()
+            loss.backward()
+            opt.step()
+        acc = accuracy(model, X_va, y_va)
+        if acc &gt; best_acc:
+            best_acc, best_state = acc, copy.deepcopy(model.state_dict())
+    model.load_state_dict(best_state)
+    return model, best_acc
+
+def moved(a, dx):
+    b = torch.zeros_like(a)
+    if dx &gt; 0:
+        b[..., dx:] = a[..., :-dx]
+    else:
+        b[..., :dx] = a[..., -dx:]
+    return b
+
+for name, make in [("mlp", lambda: MLP(11)), ("cnn", CNN)]:
+    first = {lr: train(make, 0, lr) for lr in (0.05, 0.1, 0.5)}
+    lr = max(first, key=lambda k: (first[k][1], -k))
+    runs = [first[lr]] + [train(make, s, lr) for s in (1, 2)]
+    print(name, "lr", lr, "params", sum(p.numel() for p in runs[0][0].parameters()))
+    print("  val  ", [round(r[1], 4) for r in runs])
+    print("  test ", [accuracy(r[0], X_te, y_te) for r in runs])
+    print("  right", [accuracy(r[0], moved(X_te, 1), y_te) for r in runs])
+    print("  left ", [accuracy(r[0], moved(X_te, -1), y_te) for r in runs])</code></pre>
+<pre class="res"><code>mlp lr 0.1 params 8755
+  val   [0.9456, 0.9462, 0.947]
+  test  [0.9384, 0.9368, 0.9318]
+  right [0.8912, 0.8765, 0.8828]
+  left  [0.8869, 0.8789, 0.8634]
+cnn lr 0.1 params 9098
+  val   [0.983, 0.9858, 0.9872]
+  test  [0.9799, 0.9843, 0.9837]
+  right [0.9741, 0.9795, 0.9777]
+  left  [0.9763, 0.9801, 0.9761]</code></pre>
+<p>MNIST 에서는 차이가 훨씬 큽니다 <span class="chip">계산 결과</span>. 시험 정확도 평균은 MLP <span class="x_mn_m"></span>, CNN <span class="x_mn_c"></span> 으로 차이 <span class="x_mn_d"></span>%p 이고 이는 두 평균의 표준오차를 합친 폭의 <span class="x_mn_r"></span>배입니다(시험 1만 장의 이항 표준오차는 약 0.2%p). 옮긴 그림(오른쪽 한 칸)은 MLP <span class="x_mn_rm"></span>, CNN <span class="x_mn_rc"></span> 입니다. 8 × 8 자료와 결과가 다른 까닭이 훈련 장수 때문인지 알아보려고, MNIST 에서 훈련 그림을 1000장으로 줄여 같은 방식으로 다시 돌렸습니다. 아래 코드는 위 코드에서 두 줄만 바꾼 것입니다(나머지는 같습니다).</p>
+<pre><code>X_tr, y_tr = X_all[:1000], y_all[:1000]
+def train(make, seed, lr, epochs=30):</code></pre>
+<pre class="res"><code>mlp lr 0.1 params 8755
+  val   [0.8864, 0.8788, 0.878]
+  test  [0.8612, 0.8533, 0.8504]
+  right [0.7978, 0.7897, 0.7778]
+  left  [0.7787, 0.7825, 0.7878]
+cnn lr 0.1 params 9098
+  val   [0.9422, 0.9428, 0.9398]
+  test  [0.9277, 0.9263, 0.9249]
+  right [0.896, 0.9091, 0.9059]
+  left  [0.8946, 0.8834, 0.8792]</code></pre>
+<p>훈련 1000장에서도 CNN 이 앞섭니다 <span class="chip">계산 결과</span>. 시험 평균은 MLP <span class="x_sm_m"></span>, CNN <span class="x_sm_c"></span> 으로 차이 <span class="x_sm_d"></span>%p 입니다. 따라서 8 × 8 자료에서 차이가 가려진 것은 훈련 그림 수가 적어서가 아닙니다. 이 MNIST 비교에는 한계가 셋 있습니다. 씨앗이 3개뿐이고, 에폭이 5(훈련 1000장 쪽은 30)로 짧고, 걸음 크기를 후보 세 개 가운데 씨앗 0 한 개의 검증 점수로 골랐습니다. 차이가 폭의 <span class="x_mn_r"></span>배라 씨앗 3개의 흔들림으로는 설명되지 않지만, 걸음 크기와 에폭을 달리 잡았을 때 MLP 가 어디까지 따라오는지는 재지 않았습니다 <span class="chip">미측정</span>. 그러니 「MNIST 에서 CNN 이 앞섰다」는 말하되 「몇 %p 앞선다」는 이 설정의 값으로만 읽어야 합니다.</p>
+<p>남는 물음은 8 × 8 에서 차이가 가려진 까닭이 <b>그림 크기</b>인지 <b>자료</b>인지입니다. MNIST 를 8 × 8 로 줄여 같은 조건으로 재면 둘이 갈립니다. 줄이는 방법은 28 × 28 그림을 가로·세로 8칸으로 나눠 칸마다 평균을 내는 평균 풀링입니다(<code>F.adaptive_avg_pool2d(x, 8)</code>, 창의 한 변이 3~4 칸으로 고르지 않습니다). 모델은 이 장의 MLP(은닉 16·25)와 CNN 을 첫 층과 마지막 층의 입력 수만 8 × 8 에 맞춰 그대로 씁니다. 훈련 1000장·검증 200장·시험 1만 장에서 걸음 크기 후보 여섯 개를 씨앗 열 개의 평균 검증으로 고르고 에폭 10 과 30 을 재며(위 8 × 8 비교와 같은 규칙), 훈련 55000장·검증 5000장에서는 에폭 5, 씨앗 3개로도 잽니다.</p>
+<pre><code>class MLP(nn.Module):
+    def __init__(self, h):
+        super().__init__()
+        self.fc1 = nn.Linear(64, h)
+        self.fc2 = nn.Linear(h, 10)
+    def forward(self, x):
+        return self.fc2(torch.relu(self.fc1(x.flatten(1))))
+
+class CNN(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.conv1 = nn.Conv2d(1, 8, 3, padding=1)
+        self.conv2 = nn.Conv2d(8, 16, 3, padding=1)
+        self.pool = nn.MaxPool2d(2)
+        self.fc = nn.Linear(16 * 2 * 2, 10)
+    def forward(self, x):
+        x = self.pool(torch.relu(self.conv1(x)))
+        x = self.pool(torch.relu(self.conv2(x)))
+        return self.fc(x.flatten(1))
+
+import torch.nn.functional as F
+def small(X):
+    return F.adaptive_avg_pool2d(X, 8)
+
+X_all8 = small(X_all)
+X_te, y_te = small((test_set.data.float() / 255).unsqueeze(1)), test_set.targets
+KINDS = {"mlp16": lambda: MLP(16), "mlp25": lambda: MLP(25), "cnn": CNN}
+print(X_all8.shape, X_te.shape, flush=True)
+
+# A: 훈련 1000장, 검증 200장, 에폭 10·30, 씨앗 10개, 걸음 크기 여섯 후보 중 평균 검증으로 선택
+X_tr, y_tr, X_va, y_va = X_all8[:1000], y_all[:1000], X_all8[1000:1200], y_all[1000:1200]
+LRS = [0.05, 0.1, 0.2, 0.5, 1.0, 2.0]
+for epochs in (10, 30):
+    for name, make in KINDS.items():
+        runs = {lr: [train(make, s, lr, epochs) for s in range(10)] for lr in LRS}
+        mean_val = {lr: sum(r[1] for r in runs[lr]) / 10 for lr in LRS}
+        lr = max(LRS, key=lambda k: (mean_val[k], -k))
+        print(epochs, name, "lr", lr, "params", sum(p.numel() for p in runs[lr][0][0].parameters()))
+        print("  val ", [round(r[1], 4) for r in runs[lr]])
+        print("  test", [accuracy(r[0], X_te, y_te) for r in runs[lr]], flush=True)
+
+# B: 훈련 55000장, 검증 5000장, 에폭 5, 씨앗 3개, 걸음 크기는 씨앗 0 의 검증으로 선택
+X_tr, y_tr, X_va, y_va = X_all8[:55000], y_all[:55000], X_all8[55000:], y_all[55000:]
+for name in ("mlp16", "cnn"):
+    make = KINDS[name]
+    first = {lr: train(make, 0, lr, 5) for lr in (0.05, 0.1, 0.5)}
+    lr = max(first, key=lambda k: (first[k][1], -k))
+    runs = [first[lr]] + [train(make, s, lr, 5) for s in (1, 2)]
+    print("B", name, "lr", lr, "params", sum(p.numel() for p in runs[0][0].parameters()))
+    print("  val ", [round(r[1], 4) for r in runs])
+    print("  test", [accuracy(r[0], X_te, y_te) for r in runs], flush=True)</code></pre>
+<pre class="res"><code>torch.Size([60000, 1, 8, 8]) torch.Size([10000, 1, 8, 8])
+10 mlp16 lr 1.0 params 1210
+  val  [0.79, 0.795, 0.805, 0.73, 0.785, 0.77, 0.8, 0.8, 0.795, 0.79]
+  test [0.7891, 0.7887, 0.7802, 0.7278, 0.8257, 0.7608, 0.8142, 0.8013, 0.7821, 0.8334]
+10 mlp25 lr 1.0 params 1885
+  val  [0.795, 0.78, 0.805, 0.77, 0.805, 0.79, 0.76, 0.76, 0.75, 0.755]
+  test [0.8266, 0.7975, 0.803, 0.7885, 0.8017, 0.779, 0.7926, 0.8316, 0.8163, 0.7469]
+10 cnn lr 0.5 params 1898
+  val  [0.655, 0.82, 0.77, 0.76, 0.735, 0.685, 0.75, 0.72, 0.715, 0.755]
+  test [0.7168, 0.8241, 0.7909, 0.7864, 0.7757, 0.6758, 0.8063, 0.7673, 0.7379, 0.8118]
+30 mlp16 lr 1.0 params 1210
+  val  [0.825, 0.82, 0.85, 0.825, 0.815, 0.825, 0.85, 0.825, 0.84, 0.845]
+  test [0.841, 0.8279, 0.8496, 0.8496, 0.8214, 0.8478, 0.8218, 0.8504, 0.8361, 0.8484]
+30 mlp25 lr 1.0 params 1885
+  val  [0.85, 0.85, 0.82, 0.84, 0.82, 0.845, 0.83, 0.815, 0.82, 0.825]
+  test [0.8566, 0.8646, 0.8539, 0.8559, 0.8463, 0.8561, 0.8309, 0.8515, 0.8545, 0.8517]
+30 cnn lr 0.5 params 1898
+  val  [0.815, 0.845, 0.84, 0.87, 0.86, 0.86, 0.87, 0.84, 0.825, 0.85]
+  test [0.8746, 0.8691, 0.8751, 0.8912, 0.8864, 0.8711, 0.8856, 0.8774, 0.8515, 0.8744]
+B mlp16 lr 0.5 params 1210
+  val  [0.9374, 0.9274, 0.9356]
+  test [0.9211, 0.9121, 0.9169]
+B cnn lr 0.1 params 1898
+  val  [0.9434, 0.9472, 0.9484]
+  test [0.9288, 0.9392, 0.9397]</code></pre>
+<p>MNIST 를 8 × 8 로 줄이면 문제가 어려워져 정확도 자체가 낮아집니다. 훈련 1000장, 에폭 10 에서는 세 모델이 모두 <span class="x_m8_cap"></span> 이하에 머물러 학습이 덜 된 상태이고(CNN <span class="x_m8_c10"></span>, MLP 16 <span class="x_m8_m10"></span>) 둘의 차이는 <span class="x_m8_d10"></span>%p 로 폭의 <span class="x_m8_r10"></span>배입니다. 에폭 30 에서는 CNN <span class="x_m8_c30"></span>, MLP 16 <span class="x_m8_m30"></span> 으로 차이 <span class="x_m8_d30"></span>%p, 폭의 <span class="x_m8_r30"></span>배이고, MLP 25 <span class="x_m8_m25_30"></span> 과의 차이는 <span class="x_m8_d2530"></span>%p, 폭의 <span class="x_m8_r2530"></span>배입니다. 훈련 55000장(에폭 5)에서는 CNN <span class="x_m8_cb"></span>, MLP 16 <span class="x_m8_mb"></span> 으로 차이 <span class="x_m8_db"></span>%p, 폭의 <span class="x_m8_rb"></span>배입니다 <span class="chip">계산 결과</span>. 같은 8 × 8 이어도 MNIST 에서는 학습이 충분하면 CNN 이 앞서고 손글씨 숫자 자료(sklearn)에서는 구별되지 않았으므로, 8 × 8 에서 차이가 가려진 것은 <b>그림 크기만의 이유가 아닙니다</b>. 자료 쪽에 이유가 있다는 뜻입니다 <span class="chip">계산 결과</span>. 자료의 어떤 성질(쓴 사람의 다양성, 획의 굵기, 그림 정렬, 잡음)인지는 가르지 못했습니다 <span class="chip">미측정</span>. 에폭 10 처럼 학습이 덜 된 구간에서는 어느 쪽이 낫다고 말할 수 없었다는 점도 함께 기억해야 합니다.</p>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>정리와 연습</h2>
+<p>처음의 물음에 답합니다. <b>그림을 펴면 무엇이 문제입니까?</b> 모델이 이웃 관계를 모르고, 그림이 한 칸 옮겨 가면 입력의 <span class="x_shavg"></span>칸(평균)이 달라지며, 같은 크기의 결과를 만들 때 수가 <span class="x_ratio"></span>배 많아집니다(§1). <b>이웃한 칸을 함께 보는 계산과 <code>nn.Conv2d</code> 는?</b> 3 × 3 필터 한 세트를 모든 자리에 곱해 더하는 합성곱이고, 결과의 한 변은 ⌊(n + 2p − k) ÷ s⌋ + 1 입니다(§2). <b>풀링은?</b> 묶음마다 최댓값 하나를 남겨 크기를 줄입니다. 그림이 한 칸 옮겨 가면 풀링 뒤는 입력보다 덜 달라지지만(코사인 유사도 <span class="x_p3_in_cos"></span> → <span class="x_p3_pl_cos"></span>) 불변은 아니고, 풀링을 두는 측정된 이유는 점수가 아니라 계산량과 학습할 수입니다(§3, §5). <b>쌓으면?</b> 채널은 늘고 크기는 줄며, 마지막 층의 입력 수는 모양 계산에서 나옵니다(§4). <b>14장이 넘긴 물음은?</b> 8 × 8 손글씨에서는 시험 정확도가 구별되지 않았고, 한 칸 옮긴 그림과 MNIST 에서는 CNN 이 앞섰습니다. 칸을 섞으면 MNIST 에서 CNN 만 크게 내려가 합성곱이 이웃을 쓴다는 것이 보입니다(§5).</p>
+<div class="tbwrap"><table class="route wide">
+<tr><th class="l">이 장에서 본 것</th><th>성격</th><th class="l">뜻</th></tr>
+<tr><td class="l">8 × 8 의 8층 특징맵을 만드는 데 완전연결 <span class="x_fc512"></span>개, 합성곱 <span class="x_cv80"></span>개의 수가 든다</td><td><span class="chip">계산 결과</span></td><td class="l">§1 의 출력</td></tr>
+<tr><td class="l">시험 7번을 한 칸 옮기면 입력 64칸 가운데 33칸이 달라진다</td><td><span class="chip">계산 결과</span></td><td class="l">§1 의 출력, 실험 1</td></tr>
+<tr><td class="l"><code>nn.Conv2d</code> 의 계산은 필터를 뒤집지 않는 「창 아래 아홉 칸 곱해 더하기」다</td><td><span class="chip">계산 결과</span></td><td class="l">§2 의 <code>True</code> 와 <code>False True</code></td></tr>
+<tr><td class="l">결과 한 변은 ⌊(n + 2p − k) ÷ s⌋ + 1 이다</td><td><span class="chip">계산 결과</span></td><td class="l">§2 의 네 가지 크기, 실험 2 의 두 값</td></tr>
+<tr><td class="l">풀링 뒤에도 한 칸 옮기면 16칸 중 평균 <span class="x_poolavg"></span>칸이 달라진다. 풀링 창 크기(2)만큼 옮기면 한 칸 옮겨진 같은 값이다</td><td><span class="chip">계산 결과</span></td><td class="l">§3 의 출력, 실험 3</td></tr>
+<tr><td class="l">풀링 뒤는 한 칸 옮긴 그림에서 입력보다 덜 달라진다(코사인 유사도 <span class="x_p3_in_cos"></span> → <span class="x_p3_pl_cos"></span>). 그러나 불변은 아니다</td><td><span class="chip">계산 결과</span></td><td class="l">§3 의 세 줄 출력(칸 수 세기만으로는 가려진다)</td></tr>
+<tr><td class="l">필터 수·필터 크기·패딩은 사람이 정하는 하이퍼파라미터다</td><td><span class="chip">정의</span></td><td class="l">이 장에서 값을 바꿔 재 보지 않았다 <span class="chip">미측정</span></td></tr>
+<tr><td class="l">풀링을 빼도 8 × 8 에서 점수는 나빠지지 않고, 곱셈 횟수는 <span class="x_mul_r"></span>배, 학습할 수는 <span class="x_par_r"></span>배 많아진다</td><td><span class="chip">계산 결과</span></td><td class="l">§5 의 풀링 뺀 모델 출력</td></tr>
+<tr><td class="l">8 × 8 자료, 훈련 1000장에서 CNN 과 MLP 의 시험 정확도는 구별되지 않는다(에폭 10·30). 시험 그림 표준오차가 씨앗 표준오차의 <span class="x_binratio"></span>배쯤이라 시험 300장이 더 큰 제약이다</td><td><span class="chip">계산 결과</span></td><td class="l">§5 의 두 표준오차 출력, 실험 5</td></tr>
+<tr><td class="l">한 칸 옮긴 시험 그림에서는 CNN 이 앞서지만 둘 다 크게 내려간다</td><td><span class="chip">계산 결과</span></td><td class="l">§5 의 <code>acc</code> 출력, 실험 5</td></tr>
+<tr><td class="l">MNIST 28 × 28 에서는 훈련 55000장이든 1000장이든 CNN 이 앞선다</td><td><span class="chip">계산 결과</span></td><td class="l">§5 의 두 출력(씨앗 3개, 에폭 5 와 30)</td></tr>
+<tr><td class="l">MNIST 를 8 × 8 로 줄여도 학습이 충분하면 CNN 이 앞선다. 8 × 8 에서 차이가 가려진 것은 그림 크기만의 이유가 아니다</td><td><span class="chip">계산 결과</span></td><td class="l">§5 의 8 × 8 MNIST 출력</td></tr>
+<tr><td class="l">그 차이를 만드는 자료의 성질(쓴 사람, 획의 굵기, 정렬, 잡음)</td><td><span class="chip">미측정</span></td><td class="l">이 장에서 가르지 않았다</td></tr>
+<tr><td class="l">칸을 섞으면 MNIST 에서 CNN 만 크게 내려간다(합성곱이 이웃을 쓴다). 같은 시작점의 MLP 는 섞기 전후 점수가 같다</td><td><span class="chip">계산 결과</span></td><td class="l">§5 의 두 출력(MNIST 는 씨앗 2개, 에폭 3)</td></tr>
+<tr><td class="l">씨앗 0 의 첫 층 필터 8개 가운데 모양을 읽을 수 있는 것은 3개이고, 그중 1개(0번)는 죽은 필터다</td><td><span class="chip">계산 결과</span></td><td class="l">§5 의 필터 8개와 죽은 필터 출력(씨앗 0 한 번)</td></tr>
+<tr><td class="l">CNN 에서도 죽은 필터가 생기지만, 죽은 필터가 있는 씨앗과 없는 씨앗의 시험 점수 차이는 폭 안이다</td><td><span class="chip">계산 결과</span></td><td class="l">§5 의 마지막 출력(씨앗 열 개)</td></tr>
+</table></div>
+<p>다음 장 16장은 이미 학습된 큰 CNN 을 가져와 마지막 층만 바꿔 쓰는 전이학습입니다. 이 장의 <code>nn.Conv2d</code>·<code>nn.MaxPool2d</code> 가 그 큰 모델 안에서도 같은 부품으로 쓰입니다. 16장은 <a href="../../python.html#scene=py16_01">여기</a>에서 시작합니다.</p>
+
+<h3>내 그림에 쓰기 — 첫 실행 계획</h3>
+<p>내일 부품 사진(예를 들어 100 × 100 컬러, 사진마다 부품 종류 이름표)으로 분류를 처음 돌린다고 해 봅니다. 이 장의 측정과 14장의 규칙을 이은 순서입니다. 이 장이 대신 정해 주지 못하는 것이 하나 있습니다. MLP 와 CNN 중 어느 쪽이 나은지는 자료에 따라 갈렸습니다(8 × 8 손글씨 숫자는 구별되지 않았고, 같은 크기로 줄인 MNIST 에서는 CNN 이 앞섰습니다). 그래서 미리 고르지 않고 <b>둘을 같은 조건으로 재는 것</b>이 첫 실행 계획입니다. 컬러 100 × 100 에서 모양과 학습할 수는 아래처럼 셉니다.</p>
+<pre><code>net = nn.Sequential(
+    nn.Conv2d(3, 16, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
+    nn.Conv2d(16, 32, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
+    nn.Flatten(), nn.Linear(32 * 25 * 25, 10))
+h = torch.zeros(1, 3, 100, 100)
+for layer in net:
+    h = layer(h)
+    print(layer.__class__.__name__, tuple(h.shape))
+print(sum(p.numel() for p in net.parameters()))
+flat = nn.Sequential(nn.Flatten(), nn.Linear(3 * 100 * 100, 16), nn.ReLU(), nn.Linear(16, 10))
+print(sum(p.numel() for p in flat.parameters()))</code></pre>
+<pre class="res"><code>Conv2d (1, 16, 100, 100)
+ReLU (1, 16, 100, 100)
+MaxPool2d (1, 16, 50, 50)
+Conv2d (1, 32, 50, 50)
+ReLU (1, 32, 50, 50)
+MaxPool2d (1, 32, 25, 25)
+Flatten (1, 20000)
+Linear (1, 10)
+205098
+480186</code></pre>
+<p>컬러라서 첫 합성곱이 <code>nn.Conv2d(3, 16, 3, padding=1)</code> 로 들어오는 층 수만 3 으로 바뀌고, 풀링 두 번을 거치면 특징은 (32, 25, 25)입니다. 마지막 <code>nn.Linear</code> 의 입력은 <span class="x_c_flat"></span>개이고 이 층 하나가 학습할 수 <span class="x_c_cnn"></span>개 가운데 <span class="x_c_fcpart"></span> 를 차지합니다. 같은 그림을 펴서 은닉 16 짜리 MLP 로 받으면 <span class="x_c_mlp"></span>개입니다(그림 한 장이 3 × 100 × 100 = 30000개의 수라서). 마지막 층이 이렇게 무거우면 그림을 더 줄이거나 풀링을 한 번 더 두거나 §4 의 <code>nn.AdaptiveAvgPool2d(1)</code> 을 쓰는 것이 첫 후보입니다.</p>
+<ol>
+<li><b>그림을 줄이고 맞춥니다.</b> 모든 사진을 같은 크기로 줄이고(줄인 방법과 크기를 적어 둡니다), 밝기를 255 로 나눠 0~1 로 맞춥니다. 컬러는 (그림 수, 3, 세로, 가로) 모양의 텐서입니다. 훈련·검증·시험을 먼저 나누고 시험은 닫아 둡니다.</li>
+<li><b>기준선 둘을 같은 분할에서 돌립니다.</b> 그림을 펴서 받는 MLP 와 이 장의 CNN 을 같은 훈련·검증 자료, 14장의 학습 고리로 학습시킵니다.</li>
+<li><b>검증으로 후보를 훑습니다.</b> 후보의 예는 필터 수 (8, 16)·(16, 32)·(32, 64), [합성곱 → ReLU → 풀링]을 쌓는 횟수 2·3, 걸음 크기 0.05·0.1·0.5·1 입니다. 후보마다 씨앗 여러 개의 평균 검증 점수로 고르고, 차이가 표준오차 폭 안이면 더 단순한 쪽을 씁니다. 이 장은 필터 수와 층 수를 바꿔 재지 않았으므로 어느 후보가 좋을지는 이 장으로 알 수 없습니다 <span class="chip">미측정</span>.</li>
+<li><b>시험은 한 번만 잽니다.</b> 고른 모델 하나를 시험 자료로 한 번 채점합니다. 시험 그림이 적으면 시험 그림 표준오차가 점수의 더 큰 제약이라는 것(§5)을 점수 옆에 함께 적습니다.</li>
+</ol>
+<p>실제 사진을 분류할 때는 이미 학습된 큰 CNN 을 가져와 마지막 층만 바꿔 쓰는 16장의 전이학습이 흔한 출발점이라고 합니다 <span class="chip">경험</span>. 이 장에서 재 본 것이 아니므로 16장으로 가는 다리로만 둡니다.</p>
+
+<h3>연습</h3>
+<p>앞의 실험에서 직접 따라가 본 것만으로 풀 수 있는 문제입니다.</p>
+<div id="exlist"></div>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0015-py14-nn-module-dataloader.html">← 이전 (14장)</a><a class="ghost" href="../index.html">홈으로</a><a class="ghost" href="../../python.html#scene=py16_01">다음 (16장) →</a></nav>
+
+</main>
+<script>
+/* 파이썬 실험실 15장 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+var MONO='ui-monospace,Menlo,Consolas,monospace';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function ff(v,nd){var neg=v<0||(v===0&&1/v<0),a=Math.abs(v),lg=a.toFixed(nd+30),cut=lg.length-30,head=lg.slice(0,cut),tail=lg.slice(cut),r;
+  if(/^50*$/.test(tail)){var d=head.replace('.','').slice(-1);if(+d%2===0){r=head;if(r.charAt(r.length-1)==='.')r=r.slice(0,-1);}else r=a.toFixed(nd);}
+  else r=a.toFixed(nd);
+  return (neg?'-':'')+r;}
+function sum(a){var s=0;a.forEach(function(v){s+=v;});return s;}
+function mean(a){return sum(a)/a.length;}
+function pick(a,ix){return ix.map(function(i){return a[i];});}
+function range(n){var o=[],i;for(i=0;i<n;i++)o.push(i);return o;}
+/* numpy 의 np.round(v, 1) 와 print(배열) 글자 */
+function rint(v){var f=Math.floor(v),d=v-f;if(d<0.5)return f;if(d>0.5)return f+1;return f%2===0?f:f+1;}
+function round1(v){return rint(v*10)/10;}
+function npNum(v){var s=ff(v,8);if(s.indexOf('.')<0)s+='.';s=s.replace(/0+$/,'');return s;}
+function npArr(a){var ss=a.map(npNum),mf=0;ss.forEach(function(s){mf=Math.max(mf,s.length-s.indexOf('.')-1);});
+  ss=ss.map(function(s){var f=s.length-s.indexOf('.')-1;while(f<mf){s+=' ';f++;}return s;});
+  var w=0;ss.forEach(function(s){w=Math.max(w,s.length);});
+  return '['+ss.map(function(s){while(s.length<w)s=' '+s;return s;}).join(' ')+']';}
+function pyR(v,nd){var s=ff(v,nd);if(s.indexOf('.')>=0){s=s.replace(/0+$/,'');if(s.charAt(s.length-1)==='.')s+='0';}else s+='.0';return s;}
+function mn(a){return Math.min.apply(null,a);}function mx_(a){return Math.max.apply(null,a);}
+function zfix(s){return s==='-0.0000'?'0.0000':s;}
+function fmtG(v,p){p=p||4;if(v!==v)return 'nan';if(v===Infinity)return 'inf';if(v===-Infinity)return '-inf';if(v===0)return '0';
+  var e=v.toExponential(p-1),m=e.split('e'),ex=+m[1];
+  if(ex<-4||ex>=p){var mant=m[0];if(mant.indexOf('.')>=0)mant=mant.replace(/0+$/,'').replace(/\.$/,'');var sg=ex<0?'-':'+',ae=Math.abs(ex);return mant+'e'+sg+(ae<10?'0'+ae:ae);}
+  var s=v.toFixed(Math.max(0,p-1-ex));if(s.indexOf('.')>=0)s=s.replace(/0+$/,'').replace(/\.$/,'');return s;}
+var C0='#1f77b4',C1='#ff7f0e',C2='#2ca02c',C3='#d62728',GRY='#9c9a86';
+function GP(id,H){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));
+  var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:W<560};}
+function niceStep(span,maxn){var raw=span/(maxn-1),mag=Math.pow(10,Math.floor(Math.log10(raw))),c=[1,2,2.5,5,10];for(var i=0;i<c.length;i++)if(c[i]*mag>=raw-1e-12)return c[i]*mag;return 10*mag;}
+function ticksOf(lo,hi,maxn){var st=niceStep(hi-lo,maxn),t=[],v=Math.ceil(lo/st-1e-9)*st;for(;v<=hi+1e-9;v+=st)t.push(Math.round(v/st)*st);return {t:t,st:st};}
+function tkStr(v,st){var d=0;while(d<4&&Math.abs(st*Math.pow(10,d)-Math.round(st*Math.pow(10,d)))>1e-9)d++;return v.toFixed(d);}
+function lim(lo,hi,m){var s=(hi-lo)||1;return [lo-s*m,hi+s*m];}
+function drawAxes(x,r,o){var fs=o.fs||11,X=function(v){return r.x+(v-o.xlim[0])/(o.xlim[1]-o.xlim[0])*r.w;},Y=function(v){return r.y+r.h-(v-o.ylim[0])/(o.ylim[1]-o.ylim[0])*r.h;};
+  x.save();x.fillStyle='#fff';x.fillRect(r.x,r.y,r.w,r.h);
+  x.save();x.beginPath();x.rect(r.x,r.y,r.w,r.h);x.clip();
+  (o.layers||[]).forEach(function(L){
+    if(L.k==='line'||L.k==='seg'){x.strokeStyle=L.c;x.lineWidth=L.lw||1.6;x.setLineDash(L.s==='--'||L.dash?[6,4]:[]);
+      if(L.s!=='o'){x.beginPath();for(var i=0;i<L.x.length;i++){var px=X(L.x[i]),py=Y(L.y[i]);if(i)x.lineTo(px,py);else x.moveTo(px,py);}x.stroke();}
+      x.setLineDash([]);}
+    else if(L.k==='scatter'){for(var q=0;q<L.x.length;q++){x.fillStyle=L.cols?L.cols[q]:C0;x.beginPath();x.arc(X(L.x[q]),Y(L.y[q]),L.rad||3.6,0,6.2832);x.fill();x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=.6;x.stroke();}}
+    else if(L.k==='ring'){x.strokeStyle=L.c;x.lineWidth=2;for(var u=0;u<L.x.length;u++){x.beginPath();x.arc(X(L.x[u]),Y(L.y[u]),L.rad||4.6,0,6.2832);x.stroke();}}
+    else if(L.k==='vseg'){x.strokeStyle=L.c;x.lineWidth=1.4;for(var v=0;v<L.x.length;v++){x.beginPath();x.moveTo(X(L.x[v]),Y(L.y0[v]));x.lineTo(X(L.x[v]),Y(L.y1[v]));x.stroke();}}
+    else if(L.k==='band'){x.fillStyle=L.c;x.fillRect(X(L.x0),r.y,X(L.x1)-X(L.x0),r.h);}
+    else if(L.k==='vline'){x.strokeStyle=L.c;x.lineWidth=1.4;x.setLineDash([4,4]);x.beginPath();x.moveTo(X(L.x),r.y);x.lineTo(X(L.x),r.y+r.h);x.stroke();x.setLineDash([]);}
+    else if(L.k==='hline'){x.strokeStyle=L.c;x.lineWidth=1.4;x.setLineDash(L.dash?[7,4]:[]);x.beginPath();x.moveTo(r.x,Y(L.y));x.lineTo(r.x+r.w,Y(L.y));x.stroke();x.setLineDash([]);}
+    else if(L.k==='star'){x.fillStyle=L.c;x.beginPath();for(var s=0;s<10;s++){var rr=s%2?5:11,an=-1.5708+s*0.6283;x.lineTo(X(L.x)+rr*Math.cos(an),Y(L.y)+rr*Math.sin(an));}x.closePath();x.fill();x.strokeStyle='#222';x.lineWidth=.8;x.stroke();}
+  });
+  x.restore();
+  x.strokeStyle='#222';x.lineWidth=1;x.strokeRect(r.x+.5,r.y+.5,r.w-1,r.h-1);
+  x.fillStyle='#222';x.font=fs+'px '+FONT;x.textBaseline='top';x.textAlign='center';
+  var xk=ticksOf(o.xlim[0],o.xlim[1],r.w>360?8:(r.w>160?6:4));
+  xk.t.forEach(function(v){var px=X(v);x.beginPath();x.moveTo(px,r.y+r.h);x.lineTo(px,r.y+r.h+4);x.stroke();x.fillText(tkStr(v,xk.st),px,r.y+r.h+6);});
+  x.textAlign='right';x.textBaseline='middle';
+  var yk=ticksOf(o.ylim[0],o.ylim[1],r.h>200?7:(r.h>110?5:4));
+  yk.t.forEach(function(v){var py=Y(v);x.beginPath();x.moveTo(r.x-4,py);x.lineTo(r.x,py);x.stroke();x.fillText(tkStr(v,yk.st),r.x-7,py);});
+  x.textAlign='center';x.textBaseline='top';x.font=(fs+1)+'px '+FONT;
+  if(o.xl)x.fillText(o.xl,r.x+r.w/2,r.y+r.h+6+fs+5);
+  if(o.yl){x.save();x.translate(r.x-(o.yw||40),r.y+r.h/2);x.rotate(-Math.PI/2);x.textBaseline='top';x.fillText(o.yl,0,0);x.restore();}
+  if(o.lg&&o.lg.length){var lh=17,bw=0;x.font=fs+'px '+FONT;o.lg.forEach(function(l){bw=Math.max(bw,x.measureText(l.t).width);});bw+=44;var bh=o.lg.length*lh+8,bx=o.lgl?r.x+8:r.x+r.w-bw-6,by=o.lgb?r.y+r.h-bh-6:r.y+6;
+    x.fillStyle='rgba(255,255,255,.92)';x.strokeStyle='#bbb';x.lineWidth=1;x.fillRect(bx,by,bw,bh);x.strokeRect(bx+.5,by+.5,bw-1,bh-1);
+    o.lg.forEach(function(l,i){var yy=by+4+i*lh+lh/2;x.strokeStyle=l.c;x.lineWidth=1.6;x.setLineDash(l.s==='--'?[5,3]:[]);if(l.s!=='o'&&l.s!=='r'){x.beginPath();x.moveTo(bx+6,yy);x.lineTo(bx+28,yy);x.stroke();}x.setLineDash([]);
+      if(l.s==='o'){x.fillStyle=l.c;x.beginPath();x.arc(bx+17,yy,3.6,0,6.2832);x.fill();}
+      if(l.s==='r'){x.lineWidth=2;x.beginPath();x.arc(bx+17,yy,4.4,0,6.2832);x.stroke();}
+      x.fillStyle='#222';x.textAlign='left';x.textBaseline='middle';x.fillText(l.t,bx+34,yy);});}
+  x.restore();
+  return {X:X,Y:Y};}
+function frameRect(g,o){var ml=o.ml||52,mr=o.mr||14,mt=o.mt||14,mb=o.mb||(o.xl?50:30);return {x:ml,y:mt,w:g.W-ml-mr,h:g.H-mt-mb};}
+function pickBtns(id,labels,get,set){var h='';labels.forEach(function(l,i){h+='<button type="button" data-i="'+i+'">'+l+'</button>';});$(id).innerHTML=h;
+  Array.prototype.forEach.call($(id).querySelectorAll('button'),function(b){b.addEventListener('click',function(){set(+b.getAttribute('data-i'));});});
+  return function(){Array.prototype.forEach.call($(id).querySelectorAll('button'),function(b,i){b.classList.toggle('on',i===get());b.setAttribute('aria-pressed',i===get()?'true':'false');});};}
+function codeList(id,code,si){var h='';code.forEach(function(l,i){var cls=i===si-1?'act':(i<si-1?'done':'');h+='<li data-n="'+(i+1)+'"'+(cls?' class="'+cls+'"':'')+'>'+esc(l)+'</li>';});$(id).innerHTML=h;}
+function navState(n,si,last){$('p'+n+'b').disabled=si<=0;$('p'+n+'z').disabled=si<=0;$('p'+n+'n').disabled=si>=last;$('p'+n+'e').disabled=si>=last;}
+function row(h){return '<div class="row"><span>'+h+'</span></div>';}
+function nav(n,S,key,last,redraw){$('p'+n+'n').addEventListener('click',function(){S[key]=Math.min(last(),S[key]+1);redraw();});$('p'+n+'b').addEventListener('click',function(){S[key]=Math.max(0,S[key]-1);redraw();});
+  $('p'+n+'z').addEventListener('click',function(){S[key]=0;redraw();});$('p'+n+'e').addEventListener('click',function(){S[key]=last();redraw();});
+  $('c'+n).addEventListener('keydown',function(e){if(e.key==='ArrowRight'){S[key]=Math.min(last(),S[key]+1);redraw();e.preventDefault();}else if(e.key==='ArrowLeft'){S[key]=Math.max(0,S[key]-1);redraw();e.preventDefault();}});}
+
+var PXS="001a7000006d000000d5000002g1520003gfb95002g602e000aa15f0001cfe60004gf700006gg600005gg400007gf00000bge000006ge000006gg500002cg300002dg80001dga70005g9000007g7000009ggd10005g6e90000dcef00003cgb0000b8c50001fb6e2004b009400480086006700b3005805d0003d5f300009e400000098000001g2000006e0000009b030000d8dda000cg80d1006g59d00008fe40000ac000004g533000f70db007e17g8009d5fd100bggg1000049g000000bf000000ec20000068e10009b0d5002g8088005d0087006d00b4000ca6e00001be70001dda00001dgf00000cgg00000ggc00000fgd10000fgb00000ggg50000egf81001d98d200a700c200960960001daa000009g200002c5c1000490950001cb8000003cgg3002ggbg4008e2ag100553g400000bc000003g5230003gcf60000fg80002fd10000dce70000866d0000005f000000ba000002g500000bgdec003ge887001bfg90003gaag100021eb00000eg700000dgg5000002g800068df5000fgc500001agg10009gdg1000005b000003cc50007gga40003bd000000b5000000f0000002c800000cd500001g1000002e0000002g5aa4000ge86d000d924e0003agg70000b9000000be000000bd000000fd000000dd000000d9000000aa0000009b000000fb000006gg20000agg10002ggg30007gge000003fa000000f7000000e400002aegc000ac7ac000000da000003g300000da000005g100000efcga001gd9300001d8000007g300000e9077003g32f9009g8cf0006ggg700003cf100000d9000004dge0000dabf0000009b000016eg8000bgf850002ba000001e6000005g2000001f6000008g200000fb074008ga6g9006gggg40005bgd00000cf300000fb00000cg700002g5c30000e63g20002egc000000aa000000a8000082d70000bgg3000006g000000cd000005f36f001eb0dd00agdcg500bccge200003g9000008g30001cgg9000bf97g300d31af10000bg8000005fg5000000ad000748f9000dggc10002gf50000agef0000fa0g7004g10c5004f00c5005g60g0000ed8f00003eg600000cc000005g400001eb000006g320000dc8c0000fgfgd40049eg700000bd0000006d70000ad6f0000c84c000001f300000af20000015f2000ea25b00027df80006cc60000bggd0000cgg800008ggc0002dggc0001ggga0000ggg800002ba40002afgge007b46f900006fc00003g9000005g8000000bf2000016g20001gg6000007gf10005gdg80009b04g400c800bb00b8008c008d00ca002g9cf30008gd500003ea30000aedf1000c44g40006ffg8000188e80002009b000ga8cc0007cee600002d0000008f000005g520000fc1g4004g29g8000aegg400000d8000000d600003b0000009d000000f4000002f0100004fegd2003gb37c000d638e0004ege70003bga0000agae6000f70b8003g2088004c0098006f10c8003fa8f40005ce90002gggc000195cg200006fe20001gg100000cg1000006g600000cg50001ggd10004gg30000bebb0000b72g1000003g000000ac000003g853000cgggg003gf8740000dd300004g8000009g100000dg500002gge81004gg6g90008gbga0001egd1001cg500007feb00008dac000001cc000000e9000004g840000dggg9002gdb9300039e90005ge50000cb300000dgc100004bd80000007b000001cc000002f7000001bf00000bf500003f1000005c0000008ffge3002gb27c000eb49d0002bgf6000age20000ddeb000048ff4000aggd30001ce100002g800000dc100000d7000002ce300007g1041000dggf10007ge10000feg00002g1f70005g6f70001ge9000003fd20000agcd0000dd9e00006ffb00004ge10000bef500009ae900004gf2000002f200000cc000005g200000ba038005g12f5009d7eg2005fega000002g500003f6000009d169003g36f5007f1e9500ad9gf7007ggb400003g5000004g30000008e400007g700000ea000001g6000003gga00002gce60000cfba00000ad800003eg90000da6g7005g32e6000aggg4000000c5000000d4003b25f00004cga000001f3000008d097002f40f502debaf00bfdgga000003g5000009e000002g600019ggf3008gc883006g9300008ggg4000364db0000008d000058fa0000bgb1000002e200000e800000a9044004e11f8004g5bg2006gggb000040c6000001d100009defd000gdcc5004g0000008ggb1000178gc0000009d0000c8ca0000agd300003fggc000cc7g6004c09d000011d700008dgg6000cfc610000f5000003g2000001cg80002dgg8000dgegc000b67g200000bg100000dd000000fd000000dd0000018ef5001e81e8007c07g8004ecc9800013098000000d6000ca4g000028g700000cg100004gb00000cf100000fd840003gfbf7002fa04f3008c46g5001bggd000bgge0001gfdf1000efg600008g7000008g700000ded00000gbf00000cga0000075ed0000gf692004g7044006c1057008700c3004804c0002c5f400006f60000002e000000a9000001f8b0000c7c80005gcfe5008d9gd300000g4000000g6000038bb10003ggc00002fgc00000gg700001fga00001gg600003gg500002fg6000005dg80008f67e002g11ba004gfgg6000445f10000098000002f1000006a000008gb10000e2590000e15c00006gge1000037a70000004c0006102e0009gggc0003cgd0001e9ad000020aa000037fga000ggf300003d7000000g2000004f0000002gd000004gf000004gc000007ga000005g9000007g7000003g9000001cf000005b870003gb9g4000e37f00005ff30000afe10004d0970003b5d700006a6000018cgg7007gccc5004d3000004ggd0000286f60000709c0000gbdc00005dc500003d910000defd0002e12d40048005800480048004a0058000ebae50004cd90003g9200003gdc00000cbea60002fga20006ef10003f4970006d1a90002bce400007gggd000898ff000004g700048cg5003ggge700038g300000fd000007g300000039gg2004gdbg1003506d000027e90004ggf300098bc000000c4000002f10003ff200007gg6000019g6000006g100000ac000003f8000008gdff5004gggd300001c7000009gg10017fge0004gggg000003gg000002gg300006gg000003fd00009ggc0002g89g000180de00000dg5000008ef50000009e000960bf0008ggg60008gef0000dbfb0004e1d5000378g43000eggd70005d2000006a000000a6000000b7000005g32e3009f0cf0006gfg500006fb000001g4000009c000000da00000009d300008fcf2000c80f4003d00a7008900d7002g47g5000eegf10001ce400004c100000ed000002g3000007d0000007c7c62004ffcdb001dg5bc0005dgb1001bgg40007g8eb00000ag600000fg60000008g2001500e9004gabg6001dgga00001be500000fgb00005gg800005gg500004gg300009gg200008ge000002dg90001dg900008f8f5000b90c8000000b8000002g3000006f100007ggga101gea8b1004dc60004f5ag0004g1bg0001agdg2000040f3000000c4000660980005cfg7000005fa00008bf70006dag7003gecf4001b81e2000003d0000006a000000940001bd200008ff60000a96e00003a4a000000b7000002f300002dgdb2001cccfb00008gg7000fga81003gc500008ggg30008b2d9000000bd000000cb00000be20000b84dg302ggge9104d6g400002fa00005dgec2008ffcc2000f9000000g700000019ff1000de8c4005b12d100140b6000000fe1000003d600004ag20000cd400005d910000dfaf5003f20b8004c008800580098004b01c7002e5ac00006da000003dg70001cg800002g8000008g4000009gab40006gedg3001bb2ea0002fgf6000bc000000dg000003fg40000dfg6000033fa000000bg000002ag630007gggg5002ef300007gb00000df100001gb000002g9000002ggg90000dgag70003fgg400003fg10007fge0004ggfd000082fd000000gf000000gc000001gg200003fd10004cd200005gg500005gg600009gf00000age00000cgc000005gb000006gd00003ef600007fef0000272e3000001e4000007f200005fe41004fggg6004fdcb10002ag4001aggf4000gga10000fgg700005b5f2000000b900003ag900002gf20000cgg80003gd850002g3000000gd900000agg7000001ad00002bga0000bgc00002egc60001a8eg100000af200002gc000003gc000000bg20007aff2003db720002eg60000cecf0000b28c000000bb000002g4000007d000001ed887002fggf8000bea10000gfed0001e83g20007gdg20000cg900001egc0000agfg00007efb0004d9830005gecc6008g1000003gb1000008g9000000ag000011ce00004ee3000005ga000008gg50000ee1c0000fa074002g7029002g806b001ceeg50004fg810009cd60000g88f2000ga9g50004cbc50000008800000097000847g2000agg70000087000004gb000009g100000bebd2000dgeea000af15d0006g8ec00005eg40000ce500006b4f0000898g30003edd4000000a700000078000d61790001aef20003cg90000c9dg9003g508c0009gad200004gc00000b9g00001f2c00002gg6000004f700003fc00001ec02b00ae00dc00bfcfg5004a8gb000002g4000006e00002cdgf1008geb70008g7000007ggb1000026f90000009f000017gb0001ggd100003ed100009gg900008gbf10002egf20006gg60000fbac0001gbbf00005df70001bgfc3001dggc0002ggg80000ggg20008gge00007gg900001dgd100008gc000001de300008gd20002gg300003gc100005ge500003gggg6001egggc0003cfe7000fgd60000cced000000b900001bf200008ggc1001849g3005e7af1002cge600003ag40001fgga0006a23e1008600a400480058000f0098000ceag30004ed500005d000000c94d0000g5bd0000fdf700004ef000000e8000002g4000006g1000004f4000009g200000ga000006g300000afbgd4007ggbee002gb5fc0003gge30002ga000003gg100005ge000003gd000001gf000001gg000002gf200000fgb00000ag700002f4e20000d8g00000age10008gg70001f68c0001d5c900001bf600007fd10008d6f400021dd000002fb1000001cc1000001a8000845e90007dd9000003g300000cg200008gg40007gfgcb008gggd300007e1000006g0000004e00000agg8000058dd0000009d000002dc00002fgg70000dd510001e5000009d1000003gb000000gg600000dg700000bga00000cg600003gg200005gf000003df000009gfe1001ff5a7006g1018008d004800760066005900d1000g5cc00008fa100001bgg70007d8g5000011g400027dgf001fggc300184g2000009b000001e400000cfd20001g55d00017d084006bddf40019ccd1000000b60000005e000adcf6001cg50000bggd0000765e2000000c3000004d000001d500000aga84000dfgc7004fgf4000bgefg000330ge20009ggg8000fgb10000bd100004g5000004f00000007cc20005f6a9000b40b6000302f200001d600000bb100001g7442000bcdeb0000d9000000ef100000dg000000bg000000ag200000eg100000fg100000cf000004f1000009a000001f2000004c0000008e9861007e75c8002g41c60005egb00017de3000ad25a000c407g0006a9df1000240e4000000d2000605e00005ee50002bgg81002c99ga000004g900002fg000003ge000000dg30004bg80003fc4000000bg300005gg50006gfg3000bbag100000af000000bd000000ag2000007g200008ef60004gceb000481e700000eg500000bgg2000001f70004b8e7000bgga00005d700000cce20000c0c6000061f3000006b000005e300000bg82630048agc1002f600000ae050000d99g3006f6g30009dcfc8009gge720017g7000002g7000007ggf8000cffgb00003ef20001ec100001gf5000003cf000004ce1000afa40000049000000cb000004dg40000c6e40004g9fd3004ccge600000g4000002g30003gge7100199fg400007gc100009g2000003f70000009f0001aagg3002dgc500006ed30000c23e0000008d00000cg30000008d10017007b003d207d0005eef6000dgc70004gfcc3004g5000003g9000000fg2000004ge000019eg00001dga0000000f700000ag600008fe40006f2f21009ggggb005acg8100001f0000001f000003bgd0003ffdg0006829e000047fe5004ggge60018dc000001g4000003f1000017dgd0007ggge00017ga10001gf0000008fe3000001ef300015dg70008fa600000e4000006d100000f4000004g7420008gb9f5005e10a9000bc5d50001dg9000038cfg200ceadf000112e600028dg80009gga500018c100000e8000002g5000003ca10001ggga0005gd6g1005g70d3005g40d7001g80e7000dedg30002df60000ade80000d95c5004d004800480048008400d2008409a0004ccd10001bb100000ba000000bf000000bg500000dgb0000027g2000002e600006afd83008ggggc000c9000002gg000003gg100004gd000003gb000005ga000002ga000000bd000000a9000003fd50000dd1d0000g70g0000gb3f0000e7gc00009df600000da00005gf500002cfg000000ee200002g900000bg200004g800000dgb883006gggg70001dc100009ggc0000e60d3006a00a6007d0098003g13e7000bggg10000bg600002ff300008egb000000be000000be30004cgg7000bgc100001e6000004c1000004fgdda00cdafe202g62e6001509b00007cge60008ffb20002g8000007f40000005f200000ea20000ce4f0006g49f800efbfg9007ffgb000003g6000006g2000078dgf100774bc000008d100488ff6002bff400000g5000009f100000d500000003fd10002fgg2000da5f000062b8000006e200038g80003gggg8001445d600004ce50000bggg3003ge2g7008g70g6004g43g4004g5ae0000egga00004ee200003f4000000fb000000fg200000eg8000007de0000004g400039dgc5003fgggg00agg40009gbe8000d80e6000001g4000008d000001e700000cg9c6001eggge00002f700000bf250005g66g002ga4dd00dgggga00644bg400000ee000003g7000029dc2001ed7a6000d81770003dee000000ff1000095850000d4d20000df6000005fd10002egg40008ggg4006fggg10037agg40000bgg10000cgg100006ec10000dc000006g400002ga000005ga000008ff600003geda2000cgdgc0001age40003e700000ege90004ggbf3005f604800880048005b0066000da5f50002ce80001bce60001648g7000003g500002e9000004g7000001ed000001ce0005cf9100002dd000009g600000eg204005ga1df007gggg40008fg800000ea000001gb000005dd50000ggaf3005g2184004d0048008c0067005f0077000g85f30005ef900000b8000005g700000ae000000c9130000eefg7000agfcc0006gdec00009ff300007d800002g8f00004c8b00002gg300005gg20002g79b00009c1e600006ffc00005f300002g4000008c02c003g10ba009d03g500dfggc0005ceg4000006f200001b3000009g000001g5012006g21da007g9fd00029cg100000e9000002g7000009dfa1001f57g5000f7ag6000277a800000088000000b5000e6ac00009gc10000ab700004ggga0004g65f2008c0058008a0058006d15e5000edfb10007c8000009g600003g1ga8000f6g800003gb000001ec0000069b20000c1d00000ce3000000b4000001g430000a9g40002e5g20008d7gb200aggge10000bd000000b70000009e400006gc40001gb000002g7300004gega0003gfag6000cg7d90001bgg90029gdd200bb42a4006c24c00006ed200001ec0000087d00000c5c00000de3000002888c200cgeef100e90c6000a28b000002e30000098000000e4000003f00000009g600004f6f00008b9b00008ge20000bgd00006e2c90005gb5d400038dg90009g700000edg2000079f8000001d9000000e7000004g500007gg860009fcgg9000ad50003egcf000ag8bg0008e5e900007eg500000bgg10000egg40000bgb000000bf100006gg2003dggg0009gcge000130gd000000ed000000cg5000008g70002dg80000bg620002g8000005g9100005ggd20001g68e0000ba1g50003fgg3000087000002g6000005g200000bfc90000bgd98000bg2890003g5ca00006ge20003d600000ebf80000f1eg1000bdcd50003818a00000096000943g20004ee70000eccd0001g8860004f8400002ccfd1000001d8000000b7005e47f2001agf50001dggc100cf6cg300daag900005gf4000002ae1000001g7000315g9001eggb10001bf60002fagf0001e56b00005ee300001eg60000a86f1000994g30001ff60006gggfa009gd86500cg100000ag7000003ff3000003gd000015g900009gb00000002d9000007gf00000bg700000fg200007ge00000dge000008fg0000003d80001afb1000388bc000005ef10000bf2000004f2000000ca000034ag1000dgfa00003bec3002da4ac002b209900003aa10007gg2000030e3000001d200037e50000008c920005ggg40009ggb0003ggg50004ggg40001fgg300008gg9000009c600005cd40003ga259000febf30007gf100003gg400008edc0000ccdb00007gb2000009ga00001f5g3000d40f5000fbeg2008ggd50003ff1000009ga000000af000005e900001gdg00002dae000004gg70000245g4000000e7000b88g40008dfa000099400000ffec0003a10c50058008600880088005800a6004d46d00006ge3000002e500001bb000007e100005g346200egegga009c78g400000dc000003f6000003cc20007fgg0004f9eg300200eg000000eg000000fd000000ge100003gd2002dgf2000fe7g5000a12g400001bgf8000fgd82000ae000000ba000000f3000000cf300006fce0000751g2000000b7000002f3000008e10000cgc8500098df70009dgg4002c54e4000005d000003dc50000dec80000d6000004e100000e700000001bc000009d100008f300002g615200cd8dg900ggdbg600340be000001gc00006gg80002g89g3008g1099009c008c00ac008a008d0098002g86f30008gf8000006e000004g600000ea120006g4ca000eb0g8004gggga001bccg5000008g400008ggc0000gdag3000c12g4000006f000001fa000009f20001bgc88100bgggc100dgf20005e5f7000020c7000059g700008ggga0002g3000008d000000f70000009ff20003b4f6000000g20002cdggb002cfb610003g0000005e000000b7000001cga10008c3b8000cd6c80003fggg1000000d60000006b000d005c000cggg80003f5000005ga000006g700002cg900008gfe0000063g6000068cfca002dggfb008g400006c2ed000961ee0002bc8g2000000b800000079000201c600089d700006eb10000f56f0004g0093008900480078004800480094001d23e00005ef400002agd0003g82g1008d02g6006gcgg7000248c100001f3000009a000001g300002agg2000af9g4000536g200002fg500001aeg3000510da000gdafb000bggd30008gf60005e44f0006d01f2001bbda00001gg30000c95d2000g21d80008fge10006f400001e7000004f1000005b0210004dcgd3001g218a000c40bc0004dce2000de300004gfb00007c4g0000364g0000009c000001e700001egaa2000bcee60009gg70007gc7b200dd100000aga7000008cga0000005g300010bg10007gg600019fg6000dfagb000534g7000008g7000001df5000002db000c53de000agge50018dgd0001dcfg000005f800005f5000006gb100002dgb000002eg4000dgf700004agg7003gdbg200130a9000058efd000fgec80003c7000000f4000003e1000003d700003f8e0000a81e00008b5d0000005c00000088000001ca752002eece7005a8800000ggf20007ggd0000agg400009gg00000agg000008gf000002b9000001ce30001db9d0007b01g4008602f0004c00f0000f11f00007a7d00001dg7000018ee2001dggg5007gaag4003gefc00003cga000009gg30000fgg40000bgc20005egg30007ggg5000008g00009eggd002ggf710001ea000003g5000007d000000cgg50003d8ef100000dg0006ggggd0069bg950000eb000007g200000da0000009ggc2003d54e5000007f200005gb0000008g7000000d8000455f4000cgf50000005f100000bg100008fg3002df5g0008e23g0000004f0000005f0000005g1000bb200003gg800006c880000056c000000b9000000f635000dgdf9001cccc10000d9000006g200000c9020007f15f100ea4bc302ggggd20034be000000f400000b7cf1001ge960008c0000005eff5000164a90000004b0000a4d80000cga100003edce000becf9000g53g200191ac000007ge60004ggb10000f5000006d00000006dgg9006gebga002304f40029cgd002fggg300493aa000001g2000007900000017ce1001d84d000ag9fb001gffg3000b93e0000005900000078000000860000ea000000fd00000bgg200003ag5000000ea000000ae000009egb6000cgggg903ggg20004ea500006gga30004fced0000201f80000008d003ga79g003dfgg8000agf82009gc89300dg9000007gga00007d8g4000001g500002cf10000dg600000age60000g86g3000950d6000000e8000004g200000db000029ga6100cgedg8007fg80000g76f3004g07d4000g28e8000cee700009g600000b3e200005baa00001eggf100be8db000f60e3000515d10000dgg90002gf910000b9000003g200000agd50007d5ec0009a0de0004fdgf3000263c8000000c8000c65f40009dg800003f600001ed400004g5g70008g8g9500agegg9003bgb200004g8000005f4000003fe10000dgg6000044g8000001ga10007ggg8000cfg600000eb000004c1000005ea70000gggg3003ga2g7007g30c8008g10c8007g52g4002gfed00007fd20001fga00007fag00004c1g4000023g1000004f000000bc00000bgeef301fgggg50006b000000fa000007f200000g6000003g7550002gd9db0008d75f30005bdc200dea200006ggg00000ggg40004gge20008gg70003fgg40001gge10000egd300006cga0004f8ce000000d8000006e1000005f80000002f5000145f80005ge91000a90000008g2000008g6000005gd1000015e60000008b00008c9g64007gggge00bgc20007g6ad0000203g000003c900000agc0000303f7003g76e80019fgc10006gg60005d57d0001105b000005ee800005g82000088000001e3000007c0000009egg2007f74e8000005f400000g4000000f40000007c0000f28e0000afc300000ed100004gb00000cg100001fge10004gc8c7002f808g200ae9ff1001ege2000agf00004e8g1000014g020003bggd000cgb720006g0000007f000000cb0000002f3000004g4000004g500000eg6000007f7000002a900000ggf9g5003fgf71005d100000cd000000g8000005g2000004g8f91004ggcfb001fe4eb0005eea100005b100000ee200005g5000008f200000ad000000egg800006g9f600006eg80006a8300006gg900009gg600007gga0000bgg800007gg90000agg6000049cb20004de80003e31g3007900e6008400g4008600g0003b01e0000c46b00005ge100000d3000006f000000c7000000ga710006gcdg6000g406c000ca2b90001dgf30003eg80003f84f1008a03g8003fdge100025g4000008b000000f2000002d00000046be6004ggcg7006g21g3005g05e000020ba000002f4000008g0000007c00000255bf500cgedg301e906b000g51d4000107b000002c200000aa000000f500000008a000000d6000005d000002e3aa001efag600eecfg2003008e0000005a00000ac000004f100000da120005f2f9100bd6gg900dggga20027db000000db000006ggb0001g88g60008gegb000143a800000097000001e100047b900009ga100000bg500000ag500004gg5000bggg300058eg200000eg200000bg2000008g800006fgfb001fe887004g5000007g8000001bg8000000fb000000eb000009g50000005g800004gg80002fgg800048cg5000006gb000006gc000006gf100004fb20004fc200009ge20000cgf00000bgc100009ge00000agc000009ge000004cc0000009fc0000477e0000000d300498ad1004gfgg600000e3000009c000000b7000009ggd1000cdeg7000006g400000de10001ag600007g800002fgc700009egg20004g6000007g500000cc100000g8000004gb200005gggd1002gefg50005fe7000019d10001ce500002g5000005f0300003gggf3002gb19b000bd6cb00006gf200006f100003g9f3001f75f0009g4bea009gggg900024g2000006e0000007a00001cf500004f8f3000031e400004eg100001aef4000000c800484ag4002cgd600004ac700008ggf00009ggc00007gg900002egb10000ggg00002ggc000019a000005db10003gb8c0005g00d3005d0067007a0087004d01e5001f5ca00007ga100008cfg5000ab230000d5000002gacb1001gd8e7000100d300016ca0000aa7000008ggc0000ecae000033aa000008g5000007g60000407e0002g5ag00007gg70000018de2002d94e400d909e104geeg6001ba7e00000088000000b5000000b30001fggg5007ggc9100dg3000005gb000000ag6000001fb000014ec00003fg60000009g900003f5g00007c7c00001gg500002ge10003g89b0000cd4c800008ege0003ef90000aggd0002dgg40000cgg40002dgg40000cgg400006ggg60002agg20003dgd1003fdag2004a04g100003be20009ggg80009cg000001cb000003g8000006cd60006g9cg2007g9fd0000bfg400000ca000003g4000001g2000006b0000005df60002g9gd0004e0ag2004fbfg10007a3d8000300c5000db4g40007egb10005ff70002gbgg8002g54g8001cgga00007gg50000f9ea0000ecg800005ec10000agg70006f9ec000350d800000ad000002g400000c8000000gdb83000cggg500004ee500009gg70005fgf3004fggc0005gggc00000cgd100008gg700004ef60000ec100004f7a0002gf5c2007g00b5005c00c4001f00e2000967f00001dg8000006e100002ga00000bf200000dd850002gecg3001gb05c000bf5cc00009fe60002g5000006g2000009d000000bdcb2000egeae000d730e600ae48g7002egf800008g000003g800001dc04d106g97fa009gggf200041ea000003g500000bd000000b8000008f202102g504g305g8bg9004fedg200000aa000003g3000009b000008ggb000048de000000d800003cg820006ggg90000e8200003g100000bc0000006a940000eagg1004f19g0003ggg80000ceg50000c19c0000g6e900008c61000006c000000dd000007g200000ac020000dege0000bged60005d9g500006fc1007gggb2005gc861009g1000002gf3000005ge1000002ga00017dg30004fg60000008e900009fgf0004f58e0008e1e70001fdc00000dgd00000caf700002ag500006fd30000defc0000ebdf50009gf80002ggg20008g2ea0005g9eb00008ed200007gc00001g7d30000f2a6000040c5000000f1000005d000006fe871006dccfc",LABS="616064018223761124749430431309460326256788446945457196804199718508772137406312992573061611255328509698458163046183471079272169313243433547367001102077472012481603406844908468782816695385133188304172740427791909386253372108773124577915528794702613137367166106977449151172664310539581799821066447865882",DATA={"dead0": 0, "pool3": {"input": {"n": 64, "chg": 0.9461, "cos": 0.6591}, "fmap": {"n": 64, "chg": 0.9937, "cos": 0.5249}, "pooled": {"n": 16, "chg": 0.7761, "cos": 0.7455}}, "nopool": {"mult": {"pool": 23680, "nopool": 88576}, "E10": {"lr": 0.2, "params": 11498, "val": [0.945, 0.95, 0.94, 0.95, 0.955, 0.945, 0.94, 0.95, 0.94, 0.96], "test": [0.9533333333333334, 0.9566666666666667, 0.9466666666666667, 0.9566666666666667, 0.96, 0.9333333333333333, 0.93, 0.9733333333333334, 0.9566666666666667, 0.9533333333333334]}, "E30": {"lr": 0.2, "params": 11498, "val": [0.96, 0.96, 0.955, 0.965, 0.96, 0.965, 0.975, 0.965, 0.96, 0.96], "test": [0.96, 0.97, 0.95, 0.9633333333333334, 0.9733333333333334, 0.97, 0.97, 0.97, 0.97, 0.9533333333333334]}}, "se1": {"rows": {"mlp16": {"m": 0.9427, "sd": 0.0158, "se": 0.005, "bin": 0.0134}, "mlp25": {"m": 0.947, "sd": 0.0152, "se": 0.0048, "bin": 0.0129}, "cnn": {"m": 0.946, "sd": 0.014, "se": 0.0044, "bin": 0.013}}, "pair": {"mlp16": {"d": 0.0033, "se": 0.0065}, "mlp25": {"d": -0.001, "se": 0.0055}}}, "permeq": [[0.0, 0.9233333333333333, 0.9233333333333333, "1e-14"], [1.0, 0.96, 0.96, "1e-13"], [2.0, 0.9466666666666667, 0.9466666666666667, "3e-14"], [3.0, 0.94, 0.94, "2e-14"], [4.0, 0.9433333333333334, 0.9433333333333334, "4e-14"]], "dtest": [0.9233, 0.9533, 0.9433, 0.9533, 0.9633, 0.9333, 0.9667, 0.93, 0.9467, 0.9467], "color": {"layers": ["Conv2d (1, 16, 100, 100)", "ReLU (1, 16, 100, 100)", "MaxPool2d (1, 16, 50, 50)", "Conv2d (1, 32, 50, 50)", "ReLU (1, 32, 50, 50)", "MaxPool2d (1, 32, 25, 25)", "Flatten (1, 20000)", "Linear (1, 10)"], "cnn": 205098, "mlp": 480186}, "mn8": {"A": {"E10": {"mlp16": {"lr": 1.0, "params": 1210, "val": [0.79, 0.795, 0.805, 0.73, 0.785, 0.77, 0.8, 0.8, 0.795, 0.79], "test": [0.7891, 0.7887, 0.7802, 0.7278, 0.8257, 0.7608, 0.8142, 0.8013, 0.7821, 0.8334]}, "mlp25": {"lr": 1.0, "params": 1885, "val": [0.795, 0.78, 0.805, 0.77, 0.805, 0.79, 0.76, 0.76, 0.75, 0.755], "test": [0.8266, 0.7975, 0.803, 0.7885, 0.8017, 0.779, 0.7926, 0.8316, 0.8163, 0.7469]}, "cnn": {"lr": 0.5, "params": 1898, "val": [0.655, 0.82, 0.77, 0.76, 0.735, 0.685, 0.75, 0.72, 0.715, 0.755], "test": [0.7168, 0.8241, 0.7909, 0.7864, 0.7757, 0.6758, 0.8063, 0.7673, 0.7379, 0.8118]}}, "E30": {"mlp16": {"lr": 1.0, "params": 1210, "val": [0.825, 0.82, 0.85, 0.825, 0.815, 0.825, 0.85, 0.825, 0.84, 0.845], "test": [0.841, 0.8279, 0.8496, 0.8496, 0.8214, 0.8478, 0.8218, 0.8504, 0.8361, 0.8484]}, "mlp25": {"lr": 1.0, "params": 1885, "val": [0.85, 0.85, 0.82, 0.84, 0.82, 0.845, 0.83, 0.815, 0.82, 0.825], "test": [0.8566, 0.8646, 0.8539, 0.8559, 0.8463, 0.8561, 0.8309, 0.8515, 0.8545, 0.8517]}, "cnn": {"lr": 0.5, "params": 1898, "val": [0.815, 0.845, 0.84, 0.87, 0.86, 0.86, 0.87, 0.84, 0.825, 0.85], "test": [0.8746, 0.8691, 0.8751, 0.8912, 0.8864, 0.8711, 0.8856, 0.8774, 0.8515, 0.8744]}}}, "B": {"B": {"mlp16": {"lr": 0.5, "params": 1210, "val": [0.9374, 0.9274, 0.9356], "test": [0.9211, 0.9121, 0.9169]}, "cnn": {"lr": 0.1, "params": 1898, "val": [0.9434, 0.9472, 0.9484], "test": [0.9288, 0.9392, 0.9397]}}}}, "mperm": {"mlp": {"orig": {"val": [0.9416, 0.9312], "test": [0.9278, 0.914]}, "perm": {"val": [0.9414, 0.9284], "test": [0.9284, 0.9099]}}, "cnn": {"orig": {"val": [0.976, 0.9806], "test": [0.9726, 0.9754]}, "perm": {"val": [0.9146, 0.9446], "test": [0.8973, 0.9296]}}}, "dig": {"E10": {"mlp16": {"lr": 1.0, "params": 1210, "val": [0.945, 0.94, 0.94, 0.945, 0.945, 0.95, 0.96, 0.945, 0.92, 0.92], "test": [0.9233333333333333, 0.96, 0.9466666666666667, 0.94, 0.9433333333333334, 0.9533333333333334, 0.9466666666666667, 0.9666666666666667, 0.93, 0.9166666666666666]}, "mlp25": {"lr": 1.0, "params": 1885, "val": [0.96, 0.92, 0.93, 0.955, 0.945, 0.94, 0.95, 0.96, 0.94, 0.945], "test": [0.9533333333333334, 0.91, 0.94, 0.9633333333333334, 0.9566666666666667, 0.94, 0.96, 0.9466666666666667, 0.9533333333333334, 0.9466666666666667]}, "cnn": {"lr": 0.5, "params": 1898, "val": [0.935, 0.945, 0.955, 0.95, 0.97, 0.94, 0.965, 0.93, 0.97, 0.985], "test": [0.9233333333333333, 0.9533333333333334, 0.9433333333333334, 0.9533333333333334, 0.9633333333333334, 0.9333333333333333, 0.9666666666666667, 0.93, 0.9466666666666667, 0.9466666666666667]}}, "E30": {"mlp16": {"lr": 1.0, "params": 1210, "val": [0.955, 0.96, 0.95, 0.96, 0.96, 0.965, 0.965, 0.96, 0.96, 0.96], "test": [0.97, 0.96, 0.9433333333333334, 0.9533333333333334, 0.95, 0.9633333333333334, 0.9566666666666667, 0.96, 0.9466666666666667, 0.96]}, "mlp25": {"lr": 1.0, "params": 1885, "val": [0.96, 0.96, 0.96, 0.96, 0.97, 0.97, 0.965, 0.965, 0.965, 0.97], "test": [0.9533333333333334, 0.9733333333333334, 0.9766666666666667, 0.9533333333333334, 0.96, 0.96, 0.96, 0.9766666666666667, 0.9733333333333334, 0.9666666666666667]}, "cnn": {"lr": 0.5, "params": 1898, "val": [0.965, 0.985, 0.975, 0.98, 0.985, 0.97, 0.975, 0.98, 0.985, 0.985], "test": [0.9566666666666667, 0.98, 0.9733333333333334, 0.98, 0.9833333333333333, 0.9266666666666666, 0.9733333333333334, 0.9466666666666667, 0.9633333333333334, 0.9466666666666667]}}}, "shift": {"E10": {"mlp16": {"right": {"acc": 0.472, "same": 0.4793, "seeds": [0.47, 0.44, 0.48, 0.4633333333333333, 0.4866666666666667, 0.5266666666666666, 0.4266666666666667, 0.52, 0.44333333333333336, 0.4633333333333333]}, "left": {"acc": 0.3877, "same": 0.4}, "down": {"acc": 0.4527, "same": 0.449}, "up": {"acc": 0.481, "same": 0.4863}}, "mlp25": {"right": {"acc": 0.4777, "same": 0.4867, "seeds": [0.5, 0.42, 0.4533333333333333, 0.47, 0.5766666666666667, 0.48, 0.44333333333333336, 0.52, 0.47, 0.44333333333333336]}, "left": {"acc": 0.3957, "same": 0.4073}, "down": {"acc": 0.464, "same": 0.462}, "up": {"acc": 0.4777, "same": 0.481}}, "cnn": {"right": {"acc": 0.613, "same": 0.6163, "seeds": [0.6866666666666666, 0.57, 0.6366666666666667, 0.4266666666666667, 0.66, 0.65, 0.6466666666666666, 0.5833333333333334, 0.6433333333333333, 0.6266666666666667]}, "left": {"acc": 0.5707, "same": 0.58}, "down": {"acc": 0.546, "same": 0.546}, "up": {"acc": 0.543, "same": 0.5453}}}, "E30": {"mlp16": {"right": {"acc": 0.5107, "same": 0.5167, "seeds": [0.5333333333333333, 0.45666666666666667, 0.5066666666666667, 0.49, 0.5433333333333333, 0.5566666666666666, 0.5133333333333333, 0.48333333333333334, 0.5333333333333333, 0.49]}, "left": {"acc": 0.4273, "same": 0.435}, "down": {"acc": 0.459, "same": 0.4487}, "up": {"acc": 0.4377, "same": 0.4373}}, "mlp25": {"right": {"acc": 0.51, "same": 0.5173, "seeds": [0.5, 0.52, 0.48333333333333334, 0.5033333333333333, 0.5433333333333333, 0.5033333333333333, 0.5266666666666666, 0.49333333333333335, 0.5066666666666667, 0.52]}, "left": {"acc": 0.4397, "same": 0.4463}, "down": {"acc": 0.4467, "same": 0.4417}, "up": {"acc": 0.482, "same": 0.479}}, "cnn": {"right": {"acc": 0.6393, "same": 0.6403, "seeds": [0.6733333333333333, 0.6066666666666667, 0.6866666666666666, 0.51, 0.7166666666666667, 0.5733333333333334, 0.68, 0.6366666666666667, 0.6833333333333333, 0.6266666666666667]}, "left": {"acc": 0.6233, "same": 0.6303}, "down": {"acc": 0.5677, "same": 0.564}, "up": {"acc": 0.5683, "same": 0.5677}}}}, "perm": {"mlp16": {"lr": 1.0, "test": [0.9, 0.9466666666666667, 0.9433333333333334, 0.9533333333333334, 0.9, 0.9333333333333333, 0.9433333333333334, 0.9033333333333333, 0.93, 0.95]}, "cnn": {"lr": 0.5, "test": [0.93, 0.9166666666666666, 0.9333333333333333, 0.9233333333333333, 0.9133333333333333, 0.9233333333333333, 0.9266666666666666, 0.91, 0.92, 0.9166666666666666]}}, "dead": [[1, 1], [0, 0], [0, 0], [1, 0], [1, 0], [0, 0], [0, 0], [1, 0], [0, 0], [0, 0]], "mnist": {"mlp": {"lr": 0.1, "params": 8755, "val": [0.9456, 0.9462, 0.947], "test": [0.9384, 0.9368, 0.9318], "right": [0.8912, 0.8765, 0.8828], "left": [0.8869, 0.8789, 0.8634]}, "cnn": {"lr": 0.1, "params": 9098, "val": [0.983, 0.9858, 0.9872], "test": [0.9799, 0.9843, 0.9837], "right": [0.9741, 0.9795, 0.9777], "left": [0.9763, 0.9801, 0.9761]}}, "small": {"mlp": {"lr": 0.1, "params": 8755, "val": [0.8864, 0.8788, 0.878], "test": [0.8612, 0.8533, 0.8504], "right": [0.7978, 0.7897, 0.7778], "left": [0.7787, 0.7825, 0.7878]}, "cnn": {"lr": 0.1, "params": 9098, "val": [0.9422, 0.9428, 0.9398], "test": [0.9277, 0.9263, 0.9249], "right": [0.896, 0.9091, 0.9059], "left": [0.8946, 0.8834, 0.8792]}}};
+
+/* 정사각 그림(n×n, 행 우선 한 줄 배열)에 k×k 필터를 미끄러뜨립니다. 패딩 p 는 가장자리를 0 으로 두른 칸 수입니다. */
+function outSize(n,k,p,s){return Math.floor((n+2*p-k)/s)+1;}
+function conv2d(img,n,w,k,p,s){var o=outSize(n,k,p,s),out=new Array(o*o),i,j,u,v,sum,r,c;
+  for(i=0;i<o;i++)for(j=0;j<o;j++){sum=0;
+    for(u=0;u<k;u++)for(v=0;v<k;v++){r=i*s+u-p;c=j*s+v-p;if(r>=0&&r<n&&c>=0&&c<n)sum+=w[u*k+v]*img[r*n+c];}
+    out[i*o+j]=sum;}
+  return {n:o,v:out};}
+/* 한 칸의 계산 내역: 창 안 칸의 그림 값(바깥이면 0)과 필터 값 */
+function convCell(img,n,w,k,p,s,i,j){var u,v,r,c,items=[],sum=0;
+  for(u=0;u<k;u++)for(v=0;v<k;v++){r=i*s+u-p;c=j*s+v-p;var px=(r>=0&&r<n&&c>=0&&c<n)?img[r*n+c]:0;items.push({r:r,c:c,x:px,w:w[u*k+v]});sum+=px*w[u*k+v];}
+  return {items:items,sum:sum};}
+function reluArr(a){return a.map(function(v){return v>0?v:0;});}
+/* 풀링: 창 k, 걸음 s, 패딩 없음 */
+function pool2d(a,n,k,s,kind){var o=Math.floor((n-k)/s)+1,out=new Array(o*o),i,j,u,v,m,t;
+  for(i=0;i<o;i++)for(j=0;j<o;j++){m=-Infinity;t=0;
+    for(u=0;u<k;u++)for(v=0;v<k;v++){var x=a[(i*s+u)*n+(j*s+v)];if(x>m)m=x;t+=x;}
+    out[i*o+j]=kind==='avg'?t/(k*k):m;}
+  return {n:o,v:out};}
+function poolBlock(a,n,k,s,i,j){var u,v,items=[],m=-Infinity,at=0;
+  for(u=0;u<k;u++)for(v=0;v<k;v++){var r=i*s+u,c=j*s+v,x=a[r*n+c];items.push({r:r,c:c,x:x});if(x>m){m=x;at=items.length-1;}}
+  return {items:items,max:m,at:at};}
+/* 한 칸 옮기기: 오른쪽·아래가 +, 밀려난 칸은 버리고 빈 칸은 0 */
+function shiftImg(img,n,dy,dx){var o=new Array(n*n),i,j;
+  for(i=0;i<n;i++)for(j=0;j<n;j++){var r=i-dy,c=j-dx;o[i*n+j]=(r>=0&&r<n&&c>=0&&c<n)?img[r*n+c]:0;}
+  return o;}
+function countDiff(a,b){var c=0,i;for(i=0;i<a.length;i++)if(a[i]!==b[i])c++;return c;}
+/* 층을 지나는 모양: 입력 n×n, 패딩 pad(합성곱 둘 모두), 마지막 층 입력 수 fcIn. 오류는 어느 단계에서 났는지 돌려줍니다. */
+function cnnTrace(n,pad,fcIn){var st=[],h=n,ch=1,err=null,flat=null,out;
+  st.push({k:'in',c:1,h:n});
+  var c1=outSize(h,3,pad,1);if(c1<1)return {st:st,err:{at:'conv1',kind:'size'}};h=c1;ch=8;st.push({k:'conv1',c:ch,h:h});
+  st.push({k:'relu1',c:ch,h:h});
+  if(h<2)return {st:st,err:{at:'pool1',kind:'size',h:h,c:ch}};h=Math.floor((h-2)/2)+1;st.push({k:'pool1',c:ch,h:h});
+  var c2=outSize(h,3,pad,1);if(c2<1)return {st:st,err:{at:'conv2',kind:'size',h:h,c:ch}};h=c2;ch=16;st.push({k:'conv2',c:ch,h:h});
+  st.push({k:'relu2',c:ch,h:h});
+  if(h<2)return {st:st,err:{at:'pool2',kind:'size',h:h,c:ch}};h=Math.floor((h-2)/2)+1;st.push({k:'pool2',c:ch,h:h});
+  flat=ch*h*h;st.push({k:'flat',n:flat});
+  if(flat!==fcIn)return {st:st,err:{at:'fc',kind:'fc',got:flat,want:fcIn}};
+  st.push({k:'fc',n:10});
+  return {st:st,err:null};}
+function nparConv(cin,cout,k){return cout*cin*k*k+cout;}
+function nparLin(a,b){return a*b+b;}
+function meanOf(a){var s=0,i;for(i=0;i<a.length;i++)s+=a[i];return s/a.length;}
+function sdOf(a){var m=meanOf(a),s=0,i;for(i=0;i<a.length;i++)s+=(a[i]-m)*(a[i]-m);return Math.sqrt(s/(a.length-1));}
+function seOf(a){return sdOf(a)/Math.sqrt(a.length);}
+
+/* ── 자료 ── */
+var ISZ=8,NTE=300,CH='0123456789abcdefg';
+var IMGS=[];(function(){var i,j;for(i=0;i<NTE;i++){var a=[];for(j=0;j<64;j++)a.push(CH.indexOf(PXS.charAt(i*64+j)));IMGS.push(a);}})();
+var LABEL=function(i){return +LABS.charAt(i);};
+var PRE={v:{n:'세로 에지',w:[-1,0,1,-2,0,2,-1,0,1]},h:{n:'가로 에지',w:[-1,-2,-1,0,0,0,1,2,1]},s:{n:'아홉 칸 합',w:[1,1,1,1,1,1,1,1,1]},i:{n:'가운데 한 칸',w:[0,0,0,0,1,0,0,0,0]}};
+var PKEYS=['v','h','s','i'];
+var C0='#1f77b4',C1='#ff7f0e',C2='#2ca02c',C3='#d62728';
+var MNAMES={mlp16:'MLP 은닉 16',mlp25:'MLP 은닉 25',cnn:'CNN'};
+var MCOL={mlp16:C0,mlp25:C2,cnn:C1};
+function fmt(v){return String(v).replace(/^-/,'-');}
+function pyF(v,nd){return ff(v,nd);}
+function pc(v,nd){return ff(v*100,nd===undefined?1:nd);}
+function igray(v){var g=Math.round(255*(1-v/16));return 'rgb('+g+','+g+','+g+')';}
+function divCol(v,m){var a=m>0?Math.min(1,Math.abs(v)/m):0;if(v>0)return 'rgba(47,111,208,'+(0.12+0.7*a).toFixed(3)+')';if(v<0)return 'rgba(224,120,42,'+(0.12+0.7*a).toFixed(3)+')';return '#f2f2f2';}
+function maxAbs(a){var m=0;a.forEach(function(v){if(Math.abs(v)>m)m=Math.abs(v);});return m;}
+/* 격자 그리기: vals(n×m 행 우선), 칸마다 fill 색과 글자 */
+function grid(x,ox,oy,cs,vals,rows,cols,o){o=o||{};var i,j,fs=o.fs||Math.max(11,Math.min(13,Math.floor(cs*0.42)));
+  x.font=fs+'px '+FONT;x.textAlign='center';x.textBaseline='middle';
+  for(i=0;i<rows;i++)for(j=0;j<cols;j++){var v=vals?vals[i*cols+j]:null,px=ox+j*cs,py=oy+i*cs,f=o.fill?o.fill(v,i,j):'#fff';
+    x.fillStyle=f.bg||f;x.fillRect(px,py,cs,cs);
+    if(v!==null&&o.text!==false&&cs>=o.minText){x.fillStyle=(f.fg)||'#222';x.fillText(o.fmt?o.fmt(v,i,j):fmt(v),px+cs/2,py+cs/2+0.5);}}
+  x.strokeStyle='#bbb';x.lineWidth=1;
+  for(i=0;i<=rows;i++){x.beginPath();x.moveTo(ox,oy+i*cs+.5);x.lineTo(ox+cols*cs,oy+i*cs+.5);x.stroke();}
+  for(j=0;j<=cols;j++){x.beginPath();x.moveTo(ox+j*cs+.5,oy);x.lineTo(ox+j*cs+.5,oy+rows*cs);x.stroke();}}
+function box(x,ox,oy,cs,r0,c0,h,w,col,lw){x.strokeStyle=col;x.lineWidth=lw||3;x.strokeRect(ox+c0*cs+1,oy+r0*cs+1,w*cs-2,h*cs-2);}
+function lbl(x,t,px,py,al){x.fillStyle='#222';x.font='12px '+FONT;x.textAlign=al||'left';x.textBaseline='bottom';x.fillText(t,px,py);}
+function imgFill(v){return {bg:igray(v),fg:v>8?'#fff':'#222'};}
+/* ══ 실험 1 ══ */
+var S1={i:7,dx:1,dy:0};
+function L1draw(){var g=GP('c1',250),x=g.x,W=g.W,pad=12,gap=14,cs=Math.min(34,Math.floor((W-2*pad-2*gap)/24)),a=IMGS[S1.i],b=shiftImg(a,ISZ,S1.dy,S1.dx),nd=countDiff(a,b),w8=8*cs,ox=[pad,pad+w8+gap,pad+2*(w8+gap)],oy=40,k;
+  var diff=a.map(function(v,i){return v!==b[i]?1:0;});
+  lbl(x,'원래 그림 (정답 '+LABEL(S1.i)+')',ox[0],oy-8);lbl(x,'옮긴 그림',ox[1],oy-8);lbl(x,'값이 달라진 칸',ox[2],oy-8);
+  grid(x,ox[0],oy,cs,a,8,8,{fill:imgFill,minText:99});grid(x,ox[1],oy,cs,b,8,8,{fill:imgFill,minText:99});
+  grid(x,ox[2],oy,cs,diff,8,8,{fill:function(v){return v?{bg:'#e5595a'}:{bg:'#fff'};},minText:99});
+  x.fillStyle='#222';x.font='12px '+FONT;x.textAlign='left';x.textBaseline='top';x.fillText('달라진 칸 '+nd+' / 64',ox[2],oy+8*cs+8);
+  var tot=0,i;for(i=0;i<NTE;i++)tot+=countDiff(IMGS[i],shiftImg(IMGS[i],ISZ,S1.dy,S1.dx));
+  var mv=S1.dx===0&&S1.dy===0;
+  rd('r1',row('옮긴 칸 수: 가로 <b>'+S1.dx+'</b>, 세로 <b>'+S1.dy+'</b>. 시험 그림 '+S1.i+'번에서 펴진 64칸 가운데 값이 달라진 칸은 <b>'+nd+'</b>개('+pc(nd/64,1)+'%)입니다.')+row('시험 300장 전체의 평균은 한 장에 <b>'+ff(tot/NTE,2)+'</b>칸('+pc(tot/NTE/64,1)+'%)입니다.'+(mv?' 옮기지 않았으므로 0 입니다.':''))+row('밀려난 가장자리 열(행)은 버려지고 비는 자리는 0(흰색)으로 채웠습니다.'));}
+/* ══ 실험 2 ══ */
+var S2={f:0,p:0,s:1,i:7,k:1};
+function L2draw(){var f=PRE[PKEYS[S2.f]],img=IMGS[S2.i],o=outSize(8,3,S2.p,S2.s),N=o*o;if(S2.k>N)S2.k=N;
+  var sl=$('s2');sl.max=String(N);$('s2').value=String(S2.k);$('s2o').textContent=String(S2.k);
+  var res=conv2d(img,8,f.w,3,S2.p,S2.s),np=8+2*S2.p,Wc=Math.max(260,Math.round($('c2').getBoundingClientRect().width||600)),stack=Wc<600,
+      cs1=stack?Math.min(30,Math.floor((Wc-24)/np)):Math.min(30,Math.floor((Wc*0.5-20)/np)),cs2=stack?Math.min(34,Math.floor((Wc-24)/o)):Math.min(34,Math.floor((Wc*0.46-20)/o)),
+      H=stack?(np*cs1+o*cs2+92):(Math.max(np*cs1,o*cs2)+70),g=GP('c2',H),x=g.x,ox1=12,oy1=34,ox2=stack?12:Math.round(ox1+np*cs1+40),oy2=stack?oy1+np*cs1+44:34;
+  lbl(x,'그림'+(S2.p?' (둘레에 0 한 줄)':'')+' · 정답 '+LABEL(S2.i),ox1,oy1-8);lbl(x,'결과 ('+o+' × '+o+')',ox2,oy2-8);
+  var pv=[],i,j;for(i=0;i<np;i++)for(j=0;j<np;j++){var r=i-S2.p,c=j-S2.p;pv.push((r>=0&&r<8&&c>=0&&c<8)?img[r*8+c]:null);}
+  grid(x,ox1,oy1,cs1,pv.map(function(v){return v===null?0:v;}),np,np,{fill:function(v,ii,jj){var r=ii-S2.p,c=jj-S2.p;if(r<0||r>=8||c<0||c>=8)return {bg:'#e8e8e8',fg:'#888'};return imgFill(v);},minText:19});
+  var mc=Math.max(1,maxAbs(res.v));
+  grid(x,ox2,oy2,cs2,res.v,o,o,{fill:function(v,ii,jj){var idx=ii*o+jj;if(idx>=S2.k)return {bg:'#fff',fg:'#fff'};return {bg:divCol(v,mc),fg:'#222'};},minText:19});
+  if(S2.k>0){var ci=Math.floor((S2.k-1)/o),cj=(S2.k-1)%o;box(x,ox1,oy1,cs1,ci*S2.s,cj*S2.s,3,3,'#ff7f0e',3);box(x,ox2,oy2,cs2,ci,cj,1,1,'#ff7f0e',3);}
+  var rows='';
+  if(S2.k===0)rows=row('아직 한 자리도 계산하지 않았습니다. 자리 번호를 1 로 옮기면 왼쪽 위 창부터 계산합니다.');
+  else{var ci2=Math.floor((S2.k-1)/o),cj2=(S2.k-1)%o,cc=convCell(img,8,f.w,3,S2.p,S2.s,ci2,cj2),terms=cc.items.map(function(t){return '('+t.x+')×('+t.w+')';}).join(' + ');
+    rows=row('자리 <b>'+S2.k+'</b> (결과의 '+(ci2+1)+'째 줄 '+(cj2+1)+'째 칸): 창의 왼쪽 위는 그림의 '+(ci2*S2.s-S2.p)+'행 '+(cj2*S2.s-S2.p)+'열입니다.')+row('<b>'+terms+'</b> = <b>'+cc.sum+'</b>');}
+  rows+=row('크기 공식 ⌊(8 + 2×'+S2.p+' − 3) ÷ '+S2.s+'⌋ + 1 = <b>'+o+'</b>, 창을 실제로 놓을 수 있는 자리를 세면 가로 <b>'+countPos(8,3,S2.p,S2.s)+'</b>개 → '+(o===countPos(8,3,S2.p,S2.s)?'같습니다.':'다릅니다.'));
+  rd('r2',rows);navState2();}
+function countPos(n,k,p,s){var c=0,st;for(st=-p;st+k<=n+p;st+=s)c++;return c;}
+function navState2(){}
+/* ══ 실험 3 ══ */
+var S3={f:0,t:0,i:7,sx:1,k:0};
+function feat3(img,f){return reluArr(conv2d(img,8,PRE[PKEYS[f]].w,3,1,1).v);}
+function cosA(a,b){var s=0,x=0,y=0,i;for(i=0;i<a.length;i++){s+=a[i]*b[i];x+=a[i]*a[i];y+=b[i]*b[i];}return x>0&&y>0?s/Math.sqrt(x*y):0;}
+function L3draw(){var f=S3.f,img=IMGS[S3.i],a0=feat3(img,f),a1=feat3(shiftImg(img,8,0,S3.sx),f),kind=S3.t?'avg':'max',P0=pool2d(a0,8,2,2,kind),P1=pool2d(a1,8,2,2,kind),
+      Wc=Math.max(260,Math.round($('c3').getBoundingClientRect().width||600)),stack=Wc<600,cs1=stack?Math.min(32,Math.floor((Wc-24)/8)):Math.min(30,Math.floor((Wc*0.46-20)/8)),cs2=stack?Math.min(44,Math.floor((Wc-48)/8)):Math.min(44,Math.floor((Wc*0.24-14)/4)),
+      H=stack?(34+8*cs1+36+4*cs2+16):(8*cs1+70),g=GP('c3',H),x=g.x,ox1=12,oy1=34,ox2=stack?12:Math.round(ox1+8*cs1+24),oy2=stack?oy1+8*cs1+36:oy1,ox3=stack?12+4*cs2+24:Math.round(ox2+4*cs2+24),oy3=stack?oy2:oy1;
+  if(stack){ox3=Math.round(12+4*cs2+28);}
+  var bi=Math.floor(S3.k/4),bj=S3.k%4,m=Math.max(1,maxAbs(a0)),f2=function(v){return {bg:divCol(v,m),fg:'#222'};},dfmt=function(v){return S3.t?ff(v,1):fmt(v);};
+  lbl(x,'ReLU 뒤의 특징맵 (8 × 8)',ox1,oy1-8);lbl(x,(S3.t?'평균':'최대')+' 풀링 (4 × 4)',ox2,oy2-8);lbl(x,S3.sx?'옮긴 그림의 풀링':'옮기지 않은 그림',ox3,oy3-8);
+  grid(x,ox1,oy1,cs1,a0,8,8,{fill:f2,minText:19});box(x,ox1,oy1,cs1,bi*2,bj*2,2,2,'#ff7f0e',3);
+  grid(x,ox2,oy2,cs2,P0.v,4,4,{fill:f2,minText:19,fmt:dfmt});box(x,ox2,oy2,cs2,bi,bj,1,1,'#ff7f0e',3);
+  grid(x,ox3,oy3,cs2,P1.v,4,4,{fill:f2,minText:19,fmt:dfmt});
+  var i,chg=0;for(i=0;i<16;i++)if(P0.v[i]!==P1.v[i]){chg++;box(x,ox3,oy3,cs2,Math.floor(i/4),i%4,1,1,'#d62728',3);}
+  var blk=poolBlock(a0,8,2,2,bi,bj),rows=row('묶음 <b>'+S3.k+'</b> (풀링 결과의 '+(bi+1)+'째 줄 '+(bj+1)+'째 칸): 네 값 <b>'+blk.items.map(function(t){return t.x;}).join(', ')+'</b> → '+(S3.t?'평균 <b>'+ff(blk.items.reduce(function(s,t){return s+t.x;},0)/4,2)+'</b>':'최댓값 <b>'+blk.max+'</b>')+'.');
+  var pixd=countDiff(img,shiftImg(img,8,0,S3.sx));
+  if(S3.sx===0)rows+=row('옮기지 않았으므로 두 풀링 결과가 같습니다(달라진 칸 0 / 16).');
+  else{rows+=row('옮긴 그림 → 입력 64칸 중 달라진 칸 <b>'+pixd+'</b>, 풀링 결과 16칸 중 달라진 칸(빨간 테두리) <b>'+chg+'</b>.');
+    rows+=row('두 그림을 한 줄로 펴서 방향이 얼마나 같은지(코사인 유사도): 입력 <b>'+ff(cosA(img,shiftImg(img,8,0,S3.sx)),2)+'</b>, 풀링 뒤 <b>'+ff(cosA(P0.v,P1.v),2)+'</b>입니다.');
+    var cs0=0,tot=0,r,c;for(r=0;r<8;r++)for(c=0;c<8-S3.sx-1;c++){tot++;}
+    var Fs=a1,Fo=a0,same=0;for(r=0;r<8;r++)for(c=0;c<=6-S3.sx;c++)if(Fs[r*8+c+S3.sx]===Fo[r*8+c])same++;
+    rows+=row('옮긴 쪽 특징맵을 옮긴 칸 수만큼 맞춰 비교하면 같은 칸 <b>'+same+' / '+(8*(7-S3.sx))+'</b>입니다(합성곱은 그림과 함께 옮겨 갑니다).');
+    if(S3.sx%2===0){var same2=0,tot2=0;for(r=0;r<4;r++)for(c=0;c<2;c++){tot2++;if(P1.v[r*4+c+S3.sx/2]===P0.v[r*4+c])same2++;}
+      rows+=row('풀링 결과도 풀링 칸 '+(S3.sx/2)+'칸 옮겨 맞춰 비교하면 같은 칸 <b>'+same2+' / '+tot2+'</b>입니다. 풀링 창(2칸)의 배수만큼 옮겨서 맞아떨어집니다.');}
+    else rows+=row('풀링 창이 2칸 단위라 홀수 칸을 옮기면 풀링 칸에 맞춰 비교할 수 없습니다.');}
+  rd('r3',rows);}
+/* ══ 실험 4 ══ */
+var S4={k:0,n:8,p:1};
+function c4code(){var pd=S4.p?', padding=1':'',fin=S4.n===8?'16 * 2 * 2':'16 * 7 * 7',xl=S4.n===8?'X_te[:1].unsqueeze(1)':'torch.zeros(1, 1, 28, 28)';
+  return ['class CNN(nn.Module):','    def __init__(self):','        super().__init__()','        self.conv1 = nn.Conv2d(1, 8, 3'+pd+')','        self.conv2 = nn.Conv2d(8, 16, 3'+pd+')','        self.pool = nn.MaxPool2d(2)','        self.fc = nn.Linear('+fin+', 10)','','    def forward(self, x):','        x = self.conv1(x)','        x = torch.relu(x)','        x = self.pool(x)','        x = self.conv2(x)','        x = torch.relu(x)','        x = self.pool(x)','        x = x.flatten(1)','        return self.fc(x)','','model = CNN()','x = '+xl,'out = model(x)'];}
+var KEYS=['in','conv1','relu1','pool1','conv2','relu2','pool2','flat','fc'],LINE={conv1:10,relu1:11,pool1:12,conv2:13,relu2:14,pool2:15,flat:16,fc:17};
+function c4steps(){var tr=cnnTrace(S4.n,S4.p,S4.n===8?64:784),st=[{hl:[1,2,3,4,5,6,7,9,10,11,12,13,14,15,16,17],t:'def'},{hl:[19],t:'make'},{hl:[3],t:'sup'},{hl:[4],t:'c1'},{hl:[5],t:'c2'},{hl:[6],t:'pl'},{hl:[7],t:'fc'},{hl:[20],t:'x'},{hl:[21],t:'call'}],i;
+  for(i=1;i<tr.st.length;i++)st.push({hl:[LINE[tr.st[i].k]],t:'fw',s:tr.st[i],ix:KEYS.indexOf(tr.st[i].k)});
+  if(tr.err)st.push({hl:[LINE[tr.err.at]],t:'err',e:tr.err,ix:KEYS.indexOf(tr.err.at)});
+  return {st:st,tr:tr};}
+function shp(s){if(s.k==='flat')return '(1, '+s.n+')';if(s.k==='fc')return '(1, 10)';return '(1, '+s.c+', '+s.h+', '+s.h+')';}
+function errMsg(e){if(e.kind==='fc')return 'mat1 and mat2 shapes cannot be multiplied (1x'+e.got+' and '+e.want+'x10)';var o=Math.floor((e.h-2)/2)+1;return 'Given input size: ('+e.c+'x'+e.h+'x'+e.h+'). Calculated output size: ('+e.c+'x'+o+'x'+o+'). Output size is too small';}
+function L4draw(){var T=c4steps(),st=T.st,tr=T.tr,k=S4.k;if(k>st.length)k=S4.k=st.length;
+  var code=c4code(),done={},q,i;for(q=0;q<k-1;q++)st[q].hl.forEach(function(n){done[n]=1;});codeList2('cl4',code,k>0?st[k-1].hl:[],done);
+  var g=GP('c4',330),x=g.x,W=g.W,cur=k>0?st[k-1]:null,txt=[],errIx=-1,errStep=null;
+  for(i=0;i<9;i++)txt.push('');if(k>=8)txt[0]='(1, 1, '+S4.n+', '+S4.n+')';
+  for(q=0;q<k;q++){if(st[q].t==='fw')txt[st[q].ix]=shp(st[q].s);if(st[q].t==='err'){errStep=st[q].e;errIx=st[q].ix;txt[errIx]='오류';}}
+  var per=W<560?5:9,bw=(W-16)/Math.min(per,9),bh=42,NAMES=['입력','conv1','relu','pool','conv2','relu','pool','flatten','fc'];
+  x.textAlign='center';x.textBaseline='middle';
+  for(i=0;i<9;i++){var r=Math.floor(i/per),c=i%per,bx=8+c*bw,by=10+r*(bh+34),isE=(i===errIx),act=!!(cur&&(cur.t==='fw'||cur.t==='err')&&cur.ix===i);
+    x.fillStyle=isE?'#ffd6d6':(act?'#ffe9b0':'#f6f1e0');x.fillRect(bx+2,by,bw-4,bh);x.strokeStyle=isE?'#c4415a':(act?'#8a6400':'#777');x.lineWidth=act||isE?3:1;x.strokeRect(bx+2.5,by+.5,bw-5,bh-1);
+    x.fillStyle='#222';x.font='bold 12px '+FONT;x.fillText(NAMES[i],bx+bw/2,by+bh/2);
+    x.font='11px '+FONT;x.fillStyle=isE?'#c4415a':'#444';x.fillText(txt[i],bx+bw/2,by+bh+14);}
+  var fin=S4.n===8?64:784,ps=[{n:'conv1',f:'8 × (1 × 3 × 3) + 8',v:nparConv(1,8,3)},{n:'conv2',f:'16 × (8 × 3 × 3) + 16',v:nparConv(8,16,3)},{n:'pool',f:'학습할 수 없음',v:0},{n:'fc',f:fin+' × 10 + 10',v:nparLin(fin,10)}];
+  var made=0,tot=0,ty=10+Math.ceil(9/per)*(bh+34)+8;for(q=0;q<k;q++)if(st[q].t==='c1'||st[q].t==='c2'||st[q].t==='pl'||st[q].t==='fc')made++;
+  x.textAlign='left';x.textBaseline='middle';x.font='12px '+FONT;x.fillStyle='#222';x.fillText('층이 만들어질 때 쌓이는 학습할 수',10,ty+8);
+  for(i=0;i<ps.length;i++){var yy=ty+30+i*22,on=i<made;x.fillStyle=on?'#222':'#aaa';x.font='12px '+FONT;x.textAlign='left';x.fillText(ps[i].n,12,yy);x.fillText(ps[i].f,76,yy);x.textAlign='right';x.fillText(on?String(ps[i].v):'',W-14,yy);if(on)tot+=ps[i].v;}
+  x.fillStyle='#222';x.font='bold 12px '+FONT;x.textAlign='left';x.fillText('합계',12,ty+30+4*22);x.textAlign='right';x.fillText(String(tot)+' 개',W-14,ty+30+4*22);x.textAlign='left';
+  $('to4').textContent=errStep?('RuntimeError: '+errMsg(errStep)):'';
+  var rows='',npAll=nparConv(1,8,3)+nparConv(8,16,3)+nparLin(fin,10);
+  if(!cur)rows=row('아직 한 줄도 실행하지 않았습니다. 그림은 <b>'+S4.n+' × '+S4.n+'</b>, 패딩은 <b>'+S4.p+'</b> 입니다.');
+  else if(cur.t==='def')rows=row('1~17번 줄: 클래스를 정의했습니다. 아직 층은 만들어지지 않았고, 만드는 법(<code>__init__</code>)과 지나가는 길(<code>forward</code>)을 적어 둔 것입니다.');
+  else if(cur.t==='make')rows=row('19번 줄: <code>CNN()</code> 을 부르면 <code>__init__</code> 의 3~7번 줄이 차례로 실행됩니다.');
+  else if(cur.t==='sup')rows=row('3번 줄: 부모 클래스 <code>nn.Module</code> 의 준비를 합니다. 학습할 수는 아직 0개입니다.');
+  else if(cur.t==='c1')rows=row('4번 줄: 필터 8개, 한 변 3. 곱하는 수 8 × 1 × 3 × 3 = 72 와 더하는 수 8, 합 <b>'+nparConv(1,8,3)+'</b>개. 누적 '+nparConv(1,8,3)+'개.');
+  else if(cur.t==='c2')rows=row('5번 줄: 필터 16개, 각각 8층을 보는 3 × 3. 곱하는 수 16 × 8 × 3 × 3 = '+(16*8*9)+' 와 더하는 수 16, 합 <b>'+nparConv(8,16,3)+'</b>개. 누적 '+(nparConv(1,8,3)+nparConv(8,16,3))+'개.');
+  else if(cur.t==='pl')rows=row('6번 줄: 풀링 창 2. 학습할 수가 없습니다.');
+  else if(cur.t==='fc')rows=row('7번 줄: 마지막 층이 입력 '+fin+'개를 받는다고 <b>사람이 적은</b> 줄입니다. 수는 '+fin+' × 10 + 10 = <b>'+nparLin(fin,10)+'</b>개. 합계 <b>'+npAll+'</b>개.');
+  else if(cur.t==='x')rows=row('20번 줄: 그림 한 장 <b>(1, 1, '+S4.n+', '+S4.n+')</b> 을 준비했습니다. 앞의 1 은 그림 수, 다음 1 은 색 층 수입니다.');
+  else if(cur.t==='call')rows=row('21번 줄: <code>model(x)</code> 를 부르면 <code>forward</code> 의 10~17번 줄로 들어갑니다.');
+  else if(cur.t==='fw'){var s=cur.s;rows=row('<b>'+cur.hl[0]+'번 줄</b> 뒤의 모양 <b>'+shp(s)+'</b>.'+((s.k==='conv1'||s.k==='conv2')?' 패딩이 '+S4.p+' 이므로 한 변은 ⌊(입력 + 2×'+S4.p+' − 3) ÷ 1⌋ + 1.':'')+((s.k==='pool1'||s.k==='pool2')?' 한 변이 절반입니다(⌊(입력 − 2) ÷ 2⌋ + 1).':'')+(s.k==='flat'?' 16 × '+(s.n/16)+' = '+s.n+'개를 한 줄로 폈습니다. 마지막 층이 기대한 입력 수는 '+fin+' 이고 → '+(s.n===fin?'<b>같습니다</b>.':'<b>다릅니다</b>.'):'')+((s.k==='relu1'||s.k==='relu2')?' ReLU 는 모양을 바꾸지 않습니다.':''));}
+  else if(cur.t==='err')rows=row('<b>'+cur.hl[0]+'번 줄</b>에서 오류가 납니다. '+(cur.e.kind==='fc'?'한 줄로 편 수 '+cur.e.got+' 개와 마지막 층이 기대한 '+cur.e.want+' 개가 다릅니다.':'특징맵의 한 변이 '+cur.e.h+' 인데 풀링 창은 2 라 들어갈 수 없습니다.'));
+  if(k>=st.length&&!tr.err)rows+=row('끝났습니다. 최종 출력은 <b>(1, 10)</b>, 점수 10개입니다.');
+  rd('r4',rows);navState(4,k,st.length);}
+/* ══ 실험 5 ══ */
+var S5={e:0,m:0};
+function statsOf(a){return {m:meanOf(a),sd:sdOf(a),se:seOf(a)};}
+function arrOf(E,mod,shifted){var d=DATA.dig['E'+E][mod];return shifted?DATA.shift['E'+E][mod].right.seeds:d.test;}
+function cmpLine(a,b,na,nb){var A=statsOf(a),B=statsOf(b),d=A.m-B.m,sed=Math.sqrt(A.se*A.se+B.se*B.se),r=Math.abs(d)/sed;return {d:d,sed:sed,r:r,txt:na+' − '+nb+' = <b>'+(d>=0?'+':'')+ff(d*100,2)+'%p</b>, 표준오차를 합친 폭 '+ff(sed*100,2)+'%p → '+(r<=1?'폭 <b>안</b>(차이가 폭의 '+ff(r,2)+'배)':(r<=2?'폭의 '+ff(r,2)+'배, <b>경계</b>':'폭의 <b>'+ff(r,1)+'배</b>, 폭 <b>밖</b>'))};}
+function L5draw(){var E=S5.e?30:10,sh=S5.m===1,mods=['mlp16','mlp25','cnn'],g=GP('c5',230),x=g.x,W=g.W,i,lo=1,hi=0;
+  mods.forEach(function(m){arrOf(E,m,sh).forEach(function(v){if(v<lo)lo=v;if(v>hi)hi=v;});});
+  lo=Math.floor((lo-0.01)*50)/50;hi=Math.min(1,Math.ceil((hi+0.01)*50)/50);var ml=96,mr=14,px=function(v){return ml+(v-lo)/(hi-lo)*(W-ml-mr);},top=14,rh=52;
+  x.strokeStyle='#ddd';x.lineWidth=1;x.font='11px '+FONT;x.fillStyle='#444';x.textAlign='center';x.textBaseline='top';
+  var tk=ticksOf(lo,hi,W<500?5:8);tk.t.forEach(function(v){var xx=px(v);x.beginPath();x.moveTo(xx,top);x.lineTo(xx,top+3*rh);x.stroke();x.fillText(ff(v*100,tk.st<0.01?1:0)+'%',xx,top+3*rh+4);});
+  mods.forEach(function(m,mi){var a=arrOf(E,m,sh),S=statsOf(a),cy=top+mi*rh+rh/2;
+    x.fillStyle='#222';x.font='12px '+FONT;x.textAlign='right';x.textBaseline='middle';x.fillText(MNAMES[m],ml-8,cy);
+    x.strokeStyle=MCOL[m];x.lineWidth=3;x.beginPath();x.moveTo(px(S.m-S.se),cy);x.lineTo(px(S.m+S.se),cy);x.stroke();
+    x.lineWidth=2;x.beginPath();x.moveTo(px(S.m),cy-18);x.lineTo(px(S.m),cy+18);x.stroke();
+    a.forEach(function(v,si){var jy=((si*7)%10-4.5)*3.2;x.fillStyle=MCOL[m];x.globalAlpha=0.55;x.beginPath();x.arc(px(v),cy+jy,3.6,0,6.2832);x.fill();x.globalAlpha=1;});});
+  x.fillStyle='#222';x.font='11px '+FONT;x.textAlign='left';x.textBaseline='bottom';x.fillText('점은 씨앗 하나, 굵은 줄은 평균 ± 표준오차',ml,top+3*rh+30>230?226:226);
+  var h='<table class="cm"><tr><th class="l">모델</th><th>수</th><th>걸음 크기</th><th>평균</th><th>표준편차</th><th>표준오차</th><th>검증 평균</th></tr>';
+  mods.forEach(function(m){var d=DATA.dig['E'+E][m],a=arrOf(E,m,sh),S=statsOf(a);h+='<tr><td class="l">'+MNAMES[m]+'</td><td>'+d.params+'</td><td>'+d.lr+'</td><td><b>'+pc(S.m,1)+'%</b></td><td>'+pc(S.sd,2)+'%p</td><td>'+pc(S.se,2)+'%p</td><td>'+pc(meanOf(d.val),1)+'%</td></tr>';});
+  $('t5').innerHTML=h+'</table>';
+  var A=arrOf(E,'cnn',sh),B=arrOf(E,'mlp16',sh),C=arrOf(E,'mlp25',sh);
+  var rows=row('에폭 <b>'+E+'</b>, 시험 그림 <b>'+(sh?'오른쪽으로 한 칸 옮김':'원래')+'</b>. 씨앗 10개의 평균과 표준오차(표준편차 ÷ √10)입니다.');
+  rows+=row(cmpLine(A,B,'CNN','MLP 16').txt)+row(cmpLine(A,C,'CNN','MLP 25').txt)+row(cmpLine(C,B,'MLP 25','MLP 16').txt);
+  if(!sh)rows+=row('검증 점수(고르는 데 쓴 점수)의 평균은 CNN <b>'+pc(meanOf(DATA.dig['E'+E].cnn.val),1)+'%</b>, MLP 16 <b>'+pc(meanOf(DATA.dig['E'+E].mlp16.val),1)+'%</b> 입니다. 시험 점수와 달리 이 값은 선택에 쓰였습니다.');
+  rd('r5',rows);}
+/* ── 연습 ── */
+function buildExercises(){var Q=[],o1=outSize(32,5,0,1);
+  Q.push({q:'<code>nn.Conv2d(3, 16, 5)</code> 층에서 학습할 수는 모두 몇 개입니까? (컬러 그림, 필터 16개, 한 변 5)',opts:[String(nparConv(3,16,5)),String(16*5*5+16),String(3*16*5),String(3*5*5+16)],ans:0,sol:'필터 하나는 3층을 한꺼번에 보는 5 × 5 이므로 곱하는 수 3 × 5 × 5 = 75개이고, 필터가 16개라 75 × 16 = '+(75*16)+'개, 더하는 수가 필터마다 하나씩 16개, 합 <b>'+nparConv(3,16,5)+'</b>개입니다(§2).'});
+  Q.push({q:'32 × 32 그림에 한 변 5 의 필터를 패딩 0, 스트라이드 1 로 대면 결과의 한 변은 몇 칸입니까? 이어서 2 × 2 최대 풀링을 하면 몇 칸입니까?',opts:[o1+' 칸, 풀링 뒤 '+(Math.floor((o1-2)/2)+1)+' 칸','32 칸, 풀링 뒤 16 칸',(32-5)+' 칸, 풀링 뒤 '+Math.floor((32-5)/2)+' 칸','28 칸, 풀링 뒤 28 칸'],ans:0,sol:'⌊(32 + 0 − 5) ÷ 1⌋ + 1 = <b>'+o1+'</b> 입니다. 풀링은 ⌊('+o1+' − 2) ÷ 2⌋ + 1 = <b>'+(Math.floor((o1-2)/2)+1)+'</b> 입니다(§2, §3).'});
+  var t28=cnnTrace(28,1,784),t28b=cnnTrace(28,0,0);
+  Q.push({q:'이 장의 CNN 구조를 28 × 28 그림에 패딩 1 로 쓸 때 마지막 <code>nn.Linear</code> 의 입력 수는 얼마여야 합니까?',opts:[String(t28.st[t28.st.length-2].n),String(16*2*2),String(t28b.err.got),'10'],ans:0,sol:'28 → 풀링 14 → 풀링 7 이라 채널 16 × 7 × 7 = <b>'+t28.st[t28.st.length-2].n+'</b> 입니다(§4). 패딩 0 이면 '+t28b.err.got+' 개라 그 수로 맞춰야 합니다.'});
+  var d10=cmpLine(arrOf(10,'cnn',false),arrOf(10,'mlp16',false),'CNN','MLP 16'),d10s=cmpLine(arrOf(10,'cnn',true),arrOf(10,'mlp16',true),'CNN','MLP 16');
+  Q.push({q:'§5 실험 5 에서 에폭 10, 원래 시험 그림의 CNN 과 MLP 16 의 평균 차이는 표준오차를 합친 폭에 비해 어떻습니까?',opts:['폭 안이라 이 시험으로는 구별되지 않는다','폭의 5배가 넘어 CNN 이 확실히 높다','폭의 5배가 넘어 MLP 가 확실히 높다','표준오차가 0 이라 비교할 수 없다'],ans:0,sol:'차이는 '+ff(d10.d*100,2)+'%p 이고 폭은 '+ff(d10.sed*100,2)+'%p 로, 차이가 폭의 '+ff(d10.r,2)+'배입니다. 이 자료와 규칙에서는 구별되지 않습니다. 반면 한 칸 옮긴 그림에서는 차이가 폭의 '+ff(d10s.r,1)+'배였습니다.'});
+  Q.push({q:'시험 그림을 한 칸 옮겼더니 CNN 의 정확도가 원래의 '+pc(statsOf(arrOf(10,'cnn',false)).m,1)+'% 에서 '+pc(statsOf(arrOf(10,'cnn',true)).m,1)+'% 로 내려갔습니다. 이 결과에서 바르게 말한 것은?',opts:['MLP 보다는 덜 내려갔지만 크게 내려갔으므로 「이동에 완전히 강하다」고 말할 수 없다','내려가지 않았으므로 CNN 은 이동에 강하다','CNN 은 합성곱이 있어서 이동해도 점수가 같아야 하므로 측정이 틀렸다','MLP 가 더 많이 내려갔으므로 MLP 가 이동에 강하다'],ans:0,sol:'MLP 16 은 원래 '+pc(statsOf(arrOf(10,'mlp16',false)).m,1)+'% 에서 '+pc(statsOf(arrOf(10,'mlp16',true)).m,1)+'% 로 내려갔고, CNN 은 '+pc(statsOf(arrOf(10,'cnn',false)).m,1)+'% 에서 '+pc(statsOf(arrOf(10,'cnn',true)).m,1)+'% 입니다. 합성곱 층 하나는 그림과 함께 옮겨 가지만 마지막 층이 칸 번호를 쓰고 풀링이 2칸 단위라 점수는 내려갑니다(§3, §5).'});
+  Q.push({q:'다음 가운데 학습으로 정해지는 수가 <b>아닌</b> 것은?',opts:['필터의 개수 8 (<code>nn.Conv2d(1, 8, 3)</code> 의 8)','필터 안의 곱하는 수 72개','필터마다 더하는 수 8개','마지막 층의 곱하는 수 640개'],ans:0,sol:'필터의 개수는 사람이 정해 두는 하이퍼파라미터이고, 필터 안의 곱하는 수·더하는 수와 마지막 층의 수는 학습이 정합니다(§4). 필터 개수를 바꿔 점수를 재 보는 일은 이 장에서 하지 않았습니다.'});
+  var box=$('exlist'),h='';
+  Q.forEach(function(q,qi){h+='<div class="ex" data-a="'+q.ans+'"><p><b>문제 '+(qi+1)+'.</b> '+q.q+'</p><div class="opts">';
+    q.opts.forEach(function(o,oi){h+='<label><input type="radio" name="q'+qi+'" value="'+oi+'"> '+(/[<&]/.test(o)?o:esc(o))+'</label>';});
+    h+='</div><div class="exin"><button type="button" class="chk">확인</button></div><div class="fdb" aria-live="polite"></div><details class="sol"><summary>풀이 보기</summary><span>'+q.sol+'</span></details></div>';});
+  box.innerHTML=h;
+  Array.prototype.forEach.call(box.querySelectorAll('.ex'),function(ex){var an=+ex.getAttribute('data-a');
+    ex.querySelector('.chk').addEventListener('click',function(){var sel=ex.querySelector('input[type=radio]:checked'),f=ex.querySelector('.fdb');
+      if(!sel){f.innerHTML='보기를 하나 고르세요.';return;}
+      var good=(+sel.value===an);f.innerHTML=good?'<span class="ok">✓</span> 정답입니다.':'<span class="no">✗</span> 다시 생각해 보세요.';});});}
+function codeList2(id,code,hl,done){var h='';code.forEach(function(l,i){var n=i+1,cls=hl.indexOf(n)>=0?'act':(done[n]?'done':'');h+='<li data-n="'+n+'"'+(cls?' class="'+cls+'"':'')+'>'+esc(l===''?' ':l)+'</li>';});$(id).innerHTML=h;}
+/* ── 본문 숫자 ── */
+function fillX(){var D=DATA,S=statsOf,i;
+  var tot=0,pt=0;for(i=0;i<NTE;i++){tot+=countDiff(IMGS[i],shiftImg(IMGS[i],8,0,1));
+    var f0=feat3(IMGS[i],0),f1=feat3(shiftImg(IMGS[i],8,0,1),0),p0=pool2d(f0,8,2,2,'max'),p1=pool2d(f1,8,2,2,'max');pt+=countDiff(p0.v,p1.v);}
+  var a7=IMGS[7],sh7=countDiff(a7,shiftImg(a7,8,0,1)),c00=conv2d(a7,8,PRE.v.w,3,0,1).v[0];
+  var np=nparConv(1,8,3)+nparConv(8,16,3)+nparLin(64,10),np28=nparConv(1,8,3)+nparConv(8,16,3)+nparLin(784,10),gap=nparConv(1,8,3)+nparConv(8,16,3)+nparLin(16,10);
+  var c10=S(D.dig.E10.cnn.test),m16=S(D.dig.E10.mlp16.test),m25=S(D.dig.E10.mlp25.test),c30=S(D.dig.E30.cnn.test);
+  var d10=cmpLine(D.dig.E10.cnn.test,D.dig.E10.mlp16.test,'','');
+  var sc=S(D.shift.E10.cnn.right.seeds),sm=S(D.shift.E10.mlp16.right.seeds),ss=cmpLine(D.shift.E10.cnn.right.seeds,D.shift.E10.mlp16.right.seeds,'','');
+  var sds=['mlp16','mlp25','cnn'].map(function(m){return S(D.dig.E10[m].test).sd*100;}).concat(['mlp16','mlp25','cnn'].map(function(m){return S(D.dig.E30[m].test).sd*100;}));
+  var pm=S(D.perm.mlp16.test),pcn=S(D.perm.cnn.test),pmd=m16.m-pm.m,pcd=c10.m-pcn.m;
+  var pdse=Math.sqrt(m16.se*m16.se+pm.se*pm.se+c10.se*c10.se+pcn.se*pcn.se);
+  var dead=D.dead.filter(function(p){return p[0]+p[1]>0;}).length;
+  function mnS(o){return {m:S(o.test),r:S(o.right)};}
+  var mm=mnS(D.mnist.mlp),mc=mnS(D.mnist.cnn),sm_=mnS(D.small.mlp),sc_=mnS(D.small.cnn),mnd=cmpLine(D.mnist.cnn.test,D.mnist.mlp.test,'','');
+  var se1=Math.sqrt(c10.m*(1-c10.m)/NTE);
+  var M={x_sh7:String(sh7),x_shavg:ff(tot/NTE,2),x_fc512:fmtN(nparLin(64,512)),x_cv80:String(nparConv(1,8,3)),x_ratio:ff(nparLin(64,512)/nparConv(1,8,3),0),x_c00:String(c00),
+    x_n1:String(nparConv(1,8,3)),x_n2:String(nparConv(8,16,3)),x_n3:String(nparLin(64,10)),x_np:String(np),x_gap:String(gap),
+    x_poolavg:ff(pt/NTE,2),x_poolfrac:pc(pt/NTE/16,1)+'%',x_pixfrac:pc(tot/NTE/64,1)+'%',
+    x_c10:pc(c10.m,1)+'%',x_m1610:pc(m16.m,1)+'%',x_m2510:pc(m25.m,1)+'%',x_d10:ff(Math.abs(c10.m-m16.m)*100,2),x_sed10:ff(d10.sed*100,2),
+    x_cv30:pc(meanOf(D.dig.E30.cnn.val),1)+'%',x_mv30:pc(meanOf(D.dig.E30.mlp16.val),1)+'%(은닉 16)와 '+pc(meanOf(D.dig.E30.mlp25.val),1)+'%(은닉 25)',
+    x_se1:ff(se1*100,1),x_vse:(function(){var vs=[].concat(D.dig.E10.mlp16.val,D.dig.E10.mlp25.val,D.dig.E10.cnn.val),pv=meanOf(vs);return ff(Math.sqrt(pv*(1-pv)/200)*100,1);})(),x_sdrange:ff(Math.min.apply(null,sds),1)+'~'+ff(Math.max.apply(null,sds),1),
+    x_sm10:pc(sm.m,1)+'%',x_sc10:pc(sc.m,1)+'%',x_sd10:ff((sc.m-sm.m)*100,1),x_ssed10:ff(ss.sed*100,1),x_sratio10:ff(ss.r,1),
+    x_samem10:pc(meanOf(['right','left','down','up'].map(function(d){return D.shift.E10.mlp16[d].same;})),0)+'%',x_samec10:pc(meanOf(['right','left','down','up'].map(function(d){return D.shift.E10.cnn[d].same;})),0)+'%',
+    x_pm:pc(pm.m,1)+'%',x_pc:pc(pcn.m,1)+'%',x_pmd:ff(pmd*100,1),x_pcd:ff(pcd*100,1),x_pdiff:ff((pcd-pmd)*100,1),x_psed:ff(pdse*100,1),
+    x_dead:String(dead),x_deadmax:String(Math.max.apply(null,[].concat.apply([],D.dead))),x_r30a:ff(cmpLine(D.dig.E30.cnn.test,D.dig.E30.mlp16.test,'','').r,1),x_hid30:(function(){var q=cmpLine(D.dig.E30.mlp25.test,D.dig.E30.mlp16.test,'','');return (q.d>=0?'+':'')+ff(q.d*100,1)+'%p, 폭 '+ff(q.sed*100,1)+'%p 의 '+ff(q.r,1)+'배';})(),
+    x_mn_m:pc(mm.m.m,1)+'%',x_mn_c:pc(mc.m.m,1)+'%',x_mn_d:ff((mc.m.m-mm.m.m)*100,1),x_mn_r:ff(mnd.r,0),x_mn_rm:pc(mm.r.m,1)+'%',x_mn_rc:pc(mc.r.m,1)+'%',
+    x_sm_m:pc(sm_.m.m,1)+'%',x_sm_c:pc(sc_.m.m,1)+'%',x_sm_d:ff((sc_.m.m-sm_.m.m)*100,1)};
+  /* ── 보강 측정(풀링 척도·표준오차·풀링 뺀 모델·섞기·죽은 필터·8×8 MNIST·컬러 예) ── */
+  var P3=D.pool3,NPO=D.nopool,SE=D.se1,MPm=D.mperm,M8=D.mn8,CL=D.color;
+  function sg(v,nd){return (v>=0?'+':'−')+ff(Math.abs(v),nd);}
+  function smean(a){return meanOf(a);}
+  var f10=S(NPO.E10.test),f30=S(NPO.E30.test),l10=cmpLine(NPO.E10.test,D.dig.E10.cnn.test,'',''),l30=cmpLine(NPO.E30.test,D.dig.E30.cnn.test,'','');
+  var mods3=['mlp16','mlp25','cnn'],bins=mods3.map(function(m){return SE.rows[m].bin*100;}),seeds=mods3.map(function(m){return SE.rows[m].se*100;});
+  var brat=mods3.map(function(m){return SE.rows[m].bin/SE.rows[m].se;});
+  var dd=D.dead.map(function(p,i){return {k:p[0]+p[1]>0,t:D.dtest[i]};}),dw=dd.filter(function(o){return o.k;}).map(function(o){return o.t;}),dn=dd.filter(function(o){return !o.k;}).map(function(o){return o.t;});
+  var dws=S(dw),dns=S(dn),dsed=Math.sqrt(dws.se*dws.se+dns.se*dns.se);
+  function mpS(a){return meanOf(a);}
+  var mpMo=mpS(MPm.mlp.orig.test),mpMp=mpS(MPm.mlp.perm.test),mpCo=mpS(MPm.cnn.orig.test),mpCp=mpS(MPm.cnn.perm.test);
+  function spread(a){return Math.abs(a[0]-a[1]);}
+  var pmr=cmpLine(D.dig.E10.mlp16.test,D.perm.mlp16.test,'','').r,pcr=cmpLine(D.dig.E10.cnn.test,D.perm.cnn.test,'','').r;
+  var A=M8.A,B8=M8.B,c8_10=S(A.E10.cnn.test),m8_10=S(A.E10.mlp16.test),c8_30=S(A.E30.cnn.test),m8_30=S(A.E30.mlp16.test),m25_30=S(A.E30.mlp25.test);
+  var q10=cmpLine(A.E10.cnn.test,A.E10.mlp16.test,'',''),q30=cmpLine(A.E30.cnn.test,A.E30.mlp16.test,'',''),q2530=cmpLine(A.E30.cnn.test,A.E30.mlp25.test,'',''),qb=cmpLine(B8.B.cnn.test,B8.B.mlp16.test,'','');
+  var cap=Math.max.apply(null,[m8_10.m,S(A.E10.mlp25.test).m,c8_10.m]);
+  var flatLine=CL.layers.filter(function(l){return l.indexOf('Flatten')===0;})[0],flatN=+flatLine.match(/(\d+)\)/)[1],fcPar=nparLin(flatN,10);
+  var M2={x_p3_in_chg:pc(P3.input.chg,1)+'%',x_p3_in_cos:ff(P3.input.cos,2),x_p3_fm_cos:ff(P3.fmap.cos,2),x_p3_pl_chg:pc(P3.pooled.chg,1)+'%',x_p3_pl_cos:ff(P3.pooled.cos,2),
+    x_binrange:ff(Math.min.apply(null,bins),2)+'~'+ff(Math.max.apply(null,bins),2),x_seedrange:ff(Math.min.apply(null,seeds),2)+'~'+ff(Math.max.apply(null,seeds),2),x_binratio:ff(smean(brat),1),
+    x_pair16:sg(SE.pair.mlp16.d*100,2),x_pair16se:ff(SE.pair.mlp16.se*100,2),x_pair16r:ff(Math.abs(SE.pair.mlp16.d)/SE.pair.mlp16.se,1),
+    x_pair25:sg(SE.pair.mlp25.d*100,2),x_pair25se:ff(SE.pair.mlp25.se*100,2),x_pair25r:ff(Math.abs(SE.pair.mlp25.d)/SE.pair.mlp25.se,1),x_pairband:ff(2*Math.max(SE.pair.mlp16.se,SE.pair.mlp25.se)*100,1),
+    x_mul_np:fmtN(NPO.mult.nopool),x_mul_p:fmtN(NPO.mult.pool),x_mul_r:ff(NPO.mult.nopool/NPO.mult.pool,1),x_flat_par:fmtN(NPO.E10.params),x_par_r:ff(NPO.E10.params/np,1),
+    x_f10:pc(f10.m,1)+'%',x_fd10:sg(l10.d*100,1),x_fr10:ff(l10.r,1),x_f30:pc(f30.m,1)+'%',x_c30:pc(c30.m,1)+'%',x_fd30:sg(l30.d*100,1),x_fr30:ff(l30.r,1),
+    x_fv10:pc(meanOf(NPO.E10.val),1)+'%',x_cv10:pc(meanOf(D.dig.E10.cnn.val),1)+'%',x_fv30:pc(meanOf(NPO.E30.val),1)+'%',
+    x_pmr:ff(pmr,1),x_pcr:ff(pcr,1),
+    x_mp_mo:pc(mpMo,1)+'%',x_mp_mp:pc(mpMp,1)+'%',x_mp_md:sg((mpMp-mpMo)*100,1),x_mp_co:pc(mpCo,1)+'%',x_mp_cp:pc(mpCp,1)+'%',x_mp_cd:sg((mpCp-mpCo)*100,1),
+    x_mp_msp:ff(Math.max(spread(MPm.mlp.orig.test),spread(MPm.mlp.perm.test))*100,1),x_mp_csp:ff(Math.max(spread(MPm.cnn.orig.test),spread(MPm.cnn.perm.test))*100,1),
+    x_dead0idx:String(D.dead0),x_dw_n:String(dw.length),x_dw_m:pc(dws.m,1)+'%',x_dn_n:String(dn.length),x_dn_m:pc(dns.m,1)+'%',x_dd:sg((dns.m-dws.m)*100,1),x_dsed:ff(dsed*100,1),x_dr:ff(Math.abs(dns.m-dws.m)/dsed,1),
+    x_m8_cap:pc(cap,1)+'%',x_m8_c10:pc(c8_10.m,1)+'%',x_m8_m10:pc(m8_10.m,1)+'%',x_m8_d10:sg((c8_10.m-m8_10.m)*100,1),x_m8_r10:ff(q10.r,1),
+    x_m8_c30:pc(c8_30.m,1)+'%',x_m8_m30:pc(m8_30.m,1)+'%',x_m8_d30:sg((c8_30.m-m8_30.m)*100,1),x_m8_r30:ff(q30.r,1),x_m8_m25_30:pc(m25_30.m,1)+'%',x_m8_d2530:sg((c8_30.m-m25_30.m)*100,1),x_m8_r2530:ff(q2530.r,1),
+    x_m8_cb:pc(S(B8.B.cnn.test).m,1)+'%',x_m8_mb:pc(S(B8.B.mlp16.test).m,1)+'%',x_m8_db:sg((S(B8.B.cnn.test).m-S(B8.B.mlp16.test).m)*100,1),x_m8_rb:ff(qb.r,1),
+    x_c_flat:fmtN(flatN),x_c_cnn:fmtN(CL.cnn),x_c_fcpart:pc(fcPar/CL.cnn,1)+'%',x_c_mlp:fmtN(CL.mlp)};
+  Object.keys(M2).forEach(function(k){M[k]=M2[k];});
+  Object.keys(M).forEach(function(k){Array.prototype.forEach.call(document.querySelectorAll('.'+k),function(el){el.textContent=M[k];});});
+  window.PAGE_X=M;}
+function fmtN(v){return String(v).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+/* ── 배선 ── */
+function sync(id,key,S,fn){$(id).addEventListener('input',function(){S[key]=+$(id).value;$(id+'o').textContent=String(S[key]);fn();});}
+$('s1').addEventListener('input',function(){S1.i=+$('s1').value;$('s1o').textContent=String(S1.i);L1draw();});
+$('s1x').addEventListener('input',function(){S1.dx=+$('s1x').value;$('s1xo').textContent=String(S1.dx);L1draw();});
+$('s1y').addEventListener('input',function(){S1.dy=+$('s1y').value;$('s1yo').textContent=String(S1.dy);L1draw();});
+$('rs1').addEventListener('click',function(){S1={i:7,dx:1,dy:0};$('s1').value=7;$('s1o').textContent='7';$('s1x').value=1;$('s1xo').textContent='1';$('s1y').value=0;$('s1yo').textContent='0';L1draw();});
+var sel2f=pickBtns('v2f',PKEYS.map(function(k){return PRE[k].n;}),function(){return S2.f;},function(i){S2.f=i;L2draw();sel2f();});
+var sel2p=pickBtns('v2p',['패딩 0','패딩 1'],function(){return S2.p;},function(i){S2.p=i;S2.k=Math.min(S2.k,outSize(8,3,S2.p,S2.s)*outSize(8,3,S2.p,S2.s));L2draw();sel2p();});
+var sel2s=pickBtns('v2s',['스트라이드 1','스트라이드 2'],function(){return S2.s-1;},function(i){S2.s=i+1;L2draw();sel2s();});
+$('s2i').addEventListener('input',function(){S2.i=+$('s2i').value;$('s2io').textContent=String(S2.i);L2draw();});
+$('s2').addEventListener('input',function(){S2.k=+$('s2').value;L2draw();});
+$('rs2').addEventListener('click',function(){S2={f:0,p:0,s:1,i:7,k:1};$('s2i').value=7;$('s2io').textContent='7';L2draw();sel2f();sel2p();sel2s();});
+var sel3f=pickBtns('v3f',PKEYS.map(function(k){return PRE[k].n;}),function(){return S3.f;},function(i){S3.f=i;L3draw();sel3f();});
+var sel3t=pickBtns('v3t',['최대 풀링','평균 풀링'],function(){return S3.t;},function(i){S3.t=i;L3draw();sel3t();});
+sync('s3i','i',S3,L3draw);sync('s3x','sx',S3,L3draw);sync('s3','k',S3,L3draw);
+$('rs3').addEventListener('click',function(){S3={f:0,t:0,i:7,sx:1,k:0};['s3i','s3x','s3'].forEach(function(id,j){$(id).value=[7,1,0][j];$(id+'o').textContent=String([7,1,0][j]);});L3draw();sel3f();sel3t();});
+nav(4,S4,'k',function(){return c4steps().st.length;},L4draw);
+var sel4n=pickBtns('v4n',['그림 8 × 8','그림 28 × 28'],function(){return S4.n===8?0:1;},function(i){S4.n=i?28:8;S4.k=0;L4draw();sel4n();});
+var sel4p=pickBtns('v4p',['패딩 1','패딩 0'],function(){return S4.p?0:1;},function(i){S4.p=i?0:1;S4.k=0;L4draw();sel4p();});
+$('rs4').addEventListener('click',function(){S4={k:0,n:8,p:1};L4draw();sel4n();sel4p();});
+var sel5e=pickBtns('v5e',['에폭 10 (14장과 같음)','에폭 30'],function(){return S5.e;},function(i){S5.e=i;L5draw();sel5e();});
+var sel5s=pickBtns('v5s',['원래 시험 그림','오른쪽으로 한 칸 옮긴 시험 그림'],function(){return S5.m;},function(i){S5.m=i;L5draw();sel5s();});
+$('rs5').addEventListener('click',function(){S5={e:0,m:0};L5draw();sel5e();sel5s();});
+(function(){var T=document.querySelectorAll('b.term');$('nTerm').textContent=String(T.length);})();
+fillX();buildExercises();
+function drawAll(){L1draw();L2draw();L3draw();L4draw();L5draw();sel2f();sel2p();sel2s();sel3f();sel3t();sel4n();sel4p();sel5e();sel5s();}
+window.addEventListener('resize',drawAll);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+drawAll();
+
+})();
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>
