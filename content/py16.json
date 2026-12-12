@@ -5,7 +5,17 @@
   "title": "전이학습 — 거인의 어깨 위에서",
   "narr": "딥러닝 모델을 매번 <b>맨바닥부터</b> 학습시켜야 한다면, 우리 같은 개인에겐 가망이 없습니다 — ImageNet 같은 데이터 120만 장, GPU 수십 대, 몇 주가 필요하니까요. 그런데 다행히, 누군가 이미 그 고생을 해 두었습니다. <code>torchvision.models.resnet18(weights=\"IMAGENET1K_V1\")</code> 한 줄이면, ImageNet으로 사전학습된 ResNet을 통째로 내려받습니다. 핵심 발상은 이렇습니다 — 이 모델의 <b>앞부분 층들</b>은 ‘선·모서리·질감·모양’ 같은 <b>보편적 특징</b>을 이미 알고 있고, 그건 강아지든 고양이든 X-ray든 공통입니다. 그래서 앞 층은 그대로 <b>동결</b>(<code>requires_grad=False</code>)하고, 맨 마지막 <b>분류층(fc) 하나만</b> 우리 문제에 맞게 갈아 끼웁니다(<code>nn.Linear(512, 2)</code>). 탭하며 1) 어느 층을 빌리고 2) 얼마나 적은 파라미터만 학습하며 3) 곡선이 어떻게 오르는지 보세요. 3번의 곡선은 CIFAR10의 고양이·강아지 사진 200장(32×32를 64×64로 키움)으로 두 방식을 실제로 학습시킨 결과입니다.",
   "more": "<b>왜 이렇게 잘 되는가</b>: 신경망의 앞 층은 저수준 특징(에지·색·질감), 뒤로 갈수록 고수준(눈·바퀴·얼굴)을 배웁니다. 저수준 특징은 거의 모든 영상 과제에 공통이라, 처음부터 다시 배울 필요가 없죠. 실제로 같은 사진 200장·같은 8에폭에서 빌려 쓴 모델은 시험 정확도가 58%에서 64%까지 올랐고, 처음부터 학습한 모델은 50%에서 56%에 머물렀습니다(고양이·강아지는 작은 사진으로 구분하기 어려운 쌍이라 절대 정확도는 높지 않습니다).\n\n<b>두 가지 방식</b>: 1) <b>특징 추출(feature extraction)</b> — 화면처럼 앞을 전부 동결하고 새 fc만 학습(데이터 적을 때). 2) <b>미세조정(fine-tuning)</b> — 뒤쪽 몇 층까지 작은 학습률로 함께 갱신(데이터 좀 더 있을 때). 이 트랙에서 직접 코드로 해 본 것은 1)이고, 2)는 같은 코드에서 <code>requires_grad = False</code> 를 뒤쪽 층에는 적용하지 않는 것으로 시작합니다.\n\n<b>파라미터 수</b>: ResNet18 의 원래 파라미터 11,689,512개 중 1000클래스 분류층(513,000개)을 2클래스 층(1,026개)으로 바꾸면 11,177,538개이고, 그중 학습하는 것은 1,026개(0.0092%)입니다(<code>sum(p.numel() ...)</code> 실행 결과).\n\n<b>곡선을 얻은 데이터 준비</b>: <code>tf = transforms.Compose([transforms.Resize(64), transforms.ToTensor(), transforms.Normalize([0.485,0.456,0.406], [0.229,0.224,0.225])])</code> 로 CIFAR10을 받고, 라벨 3(고양이)·5(강아지)만 골라 훈련셋에서 각 100장(앞에서부터)을 쓰고 시험셋의 고양이·강아지 2000장 전부로 채점했습니다. 배치 20장, Adam(lr=1e-3), 8에폭이며 전이학습은 <code>net.fc</code> 만, 처음부터는 전체 파라미터를 갱신합니다.",
-  "more_en": "Transfer learning reuses a model pretrained on a huge dataset (ImageNet) instead of training from scratch. Early layers learn universal features (edges, textures, shapes) common to all vision tasks, so we freeze them (requires_grad=False) and replace only the final classifier (nn.Linear(512, N)) for our task. With a few hundred images and minutes of training, it beats a from-scratch model. Feature extraction freezes everything; fine-tuning also updates later layers with a small learning rate."
+  "more_en": "Transfer learning reuses a model pretrained on a huge dataset (ImageNet) instead of training from scratch. Early layers learn universal features (edges, textures, shapes) common to all vision tasks, so we freeze them (requires_grad=False) and replace only the final classifier (nn.Linear(512, N)) for our task. With a few hundred images and minutes of training, it beats a from-scratch model. Feature extraction freezes everything; fine-tuning also updates later layers with a small learning rate.",
+  "xref": [
+   {
+    "href": "pylab/labs/0017-py16-transfer-transformers-deploy.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "전이학습·배포",
+    "icon": "📖",
+    "track": "python"
+   }
+  ]
  },
  "py16_02": {
   "ch": "파이썬 제16장 · 딥러닝",

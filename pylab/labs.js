@@ -67,5 +67,9 @@ window.ADP_LABS = [
   { no:'0016', href:'labs/0016-py15-cnn.html', part:'파이썬', type:'라이브러리', order:'15장',
     title:'합성곱 신경망(CNN) — 필터와 풀링으로 그림 읽기', sub:'nn.Conv2d · 출력 크기 · nn.MaxPool2d · MLP 와 같은 조건 비교',
     desc:'필터를 미끄러뜨리는 합성곱과 출력 크기 공식, 풀링, CNN 의 모양과 학습할 수를 코드 한 줄씩 따라가고, 14장의 MLP 와 같은 조건에서 비교해 픽셀 섞기·그림 크기·이동에 따라 언제 CNN 이 앞서는지 직접 잽니다',
+    done:true },
+  { no:'0017', href:'labs/0017-py16-transfer-transformers-deploy.html', part:'파이썬', type:'라이브러리', order:'16장',
+    title:'전이학습·Transformers·저장과 배포 — 내 자료로 첫날 시작하기', sub:'얼린 특징·미세조정 · 토크나이저와 pipeline · state_dict·TorchScript · 작업 순서 지도',
+    desc:'미리 배운 ResNet18 을 얼린 특징과 미세조정으로 처음부터 학습한 CNN 과 같은 규칙으로 견주고, 토크나이저·pipeline·온도와 top-k, 저장·불러오기와 파일 입구, 0장부터의 작업 순서 지도와 내 자료로 시작하는 첫날 순서까지 코드 한 줄씩 따라갑니다',
     done:true }
 ];

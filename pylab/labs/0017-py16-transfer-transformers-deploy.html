@@ -1,0 +1,1251 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>전이학습·Transformers·저장과 배포 — 배워 둔 모델을 가져다 쓰고 작업 순서를 잇습니다 · 16장 · 파이썬 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="미리 배운 ResNet18 의 마지막 층만 바꾸는 전이학습을 같은 규칙으로 비교하고, 토크나이저와 pipeline, state_dict 저장·불러오기와 TorchScript, 0장부터의 작업 순서 지도까지 코드로 따라가는 파이썬 16장">
+<meta name="theme-color" content="#8a6400">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#8a6400; --accent2:#b38300; --accent-ink:#ffffff;
+  --ink:#2b2615; --soft:#6f6644; --paper:#fbf9f2; --card:#ffffff;
+  --rule:#e8e0c4; --code:#f3eed9; --tint:#f6efd2;
+  --good:#17855e; --warn:#a8641a; --bad:#c4415a;
+  --f:#8a6400; --d:#a8761a; --r:#c25b1d; --b:#2f6fd0; --p:#cc3f86; --ax:#8a8264; --gr:#ece5c8;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#ffd45a; --accent2:#e6b422; --accent-ink:#231b00;
+  --ink:#f3efdc; --soft:#b5ad8c; --paper:#15140e; --card:#1d1b12;
+  --rule:#3a3620; --code:#12110b; --tint:#26230f;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffd45a; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#a39b7a; --gr:#2f2b15;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#ffd45a; --accent2:#e6b422; --accent-ink:#231b00;
+  --ink:#f3efdc; --soft:#b5ad8c; --paper:#15140e; --card:#1d1b12;
+  --rule:#3a3620; --code:#12110b; --tint:#26230f;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffd45a; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#a39b7a; --gr:#2f2b15;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,#6e4f00,#8a6400);color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+:root[data-theme="dark"] .hero{background:linear-gradient(135deg,#ffd45a,#e6b422)}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.14);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+b.term{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.wrap a{color:var(--accent)}
+/* 인물 카드 */
+.person{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:1.1rem 0}
+.person img{width:104px;height:auto;border-radius:10px;border:1px solid var(--rule);display:block}
+.person .pb{flex:1 1 220px;min-width:0}
+.person .nm{font-size:1.1rem;font-weight:800;margin:0}
+.person .sb{font-size:.88rem;color:var(--soft);margin:.15rem 0 .5rem}
+.person .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.person .go{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .95rem;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:800;text-decoration:none;font-size:.92rem;border:1px solid var(--accent);font-family:inherit;cursor:pointer}
+.wrap .person .go{color:var(--accent-ink)}
+.person button.go.alt,.wrap .person a.go.alt{background:var(--card);color:var(--accent)}
+.person.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+#c1:focus-visible,#c2:focus-visible,#c3:focus-visible,#c4:focus-visible,#c5:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.btns button.on{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 코드 블록 */
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.7rem .85rem;margin:.7rem 0;overflow-x:auto;font-size:.84rem;line-height:1.55}
+code{overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+pre code{font-size:inherit}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:.6rem 0}
+.duo pre{margin:0}
+.duo .cap{font-size:.84rem;font-weight:800;color:var(--accent);margin:0 0 .25rem}
+@media(max-width:640px){.duo{grid-template-columns:1fr}}
+.libs{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;margin:.4rem 0}
+.libs button{min-height:44px;padding:.3rem .5rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.libs button.on{border-color:var(--accent);background:var(--tint);color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+@media(max-width:640px){.libs{grid-template-columns:repeat(2,1fr)}}
+.chip{display:inline-block;font-size:.76rem;font-weight:800;padding:.05rem .5rem;border-radius:999px;border:1px solid var(--accent);color:var(--accent);margin:0 .2rem 0 0;vertical-align:.05em;white-space:nowrap}
+/* 지도 */
+.chs td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.chs .grp td:first-child{white-space:normal;font-weight:800}
+.grp td{background:var(--tint);font-weight:800;color:var(--accent);text-align:left}
+.grp small{font-weight:400;color:var(--soft);margin-left:.4rem}
+.chs a{font-weight:700;text-decoration:none}.chs a:hover{text-decoration:underline}
+.chs small{display:block;color:var(--soft);font-size:.8rem}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}.lab{padding:.75rem}}
+/* 9장 추가 */
+pre.res{margin-top:-.3rem;background:#12110b;border-color:#3a3620;color:#8fe3b5}
+pre.res::before{content:"실행하면";display:block;font:700 .76rem -apple-system,"Apple SD Gothic Neo",sans-serif;color:#b5ad8c;margin-bottom:.2rem}
+.tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:.7rem;margin:.4rem 0;align-items:start}
+@media(max-width:760px){.tr{grid-template-columns:minmax(0,1fr)}}
+ol.cl{list-style:none;margin:0;padding:.35rem 0;background:var(--code);border:1px solid var(--rule);border-radius:9px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;line-height:1.5;overflow-x:auto}
+ol.cl li{display:flex;gap:.55rem;padding:.1rem .6rem;white-space:pre;min-width:max-content}
+ol.cl li::before{content:attr(data-n);color:var(--soft);min-width:1.5em;text-align:right}
+ol.cl li.done{color:var(--soft)}
+ol.cl li.act{background:var(--tint);box-shadow:inset 3px 0 var(--accent);color:var(--ink);font-weight:700}
+pre.tout{background:#12110b;color:#8fe3b5;border:1px solid #3a3620;border-radius:9px;padding:.5rem .7rem;margin:.5rem 0 0;font-size:.82rem;min-height:3.4em;overflow-x:auto}
+pre.tout::before{content:"출력 창";display:block;font:700 .74rem -apple-system,"Apple SD Gothic Neo",sans-serif;color:#b5ad8c;margin-bottom:.15rem}
+pre.dyn{margin-bottom:0}
+pre.dyn+pre.res{margin-top:0}
+.libs{grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr))}
+.libs button{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem}
+.libs.kor button{font-family:inherit;font-size:.86rem}
+.duo{grid-template-columns:minmax(0,1fr)}
+.read{overflow-wrap:anywhere}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;overflow-x:auto;text-align:center;line-height:1.7;margin:.8rem 0}
+.eq .eqlab{display:block;font-size:.85rem;color:var(--soft);margin-bottom:.3rem}
+.eq .note{display:block;font-size:.85rem;color:var(--soft);margin-top:.3rem}
+math{font-size:1.25rem;color:var(--ink)}
+.ctrl.dis{opacity:.5}
+
+#c1:focus-visible,#c2:focus-visible,#c2b:focus-visible,#c3:focus-visible,#c4:focus-visible,#c5:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+tr.cur td,td.cur{background:var(--tint);font-weight:700;color:var(--accent)}
+.eq math[display="block"]{margin:.6rem 0}
+.read sup{font-size:.75em}
+table.t10 th,table.t10 td{min-width:0;padding:.35rem .3rem;word-break:normal}
+table.t10 .lc{white-space:nowrap}
+
+.nw{white-space:nowrap}
+table.t12 th,table.t12 td{min-width:0;padding:.35rem .4rem;word-break:keep-all}
+table.t12 .lc{white-space:nowrap}
+table.t12 td.bad{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad);font-weight:700}
+table.t12 td.best{outline:2px solid var(--accent);outline-offset:-2px;font-weight:800}
+table.t12 td.pk{padding:0}
+table.t12 td.pk button{width:100%;min-height:44px;border:0;background:transparent;color:inherit;font:inherit;font-variant-numeric:tabular-nums;cursor:pointer}
+table.t12 td.pk.sel{box-shadow:inset 0 0 0 2px var(--ink)}
+#c1:focus-visible,#c2:focus-visible,#c3:focus-visible,#c4:focus-visible,#c5:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+pre.tout{white-space:pre}
+.ex pre{margin:.4rem 0}
+.mini{font-size:.86rem;color:var(--soft)}
+canvas{background:#fff}
+.look ol{margin:.3rem 0 0}
+.cm th,.cm td{padding:.25rem .15rem;min-width:0;font-size:.8rem}
+.cm td.best{outline:none;background:color-mix(in srgb,var(--good) 14%,transparent);font-weight:800}
+.cm td.bad{font-weight:800}
+#c2:focus-visible,#c4:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.look ol{margin:.3rem 0 0}
+
+.look ol{margin:.3rem 0 0}
+.route.wide td:first-child{white-space:normal;font-weight:400;color:inherit}
+
+.look ol{margin:.3rem 0 0}
+.route.wide td:first-child{white-space:normal;font-weight:400;color:inherit}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">파이썬 16장 · 전이학습·Transformers·저장과 배포</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">PYTHON LAB · 16장 이미 배운 모델을 가져다 쓰고, 저장하고, 전체 작업을 잇기</p>
+  <h1>처음부터 배우지 않아도 됩니다 — 배워 둔 모델을 가져다 쓰고, 저장하고, 한 줄로 이어 봅니다</h1>
+  <p class="goal">15장은 「실제 사진에서는 전이학습이 흔한 출발점」이라는 말을 잰 적 없이 경험으로 남겨 두었습니다. 이 장이 그 말을 손글씨 숫자 자료에서 같은 규칙으로 직접 잽니다(§1). 이어서 글을 숫자로 바꾸는 토크나이저와 한 줄짜리 <code>pipeline</code> 안에서 무슨 일이 벌어지는지(§2), 학습한 모델을 파일로 굳혀 다른 곳에서 똑같이 부르는 방법(§3), 0장부터 지금까지 배운 것을 한 장의 지도로 잇는 법(§4)을 봅니다. 마지막 절(§5)에서 이 트랙을 닫고 다음에 갈 곳을 안내합니다.</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="card">
+  <b>이 장 안내.</b> 읽는 순서, 슬라이더와 버튼 쓰는 법, 새 용어 표시, 연습 문제 푸는 법은 <a href="./0001-py00-intro.html#howto">0장의 「이 실험실 읽는 법」</a>에 있습니다. 실험 1 은 한 단계씩 따라가며 모양과 값이 바뀌는 모습을 보는 화면이고, 실험 2 는 측정값을 읽는 화면, 실험 3 은 문장 하나를 고르면 숫자로 바뀌는 과정이 나오는 화면, 실험 4 는 슬라이더로 값을 바꿔 보는 화면, 실험 5 는 작업 순서의 지도에서 단계를 고르는 화면입니다. 새 용어는 모두 <b><span id="nTerm"></span>개</b>이고, 처음 나오는 자리에서 뜻을 적습니다. 이 장의 출력은 파이썬 3.11, PyTorch 2.11, torchvision 0.26, transformers 4.57 에서 CPU 로 돌린 것입니다. 난수가 들어가는 출력과 문장 생성 출력은 버전과 컴퓨터에 따라 다를 수 있습니다. 모델 파일(ResNet18, DistilBERT, GPT-2)은 한 번 내려받아 컴퓨터에 둔 것을 쓰고, 이 문서의 코드를 처음 돌릴 때는 인터넷에서 내려받는 시간이 듭니다.<br>
+  <b>미리 알아 둘 것.</b> 13~15장(텐서, <code>nn.Module</code>, 학습 고리, 검증으로 고르고 시험은 한 번, CNN)과 12장의 <code>Pipeline</code>·데이터 누수를 따라온 분을 기준으로 합니다. 문장을 숫자로 바꾸고 어텐션으로 섞는 원리는 인공지능 트랙에서 손으로 풀었습니다. 낱말 벡터와 어텐션은 <a href="../../ailab/labs/0011-ai10-embeddings-attention.html#sec6">인공지능 10장 §6</a>, 트랜스포머 한 층은 <a href="../../ailab/labs/0012-ai11-attention-transformer.html#sec1">인공지능 11장 §1</a>부터 <a href="../../ailab/labs/0012-ai11-attention-transformer.html#sec4">§4</a>까지, 글을 조각으로 읽는 법은 <a href="../../ailab/labs/0013-ai12-llm-pretraining.html#sec1">인공지능 12장 §1</a>, 사전학습과 미세조정은 <a href="../../ailab/labs/0013-ai12-llm-pretraining.html#sec3">인공지능 12장 §3</a>, 확률에서 하나를 고르는 온도와 top-k 는 <a href="../../ailab/labs/0014-ai13-alignment-prompting.html#sec5">인공지능 13장 §5</a>에 있습니다. 이 장은 그것을 코드로 부릅니다.
+</div>
+
+<h3>이 장의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">미리 배워 둔 CNN 을 가져와 마지막 층만 푸는 방식과 뒤쪽 층까지 푸는 미세조정을, 처음부터 배운 CNN 과 같은 규칙으로 겨루고, 언제 전이학습을 쓸지 정합니다</td><td class="l">입력 단계, 훈련 장수, 점수 종류</td></tr>
+<tr><td>§2</td><td class="l"><code>pipeline</code> 한 줄 속의 토크나이저·모델·확률 계산, 글을 한 토큰씩 이어 붙이는 생성, 한국어 글로 분류기를 시작하는 법</td><td class="l">문장, 온도, 후보 수</td></tr>
+<tr><td>§3</td><td class="l">학습한 모델을 파일로 저장하고 새 모델에 불러와 같은 답이 나오는지 확인하고, 하나의 부품으로 감싸고, png 파일에서 텐서로 가는 입구를 만듭니다</td><td class="l">(실행 출력을 읽습니다)</td></tr>
+<tr><td>§4</td><td class="l">0장부터 지금까지의 작업 순서를 한 장 지도로 잇습니다</td><td class="l">단계 고르기</td></tr>
+<tr><td>§5</td><td class="l">트랙을 닫으며 이 장에서 본 것을 지위별로 정리하고 다음에 갈 곳을 봅니다</td><td class="l">-</td></tr>
+<tr><td>§6</td><td class="l">연습 문제</td><td class="l">보기 고르기</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>적은 그림에서 시작하기 — 미리 배워 둔 모델을 가져다 씁니다</h2>
+<div class="bridge">15장은 「실제 사진에서는 이미 학습된 큰 CNN 을 가져와 마지막 층만 바꿔 쓰는 전이학습이 흔한 출발점」이라고 <span class="chip">경험</span>으로만 적고 이 장으로 넘겼습니다. 그 말을 같은 규칙으로 직접 재면 어떻게 나올까요?</div>
+<p><b>막힘.</b> 13~15장에서 모델은 훈련 그림으로 처음부터 학습했습니다. 그런데 현장에서는 라벨을 단 그림이 100장, 500장뿐인 경우가 흔합니다. 그림이 적으면 모델이 배울 수 있는 것이 적습니다. 한편 세상에는 수백만 장의 사진으로 이미 학습을 마친 모델이 있습니다. 그 모델이 사진에서 선과 모서리, 무늬를 알아보는 법을 이미 익혔다면, 우리 자료로 처음부터 다시 익힐 필요가 없지 않을까요?</p>
+<p><b>이름.</b> 이렇게 미리 학습해 둔 모델을 <b class="term">사전학습 모델</b>(pretrained model)이라 하고, 그것을 가져와 다른 문제에 쓰는 일을 <b class="term">전이학습</b>(transfer learning)이라 합니다. 쓰는 방법은 두 가지입니다. 가져온 모델의 곱하는 수를 <b class="term">얼리고</b>(freeze, 학습 중에 바뀌지 않게 막는 일) 새로 붙인 마지막 층만 학습하는 <b class="term">특징 추출</b>(feature extraction)이 하나이고, 뒤쪽 층도 작은 걸음 크기로 함께 학습하는 <b class="term">미세조정</b>(fine-tuning)이 다른 하나입니다. 이 장은 두 방식을 모두 돌려 봅니다. 마지막 층만 푸는 특징 추출(얼린 특징 위에 선형층 하나)과, <code>layer4</code> 와 마지막 층을 함께 푸는 미세조정입니다.</p>
+<p><b>계산.</b> torchvision 이 가진 ResNet18(ImageNet 이라는 1000가지 이름의 사진 모음으로 학습한 CNN)을 가져와 수를 세 봅니다. 마지막 층 <code>fc</code> 는 512개의 특징을 받아 1000가지 이름의 점수를 냅니다. 우리 문제는 숫자 10가지이므로 이 층만 <code>nn.Linear(512, 10)</code> 으로 갈아 끼웁니다.</p>
+<pre><code>from torch import nn
+from torchvision import models
+
+net = models.resnet18(weights="IMAGENET1K_V1")
+print(sum(p.numel() for p in net.parameters()))
+print(net.fc)
+net.fc = nn.Linear(512, 10)                         # 1000가지 이름 -&gt; 숫자 10가지
+for p in net.parameters():
+    p.requires_grad = False                         # 얼린다
+for p in net.fc.parameters():
+    p.requires_grad = True                          # 새로 만든 마지막 층만 푼다
+total = sum(p.numel() for p in net.parameters())
+learn = sum(p.numel() for p in net.parameters() if p.requires_grad)
+print(total, learn)
+for name, child in net.named_children():
+    print(name, sum(p.numel() for p in child.parameters()))</code></pre>
+<pre class="res"><code>11689512
+Linear(in_features=512, out_features=1000, bias=True)
+11181642 5130
+conv1 9408
+bn1 128
+relu 0
+maxpool 0
+layer1 147968
+layer2 525568
+layer3 2099712
+layer4 8393728
+avgpool 0
+fc 5130</code></pre>
+<p>가져온 모델의 수는 모두 <span class="x_tot0"></span>개이고, 마지막 층이 <span class="x_fc1000"></span>개였습니다. 10가지짜리로 바꾸면 모두 <span class="x_tot1"></span>개가 되고, 이 가운데 새 층의 <b><span class="x_fc10"></span>개만</b> 학습합니다(전체의 <span class="x_pct"></span>%) <span class="chip">계산 결과</span>. 층별로 센 수에서 <code>layer4</code> 하나가 8393728개로 가장 크다는 점을 기억해 둡니다. 미세조정을 한다면 풀어야 할 수가 이만큼 늘어난다는 뜻입니다.</p>
+<p><b>비교에 쓸 자료를 고릅니다.</b> 이제 15장이 넘긴 물음입니다. 두 길을 같은 분할, 같은 규칙으로 견줍니다. 훈련 그림은 클래스(숫자 0~9)마다 10장씩 모두 100장, 그리고 클래스마다 50장씩 모두 500장 두 가지입니다(500장은 100장을 포함합니다). 검증 그림은 훈련과 겹치지 않는 100장, 시험 그림은 시험 자료의 앞 2000장입니다. 먼저 자료를 고르고 겹치는 그림이 없는지 확인합니다.</p>
+<pre><code>import torch
+import torch.nn.functional as F
+from torch import nn
+from torchvision import datasets, models
+
+train_set = datasets.MNIST("data", train=True, download=True)
+test_set = datasets.MNIST("data", train=False, download=True)
+X_all = train_set.data[:55000].float().div(255).unsqueeze(1)
+y_all = train_set.targets[:55000]
+
+def first_per_class(y, start, count):
+    idx = []
+    for c in range(10):
+        pos = (y == c).nonzero().flatten()
+        idx += pos[start:start + count].tolist()
+    return torch.tensor(idx)
+
+tr10 = first_per_class(y_all, 0, 10)      # 클래스당 10장 = 100장
+tr50 = first_per_class(y_all, 0, 50)      # 클래스당 50장 = 500장 (위 100장을 포함)
+va = first_per_class(y_all, 50, 10)       # 검증 100장, 훈련과 겹치지 않음
+X_te = test_set.data[:2000].float().div(255).unsqueeze(1)
+y_te = test_set.targets[:2000]
+print(len(tr10), len(tr50), len(va), len(y_te))
+print(len(set(tr50.tolist()) &amp; set(va.tolist())))</code></pre>
+<pre class="res"><code>100 500 100 2000
+0</code></pre>
+<p>훈련 100장과 500장, 검증 100장, 시험 2000장이고, 훈련과 검증이 겹치는 그림은 0장입니다.</p>
+<p><b>입력을 맞춰야 합니다.</b> 이 ResNet18 은 색이 3층(빨강·초록·파랑)이고 가로세로가 큰 사진을 받도록, 그리고 ImageNet 의 밝기 평균과 표준편차로 맞춘 값을 받도록 학습되었습니다. 우리 그림은 28 × 28 흑백이라 세 가지를 바꿔 줘야 합니다. 1) 크기를 키웁니다. 이 장은 CPU 시간 때문에 64 × 64 로 키웠는데 ResNet18 이 학습한 크기(보통 224 근처)보다 작습니다. 2) 색 층 하나를 세 번 복사해 3층으로 만듭니다. 3) 층마다 (값 − 평균) ÷ 표준편차 를 합니다. 이 평균과 표준편차는 ImageNet 사진에서 잰 값이라 우리가 고르는 수가 아니라 가져온 모델이 요구하는 약속입니다 <span class="chip">정의</span>. 아래 실험으로 한 줄씩 따라가 봅니다.</p>
+
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 28 × 28 흑백 그림이 ResNet18 의 입력이 되기까지 모양과 값이 어떻게 바뀌는가</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li><b>다음 ▸</b> 을 네 번 눌러 모양이 (2, 1, 28, 28) → (2, 1, 64, 64) → (2, 3, 64, 64) 로 바뀌는지 봅니다. 값의 범위는 4번째 줄에서야 바뀝니다.</li>
+      <li>네 번째 줄에서 밝기 슬라이더를 0 과 255 로 옮깁니다. 같은 밝기인데 세 층의 값이 서로 다른 까닭은 층마다 평균과 표준편차가 다르기 때문입니다.</li>
+      <li>아래 결과 창의 이론 범위가 위 코드의 출력(최솟값 <span class="x_pmin"></span>, 최댓값 <span class="x_pmax"></span>)을 감싸는지 봅니다.</li>
+    </ol></div>
+  <div class="ctrl"><label for="s1v">한 칸의 밝기(0~255)</label><input type="range" id="s1v" min="0" max="255" step="1" value="255"><output id="s1vo">255</output></div>
+  <div class="tr">
+    <ol class="cl" id="cl1" aria-label="실행할 코드"></ol>
+    <canvas id="c1" tabindex="0" aria-label="단계마다 텐서의 모양과 값"></canvas>
+  </div>
+  <div class="btns">
+    <button type="button" id="p1b">◂ 이전</button>
+    <button type="button" id="p1n">다음 ▸</button>
+    <button type="button" id="p1z">⏮ 처음으로</button>
+    <button type="button" id="p1e">끝으로 ⏭</button>
+    <button type="button" id="rs1">처음 값으로 (밝기 255)</button>
+  </div>
+  <div class="read" id="r1"></div>
+</div>
+
+<pre><code>mean = torch.tensor([0.485, 0.456, 0.406]).view(1, 3, 1, 1)
+std = torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1)
+
+def to_resnet(x):                                   # (N, 1, 28, 28), 0~1
+    x = F.interpolate(x, size=64, mode="bilinear", align_corners=False)
+    x = x.repeat(1, 3, 1, 1)                        # 색 층 1개 -&gt; 3개
+    return (x - mean) / std
+
+net = models.resnet18(weights="IMAGENET1K_V1")
+net.fc = nn.Identity()                              # 마지막 층을 떼고 512개 특징을 받는다
+for p in net.parameters():
+    p.requires_grad = False
+net.eval()
+
+x = to_resnet(X_all[:2])
+print(x.shape, round(x.min().item(), 4), round(x.max().item(), 4))
+with torch.no_grad():
+    F_all = {name: torch.cat([net(to_resnet(X[i:i + 500])) for i in range(0, len(X), 500)])
+             for name, X in [("tr10", X_all[tr10]), ("tr50", X_all[tr50]), ("va", X_all[va]), ("te", X_te)]}
+print({k: tuple(v.shape) for k, v in F_all.items()})</code></pre>
+<pre class="res"><code>torch.Size([2, 3, 64, 64]) -2.1179 2.6255
+{'tr10': (100, 512), 'tr50': (500, 512), 'va': (100, 512), 'te': (2000, 512)}</code></pre>
+<p>첫 줄은 그림 2장을 이 순서로 처리한 뒤의 모양 (2, 3, 64, 64) 와 값의 범위이고, 둘째 줄은 마지막 층을 떼고(<code>nn.Identity()</code> 는 받은 값을 그대로 내보내는 층) 모델을 지나간 뒤의 특징입니다. 시험 그림 2000장이 (2000, 512) 로 바뀌었습니다. 모델을 <code>eval()</code> 로 두고 <code>requires_grad = False</code> 로 얼렸으므로 이 특징은 한 번만 계산해 두면 되고, 학습은 이 512개 특징을 받는 마지막 층 하나에서만 일어납니다.</p>
+<p>얼리는 범위를 달리하면 학습할 수는 이렇게 달라집니다. 같은 모델을 처음부터 학습한다면 모두 풉니다.</p>
+<div class="tbwrap"><table class="route"><tr><th class="l">얼리는 범위</th><th>학습하는 수</th><th>전체에서 차지하는 몫</th><th class="l">이 장에서</th></tr>
+<tr><td class="l">마지막 층(<code>fc</code>)만 풉니다 = 특징 추출</td><td><span class="x_f_a"></span></td><td><span class="x_fp_a"></span>%</td><td class="l">돌려 봤습니다</td></tr>
+<tr><td class="l"><code>layer4</code> 와 <code>fc</code> 를 풉니다 = 미세조정의 한 방식</td><td><span class="x_f_b"></span></td><td><span class="x_fp_b"></span>%</td><td class="l">돌려 봤습니다(아래)</td></tr>
+<tr><td class="l"><code>layer3</code> 부터 풉니다</td><td><span class="x_f_c"></span></td><td><span class="x_fp_c"></span>%</td><td class="l"><span class="chip">미측정</span></td></tr>
+<tr><td class="l">전부 풉니다 = 같은 구조를 처음부터</td><td><span class="x_f_d"></span></td><td><span class="x_fp_d"></span>%</td><td class="l"><span class="chip">미측정</span></td></tr></table></div>
+
+<p><b>같은 조건에서 겨룹니다.</b> 규칙은 14장과 같습니다. 같은 <code>train</code> 함수(묶음 10장, 에폭 30, 확률적 경사하강)로 학습하고, 에폭마다 검증 정확도를 재서 가장 높은 에폭의 가중치를 쓰며, 걸음 크기는 다섯 후보(0.01, 0.03, 0.1, 0.3, 1)를 씨앗 열 개의 평균 검증 정확도로 골랐습니다. 시험은 고른 뒤 한 번 잽니다. 먼저 견주는 두 모델의 정체를 정확히 적습니다. 하나는 <b>특징 추출</b>로, 얼린 ResNet18 이 만든 512개 특징을 받는 <code>nn.Linear(512, 10)</code> 하나(수 5130개)입니다. 다른 하나는 <b>처음부터 학습한 작은 CNN</b>으로, 15장의 CNN(수 9098개)이 28 × 28 그림(0~1)을 그대로 받습니다. 그러니 이 비교는 「전이학습 전체 대 처음부터」가 아니라 「얼린 특징 위의 선형층 대 작은 CNN」입니다. 미세조정은 이 뒤에 세 번째 길로 더합니다. 두 길은 입력 처리도 다릅니다. 이것도 두 길의 실제 차이라서 비교에 그대로 넣었습니다. 아래 코드는 CPU 에서 1~2분 걸립니다.</p>
+<pre><code>import copy
+from torch.utils.data import DataLoader, TensorDataset
+
+class CNN(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.conv1 = nn.Conv2d(1, 8, 3, padding=1)
+        self.conv2 = nn.Conv2d(8, 16, 3, padding=1)
+        self.pool = nn.MaxPool2d(2)
+        self.fc = nn.Linear(16 * 7 * 7, 10)
+    def forward(self, x):
+        x = self.pool(torch.relu(self.conv1(x)))
+        x = self.pool(torch.relu(self.conv2(x)))
+        return self.fc(x.flatten(1))
+
+def hits(m, X, y):                                  # 그림마다 맞혔으면 1, 틀렸으면 0
+    m.eval()
+    with torch.no_grad():
+        return (m(X).argmax(dim=1) == y).float()
+
+def accuracy(m, X, y):
+    return hits(m, X, y).mean().item()
+
+def train(make, data, seed, lr, epochs=30):
+    (Xtr, ytr), (Xva, yva), (Xte, yte) = data
+    torch.manual_seed(seed)
+    model = make()
+    loader = DataLoader(TensorDataset(Xtr, ytr), batch_size=10, shuffle=True)
+    opt = torch.optim.SGD(model.parameters(), lr=lr)
+    loss_fn = nn.CrossEntropyLoss()
+    best_acc, best_state = -1.0, None
+    for epoch in range(epochs):
+        model.train()
+        for xb, yb in loader:
+            loss = loss_fn(model(xb), yb)
+            opt.zero_grad()
+            loss.backward()
+            opt.step()
+        acc = accuracy(model, Xva, yva)
+        if acc &gt; best_acc:
+            best_acc, best_state = acc, copy.deepcopy(model.state_dict())
+    model.load_state_dict(best_state)
+    return model, best_acc
+
+LRS = (0.01, 0.03, 0.1, 0.3, 1.0)
+def run(name, make, data, lrs=LRS, seeds=range(10)):
+    table = {lr: [train(make, data, s, lr) for s in seeds] for lr in lrs}
+    lr = max(lrs, key=lambda k: (sum(r[1] for r in table[k]), -k))   # 검증 평균이 가장 높은 걸음 크기
+    val = [round(r[1], 4) for r in table[lr]]
+    right = torch.stack([hits(r[0], data[2][0], data[2][1]) for r in table[lr]])   # 시험은 고른 뒤 한 번
+    test = [round(v, 4) for v in right.mean(dim=1).tolist()]
+    print(name, "lr", lr, "params", sum(p.numel() for p in make().parameters()))
+    print("  val ", val)
+    print("  test", test)
+    return table[lr][0][0], right.mean(dim=0), lr
+
+HITS = {}
+for n, tr in [(10, tr10), (50, tr50)]:
+    cnn_data = ((X_all[tr], y_all[tr]), (X_all[va], y_all[va]), (X_te, y_te))
+    fe_data = ((F_all["tr%d" % n], y_all[tr]), (F_all["va"], y_all[va]), (F_all["te"], y_te))
+    print("클래스당", n, "장")
+    probe, a, _ = run("resnet18-fc", lambda: nn.Linear(512, 10), fe_data)
+    _, b, _ = run("cnn-scratch", CNN, cnn_data)
+    HITS[n] = {"fc": a, "cnn": b}
+    d = a - b                                        # 같은 시험 그림 2000장에서 그림마다 뺀 값
+    print("resnet-cnn", round(d.mean().item(), 4), round((d.std() / len(d) ** 0.5).item(), 4))</code></pre>
+<pre class="res"><code>클래스당 10 장
+resnet18-fc lr 0.03 params 5130
+  val  [0.8, 0.77, 0.79, 0.75, 0.77, 0.79, 0.78, 0.77, 0.77, 0.79]
+  test [0.7345, 0.7255, 0.7195, 0.691, 0.74, 0.7145, 0.715, 0.716, 0.7215, 0.7185]
+cnn-scratch lr 0.1 params 9098
+  val  [0.74, 0.77, 0.71, 0.78, 0.74, 0.77, 0.72, 0.76, 0.72, 0.74]
+  test [0.704, 0.713, 0.657, 0.6995, 0.689, 0.706, 0.698, 0.702, 0.7025, 0.7035]
+resnet-cnn 0.0221 0.0105
+클래스당 50 장
+resnet18-fc lr 0.01 params 5130
+  val  [0.89, 0.9, 0.88, 0.91, 0.9, 0.88, 0.89, 0.9, 0.88, 0.89]
+  test [0.8675, 0.8615, 0.861, 0.855, 0.859, 0.843, 0.8545, 0.8625, 0.8535, 0.8535]
+cnn-scratch lr 0.1 params 9098
+  val  [0.88, 0.9, 0.94, 0.92, 0.92, 0.91, 0.93, 0.93, 0.94, 0.91]
+  test [0.8685, 0.8885, 0.891, 0.903, 0.89, 0.8965, 0.901, 0.8805, 0.8845, 0.8755]
+resnet-cnn -0.0308 0.0079</code></pre>
+<p>줄마다 모델 이름, 고른 걸음 크기, 수가 나오고, <code>val</code> 줄은 씨앗 열 개의 검증 정확도(고르는 데 쓴 점수), <code>test</code> 줄은 같은 씨앗들의 시험 정확도입니다. <code>resnet-cnn</code> 줄은 같은 시험 그림 2000장에서 두 모델이 그림마다 맞힌 정도(씨앗 열 개의 평균)를 뺀 값의 평균과 그 표준오차입니다. 두 가지 폭을 가릅니다. <b>씨앗 폭</b>은 훈련·시험 자료를 그대로 두고 학습의 난수(처음 곱하는 수와 묶음 순서)만 바꿔 열 번 돌렸을 때 평균이 흔들리는 폭입니다(씨앗 열 개의 표준편차 ÷ √10, 두 모델은 서로 독립이라 두 표준오차를 제곱해 더한 뒤 제곱근). <b>시험 그림 폭</b>은 시험 그림 2000장이 한 번 뽑힌 표본이라서 생기는 폭으로, 같은 그림을 두 모델이 채점하므로 위 <code>resnet-cnn</code> 줄의 표준오차를 씁니다(14장의 정의). 판정은 두 폭 모두로 합니다. 차이가 두 폭의 3배 이상이면 「구별된다」, 둘 중 하나라도 1배 안이면 「구별되지 않는다」, 그 사이면 「경계」입니다.</p>
+<p>이 3배와 1배는 법칙이 아니라 이 장이 정한 어림 약속입니다. 14장이 소개한 것은 표준오차의 두 배가 정규분포 근사로 약 95% 구간이라는 사실이고, 3배라는 문턱은 14·15장에 없습니다. 이 장은 폭이 둘(씨앗·시험 그림)이라 하나보다 보수적으로 3배를 잡았습니다 <span class="chip">경험</span>. 그러니 2.9배와 3.1배가 실제로 다르다는 뜻은 아니고, 문턱 근처에 있다는 표시로 읽습니다.</p>
+
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 씨앗 열 개의 점수를 비교합니다 (이 화면은 위 코드의 출력을 읽어 계산합니다)</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>훈련 100장, 시험 점수에서 두 모델의 평균과 표준오차를 봅니다. 어느 쪽이 높은지, 차이가 두 폭의 몇 배인지 아래 결과 창이 알려 줍니다.</li>
+      <li>훈련을 500장으로 바꿉니다. 높은 쪽이 바뀌는지, 배수는 어떻게 달라지는지 봅니다.</li>
+      <li>점수 종류를 「검증」으로 바꿉니다. 검증 점수는 걸음 크기와 에폭을 고르는 데 쓰였으므로 낙관적인 값입니다. 시험 점수와 차이가 어떻게 다른지 봅니다.</li>
+    </ol></div>
+  <div class="libs kor" id="v2n" role="group" aria-label="훈련 그림 수 고르기"></div>
+  <div class="libs kor" id="v2s" role="group" aria-label="점수 종류 고르기"></div>
+  <canvas id="c2" tabindex="0" aria-label="씨앗 열 개의 정확도를 모델별로 찍은 그림"></canvas>
+  <div class="tbwrap" id="t2"></div>
+  <div class="btns"><button type="button" id="rs2">처음 값으로 (훈련 100장, 시험 점수)</button></div>
+  <div class="read" id="r2"></div>
+</div>
+
+<p>결과를 읽습니다. <b>훈련 100장</b>(클래스당 10장)에서 시험 정확도 평균은 ResNet18 의 마지막 층 <span class="x_r10"></span>, 처음부터 학습한 CNN <span class="x_c10"></span> 으로 미리 배운 쪽이 <span class="x_d10"></span>%p 높습니다. 이 차이는 씨앗 폭 <span class="x_w10"></span>%p 의 <span class="x_q10"></span>배이고 시험 그림 폭 <span class="x_p10"></span>%p 의 <span class="x_u10"></span>배라 <b>「<span class="x_j10"></span>」</b> 쪽입니다 <span class="chip">계산 결과</span>. 평균은 미리 배운 쪽이 높지만 문턱을 넘지 못했으므로 <b>앞선다고 단정하지 않습니다</b>. <b>훈련 500장</b>(클래스당 50장)에서는 방향이 바뀝니다. 평균은 ResNet18 <span class="x_r50"></span>, 처음부터 <span class="x_c50"></span> 로 처음부터 학습한 CNN 이 <span class="x_d50"></span>%p 높고 씨앗 폭의 <span class="x_q50"></span>배, 시험 그림 폭의 <span class="x_u50"></span>배라 <b>「<span class="x_j50"></span>」</b> 쪽입니다 <span class="chip">계산 결과</span>. 검증 점수도 같은 방향입니다(100장에서 <span class="x_v10"></span>, 500장에서 <span class="x_v50"></span>, 앞이 ResNet18, 뒤가 처음부터).</p>
+<p>정리하면 이 자료(28 × 28 손글씨 숫자), 이 규칙, 이 길이의 학습에서 <b>마지막 층만 학습한 ResNet18</b> 은 클래스당 10장에서 처음부터 학습한 작은 CNN 보다 평균이 높게 나왔지만 앞선다고 단정하지 않고(「경계」), 클래스당 50장이 되자 처음부터 배운 작은 CNN 이 분명히 앞섰습니다. 이것은 「전이학습 전체가 진다」는 뜻이 아닙니다. 견준 것은 얼린 특징 위의 선형층 하나이고, 뒤쪽 층까지 푸는 미세조정은 아래에서 따로 재서 결과가 달랐습니다. 15장이 남긴 말이 틀렸다는 뜻도 아닙니다. 그 말은 컬러 사진처럼 ImageNet 과 닮은 자료에 대한 경험이고, 이 장의 손글씨 숫자는 ImageNet 과 많이 다릅니다. 마지막 층만 학습한 쪽이 50장에서 진 이유로 세 가지를 생각해 볼 수 있습니다. 1) 숫자 그림은 ImageNet 사진과 닮지 않아 ImageNet 에서 배운 특징이 숫자를 가르는 데 덜 쓸모 있을 수 있다 <span class="chip">경험</span>(닮은 자료와 안 닮은 자료를 비교하지 않았습니다 <span class="chip">미측정</span> ). 2) 28 × 28 을 64 × 64 로 키운 그림은 흐리다 <span class="chip">경험</span>(해상도를 바꿔 재지 않았습니다 <span class="chip">미측정</span> ). 3) 마지막 층만 학습하는 쪽은 수가 5130개뿐이라 그림이 늘어도 표현력이 모자랄 수 있다 <span class="chip">경험</span>(이 이유는 아래 미세조정에서 확인합니다). 한계도 있습니다. 훈련 500장에서 ResNet18 쪽은 걸음 크기 후보 가운데 가장 작은 0.01 이 골라졌으므로 더 작은 값을 후보에 넣으면 점수가 달라질 수 있고, 이 장은 그 값을 재지 않았습니다 <span class="chip">미측정</span>. 에폭은 30 하나, 시험 그림은 2000장, 분할은 하나뿐입니다.</p>
+
+<h3 id="finetune">세 번째 길 — 뒤쪽 층까지 푸는 미세조정</h3>
+<p><b>막힘.</b> 마지막 층만 푸는 쪽은 클래스당 50장에서 처음부터 학습한 CNN 에 졌고, 위 이유 3) 이 맞다면 풀어 주는 수를 늘리면 달라질 것입니다. 한편 ImageNet 에서 배운 값을 버리고 처음부터 시작하는 것도 아깝습니다. 배운 값에서 출발하되 뒤쪽 층도 우리 그림에 맞게 조금만 고쳐 쓰면 어떨까요? 현장에서 가장 흔히 쓴다고 알려진 방식이 이것입니다 <span class="chip">경험</span>.</p>
+<p><b>이름과 계산.</b> 위 표의 둘째 줄, <code>layer4</code> 와 새 <code>fc</code> 를 푸는 <b>미세조정</b>입니다. 정할 것이 셋입니다. 1) <b>어떤 층을 푸는가.</b> <code>layer4</code>(8393728개)와 <code>fc</code>(5130개)를 풀어 모두 <span class="x_ft_par"></span>개를 학습합니다. 옵티마이저에는 풀린 층의 수만 넘깁니다. 얼린 앞쪽 층은 값이 바뀌지 않으므로 <code>layer3</code> 까지의 출력을 한 번만 계산해 두고 풀린 층에만 넣습니다. 2) <b>걸음 크기.</b> 미리 배운 값을 크게 흔들지 않도록 후보를 처음부터 학습할 때보다 작게(0.001, 0.003, 0.01, 0.03) 잡았습니다. 3) <b>배치정규화.</b> 풀린 <code>layer4</code> 안에는 배치정규화 층이 있습니다. 이 층을 <code>train()</code> 상태로 두면 묶음 10장의 평균·분산으로 미리 배운 값을 계속 덮어쓰고, <code>eval()</code> 로 두면 미리 배운 평균·분산을 그대로 씁니다. §3 에서 같은 가중치인데 <code>train()</code> 이냐 <code>eval()</code> 이냐로 출력이 크게 달라진 것과 같은 원인입니다. 그래서 둘 다 돌려 견줍니다. 규칙은 위와 같되 시간이 오래 걸려 씨앗은 네 개, 걸음 크기 후보는 네 개이고, 걸음 크기는 마찬가지로 검증 평균으로 고르고 시험은 고른 뒤 한 번 잽니다. 아래 코드는 CPU 에서 15분쯤 걸립니다.</p>
+<pre><code>base = models.resnet18(weights="IMAGENET1K_V1").eval()
+trunk = nn.Sequential(base.conv1, base.bn1, base.relu, base.maxpool, base.layer1, base.layer2, base.layer3)
+with torch.no_grad():                               # 얼려 둔 앞쪽(layer3 까지)은 한 번만 계산한다
+    T_all = {name: torch.cat([trunk(to_resnet(X[i:i + 500])) for i in range(0, len(X), 500)])
+             for name, X in [("tr10", X_all[tr10]), ("tr50", X_all[tr50]), ("va", X_all[va]), ("te", X_te)]}
+print({k: tuple(v.shape) for k, v in T_all.items()})
+
+class FT(nn.Module):
+    """layer4 와 마지막 층만 푼 모델. 얼린 앞쪽(trunk)은 이 안에 없으므로 옵티마이저에 넘어가지 않는다."""
+    def __init__(self, bn_eval):
+        super().__init__()
+        self.layer4 = copy.deepcopy(base.layer4)    # 미리 배운 layer4 에서 출발
+        self.fc = nn.Linear(512, 10)
+        self.bn_eval = bn_eval
+    def forward(self, x):
+        return self.fc(self.layer4(x).mean(dim=(2, 3)))
+    def train(self, mode=True):
+        super().train(mode)
+        if self.bn_eval:
+            for m in self.modules():
+                if isinstance(m, nn.BatchNorm2d):
+                    m.eval()                        # 배치정규화는 미리 배운 평균·분산을 그대로 쓴다
+        return self
+
+print(sum(p.numel() for p in FT(True).parameters()))
+FT_LRS = (0.001, 0.003, 0.01, 0.03)
+for n, tr in [(10, tr10), (50, tr50)]:
+    ft_data = ((T_all["tr%d" % n], y_all[tr]), (T_all["va"], y_all[va]), (T_all["te"], y_te))
+    print("클래스당", n, "장")
+    _, c, lr = run("finetune-bn-eval", lambda: FT(True), ft_data, FT_LRS, range(4))
+    for k in ("fc", "cnn"):
+        d = c - HITS[n][k]
+        print("  vs", k, round(d.mean().item(), 4), round((d.std() / len(d) ** 0.5).item(), 4))
+    run("finetune-bn-train", lambda: FT(False), ft_data, (lr,), range(4))   # 배치정규화를 학습 모드로 두면</code></pre>
+<pre class="res"><code>{'tr10': (100, 256, 4, 4), 'tr50': (500, 256, 4, 4), 'va': (100, 256, 4, 4), 'te': (2000, 256, 4, 4)}
+8398858
+클래스당 10 장
+finetune-bn-eval lr 0.003 params 8398858
+  val  [0.89, 0.91, 0.88, 0.86]
+  test [0.831, 0.821, 0.7995, 0.807]
+  vs fc 0.095 0.0062
+  vs cnn 0.1172 0.0093
+finetune-bn-train lr 0.003 params 8398858
+  val  [0.83, 0.83, 0.84, 0.82]
+  test [0.791, 0.7945, 0.7775, 0.774]
+클래스당 50 장
+finetune-bn-eval lr 0.003 params 8398858
+  val  [0.98, 0.98, 0.99, 0.97]
+  test [0.9485, 0.9365, 0.9425, 0.9425]
+  vs fc 0.0854 0.0054
+  vs cnn 0.0546 0.0062
+finetune-bn-train lr 0.003 params 8398858
+  val  [0.97, 0.98, 0.99, 0.98]
+  test [0.9335, 0.9475, 0.9445, 0.9465]</code></pre>
+<p>걸음 크기는 100장에서 <span class="x_ft_lr10"></span>, 500장에서 <span class="x_ft_lr50"></span> 이 골라졌습니다(후보의 가장자리가 아닙니다). 훈련 100장에서 미세조정(배치정규화를 <code>eval()</code> 로 둔 쪽)의 시험 정확도 평균은 <span class="x_ft_m10"></span> 로, 마지막 층만 푼 쪽보다 <span class="x_ft_dfc10"></span>%p 높고 씨앗 폭의 <span class="x_ft_qfc10"></span>배, 시험 그림 폭의 <span class="x_ft_ufc10"></span>배라 <b>「<span class="x_ft_jfc10"></span>」</b>, 처음부터 학습한 CNN 보다는 <span class="x_ft_dcn10"></span>%p 높고 <span class="x_ft_qcn10"></span>배와 <span class="x_ft_ucn10"></span>배라 <b>「<span class="x_ft_jcn10"></span>」</b> 쪽입니다 <span class="chip">계산 결과</span>. 훈련 500장에서는 평균 <span class="x_ft_m50"></span> 로 마지막 층만 푼 쪽보다 <span class="x_ft_dfc50"></span>%p(<span class="x_ft_qfc50"></span>배, <span class="x_ft_ufc50"></span>배, <b>「<span class="x_ft_jfc50"></span>」</b>), 처음부터 학습한 CNN 보다 <span class="x_ft_dcn50"></span>%p(<span class="x_ft_qcn50"></span>배, <span class="x_ft_ucn50"></span>배, <b>「<span class="x_ft_jcn50"></span>」</b>) 높습니다 <span class="chip">계산 결과</span>. 그러니 위 이유 3) 은 이 자료에서 확인된 쪽입니다. 풀어 주는 수를 늘리자 50장에서의 순위가 뒤집혔습니다. 다만 이 비교는 씨앗 네 개, 에폭 30, 시험 그림 2000장, 분할 하나라는 같은 한계 안에 있고, 걸음 크기 후보는 처음부터 학습한 쪽과 달라서 후보 구성까지 같은 조건은 아닙니다.</p>
+<p>배치정규화의 <code>train()</code> 과 <code>eval()</code> 은 이렇게 나왔습니다. 100장에서는 <code>train()</code> 으로 둔 쪽의 평균이 <span class="x_bn_t10"></span> 로 <code>eval()</code> 쪽보다 <span class="x_bn_d10"></span>%p 낮고(씨앗 폭의 <span class="x_bn_q10"></span>배), 500장에서는 <span class="x_bn_t50"></span> 로 거의 같습니다(<span class="x_bn_d50"></span>%p 차이, <span class="x_bn_q50"></span>배) <span class="chip">계산 결과</span>. 묶음이 작고 그림이 적을수록 묶음마다 평균·분산이 흔들리므로 미리 배운 값을 그대로 쓰는 쪽이 낫다는 설명이 가능하지만, 이 장은 그 원인을 따로 재지 않았습니다 <span class="chip">경험</span>.</p>
+<h3 id="when">언제 전이학습을 쓰나 — 내 자료에서 첫날 정하는 법</h3>
+<p>위 결과는 이 자료 하나의 결과입니다. 내일 다른 자료를 받으면 같은 규칙으로 직접 재는 것이 답이지만, 시작 전에 볼 것은 두 가지입니다. 하나는 <b>자료가 ImageNet 사진과 얼마나 닮았나</b>이고, 다른 하나는 <b>라벨 단 그림이 몇 장인가</b>입니다. 지위를 구별해 적습니다.</p>
+<div class="tbwrap"><table class="route wide">
+<tr><th class="l">상황</th><th class="l">이 장이 본 것</th><th>성격</th></tr>
+<tr><td class="l">ImageNet 과 닮지 않은 손글씨 숫자, 클래스당 10장</td><td class="l">미세조정 <span class="x_ft_m10"></span> &gt; 마지막 층만 <span class="x_r10"></span> ≥ 처음부터 <span class="x_c10"></span> (평균이 높은 쪽부터 적었고, 마지막 층만과 처음부터의 차이는 「<span class="x_j10"></span>」)</td><td><span class="chip">계산 결과</span></td></tr>
+<tr><td class="l">같은 자료, 클래스당 50장</td><td class="l">미세조정 <span class="x_ft_m50"></span> &gt; 처음부터 <span class="x_c50"></span> &gt; 마지막 층만 <span class="x_r50"></span></td><td><span class="chip">계산 결과</span></td></tr>
+<tr><td class="l">컬러 사진처럼 ImageNet 과 닮은 자료일수록 미리 배운 특징이 잘 맞는다</td><td class="l">닮은 자료와 안 닮은 자료를 견주지 않았다</td><td><span class="chip">경험</span></td></tr>
+<tr><td class="l">그림이 아주 많아지면 처음부터 학습한 것과의 차이가 줄어든다</td><td class="l">수천 장 이상은 재지 않았다</td><td><span class="chip">경험</span> <span class="chip">미측정</span></td></tr>
+</table></div>
+<p>첫날 순서로 옮기면 이렇습니다. 1) 위 §4 의 순서대로 훈련·검증·시험을 나누고 기준선부터 잽니다. 2) 가장 싼 <b>마지막 층만 푸는 특징 추출</b>로 첫 점수를 얻습니다(앞쪽 계산을 한 번만 하면 되어 빠릅니다). 3) 그림이 수백 장 이상이거나 점수가 모자라면 <b>뒤쪽 층까지 푸는 미세조정</b>을 같은 분할로 돌려 견줍니다. 4) 처음부터 학습하는 작은 모델은 비교용으로 곁들입니다. 고르는 것은 이 장처럼 검증 점수로 하고, 시험은 고른 하나로 한 번만 잽니다. 이 순서 자체는 이 장이 재지 않은, 경험에서 나온 요령입니다 <span class="chip">경험</span>.</p>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>글을 모델에 넣기 — pipeline 한 줄 속에서 일어나는 일</h2>
+<div class="bridge">§1 에서 그림은 크기와 값을 맞춰 숫자 텐서로 만들어 모델에 넣었습니다. 글은 숫자가 아닌데 어떻게 넣을까요?</div>
+<p><b>막힘.</b> 모델이 받는 것은 숫자 텐서뿐입니다. 글 <code>"This course is really great!"</code> 를 그대로 넣을 수는 없습니다. 어떻게 숫자로 바꿀까요? 글자마다 번호를 붙이면 번호의 수열이 너무 길고, 낱말마다 번호를 붙이면 처음 보는 낱말을 만났을 때 번호가 없습니다. 낱말조각은 이 문제를 영어에서는 거의 풀지만, 사전에 없는 글자(한국어 같은)에서는 <code>[UNK]</code> 가 남습니다. 실험 3 의 여섯째 문장이 그 예입니다.</p>
+<p><b>이름.</b> 글을 작은 조각으로 자르고 조각마다 번호를 매기는 도구를 <b class="term">토크나이저</b>(tokenizer)라 하고, 잘린 조각 하나를 <b class="term">토큰</b>(token)이라 합니다. 이 장의 모델이 쓰는 토크나이저는 자주 쓰는 낱말은 한 토큰으로 두고, 드문 낱말은 더 작은 <b class="term">낱말조각</b>(subword, 표에서 <code>##</code> 로 시작하는 것이 앞 조각에 이어 붙는 조각)으로 쪼갭니다. 쪼갤 때는 사전에 있는 가장 긴 조각부터 맞춥니다. 쪼개고도 사전에 맞는 조각이 없는 것은 <code>[UNK]</code>(알 수 없음)가 됩니다. 인공지능 12장 §1 이 같은 이야기를 손으로 풀었습니다.</p>
+<p><b>계산.</b> 먼저 한 줄로 문장 여섯 개의 감정을 알아봅니다. 아래 모델은 영화평 문장으로 긍정·부정을 가르도록 학습해 둔 DistilBERT(영어 문장용 작은 트랜스포머)입니다. 이 모델은 큰 글 더미로 미리 배운 DistilBERT 를 영화평 문장으로 미세조정한 것입니다. 미리 배운 모델을 가져와 쓴다는 점은 §1 과 같지만, 이 모델에서 어느 층을 풀었는지는 아래에서 확인합니다.</p>
+<pre><code>import torch
+from transformers import pipeline
+
+NAME = "distilbert/distilbert-base-uncased-finetuned-sst-2-english"
+clf = pipeline("sentiment-analysis", model=NAME, device="cpu")
+sents = [
+    "This course is really great!",
+    "The food was cold and the service was terrible.",
+    "It is not bad.",
+    "This course is not great.",
+    "Tokenization is unbelievably powerful.",
+    "이 강의 정말 명강의예요!",
+]
+for s, r in zip(sents, clf(sents, top_k=None)):
+    print(s)
+    print("  ", [(d["label"], round(d["score"], 5)) for d in r])</code></pre>
+<pre class="res"><code>This course is really great!
+   [('POSITIVE', 0.99987), ('NEGATIVE', 0.00013)]
+The food was cold and the service was terrible.
+   [('NEGATIVE', 0.99973), ('POSITIVE', 0.00027)]
+It is not bad.
+   [('POSITIVE', 0.99973), ('NEGATIVE', 0.00027)]
+This course is not great.
+   [('NEGATIVE', 0.99974), ('POSITIVE', 0.00026)]
+Tokenization is unbelievably powerful.
+   [('POSITIVE', 0.99961), ('NEGATIVE', 0.00039)]
+이 강의 정말 명강의예요!
+   [('POSITIVE', 0.98719), ('NEGATIVE', 0.01281)]</code></pre>
+<p>줄마다 문장, 그리고 (라벨, 확률) 두 개가 나옵니다. 두 확률은 더하면 1 입니다. 마지막 한국어 문장도 확률이 나오지만 이 모델은 영어 문장으로 학습했으므로 그 숫자를 믿을 근거는 없습니다 <span class="chip">경험</span>. 이 한 줄 <code>pipeline</code> 안에서 세 단계가 일어납니다. 1) 토크나이저가 글을 번호로 바꿉니다. 2) 모델이 번호를 받아 라벨마다 점수 하나(<b class="term">로짓</b>, logit. 확률로 바꾸기 전의 점수)를 냅니다. 3) 점수를 확률로 바꿔 가장 큰 라벨을 답으로 냅니다. 한 단계씩 직접 불러 봅니다.</p>
+<pre><code>from transformers import AutoTokenizer, AutoModelForSequenceClassification
+
+tok = AutoTokenizer.from_pretrained(NAME)
+model = AutoModelForSequenceClassification.from_pretrained(NAME).eval()
+text = "Tokenization is unbelievably powerful."
+enc = tok(text)
+print(tok.convert_ids_to_tokens(enc["input_ids"]))
+print(enc["input_ids"])
+print(enc["attention_mask"])
+with torch.no_grad():
+    logits = model(**tok(text, return_tensors="pt")).logits[0]
+print(model.config.id2label)
+print([round(v, 4) for v in logits.tolist()])
+print([round(v, 5) for v in logits.softmax(dim=0).tolist()])
+pair = tok(["It is not bad.", "This course is really great!"], padding=True)
+print(pair["input_ids"])
+print(pair["attention_mask"])</code></pre>
+<pre class="res"><code>['[CLS]', 'token', '##ization', 'is', 'un', '##bel', '##ie', '##va', '##bly', 'powerful', '.', '[SEP]']
+[101, 19204, 3989, 2003, 4895, 8671, 2666, 3567, 6321, 3928, 1012, 102]
+[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+{0: 'NEGATIVE', 1: 'POSITIVE'}
+[-3.8049, 4.0553]
+[0.00039, 0.99961]
+[[101, 2009, 2003, 2025, 2919, 1012, 102, 0], [101, 2023, 2607, 2003, 2428, 2307, 999, 102]]
+[[1, 1, 1, 1, 1, 1, 1, 0], [1, 1, 1, 1, 1, 1, 1, 1]]</code></pre>
+<p>첫 줄이 토큰입니다. <code>[CLS]</code> 는 문장 앞에, <code>[SEP]</code> 는 문장 뒤에 토크나이저가 붙인 표시이고, <code>Tokenization</code> 은 소문자로 바뀐 뒤 <code>token</code> 과 <code>##ization</code> 으로, <code>unbelievably</code> 는 다섯 조각으로 쪼개졌습니다. 둘째 줄이 각 토큰의 번호, 셋째 줄이 <b>어텐션 마스크</b>(attention mask. 진짜 토큰은 1, 길이를 맞추려고 채운 빈칸은 0)입니다. 아래쪽 두 문장을 한 묶음으로 넣으면 짧은 쪽이 0 으로 채워져 길이가 같아집니다. <code>id2label</code> 은 점수 두 개의 순서(0 = NEGATIVE, 1 = POSITIVE)이고, 이 문장의 점수는 −3.8049 와 4.0553 입니다. 점수를 확률로 바꾸는 계산이 softmax 이고, 14장 §3 에서 만든 것과 같습니다.</p>
+<p><b>이 모델이 어디까지 학습한 것인가.</b> 모델이 가진 설정에서 확인할 수 있는 것만 봅니다.</p>
+<pre><code>cfg = model.config
+print(cfg.architectures, cfg.finetuning_task, cfg.n_layers, cfg.vocab_size)
+print(sum(p.numel() for p in model.parameters()))</code></pre>
+<pre class="res"><code>['DistilBertForSequenceClassification'] sst-2 6 30522
+66955010</code></pre>
+<p>설정에는 이 모델이 <code>sst-2</code>(영화평 긍정·부정 자료) 과제로 미세조정되었다는 것(<code>finetuning_task</code>), 층 <span class="x_cfg_n"></span>개, 낱말조각 <span class="x_cfg_v"></span>개, 모두 <span class="x_cfg_p"></span>개의 수가 적혀 있습니다 <span class="chip">계산 결과</span>. 어느 층까지 풀고 학습했는지는 설정에도 내려받은 파일에도 적혀 있지 않습니다. 이런 모델은 보통 전체를 학습합니다 <span class="chip">경험</span>. 그러니 §1 의 「마지막 층만」과 같은 길이라고는 말할 수 없고, 같은 것은 「미리 배운 모델에서 출발한다」는 점 하나입니다.</p>
+<div class="eq">
+  <span class="eqlab">점수 두 개에서 확률 두 개로</span>
+  <math display="block"><mrow><msub><mi>p</mi><mi>i</mi></msub><mo>=</mo><mfrac><msup><mi>e</mi><msub><mi>z</mi><mi>i</mi></msub></msup><mrow><msup><mi>e</mi><msub><mi>z</mi><mn>0</mn></msub></msup><mo>+</mo><msup><mi>e</mi><msub><mi>z</mi><mn>1</mn></msub></msup></mrow></mfrac></mrow></math>
+  <span class="note">z 가 점수(로짓), p 가 확률입니다. 두 확률의 합은 언제나 1 입니다.</span>
+</div>
+
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · 문장을 토큰과 번호로 바꾸고, 점수를 확률로 바꿉니다 (코드가 낸 점수를 받아 이 화면이 계산합니다)</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>첫 문장에서 토큰이 문장 앞뒤의 <code>[CLS]</code>, <code>[SEP]</code> 와 낱말 조각으로 나뉘는 모습을 봅니다. 번호는 이 화면이 낱말 사전에서 찾은 것이고, 아래 결과 창이 실제 토크나이저의 출력과 같은지 알려 줍니다.</li>
+      <li>「Tokenization is unbelievably powerful.」를 고릅니다. 낱말 하나가 여러 조각으로 쪼개지는 모습과, 조각 수만큼 문장이 길어지는 모습을 봅니다.</li>
+      <li>한국어 문장을 고릅니다. 조각이 자모 단위로 쪼개지고 <code>[UNK]</code> 가 생깁니다. 그래도 확률이 나오는 것과, 그 확률을 믿을 수 있는지는 별개입니다.</li>
+    </ol></div>
+  <div class="libs kor" id="v3s" role="group" aria-label="문장 고르기"></div>
+  <canvas id="c3" tabindex="0" aria-label="문장의 토큰과 번호, 점수에서 확률로"></canvas>
+  <div class="btns"><button type="button" id="rs3">처음 문장으로</button></div>
+  <div class="read" id="r3"></div>
+</div>
+
+<p>점수는 코드가 냈고 확률은 화면이 계산했는데, 위 <code>pipeline</code> 출력의 확률과 소수 다섯째 자리까지 같다는 것을 결과 창이 보여 줍니다 <span class="chip">계산 결과</span>. 두 점수가 이렇게 크게 벌어지면 확률은 거의 한쪽(0.9999…)으로 쏠립니다. 확률이 높다는 말과 맞다는 말은 다르다는 점은 인공지능 13장 §6(확률은 사실을 모른다)에 나옵니다.</p>
+<p><b>글을 만들어 내는 모델.</b> 같은 방식으로 글을 이어 쓰는 모델도 부릅니다. GPT-2 는 글 한 토막을 받아 <b>다음 토큰이 될 후보마다 점수</b>를 내는 모델입니다. 한 번에 문장 전체를 떠올리는 것이 아니라, 지금까지의 토큰을 보고 다음 토큰 하나를 골라 뒤에 붙이고, 늘어난 글을 다시 넣어 그다음 토큰을 고르는 일을 되풀이합니다. 이렇게 앞 결과를 다시 입력으로 쓰는 생성을 <b class="term">자기회귀 생성</b>(autoregressive generation)이라 합니다. 다음 토큰 점수를 보고 이어 쓰는 코드를 돌려 봅니다.</p>
+<pre><code>from transformers import AutoModelForCausalLM, set_seed
+
+tok2 = AutoTokenizer.from_pretrained("gpt2")
+lm = AutoModelForCausalLM.from_pretrained("gpt2").eval()
+prompt = "Python is a programming language that"
+ids = tok2(prompt, return_tensors="pt")
+print(ids["input_ids"].tolist(), tok2.convert_ids_to_tokens(ids["input_ids"][0]))
+with torch.no_grad():
+    last = lm(**ids).logits[0, -1]
+probs = last.softmax(dim=0)
+print(lm.config.vocab_size, round(probs.max().item(), 4), round(probs.topk(50).values.sum().item(), 4))   # 단어 수, 1위 확률, 상위 50개가 가진 확률
+top = last.topk(8)
+for i, v in zip(top.indices.tolist(), top.values.tolist()):
+    print(i, repr(tok2.decode(i)), round(v, 3))
+greedy = lm.generate(**ids, max_new_tokens=12, do_sample=False, pad_token_id=tok2.eos_token_id)
+print(tok2.decode(greedy[0]))
+for seed in (0, 1):
+    set_seed(seed)
+    s = lm.generate(**ids, max_new_tokens=12, do_sample=True, top_k=50, pad_token_id=tok2.eos_token_id)
+    print(seed, tok2.decode(s[0]))</code></pre>
+<pre class="res"><code>[[37906, 318, 257, 8300, 3303, 326]] ['Python', 'Ġis', 'Ġa', 'Ġprogramming', 'Ġlanguage', 'Ġthat']
+50257 0.1348 0.7366
+318 ' is' -105.68
+3578 ' allows' -106.29
+460 ' can' -106.331
+468 ' has' -106.66
+3769 ' provides' -106.988
+1838 ' makes' -107.067
+3544 ' uses' -107.239
+6971 ' supports' -107.278
+Python is a programming language that is designed to be used in a variety of different environments.
+0 Python is a programming language that provides a series of basic functions that is easy to understand,
+1 Python is a programming language that takes advantage of the power of the language. It was first</code></pre>
+<p>첫 줄은 글 토막이 여섯 토큰으로 나뉜 모습입니다(<code>Ġ</code> 는 앞에 공백이 있다는 표시). 둘째 줄의 50257 은 GPT-2 의 토큰 종류 수이고, 다음 두 값이 1위 후보의 확률과 상위 50개 후보가 가진 확률의 합입니다. 이어서 점수가 높은 후보 여덟 개(번호, 토큰, 점수)가 나옵니다. 점수가 모두 −105 근처라 음수로 크지만, 확률은 점수 사이의 차이로 정해지므로 상관없습니다. 마지막 세 줄이 생성입니다. 첫 줄은 언제나 1위 후보를 고르는 <b>그리디 생성</b>(<code>do_sample=False</code>), 나머지 두 줄은 확률에 따라 무작위로 고르는 생성에 씨앗 0 과 1 을 준 것입니다(<code>set_seed</code>). 씨앗이 같으면 같은 글이 나오지만 라이브러리 버전이나 기기가 다르면 같은 씨앗에서도 다른 글이 나올 수 있습니다 <span class="chip">경험</span>.</p>
+<p>무작위로 고를 때 쓰는 두 손잡이가 있습니다. <b class="term">온도</b>(temperature) T 는 점수를 T 로 나눈 뒤 확률로 바꿉니다. T 가 작으면 1위가 더 두드러지고, 크면 후보가 고르게 퍼집니다. <b class="term">top-k</b> 는 점수가 높은 k개 후보만 남기고 나머지를 버린 뒤, 남은 후보 안에서 확률을 다시 만들어 고릅니다. 위의 샘플링 출력은 <code>top_k=50</code>, 온도 1 이었습니다. 위 상위 50개 점수로 두 손잡이를 돌려 봅니다.</p>
+
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · 온도 T 와 후보 수 k 를 바꾸면 다음 토큰의 확률이 어떻게 달라지는가</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>처음 값(T = 1, k = 50)에서 1위 후보의 확률을 봅니다. 위 코드의 출력에서 전체 50257개 가운데 1위의 확률 <span class="x_g_top"></span> 을 상위 50개의 합 <span class="x_g_mass"></span> 으로 나눈 값과 같아야 합니다.</li>
+      <li>T 를 0.2 로 내립니다. 1위의 확률이 1 에 가까워지고 엔트로피(퍼진 정도)가 0 에 가까워집니다. T 를 2 로 올리면 반대입니다.</li>
+      <li>k 를 1 로 내립니다. 후보가 하나라 확률이 1 이고, 이것이 그리디 생성과 같은 선택입니다.</li>
+    </ol></div>
+  <div class="ctrl"><label for="s4t">온도 T</label><input type="range" id="s4t" min="0.2" max="2" step="0.1" value="1"><output id="s4to">1.0</output></div>
+  <div class="ctrl"><label for="s4k">후보 수 k</label><input type="range" id="s4k" min="1" max="50" step="1" value="50"><output id="s4ko">50</output></div>
+  <canvas id="c4" tabindex="0" aria-label="다음 토큰 후보의 확률 막대"></canvas>
+  <div class="btns"><button type="button" id="rs4">처음 값으로 (T = 1, k = 50)</button></div>
+  <div class="read" id="r4"></div>
+</div>
+
+<p>이 화면의 확률은 상위 50개 후보의 점수를 쓴 것이라 <code>generate</code> 가 <code>top_k=50</code> 으로 하는 방식과 같습니다(상위 k개만 남기는 규칙이라 k 가 50 이하이면 50개의 점수만으로 계산해도 같은 값이 나옵니다). 온도와 top-k 를 손으로 푼 이야기는 <a href="../../ailab/labs/0014-ai13-alignment-prompting.html#sec5">인공지능 13장 §5</a>에, 트랜스포머 안에서 어텐션이 하는 일은 <a href="../../ailab/labs/0012-ai11-attention-transformer.html#sec1">인공지능 11장</a>에, 이 세 단계를 라이브러리 몇 줄로 보는 지도는 <a href="../../ailab/labs/0017-ai16-ai-toolkit.html#sec6">인공지능 16장 §6</a>에 있습니다. 이 장의 pipeline 출력은 사전학습된 모델이 학습한 글의 편향과 시점을 그대로 가집니다. 중요한 결정에 쓰기 전에는 출력을 검증하고, 필요하면 우리 자료로 미세조정합니다. 우리 자료가 한국어 글이라면 어디서 시작하는지는 아래에서 이어 갑니다.</p>
+<h3 id="ko">한국어 글이라면 — 출발점</h3>
+<p><b>막힘.</b> 위 모델은 영어 문장으로만 학습했습니다. 실험 3 에서 보았듯 한국어 문장은 낱말조각이 자모로 흩어지고 <code>[UNK]</code> 가 남으므로, 이 모델의 한국어 확률은 믿을 근거가 없습니다. 한국어 글의 감정을 가르려면 한국어를 미리 배운 모델이 필요합니다.</p>
+<p><b>1) 모델 찾기.</b> 모델은 Hugging Face 허브(모델을 올려 두고 내려받는 사이트)에서 「korean」「klue」 같은 말로 찾습니다. 한국어로 미리 배운 모델 이름으로 <code>klue/bert-base</code>, <code>beomi/kcbert-base</code>, <code>monologg/koelectra-base-v3-discriminator</code> 가 알려져 있고, 한국어를 포함한 여러 언어를 함께 배운 <code>xlm-roberta-base</code> 도 있습니다 <span class="chip">경험</span>. 이 장은 이 모델들을 내려받아 돌려 보지 않았으므로 점수는 말하지 않습니다 <span class="chip">미측정</span>. 쓰기 전에 모델 카드(허브의 설명 쪽)에서 무엇으로 학습했는지와 사용 조건을 읽습니다.</p>
+<p><b>2) 문장이 몇 개나 필요한가.</b> 정해진 수는 없고, 처음에는 클래스당 수십에서 수백 문장으로 시작해 장수를 늘리며 검증 점수가 어떻게 오르는지 보고 더 모을지 정하는 것이 일반적입니다 <span class="chip">경험</span>. 이 장의 §1 이 그림 장수에 따라 순위가 바뀌는 것을 보였듯, 자료 크기에 따른 변화는 자기 자료에서 재야 합니다 <span class="chip">미측정</span>.</p>
+<p><b>3) 미세조정 골격.</b> 한국어 모델로 바꿔도 코드의 모양은 같습니다. 모델 이름만 바꿔 <code>AutoModelForSequenceClassification.from_pretrained("모델이름", num_labels=2)</code> 로 불러오면 분류 머리(마지막 두 층)가 새로 만들어지고 나머지는 미리 배운 값으로 시작합니다 <span class="chip">경험</span>. 아래는 이 장에서 이미 쓰고 있는 영어 모델로 골격만 보인 것입니다. 분류 머리 두 층을 다시 만들고, 라벨 단 영어 문장 여덟 개로 여덟 걸음 학습합니다. 옵티마이저는 트랜스포머 미세조정에서 흔히 쓰는 <code>AdamW</code>(경사하강의 한 종류)이고 걸음 크기는 5e-5 입니다 <span class="chip">경험</span>.</p>
+<pre><code>texts = ["The movie was wonderful", "I loved every minute", "A delightful and moving story", "What a great performance",
+         "The plot was boring and slow", "I regret watching this", "A terrible waste of time", "The acting was awful"]
+y = torch.tensor([1, 1, 1, 1, 0, 0, 0, 0])
+batch = tok(texts, padding=True, return_tensors="pt")
+
+torch.manual_seed(0)
+model.pre_classifier.reset_parameters()           # 분류 머리 두 층을 새로 만든다
+model.classifier.reset_parameters()
+opt = torch.optim.AdamW(model.parameters(), lr=5e-5)
+for step in range(8):
+    model.train()
+    out = model(**batch, labels=y)                # labels 를 주면 손실도 함께 계산해 준다
+    out.loss.backward()
+    opt.step()
+    opt.zero_grad()
+    print(step, round(out.loss.item(), 4))
+model.eval()
+with torch.no_grad():
+    print(model(**batch).logits.argmax(dim=1).tolist(), y.tolist())</code></pre>
+<pre class="res"><code>0 0.7374
+1 0.5219
+2 0.3576
+3 0.2641
+4 0.2007
+5 0.1419
+6 0.1136
+7 0.0848
+[1, 1, 1, 1, 0, 0, 0, 0] [1, 1, 1, 1, 0, 0, 0, 0]</code></pre>
+<p>손실이 <span class="x_ko_l0"></span> 에서 <span class="x_ko_l7"></span> 로 내려갔습니다 <span class="chip">계산 결과</span>. 마지막 줄은 예측과 정답이 같다는 것인데, 이 여덟 문장은 학습에 쓴 문장이라 성능이 아니라 골격이 돌아갔다는 확인일 뿐입니다. 실제로는 검증 자료로 에폭과 걸음 크기를 고르고 시험은 한 번만 잽니다(§4). 이 골격은 §1 의 표 마지막 줄(전부 푼다)과 같은 쪽입니다. 이 장은 그 쪽이 이 자료에서 더 나은지는 재지 않았습니다 <span class="chip">미측정</span>.</p>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>저장하고 불러오기, 그리고 한 부품으로 감싸기</h2>
+<div class="bridge">§1 에서 학습한 마지막 층은 프로그램이 끝나면 사라집니다. 다음 날 같은 답을 내려면 어떻게 해야 할까요?</div>
+<p><b>막힘.</b> 학습은 오래 걸리고 사용은 수없이 합니다. 학습한 숫자를 메모리에만 두면 컴퓨터를 끄는 순간 처음부터 다시 해야 합니다. 그렇다고 모델 전체를 통째로 저장하면(클래스 정의와 파일 경로까지 묶여) 다른 컴퓨터에서 쉽게 깨집니다. PyTorch 가 권하는 방식은 <b>구조는 코드로, 숫자는 파일로</b> 따로 두는 것입니다.</p>
+<p><b>이름.</b> 층의 이름에서 그 층의 텐서로 가는 딕셔너리를 <b class="term">state_dict</b>(상태 사전)라 합니다. 저장할 것은 이 딕셔너리 하나입니다. 계산해 봅니다. 위에서 학습한 마지막 층(씨앗 0, 훈련 500장)을 ResNet18 에 붙이고 저장합니다.</p>
+<pre><code>import os
+net = models.resnet18(weights="IMAGENET1K_V1")
+net.fc = probe                                      # 위에서 학습한 마지막 층(씨앗 0)
+net.eval()
+sd = net.state_dict()
+print(len(sd), list(sd)[:3], list(sd)[-2:])
+print(sum(p.numel() for p in net.parameters()), sum(v.numel() for v in sd.values()))
+print(sd["layer1.0.bn1.running_mean"].shape, sd["layer1.0.bn1.num_batches_tracked"])
+torch.save(sd, "resnet18_digits.pth")
+print(os.path.getsize("resnet18_digits.pth"), "bytes")</code></pre>
+<pre class="res"><code>122 ['conv1.weight', 'bn1.weight', 'bn1.bias'] ['fc.weight', 'fc.bias']
+11181642 11191262
+torch.Size([64]) tensor(0)
+44805067 bytes</code></pre>
+<p>항목이 122개이고 이름은 층 이름을 이어 붙인 <code>conv1.weight</code> 꼴입니다. 학습하는 수(<code>parameters()</code>)는 11181642개인데 저장하는 수는 11191262개로 <span class="x_sd_gap"></span>개 많습니다. 차이는 학습으로 바뀌는 수가 아니라 정규화 층(batch normalization, 층 출력을 배치의 평균·분산으로 정돈하는 층)이 학습 중에 쌓아 둔 평균과 분산 같은 <b>버퍼</b>(buffer)입니다. 이 값들은 추론 때 쓰이므로 함께 저장됩니다. 표로 검산하면 학습하는 수 <span class="x_sd_np"></span>개 + 버퍼 <span class="x_sd_nb"></span>개 = <span class="x_sd_all"></span>개이고, 4바이트 실수로 저장하면 <span class="x_sd_bytes"></span> 바이트(횟수를 세는 <code>num_batches_tracked</code> 는 8바이트로 셈), 실제 파일은 <span class="x_z_file"></span> 바이트라 <span class="x_sd_over"></span> 바이트 많습니다. 이 남는 바이트가 무엇인지 파일을 열어 셉니다. 저장 파일은 여러 파일을 묶은 압축 묶음(zip) 형식이라 <code>zipfile</code> 로 안을 볼 수 있습니다.</p>
+<pre><code>import zipfile
+z = zipfile.ZipFile("resnet18_digits.pth")
+items = sorted(z.infolist(), key=lambda i: i.header_offset)
+tensors = [i for i in items if "/data/" in i.filename]
+others = [i for i in items if "/data/" not in i.filename]
+print(len(items), len(tensors), sum(i.file_size for i in tensors))
+for i in others:
+    print(i.filename.split("/", 1)[1], i.file_size)
+ends = [i.header_offset for i in items[1:]] + [z.start_dir]
+headers = sum(e - i.header_offset - i.file_size for i, e in zip(items, ends))
+fixed = sum(30 + len(i.filename.encode()) for i in items)
+print(headers, fixed, headers - fixed)
+print(os.path.getsize("resnet18_digits.pth") - z.start_dir)</code></pre>
+<pre class="res"><code>128 122 44765128
+data.pkl 14822
+.format_version 1
+.storage_alignment 2
+byteorder 6
+version 2
+.data/serialization_id 40
+16087 6833 9254
+8979</code></pre>
+<p>첫 줄은 묶음 안 항목 <span class="x_z_n"></span>개 가운데 텐서 파일이 <span class="x_z_nt"></span>개이고 그 크기의 합이 <span class="x_z_tb"></span> 바이트라는 뜻입니다. 위에서 4바이트씩 셈한 <span class="x_sd_bytes"></span> 바이트와 같습니다 <span class="chip">계산 결과</span>. 나머지 <span class="x_sd_over"></span> 바이트는 셋으로 나뉩니다. 1) 텐서의 이름과 모양을 적은 <code>data.pkl</code> 이 <span class="x_z_pkl"></span> 바이트이고 작은 표지 파일들이 합쳐 <span class="x_z_small"></span> 바이트입니다. 2) 항목마다 붙는 머리글이 모두 <span class="x_z_head"></span> 바이트인데, 이름 길이에 따라 정해지는 고정 부분 <span class="x_z_fixed"></span> 바이트와 텐서가 일정한 간격에 놓이도록 채운 여백 <span class="x_z_pad"></span> 바이트로 이루어집니다. 3) 맨 끝의 목록(항목 이름과 위치를 모은 곳)이 <span class="x_z_cd"></span> 바이트입니다. 셋을 더하면 <span class="x_z_sum"></span> 바이트로 남는 바이트와 정확히 같습니다 <span class="chip">계산 결과</span>.</p>
+<p><b>불러오기.</b> 다른 환경이라고 생각하고 가중치를 모르는 빈 ResNet18 을 새로 만들어(구조는 같게) 파일의 숫자를 부어 넣습니다. 그리고 같은 시험 그림 8장을 넣어 두 모델의 출력이 같은지 봅니다.</p>
+<pre><code>new = models.resnet18()                             # 가중치를 모르는 빈 모델
+new.fc = nn.Linear(512, 10)                         # 저장할 때와 같은 구조
+new.load_state_dict(torch.load("resnet18_digits.pth"))
+x = to_resnet(X_te[:8])
+with torch.no_grad():
+    a = net(x)
+    new.eval()
+    b = new(x)
+    print(torch.equal(a, b), (a - b).abs().max().item())
+    new.train()                                     # eval() 을 빼먹으면
+    c = new(x)
+    print(torch.equal(a, c), (a - c).abs().max().item())</code></pre>
+<pre class="res"><code>True 0.0
+False 8.961776733398438</code></pre>
+<p>첫 줄이 <code>True 0.0</code> 이므로 두 출력은 비트 단위로 똑같고(<code>torch.equal</code>) 가장 큰 차이가 0.0 입니다 <span class="chip">계산 결과</span>. 둘째 줄은 불러온 모델에 <code>eval()</code> 대신 <code>train()</code> 을 둔 경우입니다. 같은 가중치인데 출력이 달라졌고 가장 큰 차이가 8.96 으로 매우 큽니다. 배치정규화가 학습 모드에서 현재 묶음(여기서는 8장)의 평균과 분산을 쓰기 때문입니다. 14장에서 평가 전에 <code>eval()</code> 을 부른 것이 이 차이를 막는 일입니다. 이 8.96 은 이 8장에서의 값이라 그림이나 묶음에 따라 달라집니다.</p>
+<p><b>한 부품으로 감쌉니다.</b> 모델만 저장하면 쓰는 사람이 입력 처리(크기 키우기, 3층 만들기, 정규화)를 따로 맞춰야 하고, 하나라도 다르면 점수가 조용히 나빠집니다. 입력 처리를 모델 안으로 넣어 두면 「28 × 28 흑백 그림을 주면 숫자 10개의 점수를 돌려주는 부품」 하나가 됩니다. 이 부품을 TorchScript 로 저장하는 것까지 해 봅니다. <b class="term">TorchScript</b> 는 모델의 계산을 파이썬 없이도 실행할 수 있는 형태로 저장하는 방법입니다(<code>jit.trace</code> 는 예시 입력을 한 번 흘려 계산 경로를 기록합니다).</p>
+<pre><code>class Digit(nn.Module):
+    """28 x 28 흑백 그림(0~1) 묶음을 받아 숫자 10개의 점수를 돌려주는 하나의 부품"""
+    def __init__(self, backbone):
+        super().__init__()
+        self.backbone = backbone
+        self.register_buffer("mean", mean)
+        self.register_buffer("std", std)
+    def forward(self, x):
+        x = F.interpolate(x, size=64, mode="bilinear", align_corners=False)
+        x = (x.repeat(1, 3, 1, 1) - self.mean) / self.std
+        return self.backbone(x)
+
+digit = Digit(net).eval()
+with torch.no_grad():
+    scores = torch.cat([digit(X_te[i:i + 500]) for i in range(0, 2000, 500)])
+print((scores.argmax(dim=1) == y_te).float().mean().item())
+imgs = X_te[:5]
+print(scores[:5].argmax(dim=1).tolist(), y_te[:5].tolist())
+traced = torch.jit.trace(digit, imgs)
+traced.save("digit_ts.pt")
+loaded = torch.jit.load("digit_ts.pt")
+with torch.no_grad():
+    print(torch.equal(digit(imgs), loaded(imgs)), os.path.getsize("digit_ts.pt"), "bytes")
+    print(loaded(X_te[5:8]).shape)</code></pre>
+<pre class="res"><code>0.8675000071525574
+[7, 2, 1, 0, 4] [7, 2, 1, 0, 4]
+True 44898166 bytes
+torch.Size([3, 10])</code></pre>
+<p>첫 줄 0.8675 는 이 부품이 시험 그림 2000장을 푼 정확도로, §1 의 실험 2 에서 씨앗 0 의 값(훈련 500장, 시험 점수 <span class="x_seed0"></span>)과 같습니다 <span class="chip">계산 결과</span>. 둘째 줄은 앞의 다섯 그림의 예측과 정답이 같다는 것, 셋째 줄은 저장했다 불러온 부품이 원래 부품과 비트 단위로 같은 출력을 낸다는 것(파일 크기 44898166 바이트), 마지막은 불러온 부품에 처음 보는 그림 3장을 넣어도 (3, 10) 점수가 나온다는 것입니다. 이 부품은 파이썬 클래스 정의 없이 파일 하나로 다시 부를 수 있습니다. 새 도구인 <code>torch.export</code> 로도 같은 일을 해 봅니다.</p>
+<pre><code>ep = torch.export.export(digit, (imgs,))
+torch.export.save(ep, "digit_ep.pt2")
+back = torch.export.load("digit_ep.pt2")
+with torch.no_grad():
+    print(type(ep).__name__, torch.equal(digit(imgs), ep.module()(imgs)), torch.equal(digit(imgs), back.module()(imgs)))
+print(os.path.getsize("digit_ep.pt2"), "bytes")</code></pre>
+<pre class="res"><code>ExportedProgram True True
+51299560 bytes</code></pre>
+<p>이 PyTorch 2.11 에서는 두 방식 모두 돌아갔고 원래 부품과 같은 출력을 냈습니다 <span class="chip">계산 결과</span>. 어느 쪽이 앞으로 표준이 될지는 버전에 따라 달라지므로 쓰기 전에 설치한 버전의 문서를 확인합니다 <span class="chip">경험</span>.</p>
+<p><b>파일에서 텐서로 — 부품 바깥의 입구.</b> 위 부품이 받는 것은 이미 0~1 로 나눈 (N, 1, 28, 28) 텐서입니다. 그런데 내일 가진 것은 png 파일입니다. 파일을 이 텐서로 만드는 단계(열기, 흑백으로, 28 × 28 로, 255 로 나누기)는 부품 밖에 남아 있고, 서비스와 학습이 조용히 어긋나기 쉬운 곳이 바로 여기입니다. 이 입구도 함수 하나로 묶고 학습 때 쓴 텐서와 견줍니다. 시험 그림 하나를 컬러 png 로 저장해 열어 보고, 같은 그림을 140 × 140 으로 키운 png 도 열어 봅니다.</p>
+<pre><code>from PIL import Image
+
+def load_png(path):
+    img = Image.open(path).convert("L").resize((28, 28), Image.Resampling.BILINEAR)   # 흑백, 28 x 28
+    return torch.tensor(list(img.getdata()), dtype=torch.float32).view(1, 1, 28, 28) / 255
+
+k = 0
+pic = Image.fromarray(test_set.data[k].numpy()).convert("RGB")
+pic.save("digit_28.png")                          # 컬러 png 로 저장한 28 x 28
+pic.resize((140, 140)).save("digit_140.png")      # 같은 그림을 5배로 키운 png
+a = load_png("digit_28.png")
+print(Image.open("digit_28.png").mode, Image.open("digit_28.png").size, tuple(a.shape))
+print(torch.equal(a, X_te[k:k + 1]))              # 학습 때의 처리(그림 값 ÷ 255)와 같은 텐서인가
+b = load_png("digit_140.png")
+print(Image.open("digit_140.png").size, round((b - X_te[k:k + 1]).abs().max().item(), 4))
+with torch.no_grad():
+    print(digit(a).argmax(dim=1).item(), digit(b).argmax(dim=1).item(), y_te[k].item())</code></pre>
+<pre class="res"><code>RGB (28, 28) (1, 1, 28, 28)
+True
+(140, 140) 0.2353
+7 7 7</code></pre>
+<p>첫 줄은 컬러 png 가 흑백 (1, 1, 28, 28) 텐서가 되었다는 것이고, 둘째 줄 <code>True</code> 는 이 텐서가 학습 때 쓴 텐서와 비트 단위로 같다는 뜻입니다 <span class="chip">계산 결과</span>. 학습 때와 같은 입구라는 증거입니다. 셋째 줄은 같은 그림을 5배로 키운 png 를 28 × 28 로 줄이면 값이 원래와 최대 <span class="x_png_d"></span> 달라진다는 것이고, 마지막 줄에서 두 입력의 예측이 같았습니다(<span class="x_png_p"></span>, 정답 <span class="x_png_y"></span>) <span class="chip">계산 결과</span>. 그림 한 장의 결과라서 크기가 다른 입력이 점수를 얼마나 바꾸는지는 말할 수 없고, 서비스에 들어오는 그림 크기가 학습 때와 다르면 재 봐야 합니다 <span class="chip">미측정</span>.</p>
+<p><b>다른 사람의 파일을 열 때.</b> <code>torch.load</code> 는 안에서 pickle(파이썬 객체를 파일로 굳히는 방식)을 쓰고, pickle 은 파일을 여는 순간 파일에 적힌 코드를 실행할 수 있습니다 <span class="chip">경험</span>. 출처를 모르는 <code>.pth</code> 를 여는 것은 모르는 프로그램을 실행하는 것과 같은 위험입니다. 그래서 <code>torch.load</code> 에는 숫자(텐서)와 기본 자료형만 허용하는 <code>weights_only</code> 옵션이 있습니다. 이 버전에서 실제로 어떻게 동작하는지 열어 봅니다.</p>
+<pre><code>import inspect
+import datetime
+print(inspect.signature(torch.load).parameters["weights_only"].default)
+torch.save({"w": torch.zeros(2), "day": datetime.date(2026, 1, 1)}, "other_file.pt")
+try:
+    torch.load("other_file.pt")
+except Exception as e:
+    print(type(e).__name__, str(e).split(". ")[0])
+print(torch.load("resnet18_digits.pth")["fc.bias"].shape)</code></pre>
+<pre class="res"><code>None
+UnpicklingError Weights only load failed
+torch.Size([10])</code></pre>
+<p>첫 줄의 <code>None</code> 은 함수 정의의 기본값이 「정하지 않음」이라는 뜻이고, 실제 동작은 둘째 줄이 보여 줍니다. 날짜 객체가 든 파일을 따로 지정 없이 열자 거부했으므로 이 버전(PyTorch <span class="x_ver_t"></span>)은 기본으로 안전한 쪽(<code>weights_only</code> 켬)으로 엽니다 <span class="chip">계산 결과</span>. 우리가 저장한 <code>state_dict</code> 는 텐서만 들어 있어 그대로 열렸습니다. 이전 버전은 기본이 달랐습니다 <span class="chip">경험</span>. 버전을 가리지 않으려면 <code>torch.load(경로, weights_only=True)</code> 로 직접 적어 둡니다. 내가 만든 파일과 믿는 곳의 파일만 열고, 어떤 파일이 안전한지 모를 때는 열지 않습니다.</p>
+<div class="key"><b class="h">경계.</b> 이 장이 실제로 돌린 것은 위까지입니다. 이 부품을 서버(FastAPI·TorchServe 같은 웹 서비스 도구) 뒤에 두어 누구나 <code>POST /predict</code> 로 부르게 하거나, 컨테이너(Docker)에 담아 클라우드에 올리거나, 사용량을 감시하는 일은 이 트랙 밖의 도구라 이름만 적고 돌려 보지 않았습니다 <span class="chip">미측정</span>. 어디서 쓰든 변하지 않는 것은 하나입니다. 서비스에 넘기는 입력 처리와 학습 때의 입력 처리가 같아야 합니다. 위에서 처리를 부품 안에 넣은 이유입니다.</div>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>0장부터 한 장으로 — 작업 순서 지도</h2>
+<div class="bridge">지금까지 배운 것은 낱낱의 도구입니다. 새 문제를 받았을 때 어느 순서로 어떤 도구를 쓸까요?</div>
+<p><b>막힘.</b> 도구를 많이 알아도 순서를 모르면 가장 흔한 실수를 합니다. 정규화의 평균을 시험 그림까지 넣어 구하거나(12장), 검증 점수가 좋다고 그 모델의 시험 점수까지 좋다고 말하거나(14장), 점수 하나만 보고하고 폭을 빠뜨립니다(15장). 이런 실수는 도구를 몰라서가 아니라 <b>어느 단계에서 어느 자료를 봐도 되는지</b>를 놓쳐서 생깁니다.</p>
+<p><b>이름.</b> 같은 일의 반복되는 순서를 <b class="term">워크플로</b>(workflow, 작업 순서)라 합니다. 이 트랙이 계속 쓴 순서를 아홉 단계로 적습니다. 단계를 고르면 무엇을 하고, 어느 장의 어느 절에서 배웠고, 어느 자료를 봐도 되는지 나옵니다.</p>
+
+<div class="lab" id="L5">
+  <p class="labtitle">실험 5 · 작업 순서 아홉 단계 — 단계를 고르면 그 단계의 일, 배운 곳, 볼 수 있는 자료가 나옵니다</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>1단계부터 차례로 눌러 봅니다. 자료는 2단계에서 나뉘고, 훈련 자료는 2단계부터 쓰이며, 시험 자료는 7단계에서야 처음 열립니다.</li>
+      <li>6단계(검증으로 고르기)를 누릅니다. 이 단계에서 시험 자료를 보면 안 되는 까닭을 읽습니다.</li>
+      <li>8단계와 9단계를 누릅니다. 저장은 §3 에서, 보고는 §1 과 15장의 폭 읽기에서 다룬 것입니다.</li>
+    </ol></div>
+  <div class="libs kor" id="v5s" role="group" aria-label="단계 고르기"></div>
+  <canvas id="c5" tabindex="0" aria-label="작업 순서 아홉 단계와 볼 수 있는 자료"></canvas>
+  <div class="btns"><button type="button" id="p5b">◂ 이전 단계</button><button type="button" id="p5n">다음 단계 ▸</button><button type="button" id="rs5">처음 값으로 (1단계)</button></div>
+  <div class="read" id="r5"></div>
+</div>
+
+<div class="tbwrap"><table class="route wide" id="wf">
+<tr><th>단계</th><th class="l">일</th><th class="l">배운 곳</th></tr>
+</table></div>
+<p>이 지도는 새 문제에서도 그대로 씁니다. 예를 들어 사진 분류라면 4단계 기준선(가장 많은 이름만 답하는 모델)을 먼저 만들고, 5단계에서 §1 처럼 처음부터와 미리 배운 모델을 같은 분할로 견주고, 6단계에서 검증으로 고르고, 7단계에서 시험을 한 번만 열어 점수와 폭을 함께 적습니다. 어느 쪽이 나은지는 자료가 정합니다. 무엇을 보고 시작할지는 §1 의 「언제 전이학습을 쓰나」에 적었고, §1 의 결과가 그 예입니다.</p>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>마무리 — 이 트랙을 닫으며</h2>
+<p>이 장에서 본 것을 지위로 가르면 이렇습니다.</p>
+<div class="tbwrap"><table class="route wide">
+<tr><th class="l">이 장에서 본 것</th><th>성격</th><th class="l">뜻</th></tr>
+<tr><td class="l">ResNet18 의 마지막 층만 바꾸면 학습할 수는 <span class="x_fc10"></span>개로 전체의 <span class="x_pct"></span>% 이다</td><td><span class="chip">계산 결과</span></td><td class="l">§1 의 출력과 표</td></tr>
+<tr><td class="l">28 × 28 손글씨, 클래스당 10장에서 마지막 층만 학습한 ResNet18 은 처음부터 학습한 CNN 보다 평균이 높게 나왔으나 앞선다고 단정하지 않는다(「<span class="x_j10"></span>」)</td><td><span class="chip">계산 결과</span></td><td class="l">§1 실험 2</td></tr>
+<tr><td class="l">클래스당 50장에서는 마지막 층만 학습한 ResNet18 보다 처음부터 학습한 CNN 이 앞선다(「<span class="x_j50"></span>」)</td><td><span class="chip">계산 결과</span></td><td class="l">§1 실험 2</td></tr>
+<tr><td class="l">뒤쪽 층까지 푸는 미세조정(<code>layer4</code> + <code>fc</code>)은 두 훈련 크기 모두에서 마지막 층만 푼 쪽과 처음부터 학습한 CNN 보다 평균이 높다</td><td><span class="chip">계산 결과</span></td><td class="l">§1 미세조정(씨앗 네 개)</td></tr>
+<tr><td class="l">컬러 사진처럼 ImageNet 과 닮은 자료에서 전이학습이 흔한 출발점이다</td><td><span class="chip">경험</span></td><td class="l">이 장의 자료로는 확인하지 않았다</td></tr>
+<tr><td class="l">그림 크기와 ImageNet 과 닮은 정도가 점수를 얼마나 바꾸는지, 그림이 수천 장일 때의 순위, <code>layer3</code> 이하까지 푸는 경우</td><td><span class="chip">미측정</span></td><td class="l">§1 의 이유 1), 2) 와 표의 나머지 줄</td></tr>
+<tr><td class="l">pipeline 의 확률은 모델이 낸 점수에 softmax 를 한 값이다</td><td><span class="chip">계산 결과</span></td><td class="l">§2 실험 3(여섯 문장 모두)</td></tr>
+<tr><td class="l">온도가 낮으면 1위가 두드러지고 k 를 1 로 하면 그리디 생성과 같다</td><td><span class="chip">계산 결과</span></td><td class="l">§2 실험 4</td></tr>
+<tr><td class="l">같은 씨앗에서 문장 생성 결과가 버전·기기에 따라 달라질 수 있다</td><td><span class="chip">경험</span></td><td class="l">§2 의 샘플링 출력</td></tr>
+<tr><td class="l">state_dict 를 저장해 새 모델에 불러오면 출력이 비트 단위로 같다</td><td><span class="chip">계산 결과</span></td><td class="l">§3 의 <code>True 0.0</code></td></tr>
+<tr><td class="l"><code>eval()</code> 을 빼면 같은 가중치에서도 출력이 크게 달라진다</td><td><span class="chip">계산 결과</span></td><td class="l">§3 의 8.96(그림 8장에서)</td></tr>
+<tr><td class="l">저장 파일의 내역은 텐서 + <code>data.pkl</code> + 묶음 머리글·여백·목록으로 남김없이 나뉜다</td><td><span class="chip">계산 결과</span></td><td class="l">§3 의 <code>zipfile</code> 출력</td></tr>
+<tr><td class="l">png 파일을 열어 만든 텐서가 학습 때 텐서와 같다(그림 한 장)</td><td><span class="chip">계산 결과</span></td><td class="l">§3 의 <code>True</code></td></tr>
+<tr><td class="l">이 버전의 <code>torch.load</code> 는 기본으로 안전 모드로 연다</td><td><span class="chip">계산 결과</span></td><td class="l">§3 의 거부 출력</td></tr>
+<tr><td class="l">입력 처리를 모델 안에 넣어 TorchScript 와 <code>torch.export</code> 로 저장·불러오기를 했다</td><td><span class="chip">계산 결과</span></td><td class="l">§3 의 두 출력</td></tr>
+<tr><td class="l">한국어 사전학습 모델의 이름과 시작할 때 필요한 문장 수</td><td><span class="chip">경험</span></td><td class="l">§2 의 한국어 출발점</td></tr>
+<tr><td class="l">한국어 모델로 미세조정하면 점수가 어떻게 나오는지</td><td><span class="chip">미측정</span></td><td class="l">내려받아 돌려 보지 않음</td></tr>
+<tr><td class="l">서버·컨테이너·클라우드 배포와 사용량 감시</td><td><span class="chip">미측정</span></td><td class="l">이 트랙 밖의 도구</td></tr>
+</table></div>
+<h3>이 트랙이 여기까지 온 길</h3>
+<p>0장의 <code>print("Hello")</code> 에서 시작해 변수·조건·반복(1~3장), 함수·클래스·모듈과 현대 문법(4~5장), NumPy 와 선형대수·pandas·matplotlib(6~9장), scikit-learn 의 회귀와 분류, 전처리·교차검증·Pipeline(10~12장), PyTorch 의 텐서와 자동 미분·<code>nn.Module</code>·CNN(13~15장), 그리고 이 장의 전이학습·Transformers·저장까지 왔습니다. 이제 데이터를 불러 나누고, 기준선과 견주고, 모델을 학습해 고르고, 시험을 한 번만 열고, 저장하고, 폭과 함께 점수를 보고하는 한 바퀴를 코드로 돌릴 수 있습니다. 같은 길 위에서 새 라이브러리나 새 모델을 만나도 어느 단계의 이야기인지 알아볼 수 있습니다.</p>
+<h3 id="first">내일 첫 줄</h3>
+<p>설치는 터미널에서 <code>pip install torch torchvision transformers</code> 한 줄입니다. 처음 부를 때는 모델 파일을 인터넷에서 내려받는 시간이 듭니다 <span class="chip">경험</span>. 설치가 끝나면 아래 코드로 버전을 확인해 두면, 나중에 출력이 이 장과 조금 달라도 어느 버전 차이인지 추적할 수 있습니다.</p>
+<pre><code>import sys, torchvision, transformers
+print(sys.version.split()[0], torch.__version__, torchvision.__version__, transformers.__version__)</code></pre>
+<pre class="res"><code>3.11.9 2.11.0 0.26.0 4.57.6</code></pre>
+<p>이 장은 위 버전으로 돌렸고 모든 출력이 그 버전의 것입니다 <span class="chip">계산 결과</span>. 그다음 첫 걸음은 §1 「언제 전이학습을 쓰나」의 순서(나누기, 기준선, 마지막 층만 푸는 특징 추출)입니다.</p>
+<h3>다음에 갈 곳</h3>
+<p>이 트랙은 코드를 중심으로 배웠습니다. 수식과 원리를 손으로 풀어 보고 싶다면 인공지능 트랙으로 이어 가면 됩니다. 이 사이트에 있는 곳만 적습니다.</p>
+<div class="tbwrap"><table class="route wide">
+<tr><th class="l">가고 싶은 곳</th><th class="l">갈 곳</th></tr>
+<tr><td class="l">인공지능 트랙 전체 지도</td><td class="l"><a href="../../ailab/index.html">인공지능 트랙 허브</a></td></tr>
+<tr><td class="l">트랜스포머와 어텐션의 원리(이 장 §2)</td><td class="l"><a href="../../ailab/labs/0012-ai11-attention-transformer.html#sec1">인공지능 11장</a></td></tr>
+<tr><td class="l">글을 조각으로 읽는 법, 사전학습과 미세조정(이 장 §1, §2)</td><td class="l"><a href="../../ailab/labs/0013-ai12-llm-pretraining.html#sec1">인공지능 12장 §1</a>, <a href="../../ailab/labs/0013-ai12-llm-pretraining.html#sec3">§3</a></td></tr>
+<tr><td class="l">온도와 top-k, 환각, 프롬프트(이 장 §2)</td><td class="l"><a href="../../ailab/labs/0014-ai13-alignment-prompting.html#sec4">인공지능 13장</a></td></tr>
+<tr><td class="l">찾은 글을 붙여 답하기(RAG)와 도구를 부르는 에이전트</td><td class="l"><a href="../../ailab/labs/0015-ai14-retrieval-rag.html#sec5">인공지능 14장</a>, <a href="../../ailab/labs/0016-ai15-agents-tools.html#sec1">15장</a></td></tr>
+<tr><td class="l">이 트랙의 도구를 인공지능 트랙의 손계산과 나란히 보기</td><td class="l"><a href="../../ailab/labs/0017-ai16-ai-toolkit.html#sec1">인공지능 16장</a></td></tr>
+<tr><td class="l">내 한국어 글로 분류기 만들기(실제 문제)</td><td class="l">이 장 <a href="#ko">§2 의 한국어 출발점</a>에서 모델을 고르고, <a href="#when">§1 의 첫날 순서</a>와 <a href="#sec4">§4 의 아홉 단계</a>로 같은 분할·기준선·시험 한 번을 지킵니다</td></tr>
+<tr><td class="l">수식 쪽을 더 깊이(선형대수·미적분·확률)</td><td class="l"><a href="../../mathlab/index.html">수학 트랙</a>, <a href="../../calclab/index.html">미적분학 트랙</a></td></tr>
+</table></div>
+<p>이 트랙의 어느 장으로든 돌아가려면 <a href="../index.html">트랙 허브</a>에서 장을 고릅니다.</p>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>연습</h2>
+<p>앞의 실험에서 직접 따라가 본 것만으로 풀 수 있는 문제입니다.</p>
+<div id="exlist"></div>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0016-py15-cnn.html">← 이전 (15장)</a><a class="ghost" href="../index.html">트랙 허브로</a><a class="ghost" href="../../ailab/index.html">다음 학습처 → 인공지능 트랙</a></nav>
+
+</main>
+<script>
+/* 파이썬 실험실 16장 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+var MONO='ui-monospace,Menlo,Consolas,monospace';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function ff(v,nd){var neg=v<0||(v===0&&1/v<0),a=Math.abs(v),lg=a.toFixed(nd+30),cut=lg.length-30,head=lg.slice(0,cut),tail=lg.slice(cut),r;
+  if(/^50*$/.test(tail)){var d=head.replace('.','').slice(-1);if(+d%2===0){r=head;if(r.charAt(r.length-1)==='.')r=r.slice(0,-1);}else r=a.toFixed(nd);}
+  else r=a.toFixed(nd);
+  return (neg?'-':'')+r;}
+function sum(a){var s=0;a.forEach(function(v){s+=v;});return s;}
+function mean(a){return sum(a)/a.length;}
+function pick(a,ix){return ix.map(function(i){return a[i];});}
+function range(n){var o=[],i;for(i=0;i<n;i++)o.push(i);return o;}
+/* numpy 의 np.round(v, 1) 와 print(배열) 글자 */
+function rint(v){var f=Math.floor(v),d=v-f;if(d<0.5)return f;if(d>0.5)return f+1;return f%2===0?f:f+1;}
+function round1(v){return rint(v*10)/10;}
+function npNum(v){var s=ff(v,8);if(s.indexOf('.')<0)s+='.';s=s.replace(/0+$/,'');return s;}
+function npArr(a){var ss=a.map(npNum),mf=0;ss.forEach(function(s){mf=Math.max(mf,s.length-s.indexOf('.')-1);});
+  ss=ss.map(function(s){var f=s.length-s.indexOf('.')-1;while(f<mf){s+=' ';f++;}return s;});
+  var w=0;ss.forEach(function(s){w=Math.max(w,s.length);});
+  return '['+ss.map(function(s){while(s.length<w)s=' '+s;return s;}).join(' ')+']';}
+function pyR(v,nd){var s=ff(v,nd);if(s.indexOf('.')>=0){s=s.replace(/0+$/,'');if(s.charAt(s.length-1)==='.')s+='0';}else s+='.0';return s;}
+function mn(a){return Math.min.apply(null,a);}function mx_(a){return Math.max.apply(null,a);}
+function zfix(s){return s==='-0.0000'?'0.0000':s;}
+function fmtG(v,p){p=p||4;if(v!==v)return 'nan';if(v===Infinity)return 'inf';if(v===-Infinity)return '-inf';if(v===0)return '0';
+  var e=v.toExponential(p-1),m=e.split('e'),ex=+m[1];
+  if(ex<-4||ex>=p){var mant=m[0];if(mant.indexOf('.')>=0)mant=mant.replace(/0+$/,'').replace(/\.$/,'');var sg=ex<0?'-':'+',ae=Math.abs(ex);return mant+'e'+sg+(ae<10?'0'+ae:ae);}
+  var s=v.toFixed(Math.max(0,p-1-ex));if(s.indexOf('.')>=0)s=s.replace(/0+$/,'').replace(/\.$/,'');return s;}
+var C0='#1f77b4',C1='#ff7f0e',C2='#2ca02c',C3='#d62728',GRY='#9c9a86';
+function GP(id,H){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));
+  var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:W<560};}
+function niceStep(span,maxn){var raw=span/(maxn-1),mag=Math.pow(10,Math.floor(Math.log10(raw))),c=[1,2,2.5,5,10];for(var i=0;i<c.length;i++)if(c[i]*mag>=raw-1e-12)return c[i]*mag;return 10*mag;}
+function ticksOf(lo,hi,maxn){var st=niceStep(hi-lo,maxn),t=[],v=Math.ceil(lo/st-1e-9)*st;for(;v<=hi+1e-9;v+=st)t.push(Math.round(v/st)*st);return {t:t,st:st};}
+function tkStr(v,st){var d=0;while(d<4&&Math.abs(st*Math.pow(10,d)-Math.round(st*Math.pow(10,d)))>1e-9)d++;return v.toFixed(d);}
+function lim(lo,hi,m){var s=(hi-lo)||1;return [lo-s*m,hi+s*m];}
+function drawAxes(x,r,o){var fs=o.fs||11,X=function(v){return r.x+(v-o.xlim[0])/(o.xlim[1]-o.xlim[0])*r.w;},Y=function(v){return r.y+r.h-(v-o.ylim[0])/(o.ylim[1]-o.ylim[0])*r.h;};
+  x.save();x.fillStyle='#fff';x.fillRect(r.x,r.y,r.w,r.h);
+  x.save();x.beginPath();x.rect(r.x,r.y,r.w,r.h);x.clip();
+  (o.layers||[]).forEach(function(L){
+    if(L.k==='line'||L.k==='seg'){x.strokeStyle=L.c;x.lineWidth=L.lw||1.6;x.setLineDash(L.s==='--'||L.dash?[6,4]:[]);
+      if(L.s!=='o'){x.beginPath();for(var i=0;i<L.x.length;i++){var px=X(L.x[i]),py=Y(L.y[i]);if(i)x.lineTo(px,py);else x.moveTo(px,py);}x.stroke();}
+      x.setLineDash([]);}
+    else if(L.k==='scatter'){for(var q=0;q<L.x.length;q++){x.fillStyle=L.cols?L.cols[q]:C0;x.beginPath();x.arc(X(L.x[q]),Y(L.y[q]),L.rad||3.6,0,6.2832);x.fill();x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=.6;x.stroke();}}
+    else if(L.k==='ring'){x.strokeStyle=L.c;x.lineWidth=2;for(var u=0;u<L.x.length;u++){x.beginPath();x.arc(X(L.x[u]),Y(L.y[u]),L.rad||4.6,0,6.2832);x.stroke();}}
+    else if(L.k==='vseg'){x.strokeStyle=L.c;x.lineWidth=1.4;for(var v=0;v<L.x.length;v++){x.beginPath();x.moveTo(X(L.x[v]),Y(L.y0[v]));x.lineTo(X(L.x[v]),Y(L.y1[v]));x.stroke();}}
+    else if(L.k==='band'){x.fillStyle=L.c;x.fillRect(X(L.x0),r.y,X(L.x1)-X(L.x0),r.h);}
+    else if(L.k==='vline'){x.strokeStyle=L.c;x.lineWidth=1.4;x.setLineDash([4,4]);x.beginPath();x.moveTo(X(L.x),r.y);x.lineTo(X(L.x),r.y+r.h);x.stroke();x.setLineDash([]);}
+    else if(L.k==='hline'){x.strokeStyle=L.c;x.lineWidth=1.4;x.setLineDash(L.dash?[7,4]:[]);x.beginPath();x.moveTo(r.x,Y(L.y));x.lineTo(r.x+r.w,Y(L.y));x.stroke();x.setLineDash([]);}
+    else if(L.k==='star'){x.fillStyle=L.c;x.beginPath();for(var s=0;s<10;s++){var rr=s%2?5:11,an=-1.5708+s*0.6283;x.lineTo(X(L.x)+rr*Math.cos(an),Y(L.y)+rr*Math.sin(an));}x.closePath();x.fill();x.strokeStyle='#222';x.lineWidth=.8;x.stroke();}
+  });
+  x.restore();
+  x.strokeStyle='#222';x.lineWidth=1;x.strokeRect(r.x+.5,r.y+.5,r.w-1,r.h-1);
+  x.fillStyle='#222';x.font=fs+'px '+FONT;x.textBaseline='top';x.textAlign='center';
+  var xk=ticksOf(o.xlim[0],o.xlim[1],r.w>360?8:(r.w>160?6:4));
+  xk.t.forEach(function(v){var px=X(v);x.beginPath();x.moveTo(px,r.y+r.h);x.lineTo(px,r.y+r.h+4);x.stroke();x.fillText(tkStr(v,xk.st),px,r.y+r.h+6);});
+  x.textAlign='right';x.textBaseline='middle';
+  var yk=ticksOf(o.ylim[0],o.ylim[1],r.h>200?7:(r.h>110?5:4));
+  yk.t.forEach(function(v){var py=Y(v);x.beginPath();x.moveTo(r.x-4,py);x.lineTo(r.x,py);x.stroke();x.fillText(tkStr(v,yk.st),r.x-7,py);});
+  x.textAlign='center';x.textBaseline='top';x.font=(fs+1)+'px '+FONT;
+  if(o.xl)x.fillText(o.xl,r.x+r.w/2,r.y+r.h+6+fs+5);
+  if(o.yl){x.save();x.translate(r.x-(o.yw||40),r.y+r.h/2);x.rotate(-Math.PI/2);x.textBaseline='top';x.fillText(o.yl,0,0);x.restore();}
+  if(o.lg&&o.lg.length){var lh=17,bw=0;x.font=fs+'px '+FONT;o.lg.forEach(function(l){bw=Math.max(bw,x.measureText(l.t).width);});bw+=44;var bh=o.lg.length*lh+8,bx=o.lgl?r.x+8:r.x+r.w-bw-6,by=o.lgb?r.y+r.h-bh-6:r.y+6;
+    x.fillStyle='rgba(255,255,255,.92)';x.strokeStyle='#bbb';x.lineWidth=1;x.fillRect(bx,by,bw,bh);x.strokeRect(bx+.5,by+.5,bw-1,bh-1);
+    o.lg.forEach(function(l,i){var yy=by+4+i*lh+lh/2;x.strokeStyle=l.c;x.lineWidth=1.6;x.setLineDash(l.s==='--'?[5,3]:[]);if(l.s!=='o'&&l.s!=='r'){x.beginPath();x.moveTo(bx+6,yy);x.lineTo(bx+28,yy);x.stroke();}x.setLineDash([]);
+      if(l.s==='o'){x.fillStyle=l.c;x.beginPath();x.arc(bx+17,yy,3.6,0,6.2832);x.fill();}
+      if(l.s==='r'){x.lineWidth=2;x.beginPath();x.arc(bx+17,yy,4.4,0,6.2832);x.stroke();}
+      x.fillStyle='#222';x.textAlign='left';x.textBaseline='middle';x.fillText(l.t,bx+34,yy);});}
+  x.restore();
+  return {X:X,Y:Y};}
+function frameRect(g,o){var ml=o.ml||52,mr=o.mr||14,mt=o.mt||14,mb=o.mb||(o.xl?50:30);return {x:ml,y:mt,w:g.W-ml-mr,h:g.H-mt-mb};}
+function pickBtns(id,labels,get,set){var h='';labels.forEach(function(l,i){h+='<button type="button" data-i="'+i+'">'+l+'</button>';});$(id).innerHTML=h;
+  Array.prototype.forEach.call($(id).querySelectorAll('button'),function(b){b.addEventListener('click',function(){set(+b.getAttribute('data-i'));});});
+  return function(){Array.prototype.forEach.call($(id).querySelectorAll('button'),function(b,i){b.classList.toggle('on',i===get());b.setAttribute('aria-pressed',i===get()?'true':'false');});};}
+function codeList(id,code,si){var h='';code.forEach(function(l,i){var cls=i===si-1?'act':(i<si-1?'done':'');h+='<li data-n="'+(i+1)+'"'+(cls?' class="'+cls+'"':'')+'>'+esc(l)+'</li>';});$(id).innerHTML=h;}
+function navState(n,si,last){$('p'+n+'b').disabled=si<=0;$('p'+n+'z').disabled=si<=0;$('p'+n+'n').disabled=si>=last;$('p'+n+'e').disabled=si>=last;}
+function row(h){return '<div class="row"><span>'+h+'</span></div>';}
+function nav(n,S,key,last,redraw){$('p'+n+'n').addEventListener('click',function(){S[key]=Math.min(last(),S[key]+1);redraw();});$('p'+n+'b').addEventListener('click',function(){S[key]=Math.max(0,S[key]-1);redraw();});
+  $('p'+n+'z').addEventListener('click',function(){S[key]=0;redraw();});$('p'+n+'e').addEventListener('click',function(){S[key]=last();redraw();});
+  $('c'+n).addEventListener('keydown',function(e){if(e.key==='ArrowRight'){S[key]=Math.min(last(),S[key]+1);redraw();e.preventDefault();}else if(e.key==='ArrowLeft'){S[key]=Math.max(0,S[key]-1);redraw();e.preventDefault();}});}
+
+var DATA={"sd": [["conv1.weight", [64, 3, 7, 7], "p"], ["bn1.weight", [64], "p"], ["bn1.bias", [64], "p"], ["bn1.running_mean", [64], "b"], ["bn1.running_var", [64], "b"], ["bn1.num_batches_tracked", [], "b"], ["layer1.0.conv1.weight", [64, 64, 3, 3], "p"], ["layer1.0.bn1.weight", [64], "p"], ["layer1.0.bn1.bias", [64], "p"], ["layer1.0.bn1.running_mean", [64], "b"], ["layer1.0.bn1.running_var", [64], "b"], ["layer1.0.bn1.num_batches_tracked", [], "b"], ["layer1.0.conv2.weight", [64, 64, 3, 3], "p"], ["layer1.0.bn2.weight", [64], "p"], ["layer1.0.bn2.bias", [64], "p"], ["layer1.0.bn2.running_mean", [64], "b"], ["layer1.0.bn2.running_var", [64], "b"], ["layer1.0.bn2.num_batches_tracked", [], "b"], ["layer1.1.conv1.weight", [64, 64, 3, 3], "p"], ["layer1.1.bn1.weight", [64], "p"], ["layer1.1.bn1.bias", [64], "p"], ["layer1.1.bn1.running_mean", [64], "b"], ["layer1.1.bn1.running_var", [64], "b"], ["layer1.1.bn1.num_batches_tracked", [], "b"], ["layer1.1.conv2.weight", [64, 64, 3, 3], "p"], ["layer1.1.bn2.weight", [64], "p"], ["layer1.1.bn2.bias", [64], "p"], ["layer1.1.bn2.running_mean", [64], "b"], ["layer1.1.bn2.running_var", [64], "b"], ["layer1.1.bn2.num_batches_tracked", [], "b"], ["layer2.0.conv1.weight", [128, 64, 3, 3], "p"], ["layer2.0.bn1.weight", [128], "p"], ["layer2.0.bn1.bias", [128], "p"], ["layer2.0.bn1.running_mean", [128], "b"], ["layer2.0.bn1.running_var", [128], "b"], ["layer2.0.bn1.num_batches_tracked", [], "b"], ["layer2.0.conv2.weight", [128, 128, 3, 3], "p"], ["layer2.0.bn2.weight", [128], "p"], ["layer2.0.bn2.bias", [128], "p"], ["layer2.0.bn2.running_mean", [128], "b"], ["layer2.0.bn2.running_var", [128], "b"], ["layer2.0.bn2.num_batches_tracked", [], "b"], ["layer2.0.downsample.0.weight", [128, 64, 1, 1], "p"], ["layer2.0.downsample.1.weight", [128], "p"], ["layer2.0.downsample.1.bias", [128], "p"], ["layer2.0.downsample.1.running_mean", [128], "b"], ["layer2.0.downsample.1.running_var", [128], "b"], ["layer2.0.downsample.1.num_batches_tracked", [], "b"], ["layer2.1.conv1.weight", [128, 128, 3, 3], "p"], ["layer2.1.bn1.weight", [128], "p"], ["layer2.1.bn1.bias", [128], "p"], ["layer2.1.bn1.running_mean", [128], "b"], ["layer2.1.bn1.running_var", [128], "b"], ["layer2.1.bn1.num_batches_tracked", [], "b"], ["layer2.1.conv2.weight", [128, 128, 3, 3], "p"], ["layer2.1.bn2.weight", [128], "p"], ["layer2.1.bn2.bias", [128], "p"], ["layer2.1.bn2.running_mean", [128], "b"], ["layer2.1.bn2.running_var", [128], "b"], ["layer2.1.bn2.num_batches_tracked", [], "b"], ["layer3.0.conv1.weight", [256, 128, 3, 3], "p"], ["layer3.0.bn1.weight", [256], "p"], ["layer3.0.bn1.bias", [256], "p"], ["layer3.0.bn1.running_mean", [256], "b"], ["layer3.0.bn1.running_var", [256], "b"], ["layer3.0.bn1.num_batches_tracked", [], "b"], ["layer3.0.conv2.weight", [256, 256, 3, 3], "p"], ["layer3.0.bn2.weight", [256], "p"], ["layer3.0.bn2.bias", [256], "p"], ["layer3.0.bn2.running_mean", [256], "b"], ["layer3.0.bn2.running_var", [256], "b"], ["layer3.0.bn2.num_batches_tracked", [], "b"], ["layer3.0.downsample.0.weight", [256, 128, 1, 1], "p"], ["layer3.0.downsample.1.weight", [256], "p"], ["layer3.0.downsample.1.bias", [256], "p"], ["layer3.0.downsample.1.running_mean", [256], "b"], ["layer3.0.downsample.1.running_var", [256], "b"], ["layer3.0.downsample.1.num_batches_tracked", [], "b"], ["layer3.1.conv1.weight", [256, 256, 3, 3], "p"], ["layer3.1.bn1.weight", [256], "p"], ["layer3.1.bn1.bias", [256], "p"], ["layer3.1.bn1.running_mean", [256], "b"], ["layer3.1.bn1.running_var", [256], "b"], ["layer3.1.bn1.num_batches_tracked", [], "b"], ["layer3.1.conv2.weight", [256, 256, 3, 3], "p"], ["layer3.1.bn2.weight", [256], "p"], ["layer3.1.bn2.bias", [256], "p"], ["layer3.1.bn2.running_mean", [256], "b"], ["layer3.1.bn2.running_var", [256], "b"], ["layer3.1.bn2.num_batches_tracked", [], "b"], ["layer4.0.conv1.weight", [512, 256, 3, 3], "p"], ["layer4.0.bn1.weight", [512], "p"], ["layer4.0.bn1.bias", [512], "p"], ["layer4.0.bn1.running_mean", [512], "b"], ["layer4.0.bn1.running_var", [512], "b"], ["layer4.0.bn1.num_batches_tracked", [], "b"], ["layer4.0.conv2.weight", [512, 512, 3, 3], "p"], ["layer4.0.bn2.weight", [512], "p"], ["layer4.0.bn2.bias", [512], "p"], ["layer4.0.bn2.running_mean", [512], "b"], ["layer4.0.bn2.running_var", [512], "b"], ["layer4.0.bn2.num_batches_tracked", [], "b"], ["layer4.0.downsample.0.weight", [512, 256, 1, 1], "p"], ["layer4.0.downsample.1.weight", [512], "p"], ["layer4.0.downsample.1.bias", [512], "p"], ["layer4.0.downsample.1.running_mean", [512], "b"], ["layer4.0.downsample.1.running_var", [512], "b"], ["layer4.0.downsample.1.num_batches_tracked", [], "b"], ["layer4.1.conv1.weight", [512, 512, 3, 3], "p"], ["layer4.1.bn1.weight", [512], "p"], ["layer4.1.bn1.bias", [512], "p"], ["layer4.1.bn1.running_mean", [512], "b"], ["layer4.1.bn1.running_var", [512], "b"], ["layer4.1.bn1.num_batches_tracked", [], "b"], ["layer4.1.conv2.weight", [512, 512, 3, 3], "p"], ["layer4.1.bn2.weight", [512], "p"], ["layer4.1.bn2.bias", [512], "p"], ["layer4.1.bn2.running_mean", [512], "b"], ["layer4.1.bn2.running_var", [512], "b"], ["layer4.1.bn2.num_batches_tracked", [], "b"], ["fc.weight", [10, 512], "p"], ["fc.bias", [10], "p"]], "tr": {"10": {"resnet18-fc": {"lr": 0.03, "params": 5130, "val": [0.8, 0.77, 0.79, 0.75, 0.77, 0.79, 0.78, 0.77, 0.77, 0.79], "test": [0.7345, 0.7255, 0.7195, 0.691, 0.74, 0.7145, 0.715, 0.716, 0.7215, 0.7185]}, "cnn-scratch": {"lr": 0.1, "params": 9098, "val": [0.74, 0.77, 0.71, 0.78, 0.74, 0.77, 0.72, 0.76, 0.72, 0.74], "test": [0.704, 0.713, 0.657, 0.6995, 0.689, 0.706, 0.698, 0.702, 0.7025, 0.7035]}, "pair": {"d": 0.0221, "se": 0.0105}}, "50": {"resnet18-fc": {"lr": 0.01, "params": 5130, "val": [0.89, 0.9, 0.88, 0.91, 0.9, 0.88, 0.89, 0.9, 0.88, 0.89], "test": [0.8675, 0.8615, 0.861, 0.855, 0.859, 0.843, 0.8545, 0.8625, 0.8535, 0.8535]}, "cnn-scratch": {"lr": 0.1, "params": 9098, "val": [0.88, 0.9, 0.94, 0.92, 0.92, 0.91, 0.93, 0.93, 0.94, 0.91], "test": [0.8685, 0.8885, 0.891, 0.903, 0.89, 0.8965, 0.901, 0.8805, 0.8845, 0.8755]}, "pair": {"d": -0.0308, "se": 0.0079}}}, "sent": [{"s": "This course is really great!", "tok": ["[CLS]", "this", "course", "is", "really", "great", "!", "[SEP]"], "ids": [101, 2023, 2607, 2003, 2428, 2307, 999, 102], "logits": [-4.314486503601074, 4.666348457336426], "words": ["this", "course", "is", "really", "great", "!"]}, {"s": "The food was cold and the service was terrible.", "tok": ["[CLS]", "the", "food", "was", "cold", "and", "the", "service", "was", "terrible", ".", "[SEP]"], "ids": [101, 1996, 2833, 2001, 3147, 1998, 1996, 2326, 2001, 6659, 1012, 102], "logits": [4.519329071044922, -3.7152135372161865], "words": ["the", "food", "was", "cold", "and", "the", "service", "was", "terrible", "."]}, {"s": "It is not bad.", "tok": ["[CLS]", "it", "is", "not", "bad", ".", "[SEP]"], "ids": [101, 2009, 2003, 2025, 2919, 1012, 102], "logits": [-3.987424850463867, 4.230950355529785], "words": ["it", "is", "not", "bad", "."]}, {"s": "This course is not great.", "tok": ["[CLS]", "this", "course", "is", "not", "great", ".", "[SEP]"], "ids": [101, 2023, 2607, 2003, 2025, 2307, 1012, 102], "logits": [4.582650184631348, -3.675529718399048], "words": ["this", "course", "is", "not", "great", "."]}, {"s": "Tokenization is unbelievably powerful.", "tok": ["[CLS]", "token", "##ization", "is", "un", "##bel", "##ie", "##va", "##bly", "powerful", ".", "[SEP]"], "ids": [101, 19204, 3989, 2003, 4895, 8671, 2666, 3567, 6321, 3928, 1012, 102], "logits": [-3.8049046993255615, 4.055294513702393], "words": ["tokenization", "is", "unbelievably", "powerful", "."]}, {"s": "이 강의 정말 명강의예요!", "tok": ["[CLS]", "ᄋ", "##ᅵ", "ᄀ", "##ᅡ", "##ᆼ", "##ᄋ", "##ᅴ", "ᄌ", "##ᅥ", "##ᆼ", "##ᄆ", "##ᅡ", "##ᆯ", "[UNK]", "!", "[SEP]"], "ids": [101, 1463, 30019, 1455, 30006, 30025, 29999, 30018, 1464, 30008, 30025, 29995, 30006, 30022, 100, 999, 102], "logits": [-2.1028542518615723, 2.2414159774780273], "words": ["이", "강의", "정말", "명강의예요", "!"]}], "vocab": {"[CLS]": 101, "[SEP]": 102, "[UNK]": 100, "[PAD]": 0, "t": 1056, "th": 16215, "this": 2023, "##h": 2232, "##hi": 4048, "##his": 24158, "##i": 2072, "##is": 2483, "##s": 2015, "c": 1039, "co": 2522, "course": 2607, "##o": 2080, "##ou": 7140, "##our": 8162, "##ours": 22957, "##u": 2226, "##ur": 3126, "##urs": 9236, "##urse": 28393, "##r": 2099, "##rs": 2869, "##rse": 22573, "##se": 3366, "##e": 2063, "i": 1045, "is": 2003, "r": 1054, "re": 2128, "real": 2613, "really": 2428, "##ea": 5243, "##eal": 15879, "##a": 2050, "##al": 2389, "##all": 8095, "##ally": 3973, "##l": 2140, "##ll": 3363, "##lly": 9215, "##ly": 2135, "##y": 2100, "g": 1043, "gr": 24665, "great": 2307, "##re": 2890, "##rea": 16416, "##at": 4017, "##t": 2102, "!": 999, "the": 1996, "##he": 5369, "f": 1042, "foo": 29379, "food": 2833, "##oo": 9541, "##ood": 17139, "##od": 7716, "##d": 2094, "w": 1059, "wa": 11333, "was": 2001, "##as": 3022, "col": 8902, "cold": 3147, "##ol": 4747, "##old": 11614, "##ld": 6392, "a": 1037, "an": 2019, "and": 1998, "##n": 2078, "##nd": 4859, "s": 1055, "se": 7367, "ser": 14262, "service": 2326, "##er": 2121, "##v": 2615, "##vi": 5737, "##vic": 7903, "##ic": 2594, "##ice": 6610, "##c": 2278, "##ce": 3401, "te": 8915, "ter": 28774, "terri": 26568, "terrible": 6659, "##rr": 12171, "##rri": 18752, "##ri": 3089, "##ib": 12322, "##ible": 7028, "##b": 2497, "##bl": 16558, "##ble": 3468, "##le": 2571, ".": 1012, "it": 2009, "n": 1050, "no": 2053, "not": 2025, "##ot": 4140, "b": 1038, "ba": 8670, "bad": 2919, "##ad": 4215, "to": 2000, "token": 19204, "##ok": 6559, "##oke": 11045, "##k": 2243, "##ke": 3489, "##ken": 7520, "##en": 2368, "##eni": 18595, "##ni": 3490, "##iz": 10993, "##iza": 21335, "##ization": 3989, "##z": 2480, "##za": 4143, "##zation": 9276, "##ati": 10450, "##ation": 3370, "##ti": 3775, "##tion": 3508, "##io": 3695, "##ion": 3258, "##on": 2239, "u": 1057, "un": 4895, "##nb": 27698, "##be": 4783, "##bel": 8671, "##el": 2884, "##eli": 20806, "##li": 3669, "##lie": 8751, "##ie": 2666, "##ev": 6777, "##eva": 13331, "##va": 3567, "##ab": 7875, "##ably": 8231, "##bly": 6321, "p": 1052, "po": 13433, "pow": 23776, "power": 2373, "powerful": 3928, "##ow": 5004, "##owe": 29385, "##ower": 25114, "##w": 2860, "##we": 8545, "##wer": 13777, "##rf": 12881, "##f": 2546, "##fu": 11263, "##ful": 3993, "##ul": 5313, "ᄋ": 1463, "##ᅵ": 30019, "ᄀ": 1455, "##ᅡ": 30006, "##ᆼ": 30025, "##ᄋ": 29999, "##ᅴ": 30018, "ᄌ": 1464, "##ᅥ": 30008, "##ᄆ": 29995, "##ᆯ": 30022, "ᄆ": 1459, "##ᅧ": 30010, "##ᄀ": 29991, "##ᅭ": 30013}, "gpt": {"prompt": "Python is a programming language that", "cand": [[" is", 318, -105.6797103881836], [" allows", 3578, -106.2902603149414], [" can", 460, -106.33106231689453], [" has", 468, -106.66047668457031], [" provides", 3769, -106.98822784423828], [" makes", 1838, -107.06746673583984], [" uses", 3544, -107.23860931396484], [" supports", 6971, -107.27836608886719], ["'s", 338, -107.35221099853516], [" was", 373, -107.73169708251953], [" enables", 13536, -107.80842590332031], [" lets", 8781, -107.83682250976562], [" takes", 2753, -107.9490737915039], [" runs", 4539, -108.04698181152344], [" does", 857, -108.08609008789062], [" aims", 12031, -108.15687561035156], [" combines", 21001, -108.2744369506836], [" comp", 552, -108.28173828125], [" works", 2499, -108.32206726074219], [" offers", 4394, -108.42186737060547], [" helps", 5419, -108.61477661132812], [" comes", 2058, -108.64505004882812], [" gives", 3607, -108.68492126464844], [" simpl", 7106, -108.81163787841797], [" includes", 3407, -108.92256927490234], [" contains", 4909, -108.9273452758789], [" you", 345, -108.93692779541016], [" implements", 23986, -108.99988555908203], [" doesn", 1595, -109.02279663085938], [" focuses", 13692, -109.03089141845703], [" will", 481, -109.17890167236328], [" relies", 16507, -109.20306396484375], [" requires", 4433, -109.20718383789062], [",", 11, -109.21408081054688], [" brings", 6774, -109.30774688720703], [" generates", 18616, -109.32283782958984], [" represents", 6870, -109.42333984375], [" also", 635, -109.43041229248047], [" looks", 3073, -109.43781280517578], [" produces", 11073, -109.4579849243164], [" means", 1724, -109.46672821044922], [" handles", 17105, -109.52338409423828], [" integrates", 48105, -109.55997467041016], [" creates", 8075, -109.589111328125], [" facilitates", 42699, -109.59497833251953], [" builds", 12188, -109.5969467163086], [" defines", 15738, -109.619384765625], [" encourages", 18656, -109.64753723144531], [" consists", 10874, -109.67276000976562], [" serves", 9179, -109.69232177734375]], "mass50": 0.7365893125534058}, "imn": {"min": -2.1179, "max": 2.6255}, "gptp": {"top": 0.1348, "mass": 0.7366}, "file": {"pth": 44805067, "ts": 44898166}, "p0": 11689512, "pipe": [[["POSITIVE", 0.99987], ["NEGATIVE", 0.00013]], [["NEGATIVE", 0.99973], ["POSITIVE", 0.00027]], [["POSITIVE", 0.99973], ["NEGATIVE", 0.00027]], [["NEGATIVE", 0.99974], ["POSITIVE", 0.00026]], [["POSITIVE", 0.99961], ["NEGATIVE", 0.00039]], [["POSITIVE", 0.98719], ["NEGATIVE", 0.01281]]], "ft": {"10": {"eval": {"lr": 0.003, "params": 8398858, "val": [0.89, 0.91, 0.88, 0.86], "test": [0.831, 0.821, 0.7995, 0.807], "vsfc": [0.095, 0.0062], "vscnn": [0.1172, 0.0093]}, "train": {"lr": 0.003, "params": 8398858, "val": [0.83, 0.83, 0.84, 0.82], "test": [0.791, 0.7945, 0.7775, 0.774]}}, "50": {"eval": {"lr": 0.003, "params": 8398858, "val": [0.98, 0.98, 0.99, 0.97], "test": [0.9485, 0.9365, 0.9425, 0.9425], "vsfc": [0.0854, 0.0054], "vscnn": [0.0546, 0.0062]}, "train": {"lr": 0.003, "params": 8398858, "val": [0.97, 0.98, 0.99, 0.98], "test": [0.9335, 0.9475, 0.9445, 0.9465]}}}, "zip": {"n": 128, "nt": 122, "tb": 44765128, "pkl": 14822, "small": 51, "head": 16087, "fixed": 6833, "cd": 8979}, "png": {"d": "0.2353", "p": "7", "y": "7"}, "ver": {"torch": "2.11.0"}, "ko": ["0.7374", "0.5219", "0.3576", "0.2641", "0.2007", "0.1419", "0.1136", "0.0848"], "cfg": {"n": 6, "v": 30522, "p": 66955010}};
+
+function meanOf(a){var s=0,i;for(i=0;i<a.length;i++)s+=a[i];return s/a.length;}
+function sdOf(a){var m=meanOf(a),s=0,i;for(i=0;i<a.length;i++)s+=(a[i]-m)*(a[i]-m);return Math.sqrt(s/(a.length-1));}
+function seOf(a){return sdOf(a)/Math.sqrt(a.length);}
+function binSE(p,n){return Math.sqrt(p*(1-p)/n);}
+/* 두 모델 비교: 씨앗 폭(두 평균의 표준오차를 제곱해 더한 뒤 제곱근) */
+function cmp2(a,b){var A=meanOf(a),B=meanOf(b),d=A-B,w=Math.sqrt(seOf(a)*seOf(a)+seOf(b)*seOf(b));return {d:d,w:w,r:Math.abs(d)/w};}
+/* 입력 맞추기 */
+var IMN_MEAN=[0.485,0.456,0.406],IMN_STD=[0.229,0.224,0.225];
+function normPix(v255){return IMN_MEAN.map(function(m,c){return (v255/255-m)/IMN_STD[c];});}
+function resizeShape(n,s){return [n,1,s,s];}
+/* 수 세기: sd = [[이름, 모양, 'p'|'b'], ...] */
+function numel(sh){var p=1,i;for(i=0;i<sh.length;i++)p*=sh[i];return p;}
+function countSD(sd,pred){var t=0;sd.forEach(function(e){if(pred(e))t+=numel(e[1]);});return t;}
+/* 낱말조각 나누기(WordPiece): 가장 긴 조각부터 맞춥니다 */
+function normalizeText(s){return s.toLowerCase().normalize('NFD').replace(/\p{Mn}/gu,'');}
+function isPunct(ch){return /[\p{P}]/u.test(ch)||/[!-\/:-@\[-`{-~]/.test(ch);}
+function preWords(s){var t=normalizeText(s),out=[],cur='',i,chars=Array.from(t);
+  for(i=0;i<chars.length;i++){var ch=chars[i];
+    if(/\s/u.test(ch)){if(cur){out.push(cur);cur='';}}
+    else if(isPunct(ch)){if(cur){out.push(cur);cur='';}out.push(ch);}
+    else cur+=ch;}
+  if(cur)out.push(cur);return out;}
+function wordPiece(w,vocab){var chars=Array.from(w),start=0,out=[];
+  if(chars.length>100)return ['[UNK]'];
+  while(start<chars.length){var end=chars.length,found=null;
+    while(start<end){var sub=chars.slice(start,end).join('');if(start>0)sub='##'+sub;if(Object.prototype.hasOwnProperty.call(vocab,sub)){found=sub;break;}end--;}
+    if(found===null)return ['[UNK]'];
+    out.push(found);start=end;}
+  return out;}
+function tokenize(s,vocab){var t=['[CLS]'];preWords(s).forEach(function(w){wordPiece(w,vocab).forEach(function(p){t.push(p);});});t.push('[SEP]');return t;}
+/* 점수 → 확률 */
+function softmax(z){var m=Math.max.apply(null,z),e=z.map(function(v){return Math.exp(v-m);}),s=0,i;for(i=0;i<e.length;i++)s+=e[i];return e.map(function(v){return v/s;});}
+function topKTemp(z,k,T){return softmax(z.slice(0,k).map(function(v){return v/T;}));}
+function entropyBits(p){var h=0;p.forEach(function(v){if(v>0)h-=v*Math.log(v)/Math.LN2;});return h;}
+
+/* ── 자료 ── */
+var C0='#1f77b4',C1='#ff7f0e',C2='#2ca02c',C3='#d62728';
+var MN16={'resnet18-fc':'ResNet18 마지막 층만','cnn-scratch':'처음부터 CNN'},MC16={'resnet18-fc':C0,'cnn-scratch':C1};
+function pc(v,nd){return ff(v*100,nd===undefined?1:nd);}
+function fmtN(v){return String(v).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+function judge(r1,r2){var m=Math.min(r1,r2);return m>=3?'구별된다':(m<1?'구별되지 않는다':'경계');}
+function stat(a){return {m:meanOf(a),sd:sdOf(a),se:seOf(a)};}
+function box(x,bx,by,bw,bh,fill,stroke,lw){x.fillStyle=fill;x.fillRect(bx,by,bw,bh);x.strokeStyle=stroke;x.lineWidth=lw||1;x.strokeRect(bx+.5,by+.5,bw-1,bh-1);}
+function codeList2(id,code,hl,done){var h='';code.forEach(function(l,i){var n=i+1,cls=hl.indexOf(n)>=0?'act':(done[n]?'done':'');h+='<li data-n="'+n+'"'+(cls?' class="'+cls+'"':'')+'>'+esc(l===''?' ':l)+'</li>';});$(id).innerHTML=h;}
+/* ══ 실험 1: 그림이 입력이 되기까지 ══ */
+var S1={k:0,v:255};
+var C1CODE=['x = X_all[:2]                      # (2, 1, 28, 28), 값은 0~1','x = F.interpolate(x, size=64, mode="bilinear", align_corners=False)','x = x.repeat(1, 3, 1, 1)','x = (x - mean) / std'];
+var C1NAME=['그림 두 장','크기 키우기','3층으로','정규화'],C1SH=[[2,1,28,28],[2,1,64,64],[2,3,64,64],[2,3,64,64]];
+function shStr(s){return '('+s.join(', ')+')';}
+function L1draw(){var k=S1.k,done={},q;for(q=0;q<k-1;q++)done[q+1]=1;codeList2('cl1',C1CODE,k>0?[k]:[],done);
+  var g=GP('c1',250),x=g.x,W=g.W,per=W<560?2:4,bw=(W-16)/per,bh=54,i,N=normPix(S1.v),lo=normPix(0),hi=normPix(255);
+  x.textAlign='center';x.textBaseline='middle';
+  for(i=0;i<4;i++){var r=Math.floor(i/per),c=i%per,bx=8+c*bw,by=10+r*(bh+14),act=(k===i+1),on=(k>=i+1);
+    box(x,bx+2,by,bw-4,bh,act?'#ffe9b0':(on?'#f6f1e0':'#fff'),act?'#8a6400':(on?'#777':'#ccc'),act?3:1);
+    x.fillStyle=on?'#222':'#aaa';x.font='bold 12px '+FONT;x.fillText(C1NAME[i],bx+bw/2,by+17);
+    x.font='11px '+FONT;x.fillText(on?shStr(C1SH[i]):'',bx+bw/2,by+37);}
+  var ty=10+Math.ceil(4/per)*(bh+14)+8;
+  x.textAlign='left';x.font='12px '+FONT;x.fillStyle='#222';
+  if(k<4){x.fillText(k===0?'아직 한 줄도 실행하지 않았습니다.':'한 칸의 밝기 '+S1.v+' → 0~1 로 '+ff(S1.v/255,4)+' (층 '+(k>=3?'3':'1')+'개 모두 같은 값)',12,ty+8);}
+  else{x.fillText('밝기 '+S1.v+' → '+ff(S1.v/255,4)+' 를 (값 − 평균) ÷ 표준편차 로 바꾼 값',12,ty+8);
+    var lx=96,rw=W-lx-60,sc=function(v){return lx+(v+2.4)/(2.4+2.9)*rw;},chn=['빨강','초록','파랑'],cols=['#c4415a','#2ca02c','#2f6fd0'];
+    x.strokeStyle='#bbb';x.beginPath();x.moveTo(sc(0),ty+24);x.lineTo(sc(0),ty+24+3*26);x.stroke();
+    for(i=0;i<3;i++){var yy=ty+36+i*26;x.fillStyle='#222';x.textAlign='right';x.fillText(chn[i],lx-8,yy);
+      x.fillStyle=cols[i];var a=sc(0),b=sc(N[i]);x.fillRect(Math.min(a,b),yy-8,Math.abs(b-a),16);
+      x.fillStyle='#222';x.textAlign='left';x.fillText(ff(N[i],4),Math.max(a,b)+6,yy);}}
+  var rows='';
+  if(k===0)rows=row('아직 한 줄도 실행하지 않았습니다. 그림 두 장은 (2, 1, 28, 28) 모양에 값은 0~1 입니다. <b>다음 ▸</b> 을 누릅니다.');
+  else if(k===1)rows=row('1번 줄: 그림 2장, 색 층 1개, 28 × 28 칸. 값은 0(검정)에서 1(흰색)입니다.');
+  else if(k===2)rows=row('2번 줄: 가로세로를 64 로 키웠습니다. 모양 '+shStr(C1SH[1])+'. 칸 사이는 이웃 값을 섞어 채우므로(<code>bilinear</code>) 값은 여전히 0~1 안에 있습니다.');
+  else if(k===3)rows=row('3번 줄: 색 층 1개를 3번 복사해 '+shStr(C1SH[2])+' 로 만들었습니다. 세 층의 값이 같습니다.');
+  else{rows=row('4번 줄: 층마다 (값 − 평균) ÷ 표준편차. 평균은 '+IMN_MEAN.join(', ')+', 표준편차는 '+IMN_STD.join(', ')+' 입니다. 밝기 '+S1.v+' → 빨강 <b>'+ff(N[0],4)+'</b>, 초록 <b>'+ff(N[1],4)+'</b>, 파랑 <b>'+ff(N[2],4)+'</b>.');
+    rows+=row('이론 범위: 밝기 0 일 때 가장 작은 값 <b>'+ff(Math.min.apply(null,lo),4)+'</b>, 밝기 1(255)일 때 가장 큰 값 <b>'+ff(Math.max.apply(null,hi),4)+'</b>. 위 코드의 출력(최솟값 '+DATA.imn.min+', 최댓값 '+DATA.imn.max+')이 이 범위 안에 있는지 '+ok(DATA.imn.min>=Math.min.apply(null,lo)-1e-4&&DATA.imn.max<=Math.max.apply(null,hi)+1e-4)+'. 최솟값은 빨강 층의 밝기 0 과 같습니다 '+ok(Math.abs(DATA.imn.min-Math.min.apply(null,lo))<5e-5)+'.');}
+  rd('r1',rows);navState(1,k,4);}
+/* ══ 실험 2: 두 길의 비교 ══ */
+var S2={n:0,s:0};
+var NKEYS=['10','50'],MODS=['resnet18-fc','cnn-scratch'];
+function arr2(n,m){var d=DATA.tr[n][m];return S2.s?d.val:d.test;}
+function L2draw(){var n=NKEYS[S2.n],g=GP('c2',170),x=g.x,W=g.W,lo=1,hi=0,i;
+  MODS.forEach(function(m){arr2(n,m).forEach(function(v){if(v<lo)lo=v;if(v>hi)hi=v;});});
+  lo=Math.floor((lo-0.01)*50)/50;hi=Math.min(1,Math.ceil((hi+0.01)*50)/50);var ml=118,mr=14,px=function(v){return ml+(v-lo)/(hi-lo)*(W-ml-mr);},top=12,rh=48;
+  x.strokeStyle='#ddd';x.lineWidth=1;x.font='11px '+FONT;x.fillStyle='#444';x.textAlign='center';x.textBaseline='top';
+  var tk=ticksOf(lo,hi,W<500?5:8);tk.t.forEach(function(v){var xx=px(v);x.beginPath();x.moveTo(xx,top);x.lineTo(xx,top+2*rh);x.stroke();x.fillText(ff(v*100,tk.st<0.01?1:0)+'%',xx,top+2*rh+4);});
+  MODS.forEach(function(m,mi){var a=arr2(n,m),S=stat(a),cy=top+mi*rh+rh/2;
+    x.fillStyle='#222';x.font='12px '+FONT;x.textAlign='right';x.textBaseline='middle';x.fillText(MN16[m],ml-8,cy);
+    x.strokeStyle=MC16[m];x.lineWidth=3;x.beginPath();x.moveTo(px(S.m-S.se),cy);x.lineTo(px(S.m+S.se),cy);x.stroke();
+    x.lineWidth=2;x.beginPath();x.moveTo(px(S.m),cy-18);x.lineTo(px(S.m),cy+18);x.stroke();
+    a.forEach(function(v,si){var jy=((si*7)%10-4.5)*3.0;x.fillStyle=MC16[m];x.globalAlpha=0.55;x.beginPath();x.arc(px(v),cy+jy,3.6,0,6.2832);x.fill();x.globalAlpha=1;});});
+  x.fillStyle='#222';x.font='11px '+FONT;x.textAlign='left';x.textBaseline='bottom';x.fillText('점은 씨앗 하나, 굵은 줄은 평균 ± 표준오차',ml,166);
+  var h='<table class="cm"><tr><th class="l">모델</th><th>수</th><th>걸음 크기</th><th>평균</th><th>표준편차</th><th>표준오차</th>'+(S2.s?'':'<th>시험 그림 표준오차</th>')+'</tr>';
+  MODS.forEach(function(m){var d=DATA.tr[n][m],S=stat(arr2(n,m));h+='<tr><td class="l">'+MN16[m]+'</td><td>'+d.params+'</td><td>'+d.lr+'</td><td><b>'+pc(S.m,1)+'%</b></td><td>'+pc(S.sd,2)+'%p</td><td>'+pc(S.se,2)+'%p</td>'+(S2.s?'':'<td>'+pc(binSE(S.m,2000),2)+'%p</td>')+'</tr>';});
+  $('t2').innerHTML=h+'</table>';
+  var a=arr2(n,MODS[0]),b=arr2(n,MODS[1]),c=cmp2(a,b),hi_=c.d>=0?MODS[0]:MODS[1],nm=function(m){return MN16[m];};
+  var rows=row('훈련 그림 <b>클래스당 '+n+'장('+(n==='10'?100:500)+'장)</b>, <b>'+(S2.s?'검증':'시험')+'</b> 점수, 씨앗 10개. 높은 쪽은 <b>'+nm(hi_)+'</b>, 차이 <b>'+ff(Math.abs(c.d)*100,2)+'%p</b>.');
+  rows+=row('<b>씨앗 폭</b> '+ff(c.w*100,2)+'%p(두 평균의 표준오차를 제곱해 더한 뒤 제곱근). 차이는 씨앗 폭의 <b>'+ff(c.r,2)+'배</b>.');
+  if(!S2.s){var P=DATA.tr[n].pair,u=Math.abs(P.d)/P.se;rows+=row('<b>시험 그림 폭</b> '+ff(P.se*100,2)+'%p(같은 시험 그림 2000장에서 그림마다 뺀 값의 표준오차). 차이는 이 폭의 <b>'+ff(u,2)+'배</b>.');
+    rows+=row('판정(두 폭의 3배 이상이면 구별된다, 하나라도 1배 안이면 구별되지 않는다, 그 사이는 경계): <b>「'+judge(c.r,u)+'」</b>');}
+  else rows+=row('검증 점수는 걸음 크기와 에폭을 고르는 데 쓰였으므로 낙관적인 값입니다. 그래서 시험 그림 폭은 재지 않았고 판정도 시험 점수로만 합니다.');
+  rd('r2',rows);}
+/* ══ 실험 3: 토큰과 확률 ══ */
+var S3={i:0};
+function tokIds(s){return tokenize(s,DATA.vocab).map(function(t){return DATA.vocab[t];});}
+function L3draw(){var s=DATA.sent[S3.i],toks=tokenize(s.s,DATA.vocab),ids=toks.map(function(t){return DATA.vocab[t];}),z=s.logits,p=softmax(z),g=GP('c3',260),x=g.x,W=g.W,i;
+  var fs=12,tw=toks.map(function(t){x.font='bold '+fs+'px '+MONO;return Math.max(46,x.measureText(t).width+14);}),cx=8,cy=8,rowh=56,maxw=W-16;
+  x.textAlign='center';x.textBaseline='middle';
+  for(i=0;i<toks.length;i++){if(cx+tw[i]>maxw+8){cx=8;cy+=rowh;}
+    var sp=(toks[i]==='[CLS]'||toks[i]==='[SEP]'),un=(toks[i]==='[UNK]'),cont=toks[i].indexOf('##')===0;
+    box(x,cx,cy,tw[i]-4,rowh-8,un?'#ffd6d6':(sp?'#e8e4d0':(cont?'#fff3d0':'#fff')),un?'#c4415a':'#777',1);
+    x.fillStyle='#222';x.font='bold '+fs+'px '+MONO;x.fillText(toks[i],cx+(tw[i]-4)/2,cy+16);
+    x.font='11px '+FONT;x.fillStyle='#555';x.fillText(String(ids[i]),cx+(tw[i]-4)/2,cy+36);cx+=tw[i];}
+  var by=cy+rowh+8;x.textAlign='left';x.fillStyle='#222';x.font='12px '+FONT;x.fillText('점수 → 확률',8,by+6);
+  var lab=['NEGATIVE','POSITIVE'],cols=[C3,C2],lx=100,rw=Math.max(60,W-lx-190);
+  for(i=0;i<2;i++){var yy=by+30+i*28;x.fillStyle='#222';x.textAlign='right';x.fillText(lab[i],lx-8,yy);x.fillStyle=cols[i];x.fillRect(lx,yy-9,Math.max(1,p[i]*rw),18);x.fillStyle='#222';x.textAlign='left';x.fillText(ff(p[i],5)+'  (점수 '+ff(z[i],4)+')',lx+Math.max(1,p[i]*rw)+6,yy);}
+  var real=DATA.pipe[S3.i],sameT=JSON.stringify(toks)===JSON.stringify(s.tok),sameI=JSON.stringify(ids)===JSON.stringify(s.ids),mx=0;
+  real.forEach(function(r){var j=r[0]==='POSITIVE'?1:0;mx=Math.max(mx,Math.abs(p[j]-r[1]));});
+  var nw=preWords(s.s).length,nunk=toks.filter(function(t){return t==='[UNK]';}).length;
+  var rows=row('문장: <b>'+esc(s.s)+'</b>');
+  rows+=row('낱말 '+nw+'개(구두점 포함) → 토큰 <b>'+toks.length+'</b>개(앞뒤 표시 2개 포함)'+(nunk?', 이 가운데 <code>[UNK]</code> '+nunk+'개':'')+'. 토큰과 번호가 실제 토크나이저의 출력과 같은가 '+ok(sameT&&sameI)+'.');
+  rows+=row('두 점수 '+ff(z[0],4)+', '+ff(z[1],4)+'. e<sup>점수</sup> 는 '+ff(Math.exp(z[0]),5)+', '+ff(Math.exp(z[1]),5)+', 합 '+ff(Math.exp(z[0])+Math.exp(z[1]),5)+'. 확률 = e<sup>점수</sup> ÷ 합 → <b>'+ff(p[0],5)+'</b>, <b>'+ff(p[1],5)+'</b> (합 '+ff(p[0]+p[1],5)+').');
+  rows+=row('위 <code>pipeline</code> 출력의 확률과 같은가 '+ok(mx<6e-6)+' (가장 큰 차이 '+ff(mx,7)+').');
+  if(nunk)rows+=row('이 문장은 낱말 사전에 없는 조각이 있어 <code>[UNK]</code> 가 생겼고, 한글은 자모 조각으로 쪼개졌습니다. 영어 문장으로 학습한 모델이라 이 확률이 맞다고 믿을 근거는 없습니다.');
+  rd('r3',rows);}
+/* ══ 실험 4: 온도와 top-k ══ */
+var S4={t:1,k:50};
+function L4draw(){var Z=DATA.gpt.cand.map(function(c){return c[2];}),p=topKTemp(Z,S4.k,S4.t),g=GP('c4',290),x=g.x,W=g.W,i,sh=Math.min(S4.k,12),lx=100,rw=W-lx-64;
+  x.textBaseline='middle';x.font='12px '+FONT;
+  for(i=0;i<sh;i++){var yy=14+i*22;x.fillStyle='#222';x.textAlign='right';x.fillText(JSON.stringify(DATA.gpt.cand[i][0]),lx-8,yy);x.fillStyle=i===0?C1:C0;x.fillRect(lx,yy-8,Math.max(1,p[i]*rw),16);x.fillStyle='#222';x.textAlign='left';x.fillText(pc(p[i],1)+'%',lx+Math.max(1,p[i]*rw)+6,yy);}
+  if(S4.k>12){x.fillStyle='#555';x.textAlign='left';x.fillText('나머지 '+(S4.k-12)+'개 후보는 합쳐서 '+pc(Math.max(0,1-p.slice(0,12).reduce(function(a,b){return a+b;},0)),1)+'%',lx,14+12*22);}
+  var H=entropyBits(p),base=p[0],rows=row('온도 <b>'+ff(S4.t,1)+'</b>, 후보 <b>'+S4.k+'</b>개(점수가 높은 순). 1위 후보 <code>'+esc(DATA.gpt.cand[0][0].trim())+'</code> 의 확률 <b>'+pc(base,2)+'%</b>, 퍼진 정도(엔트로피) <b>'+ff(H,3)+'</b> 비트.');
+  if(S4.t===1&&S4.k===50){var want=DATA.gptp.top/DATA.gptp.mass;rows+=row('전체 50257개에서의 1위 확률 '+DATA.gptp.top+' ÷ 상위 50개의 합 '+DATA.gptp.mass+' = '+ff(want,4)+'. 이 화면의 값과 같은가 '+ok(Math.abs(want-base)<6e-4)+'.');}
+  if(S4.k===1)rows+=row('후보가 하나뿐이라 확률이 1 입니다. 항상 1위를 고르는 그리디 생성과 같은 선택입니다.');
+  rd('r4',rows);}
+/* ══ 실험 5: 작업 순서 지도 ══ */
+var WF=[
+ {n:'자료 불러오기',job:'파일·표에서 자료를 읽고 모양과 빈칸을 살핍니다. 아직 숫자로 결정하지 않습니다.',d:['x','x','x'],dn:'아직 나누지 않은 한 덩어리를 읽을 뿐이고 숫자로 결정하지 않습니다',bad:'평균이나 눈금을 전체로 구해 두면 시험 자료의 정보가 섞입니다.',src:[['8장 §1 DataFrame','0009-py08-pandas.html#sec1'],['8장 §4 결측치','0009-py08-pandas.html#sec4'],['9장 §5 데이터 탐색','0010-py09-matplotlib.html#sec5']]},
+ {n:'나누기',job:'훈련·검증·시험으로 나눕니다. 시험 자료는 따로 떼어 닫아 둡니다.',d:['o','o','x'],dn:'나누는 일 자체가 이 단계입니다',bad:'나누기 전에 전처리를 하면 시험 자료가 눈금에 섞입니다.',src:[['11장 §2 나누고 배우기','0012-py11-classification.html#sec2'],['14장 §2 Dataset·DataLoader','0015-py14-nn-module-dataloader.html#sec2']]},
+ {n:'전처리·Pipeline',job:'눈금 맞추기 같은 처리를 훈련 자료로만 정하고 나머지에 같은 규칙을 적용합니다.',d:['o','x','x'],dn:'훈련 자료로만 정합니다',bad:'눈금을 시험 자료까지 넣어 구하면 점수가 부풀어 오릅니다(데이터 누수).',src:[['12장 §1 열의 단위','0013-py12-preprocess-validation.html#sec1'],['12장 §2 누수와 Pipeline','0013-py12-preprocess-validation.html#sec2']]},
+ {n:'기준선',job:'가장 단순한 답(가장 흔한 이름만 답하기)의 점수를 먼저 잽니다. 모델이 이보다 나아야 의미가 있습니다.',d:['o','o','x'],dn:'훈련으로 학습하고 검증으로 점수를 잽니다',bad:'기준선 없이는 85% 가 좋은 점수인지 알 수 없습니다.',src:[['11장 §3 분류기와 기준선','0012-py11-classification.html#sec3'],['10장 §3 점수 매기기','0011-py10-sklearn-regression.html#sec3']]},
+ {n:'모델 학습',job:'후보 모델을 같은 분할로 학습합니다. 처음부터든 미리 배워 둔 모델이든 같은 규칙으로 견줍니다.',d:['o','o','x'],dn:'훈련으로 학습하고 검증으로 점수를 잽니다',bad:'모델마다 분할이나 규칙이 다르면 점수 차이가 모델 때문인지 알 수 없습니다.',src:[['10장 §1 fit·predict·score','0011-py10-sklearn-regression.html#sec1'],['13장 §5 학습의 네 동작','0014-py13-tensor-autograd.html#sec5'],['14장 §3 학습 고리','0015-py14-nn-module-dataloader.html#sec3'],['15장 §4 CNN','0016-py15-cnn.html#sec4'],['16장 §1 전이학습','0017-py16-transfer-transformers-deploy.html#sec1']]},
+ {n:'검증으로 고르기',job:'걸음 크기·구조·이웃 수 같은 하이퍼파라미터를 검증 점수(교차검증이면 여러 번의 평균)로 고릅니다.',d:['o','o','x'],dn:'검증 자료로 고르고, 시험 자료는 보지 않습니다',bad:'시험 점수를 보고 고르면 시험이 더는 시험이 아닙니다.',src:[['12장 §3 교차검증','0013-py12-preprocess-validation.html#sec3'],['12장 §4 격자 탐색','0013-py12-preprocess-validation.html#sec4'],['14장 §4 검증으로 고르고 시험은 한 번','0015-py14-nn-module-dataloader.html#sec4']]},
+ {n:'시험 한 번',job:'고른 모델 하나를 시험 자료로 한 번만 채점합니다.',d:['x','x','1'],dn:'시험 자료를 처음이자 마지막으로 엽니다',bad:'여러 번 열어 점수를 보고 모델을 고치면 시험 점수가 고르는 데 쓰인 것이 됩니다.',src:[['12장 §5 시험은 한 번만','0013-py12-preprocess-validation.html#sec5'],['14장 §4 시험은 한 번','0015-py14-nn-module-dataloader.html#sec4']]},
+ {n:'저장',job:'학습한 숫자(state_dict)와 입력 처리를 함께 파일로 굳힙니다.',d:['x','x','x'],dn:'자료를 새로 보지 않습니다',bad:'입력 처리를 따로 두면 서비스에서 학습 때와 다른 처리가 들어가 점수가 조용히 나빠집니다.',src:[['16장 §3 저장과 배포','0017-py16-transfer-transformers-deploy.html#sec3']]},
+ {n:'보고',job:'점수와 그 폭, 어떤 조건이었는지, 확인한 것(계산 결과)과 못 한 것(미측정)을 함께 적습니다.',d:['x','x','x'],dn:'이미 나온 점수만 옮겨 적습니다',bad:'점수 하나만 적으면 읽는 사람이 우연과 차이를 가를 수 없습니다.',src:[['11장 §4 혼동행렬·정밀도·재현율','0012-py11-classification.html#sec4'],['15장 §5 같은 조건 비교와 폭','0016-py15-cnn.html#sec5'],['16장 §1 두 폭으로 판정','0017-py16-transfer-transformers-deploy.html#sec1']]}];
+var DSYM={'o':'씀','x':'안 씀','1':'한 번','~':'훑어봄'},DCOL={'o':'#2ca02c','x':'#ccc','1':'#ff7f0e','~':'#7ab8ff'};
+var S5={s:0};
+function L5draw(){var s=S5.s,W0_=Math.max(260,Math.round($('c5').getBoundingClientRect().width||600)),g=GP('c5',W0_<560?150:90),x=g.x,W=g.W,per=W<560?5:9,bw=(W-16)/per,bh=36,i,j;
+  x.textAlign='center';x.textBaseline='middle';
+  for(i=0;i<9;i++){var r=Math.floor(i/per),c=i%per,bx=8+c*bw,by=8+r*(bh+34),act=(i===s);
+    box(x,bx+2,by,bw-4,bh,act?'#ffe9b0':'#f6f1e0',act?'#8a6400':'#777',act?3:1);
+    x.fillStyle='#222';x.font='bold 11px '+FONT;x.fillText((i+1)+' '+WF[i].n,bx+bw/2,by+bh/2,bw-8);
+    for(j=0;j<3;j++){x.fillStyle=DCOL[WF[i].d[j]];x.beginPath();x.arc(bx+bw/2+(j-1)*16,by+bh+12,5,0,6.2832);x.fill();}}
+  var ly=8+Math.ceil(9/per)*(bh+34)+4;x.textAlign='left';x.font='11px '+FONT;x.fillStyle='#444';
+  x.fillText('점 셋 = 훈련 · 검증 · 시험 자료.  초록 씀 · 주황 한 번 · 회색 안 씀',8,ly+8);
+  var W0=WF[s],opens=WF.filter(function(w){return w.d[2]==='1';}).length,used=WF.filter(function(w){return w.d[2]==='o'||w.d[2]==='1';}).length;
+  var rows=row('<b>'+(s+1)+'단계 · '+W0.n+'</b> — '+W0.job);
+  rows+=row('이 단계에서 자료: 훈련 <b>'+DSYM[W0.d[0]]+'</b>, 검증 <b>'+DSYM[W0.d[1]]+'</b>, 시험 <b>'+DSYM[W0.d[2]]+'</b>. '+W0.dn+'.');
+  rows+=row('어기면: '+W0.bad);
+  rows+=row('배운 곳: '+W0.src.map(function(a){return '<a href="./'+a[1]+'">'+a[0]+'</a>';}).join(' · '));
+  rows+=row('아홉 단계 가운데 시험 자료를 쓰는 단계는 <b>'+used+'개</b>, 그 단계에서 여는 횟수는 <b>한 번</b>입니다(검산: 한 번으로 표시된 단계 '+opens+'개).');
+  rd('r5',rows);}
+/* ── 연습 ── */
+function buildExercises(){var Q=[],S0=DATA.sd,np=countSD(S0,function(e){return e[2]==='p';}),fcn=countSD(S0,function(e){return e[0].indexOf('fc.')===0;});
+  Q.push({q:'ResNet18 의 마지막 층을 <code>nn.Linear(512, 10)</code> 으로 바꾸고 나머지를 얼리면 학습하는 수는 몇 개입니까?',opts:[String(fcn),String(512*10),String(np),String(512*1000+1000)],ans:0,sol:'곱하는 수 512 × 10 = 5120 에 더하는 수 10 을 더한 <b>'+fcn+'</b> 개입니다(§1). 나머지 '+fmtN(np-fcn)+'개는 얼려 학습하지 않습니다.'});
+  Q.push({q:'28 × 28 흑백 그림을 ResNet18 에 넣으려면 실험 1 의 순서대로 모양이 어떻게 바뀝니까? (그림 2장)',opts:['(2, 1, 28, 28) → (2, 1, 64, 64) → (2, 3, 64, 64) → 같은 모양에서 값만 정규화','(2, 1, 28, 28) → (2, 3, 28, 28) → (2, 3, 64, 64)','(2, 28, 28) → (2, 784) → (2, 3, 64, 64)','(2, 1, 28, 28) 그대로 넣는다'],ans:0,sol:'크기를 키우고(<code>F.interpolate</code>), 색 층을 3개로 복사하고(<code>repeat</code>), 층마다 평균·표준편차로 정규화합니다(§1 실험 1).'});
+  var c10=cmp2(DATA.tr['10']['resnet18-fc'].test,DATA.tr['10']['cnn-scratch'].test),c50=cmp2(DATA.tr['50']['resnet18-fc'].test,DATA.tr['50']['cnn-scratch'].test),u10=Math.abs(DATA.tr['10'].pair.d)/DATA.tr['10'].pair.se,u50=Math.abs(DATA.tr['50'].pair.d)/DATA.tr['50'].pair.se;
+  Q.push({q:'§1 실험 2 에서 클래스당 50장일 때 ResNet18 마지막 층만 학습한 모델과 처음부터 학습한 CNN 의 시험 정확도를 바르게 읽은 것은?',opts:['처음부터 학습한 CNN 이 '+ff(Math.abs(c50.d)*100,1)+'%p 높고 두 폭의 '+ff(Math.min(c50.r,u50),1)+'배 이상이라 「'+judge(c50.r,u50)+'」','미리 배운 모델이 높으므로 전이학습은 언제나 낫다','차이가 있지만 씨앗이 10개뿐이라 판정할 수 없다','두 모델의 시험 정확도는 같다'],ans:0,sol:'평균 차이 '+ff(Math.abs(c50.d)*100,2)+'%p, 씨앗 폭의 '+ff(c50.r,2)+'배, 시험 그림 폭의 '+ff(u50,2)+'배입니다. 클래스당 10장에서는 같은 계산이 '+ff(c10.r,2)+'배와 '+ff(u10,2)+'배라 「'+judge(c10.r,u10)+'」였습니다.'});
+  var z=DATA.sent[4].logits,pp=softmax(z);
+  Q.push({q:'「Tokenization is unbelievably powerful.」의 점수가 '+ff(z[0],4)+'(NEGATIVE), '+ff(z[1],4)+'(POSITIVE)입니다. POSITIVE 의 확률에 가장 가까운 값은?',opts:[ff(pp[1],5),ff(pp[0],5),'0.5',ff(z[1]/(z[0]+z[1]),5)],ans:0,sol:'e<sup>'+ff(z[1],4)+'</sup> ÷ (e<sup>'+ff(z[0],4)+'</sup> + e<sup>'+ff(z[1],4)+'</sup>) = <b>'+ff(pp[1],5)+'</b> 입니다(§2 실험 3).'});
+  var Zc=DATA.gpt.cand.map(function(c){return c[2];}),H05=entropyBits(topKTemp(Zc,50,0.5)),H2=entropyBits(topKTemp(Zc,50,2));
+  Q.push({q:'다음 토큰을 고를 때 온도 T 를 0.5 에서 2 로 올리면 후보 50개의 확률은 어떻게 달라집니까? (§2 실험 4)',opts:['더 고르게 퍼진다(엔트로피 '+ff(H05,2)+' → '+ff(H2,2)+' 비트)','1위로 더 쏠린다','변하지 않는다','후보 수가 늘어난다'],ans:0,sol:'점수를 T 로 나누므로 T 가 클수록 점수 차이가 줄어 확률이 고르게 퍼집니다. 엔트로피가 '+ff(H05,3)+' 에서 '+ff(H2,3)+' 비트로 커집니다.'});
+  Q.push({q:'저장한 모델을 새 모델에 불러온 뒤 같은 입력의 출력이 원래와 크게 달랐습니다. 가장 먼저 확인할 것은?',opts:['<code>eval()</code> 을 불렀는가(배치정규화가 학습 모드인지)','가중치 파일이 너무 큰가','GPU 를 썼는가','걸음 크기를 바꿨는가'],ans:0,sol:'§3 에서 같은 가중치인데 <code>train()</code> 상태로 부르면 출력이 크게 달라졌습니다. 불러온 직후 <code>eval()</code> 을 부르는 것이 첫 점검입니다.'});
+  Q.push({q:'§4 의 아홉 단계에서 시험 자료를 여는 단계는 어디이고 몇 번 엽니까?',opts:['7단계(시험 한 번), 한 번','6단계(검증으로 고르기), 모델마다 한 번씩','4단계(기준선), 한 번','모든 단계에서 필요할 때마다'],ans:0,sol:'시험 자료는 고른 모델 하나를 마지막에 한 번만 채점할 때 엽니다. 고르는 6단계에서 보면 시험이 고르는 데 쓰입니다(§4 실험 5).'});
+  var box_=$('exlist'),h='';
+  Q.forEach(function(q,qi){var L=q.opts.length,sh=(qi*3+1)%L;q.opts=q.opts.slice(sh).concat(q.opts.slice(0,sh));q.ans=(q.ans-sh+L)%L;h+='<div class="ex" data-a="'+q.ans+'"><p><b>문제 '+(qi+1)+'.</b> '+q.q+'</p><div class="opts">';
+    q.opts.forEach(function(o,oi){h+='<label><input type="radio" name="q'+qi+'" value="'+oi+'"> '+(/[<&]/.test(o)?o:esc(o))+'</label>';});
+    h+='</div><div class="exin"><button type="button" class="chk">확인</button></div><div class="fdb" aria-live="polite"></div><details class="sol"><summary>풀이 보기</summary><span>'+q.sol+'</span></details></div>';});
+  box_.innerHTML=h;
+  Array.prototype.forEach.call(box_.querySelectorAll('.ex'),function(ex){var an=+ex.getAttribute('data-a');
+    ex.querySelector('.chk').addEventListener('click',function(){var sel=ex.querySelector('input[type=radio]:checked'),f=ex.querySelector('.fdb');
+      if(!sel){f.innerHTML='보기를 하나 고르세요.';return;}
+      f.innerHTML=(+sel.value===an)?'<span class="ok">✓</span> 정답입니다.':'<span class="no">✗</span> 다시 생각해 보세요.';});});}
+/* ── 본문 숫자 ── */
+function fillX(){var D=DATA,S0=D.sd;
+  function set(k,v){var els=document.querySelectorAll('.x_'+k);Array.prototype.forEach.call(els,function(e){e.textContent=v;});}
+  function pre(p){return countSD(S0,function(e){return e[2]==='p'&&p.some(function(q){return e[0].indexOf(q)===0;});});}
+  var tot1=countSD(S0,function(e){return e[2]==='p';}),fc10=pre(['fc.']),fc1000=512*1000+1000;
+  set('tot0',fmtN(D.p0));set('fc1000',fmtN(fc1000));set('tot1',fmtN(tot1));set('fc10',fmtN(fc10));set('pct',ff(fc10/tot1*100,4));
+  set('pmin',String(D.imn.min));set('pmax',String(D.imn.max));
+  var fa=fc10,fb=pre(['fc.','layer4.']),fcc=pre(['fc.','layer4.','layer3.']),fd=tot1;
+  [['a',fa],['b',fb],['c',fcc],['d',fd]].forEach(function(p){set('f_'+p[0],fmtN(p[1]));set('fp_'+p[0],ff(p[1]/tot1*100,2));});
+  ['10','50'].forEach(function(n){var T=D.tr[n],a=T['resnet18-fc'].test,b=T['cnn-scratch'].test,c=cmp2(a,b),P=T.pair,u=Math.abs(P.d)/P.se;
+    set('r'+n,pc(meanOf(a),1)+'%');set('c'+n,pc(meanOf(b),1)+'%');set('d'+n,ff(Math.abs(c.d)*100,1));set('w'+n,ff(c.w*100,2));set('q'+n,ff(c.r,1));set('p'+n,ff(P.se*100,2));set('u'+n,ff(u,1));set('j'+n,judge(c.r,u));
+    set('v'+n,pc(meanOf(T['resnet18-fc'].val),1)+'% 대 '+pc(meanOf(T['cnn-scratch'].val),1)+'%');});
+  set('ft_par',fmtN(fb));
+  ['10','50'].forEach(function(n){var T=D.tr[n],F=D.ft[n],fe=F.eval.test,ft_=F.train.test,fc=T['resnet18-fc'].test,cn=T['cnn-scratch'].test;
+    set('ft_lr'+n,String(F.eval.lr));set('ft_m'+n,pc(meanOf(fe),1)+'%');
+    [['fc',fc,F.eval.vsfc],['cn',cn,F.eval.vscnn]].forEach(function(q){var c=cmp2(fe,q[1]),u=Math.abs(q[2][0])/q[2][1];
+      set('ft_d'+q[0]+n,ff(Math.abs(c.d)*100,1));set('ft_q'+q[0]+n,ff(c.r,1));set('ft_u'+q[0]+n,ff(u,1));set('ft_j'+q[0]+n,judge(c.r,u));});
+    var b=cmp2(fe,ft_);set('bn_t'+n,pc(meanOf(ft_),1)+'%');set('bn_d'+n,ff(Math.abs(b.d)*100,1));set('bn_q'+n,ff(b.r,1));});
+  var Z=D.zip;set('z_file',fmtN(D.file.pth));set('z_n',String(Z.n));set('z_nt',String(Z.nt));set('z_tb',fmtN(Z.tb));set('z_pkl',fmtN(Z.pkl));set('z_small',String(Z.small));set('z_head',fmtN(Z.head));set('z_fixed',fmtN(Z.fixed));set('z_pad',fmtN(Z.head-Z.fixed));set('z_cd',fmtN(Z.cd));set('z_sum',fmtN(Z.pkl+Z.small+Z.head+Z.cd));
+  set('png_d',String(D.png.d));set('png_p',String(D.png.p));set('png_y',String(D.png.y));set('ver_t',D.ver.torch);
+  set('ko_l0',D.ko[0]);set('ko_l7',D.ko[7]);set('cfg_n',String(D.cfg.n));set('cfg_v',fmtN(D.cfg.v));set('cfg_p',fmtN(D.cfg.p));
+  set('g_top',String(D.gptp.top));set('g_mass',String(D.gptp.mass));
+  var allN=countSD(S0,function(){return true;}),nbN=countSD(S0,function(e){return e[2]==='b';}),nbt=countSD(S0,function(e){return /num_batches_tracked$/.test(e[0]);});
+  var bytes=4*(allN-nbt)+8*nbt;
+  set('sd_np',fmtN(tot1));set('sd_nb',fmtN(nbN));set('sd_all',fmtN(allN));set('sd_gap',fmtN(allN-tot1));set('sd_bytes',fmtN(bytes));set('sd_over',fmtN(D.file.pth-bytes));
+  set('seed0',String(D.tr['50']['resnet18-fc'].test[0]));}
+/* ── 배선 ── */
+$('s1v').addEventListener('input',function(){S1.v=+$('s1v').value;$('s1vo').textContent=String(S1.v);L1draw();});
+nav(1,S1,'k',function(){return 4;},L1draw);
+$('rs1').addEventListener('click',function(){S1={k:0,v:255};$('s1v').value=255;$('s1vo').textContent='255';L1draw();});
+var sel2n=pickBtns('v2n',['훈련 100장(클래스당 10장)','훈련 500장(클래스당 50장)'],function(){return S2.n;},function(i){S2.n=i;L2draw();sel2n();});
+var sel2s=pickBtns('v2s',['시험 점수','검증 점수'],function(){return S2.s;},function(i){S2.s=i;L2draw();sel2s();});
+$('rs2').addEventListener('click',function(){S2={n:0,s:0};L2draw();sel2n();sel2s();});
+var sel3s=pickBtns('v3s',DATA.sent.map(function(s,i){return (i+1)+'. '+(s.s.length>26?s.s.slice(0,24)+'…':s.s);}),function(){return S3.i;},function(i){S3.i=i;L3draw();sel3s();});
+$('rs3').addEventListener('click',function(){S3={i:0};L3draw();sel3s();});
+$('s4t').addEventListener('input',function(){S4.t=+$('s4t').value;$('s4to').textContent=ff(S4.t,1);L4draw();});
+$('s4k').addEventListener('input',function(){S4.k=+$('s4k').value;$('s4ko').textContent=String(S4.k);L4draw();});
+$('rs4').addEventListener('click',function(){S4={t:1,k:50};$('s4t').value=1;$('s4to').textContent='1.0';$('s4k').value=50;$('s4ko').textContent='50';L4draw();});
+var sel5s=pickBtns('v5s',WF.map(function(w,i){return (i+1)+' '+w.n;}),function(){return S5.s;},function(i){S5.s=i;L5draw();sel5s();});
+$('p5b').addEventListener('click',function(){S5.s=Math.max(0,S5.s-1);L5draw();sel5s();});
+$('p5n').addEventListener('click',function(){S5.s=Math.min(8,S5.s+1);L5draw();sel5s();});
+$('rs5').addEventListener('click',function(){S5={s:0};L5draw();sel5s();});
+(function(){var T=document.querySelectorAll('b.term');$('nTerm').textContent=String(T.length);})();
+(function(){var h='<tr><th>단계</th><th class="l">일</th><th class="l">배운 곳</th></tr>';WF.forEach(function(w,i){h+='<tr><td>'+(i+1)+'</td><td class="l"><b>'+w.n+'</b> — '+w.job+'</td><td class="l">'+w.src.map(function(a){return '<a href="./'+a[1]+'">'+a[0]+'</a>';}).join('<br>')+'</td></tr>';});$('wf').innerHTML=h;})();
+fillX();buildExercises();
+function drawAll(){L1draw();L2draw();L3draw();L4draw();L5draw();sel2n();sel2s();sel3s();sel5s();}
+window.addEventListener('resize',drawAll);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+drawAll();
+
+})();
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>
