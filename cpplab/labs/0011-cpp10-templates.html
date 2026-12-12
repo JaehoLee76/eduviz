@@ -1,0 +1,1929 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>템플릿 — 타입을 매개변수로 받는 함수와 클래스 · 10장 · C++ 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="타입마다 복사하던 함수를 한 벌로 줄이는 함수 템플릿, 클래스 템플릿, 비타입 인자(Stack<T, N>), 특수화, 인스턴스화와 심볼, typename 과 의존 이름, 템플릿 타입 추론과 오버로딩과의 차이를 실제 번역 결과로 따라가는 C++ 10장">
+<meta name="theme-color" content="#1f5f8a">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#1f5f8a; --accent2:#2b74a6; --accent-ink:#ffffff;
+  --ink:#14212e; --soft:#4f6578; --paper:#f6f9fc; --card:#ffffff;
+  --rule:#d6e3ee; --code:#eaf1f8; --tint:#e3eef8;
+  --good:#17855e; --warn:#a8641a; --bad:#c4415a;
+  --f:#1f5f8a; --d:#b57a1a; --r:#c25b1d; --b:#2f6fd0; --p:#cc3f86; --ax:#7c8fa1; --gr:#dbe6ef;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#5ab4e8; --accent2:#3a8fc4; --accent-ink:#06202f;
+  --ink:#e6eef5; --soft:#9db2c4; --paper:#0f141a; --card:#161d25;
+  --rule:#26384a; --code:#0b1016; --tint:#14212e;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5ab4e8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#8aa0b3; --gr:#22313f;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#5ab4e8; --accent2:#3a8fc4; --accent-ink:#06202f;
+  --ink:#e6eef5; --soft:#9db2c4; --paper:#0f141a; --card:#161d25;
+  --rule:#26384a; --code:#0b1016; --tint:#14212e;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5ab4e8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#8aa0b3; --gr:#22313f;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,#174a6c,#1f5f8a);color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+:root[data-theme="dark"] .hero{background:linear-gradient(135deg,#5ab4e8,#3a8fc4)}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.14);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+b.term{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.wrap a{color:var(--accent)}
+/* 인물 카드 */
+.person{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:1.1rem 0}
+.person img{width:104px;height:auto;border-radius:10px;border:1px solid var(--rule);display:block}
+.person .pb{flex:1 1 220px;min-width:0}
+.person .nm{font-size:1.1rem;font-weight:800;margin:0}
+.person .sb{font-size:.88rem;color:var(--soft);margin:.15rem 0 .5rem}
+.person .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.person .go{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .95rem;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:800;text-decoration:none;font-size:.92rem;border:1px solid var(--accent);font-family:inherit;cursor:pointer}
+.wrap .person .go{color:var(--accent-ink)}
+.person button.go.alt,.wrap .person a.go.alt{background:var(--card);color:var(--accent)}
+.person.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+#cH{background:#0b1016;cursor:pointer}
+#c1:focus-visible,#c2:focus-visible,#c3:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.btns button.on{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 코드 블록 */
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.7rem .85rem;margin:.7rem 0;overflow-x:auto;font-size:.84rem;line-height:1.55}
+code{overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+pre code{font-size:inherit}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:.6rem 0}
+.duo pre{margin:0}
+.duo .cap{font-size:.84rem;font-weight:800;color:var(--accent);margin:0 0 .25rem}
+@media(max-width:640px){.duo{grid-template-columns:1fr}}
+.libs{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;margin:.4rem 0}
+.libs button{min-height:44px;padding:.3rem .5rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.libs button.on{border-color:var(--accent);background:var(--tint);color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+@media(max-width:640px){.libs{grid-template-columns:repeat(2,1fr)}}
+.chip{display:inline-block;font-size:.76rem;font-weight:800;padding:.05rem .5rem;border-radius:999px;border:1px solid var(--accent);color:var(--accent);margin:0 .2rem 0 0;vertical-align:.05em;white-space:nowrap}
+/* 지도 */
+.chs td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.chs .grp td:first-child{white-space:normal;font-weight:800}
+.grp td{background:var(--tint);font-weight:800;color:var(--accent);text-align:left}
+.grp small{font-weight:400;color:var(--soft);margin-left:.4rem}
+.chs a{font-weight:700;text-decoration:none}.chs a:hover{text-decoration:underline}
+.chs small{display:block;color:var(--soft);font-size:.8rem}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}.lab{padding:.75rem}}
+
+/* 터미널 모양 출력 */
+pre.shell{background:#0b1016;color:#d6e3ee;border-color:#26384a;margin:.4rem 0}
+pre.shell .er{color:#f0888a}pre.shell .wn{color:#f0b45a}pre.shell .nt{color:#8fd0f5}pre.shell .ok2{color:#8fe3b5}pre.shell .pr{color:#7d8da0}
+.hl{background:color-mix(in srgb,var(--warn) 22%,transparent);border-radius:3px;padding:0 .15em}
+.ptab{width:100%}
+select,input[type=text]{min-height:44px;padding:.3rem .55rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font-family:inherit;font-size:.9rem;max-width:100%}
+input[type=text]{font-family:ui-monospace,Menlo,Consolas,monospace}
+.args{display:flex;flex-wrap:wrap;gap:.5rem 1.1rem;align-items:center;margin:.5rem 0}
+.args label{display:flex;gap:.4rem;align-items:center;font-size:.88rem}
+.args label.chk{min-height:44px;cursor:pointer}
+.args input[type=checkbox],.args input[type=radio]{accent-color:var(--accent);width:1.1rem;height:1.1rem}
+.cand{display:grid;gap:.35rem;margin:.5rem 0}
+.cand div{display:flex;flex-wrap:wrap;gap:.2rem .8rem;align-items:baseline;border:1px solid var(--rule);border-radius:9px;padding:.4rem .65rem;background:var(--paper);font-size:.9rem}
+.cand div.pick{border-color:var(--good);background:color-mix(in srgb,var(--good) 10%,transparent)}
+.cand div.dim{opacity:.62}
+.cand code{font-weight:700}
+.rk{font-size:.8rem;color:var(--soft)}
+.cap{font-size:.84rem;font-weight:800;color:var(--accent);margin:.5rem 0 .25rem}
+.bd{color:var(--bad)}
+
+pre.err code{color:inherit}
+input[type=text]{min-height:44px;width:13em;padding:.3rem .55rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;max-width:100%}
+.libs{grid-template-columns:repeat(4,1fr)}
+@media(max-width:640px){.libs{grid-template-columns:repeat(2,1fr)}}
+.cells{display:flex;flex-wrap:wrap;gap:.3rem;margin:.6rem 0}
+.cell{min-width:3rem;min-height:2.2rem;padding:.25rem .45rem;border:1px solid var(--rule);border-radius:7px;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.84rem;background:var(--paper);color:var(--soft)}
+.cell.on{border-color:var(--accent);background:var(--tint);color:var(--accent);font-weight:700}
+.cell.top{border-style:dashed;color:var(--ink);background:var(--card)}
+td.sel{background:var(--tint);outline:2px solid var(--accent);outline-offset:-2px}
+.read code{overflow-wrap:anywhere}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">C++ 10장 · 템플릿</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">C++ LAB · 10장</p>
+  <h1>템플릿 — 타입을 매개변수로 받는 함수와 클래스</h1>
+  <p class="goal">1장에서 <code>sq(int)</code> 와 <code>sq(double)</code> 을 몸이 똑같은데도 두 벌 적었습니다. 이 장은 그 한 벌을 모든 타입에 쓰는 <b>함수 템플릿</b>에서 출발합니다(§1). 이어서 그릇을 만드는 <b>클래스 템플릿</b>(§2), 타입 대신 숫자를 넘기는 <b>비타입 인자</b>(§3), 어떤 타입만 다르게 처리하는 <b>특수화</b>(§4), 템플릿이 실제 코드가 되는 <b>인스턴스화</b>와 표준 라이브러리로 가는 길(§5), <code>typename</code> 이 필요한 자리(§6), 타입이 어떻게 <b>추론</b>되는지(§7), 그리고 특수화와 오버로딩의 차이(§8)를 직접 번역해 가며 봅니다.</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="card">
+  <b>이 편의 선수 지식.</b> 1장의 <a href="./0002-cpp01-io-overloading.html#sec2">같은 이름의 함수를 컴파일러가 고르는 규칙</a>과 <a href="./0002-cpp01-io-overloading.html#sec4">inline 함수</a>, 6장의 <a href="./0007-cpp06-static-const.html#sec1">선언과 정의, 링크 단계의 오류</a>, 9장의 <a href="./0010-cpp09-operators.html#sec4">분수 클래스와 비교 연산자</a>를 씁니다. 번역이 거치는 단계는 <a href="./0001-cpp00-intro.html#sec1">0장 §1</a>에 있고, 파이썬의 함수는 <a href="../../pylab/labs/0004-py03-control-functions.html#sec4">파이썬 3장 §4</a>에 있습니다. 코드 추적 화면과 상태 표시(약속·계산 결과·경험)를 읽는 법은 <a href="./0001-cpp00-intro.html#howto">0장의 「이 실험실 읽는 법」</a>에 있습니다. 새 용어(개념 이름)는 모두 <b><span id="nTerm"></span>개</b>이고, 처음 나오는 자리에서 뜻을 적습니다.
+</div>
+
+<h3>이 편의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">타입마다 복사하던 함수를 한 벌로 줄이고, 호출마다 T 가 무엇이 되는지 봅니다</td><td class="l">호출 고르기, 정수 두 개 입력</td></tr>
+<tr><td>§2</td><td class="l">스택 같은 그릇도 한 벌로 만듭니다</td><td class="l">(읽기)</td></tr>
+<tr><td>§3</td><td class="l">크기 N 을 꺾쇠 안에 넣고, 크기가 타입의 일부가 되는 것을 봅니다</td><td class="l">원소 타입, 크기 N, 넣는 개수</td></tr>
+<tr><td>§4</td><td class="l">bool 이나 포인터만 다르게 처리하는 특수화를 만듭니다</td><td class="l">타입 고르기</td></tr>
+<tr><td>§5</td><td class="l">템플릿이 번역 때 타입마다 함수로 찍히는 것을 심볼로 확인합니다</td><td class="l">(읽기)</td></tr>
+<tr><td>§6</td><td class="l"><code>typename</code> 이 필요한 이유를 컴파일러의 문구로 봅니다</td><td class="l">(읽기)</td></tr>
+<tr><td>§7</td><td class="l">매개변수 모양에 따라 T 가 어떻게 달라지는지 표로 봅니다</td><td class="l">매개변수 모양, 넘기는 값</td></tr>
+<tr><td>§8</td><td class="l">보통 함수와 템플릿이 함께 후보일 때 무엇이 불리는지 봅니다</td><td class="l">호출 고르기</td></tr>
+<tr><td>§9</td><td class="l">정리하고 연습 문제를 풉니다</td><td class="l">보기 고르기</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>함수 템플릿 — 몸이 같은 함수를 한 벌로</h2>
+<div class="bridge">1장 §4 에서 <code>sq</code> 를 <code>int</code> 용과 <code>double</code> 용으로 따로 적었습니다. 지금 그 두 벌을 다시 보고, 어디가 같고 어디가 다른지부터 확인합니다.</div>
+<pre><code>#include &lt;iostream&gt;
+
+int sq(int x) { return x * x; }
+double sq(double x) { return x * x; }
+
+int main() {
+    std::cout &lt;&lt; sq(3) &lt;&lt; " " &lt;&lt; sq(2.5) &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 9 6.25</code></pre>
+<p>두 함수는 몸 <code>x * x</code> 가 글자 하나 다르지 않습니다. 다른 것은 <code>int</code> 와 <code>double</code> 이라는 타입 낱말뿐입니다. 이 방식으로는 <code>long</code> 용, <code>float</code> 용이 필요해질 때마다 같은 함수를 한 벌씩 더 적어야 하고, 몸을 고치려면 모든 벌을 고쳐야 합니다. 타입 자리만 비워 둔 함수를 한 번만 적을 수 있으면 됩니다. 그 도구가 <b class="term">템플릿</b>(template, 타입을 매개변수로 받는 코드의 틀)입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+template &lt;typename T&gt;
+T sq(T x) { return x * x; }
+
+int main() {
+    std::cout &lt;&lt; sq(3) &lt;&lt; " " &lt;&lt; sq(2.5) &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 9 6.25</code></pre>
+<p><code>template &lt;typename T&gt;</code> 한 줄이 「아래 함수에서 <code>T</code> 는 타입 하나를 대신하는 이름이다」라는 선언입니다. 이 <code>T</code> 를 <b>타입 매개변수</b>라 부르고, 함수 매개변수 <code>x</code> 가 값을 받듯 <code>T</code> 는 타입을 받습니다. <code>sq(3)</code> 을 부르면 컴파일러가 인자 <code>3</code> 의 타입 <code>int</code> 를 보고 <code>T</code> 를 <code>int</code> 로 정합니다. 이렇게 호출한 인자로 <code>T</code> 를 알아내는 일이 <b class="term">템플릿 인자 추론</b>(template argument deduction)이고, <code>T</code> 가 정해진 함수 한 벌을 실제로 만드는 일이 <b class="term">인스턴스화</b>(instantiation)입니다. <code>sq(2.5)</code> 에서는 <code>T</code> 가 <code>double</code> 이 되어 <code>double</code> 용 한 벌이 따로 만들어집니다. 인스턴스화가 정말 일어나는 시점과 증거는 §5 에서 봅니다. <span class="chip">약속</span></p>
+<p>타입 매개변수 자리에서는 <code>template &lt;class T&gt;</code> 와 <code>template &lt;typename T&gt;</code> 가 같은 뜻이라, 옛 코드에서는 <code>class</code> 를 많이 씁니다. 두 모양을 한 프로그램에서 번역해 확인합니다. 이 문서는 <code>typename</code> 으로 통일합니다. <span class="chip">약속</span></p>
+<pre><code>#include &lt;iostream&gt;
+
+template &lt;class T&gt;
+T sq(T x) { return x * x; }
+
+template &lt;typename T&gt;
+T cube(T x) { return x * x * x; }
+
+int main() {
+    std::cout &lt;&lt; sq(3) &lt;&lt; " " &lt;&lt; cube(3) &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 9 27</code></pre>
+
+<p>이제 두 값 중 큰 쪽을 돌려주는 <code>maxOf</code> 를 만듭니다. 몸에서 <code>a &gt; b</code> 로 두 값을 견주므로, <code>&gt;</code> 를 쓸 수 있는 타입이면 무엇이든 넣을 수 있습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+template &lt;typename T&gt;
+T maxOf(T a, T b) { return a &gt; b ? a : b; }
+
+int main() {
+    std::cout &lt;&lt; maxOf(3, 7) &lt;&lt; std::endl;
+    std::cout &lt;&lt; maxOf(2.5, 1.5) &lt;&lt; std::endl;
+    std::cout &lt;&lt; maxOf(std::string("banana"), std::string("apple")) &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 7
+// 2.5
+// banana</code></pre>
+<p>정수, 소수, 문자열에 같은 한 벌을 썼습니다. <code>std::string</code> 은 <code>&gt;</code> 를 사전순 비교로 정의해 두었기 때문에 <code>banana</code> 가 이겼습니다. <span class="chip">계산 결과</span></p>
+
+<h3>막힘 하나 — 타입이 섞이면 T 가 정해지지 않습니다</h3>
+<p><code>maxOf(3, 2.5)</code> 는 사람 눈에는 문제가 없어 보입니다. 그러나 매개변수 둘이 같은 <code>T</code> 를 쓰므로 첫 인자는 「<code>T</code> 는 <code>int</code>」, 둘째 인자는 「<code>T</code> 는 <code>double</code>」이라고 서로 다른 답을 냅니다. 컴파일러는 둘 중 하나를 고르지 않고 멈춥니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+template &lt;typename T&gt;
+T maxOf(T a, T b) { return a &gt; b ? a : b; }
+
+int main() {
+    std::cout &lt;&lt; maxOf(3, 2.5) &lt;&lt; std::endl;
+    return 0;
+}
+// error: no matching function for call to 'maxOf'
+// note: candidate template ignored: deduced conflicting types for parameter 'T' ('int' vs. 'double')</code></pre>
+<p>고치는 길은 둘입니다. 하나는 <code>T</code> 를 꺾쇠로 직접 적는 것입니다. <code>maxOf&lt;double&gt;(3, 2.5)</code> 는 추론을 건너뛰고 <code>T</code> 를 <code>double</code> 로 못 박으므로, 인자 <code>3</code> 이 <code>double</code> 로 바뀌어 들어갑니다. 다른 하나는 인자의 타입을 미리 맞추는 것입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+template &lt;typename T&gt;
+T maxOf(T a, T b) { return a &gt; b ? a : b; }
+
+int main() {
+    std::cout &lt;&lt; maxOf&lt;double&gt;(3, 2.5) &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 3</code></pre>
+
+<h3>막힘 둘 — 몸이 쓰는 연산이 T 에 없으면</h3>
+<p>템플릿은 몸의 <code>a &gt; b</code> 가 되는 타입인지 따지지 않고 모든 타입을 받아 줍니다. 따져 보는 때는 <code>T</code> 가 정해져 몸이 실제로 만들어질 때입니다. 9장의 분수 클래스에 비교 연산자가 없으면 이렇게 됩니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+template &lt;typename T&gt;
+T maxOf(T a, T b) { return a &gt; b ? a : b; }
+
+class Fraction {
+    int n_, d_;
+public:
+    Fraction(int n = 0, int d = 1) : n_(n), d_(d) {}
+    int num() const { return n_; }
+    int den() const { return d_; }
+};
+
+int main() {
+    Fraction a(1, 2), b(1, 3);
+    Fraction c = maxOf(a, b);
+    std::cout &lt;&lt; c.num() &lt;&lt; "/" &lt;&lt; c.den() &lt;&lt; std::endl;
+    return 0;
+}
+// error: invalid operands to binary expression ('Fraction' and 'Fraction')
+// note: in instantiation of function template specialization 'maxOf&lt;Fraction&gt;' requested here</code></pre>
+<p>오류가 호출한 줄이 아니라 템플릿 몸 안의 <code>a &gt; b</code> 줄에서 나고, 「<code>maxOf&lt;Fraction&gt;</code> 를 만들다가 났다」는 안내가 따라옵니다. 9장 §4 의 방식으로 <code>operator&gt;</code> 를 더하면 통과합니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+template &lt;typename T&gt;
+T maxOf(T a, T b) { return a &gt; b ? a : b; }
+
+class Fraction {
+    int n_, d_;
+public:
+    Fraction(int n = 0, int d = 1) : n_(n), d_(d) {}
+    int num() const { return n_; }
+    int den() const { return d_; }
+    bool operator&gt;(const Fraction&amp; o) const {
+        return (long long)n_ * o.d_ &gt; (long long)o.n_ * d_;
+    }
+};
+
+int main() {
+    Fraction a(1, 2), b(1, 3);
+    Fraction c = maxOf(a, b);
+    std::cout &lt;&lt; c.num() &lt;&lt; "/" &lt;&lt; c.den() &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 1/2</code></pre>
+<p>파이썬에서는 이 일이 같은 모양이면서 시점이 다릅니다. 파이썬의 함수는 타입을 적지 않으므로 <code>max_of</code> 한 벌이 처음부터 모든 값을 받고, 값이 <code>&gt;</code> 를 지원하면 통과합니다(이 성질을 흔히 <b class="term">덕 타이핑</b>, duck typing 이라 부릅니다. 겉모양이 아니라 쓸 수 있는 동작으로 판단한다는 뜻입니다).</p>
+<pre><code>def max_of(a, b):
+    return a if a &gt; b else b
+
+print(max_of(3, 7))
+print(max_of(2.5, 1.5))
+print(max_of("banana", "apple"))
+print(max_of(3, 2.5))
+# 출력(Python 3.11):
+# 7
+# 2.5
+# banana
+# 3</code></pre>
+<pre><code>def max_of(a, b):
+    return a if a &gt; b else b
+
+print(max_of(3, 7))
+print(max_of(3, "a"))
+# 출력(Python 3.11):
+# 7
+# TypeError: '&gt;' not supported between instances of 'int' and 'str'</code></pre>
+<p>파이썬은 <code>&gt;</code> 줄에 <b>실행이 닿았을 때</b> 오류를 냅니다. C++ 템플릿은 비슷하게 「T 가 <code>&gt;</code> 를 지원해야 한다」는 조건을 몸에 품지만, 그 오류를 프로그램을 돌리기 <b>전</b> 번역 때 알려 줍니다. 이 차이는 §5 에서 한 번 더 봅니다. <span class="chip">약속</span></p>
+
+<h3>막힘 셋 — 오류 문구가 길어질 때, 그리고 컨셉</h3>
+<p>표준 라이브러리 알고리즘에 비교가 안 되는 타입을 넣으면 오류가 템플릿의 깊은 곳에서 터져, 문구가 길어집니다. 분수의 벡터를 <code>std::sort</code> 로 정렬해 봅니다(알고리즘은 12장).</p>
+<pre class="err"><code>#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+class Fraction {
+    int n_, d_;
+public:
+    Fraction(int n = 0, int d = 1) : n_(n), d_(d) {}
+    int num() const { return n_; }
+    int den() const { return d_; }
+};
+
+int main() {
+    std::vector&lt;Fraction&gt; v{Fraction(1, 2), Fraction(1, 3)};
+    std::sort(v.begin(), v.end());
+    std::cout &lt;&lt; v[0].num() &lt;&lt; std::endl;
+    return 0;
+}
+// error: invalid operands to binary expression ('const Fraction' and 'const Fraction')</code></pre>
+<p>이 환경에서 컴파일러가 낸 문구는 모두 <b>304</b>줄이었고 첫 오류의 위치는 표준 라이브러리 안쪽 헤더였습니다 <span class="chip">경험</span> (Apple clang 21 · libc++ 기준). 처음 보는 사람이 「내 코드 어디가 틀렸나」를 찾기 어렵습니다. C++20 은 이 문제를 줄이려고 <b class="term">컨셉</b>(concept, 템플릿 인자가 갖춰야 할 조건에 붙인 이름)을 도입했습니다. 표준 알고리즘의 <code>std::ranges</code> 판은 컨셉으로 조건을 미리 적어 두어, 같은 실수에서 이렇게 짧아집니다.</p>
+<pre class="err"><code>#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+class Fraction {
+    int n_, d_;
+public:
+    Fraction(int n = 0, int d = 1) : n_(n), d_(d) {}
+    int num() const { return n_; }
+    int den() const { return d_; }
+};
+
+int main() {
+    std::vector&lt;Fraction&gt; v{Fraction(1, 2), Fraction(1, 3)};
+    std::ranges::sort(v);
+    std::cout &lt;&lt; v[0].num() &lt;&lt; std::endl;
+    return 0;
+}
+// error: no matching function for call to object of type 'const __sort'
+// note: candidate template ignored: constraints not satisfied [with _Range = std::vector&lt;Fraction&gt; &amp;, _Comp = ranges::less, _Proj = identity]</code></pre>
+<p>같은 실수의 문구가 <b>34</b>줄로 줄었고, 「조건(constraints)을 만족하지 못했다」가 호출한 줄을 가리킵니다 <span class="chip">경험</span>. 내가 만드는 템플릿에도 <code>requires</code> 로 조건을 달 수 있습니다.</p>
+<pre class="err"><code>#include &lt;concepts&gt;
+#include &lt;iostream&gt;
+
+template &lt;typename T&gt;
+    requires std::totally_ordered&lt;T&gt;
+T maxOf(T a, T b) { return a &gt; b ? a : b; }
+
+class Fraction {
+    int n_, d_;
+public:
+    Fraction(int n = 0, int d = 1) : n_(n), d_(d) {}
+    int num() const { return n_; }
+    int den() const { return d_; }
+};
+
+int main() {
+    Fraction a(1, 2), b(1, 3);
+    Fraction c = maxOf(a, b);
+    std::cout &lt;&lt; c.num() &lt;&lt; "/" &lt;&lt; c.den() &lt;&lt; std::endl;
+    return 0;
+}
+// error: no matching function for call to 'maxOf'
+// note: candidate template ignored: constraints not satisfied [with T = Fraction]</code></pre>
+<p>이 짧은 예에서는 문구가 오히려 <b>7</b>줄에서 <b>19</b>줄로 늘었지만, 오류가 몸 안쪽이 아니라 <b>호출한 줄</b>에서 「<code>Fraction</code> 은 <code>totally_ordered</code>(크기를 견줄 수 있다는 조건)를 만족하지 않는다」로 보고됩니다 <span class="chip">경험</span>. 조건 달기의 이득은 템플릿이 깊어질수록 커집니다. 이 장은 컨셉을 여기까지만 다룹니다.</p>
+
+<h3>글자 리터럴의 함정</h3>
+<p><code>maxOf("apple", "pear")</code> 처럼 글자 리터럴을 그대로 넘기면 어떻게 될까요. 값으로 받는 매개변수에서는 글자 배열이 <b>첫 글자를 가리키는 포인터</b>로 바뀌어 들어오므로 <code>T</code> 가 <code>const char*</code> 가 됩니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;type_traits&gt;
+
+template &lt;typename T&gt;
+T maxOf(T a, T b) {
+    static_assert(std::is_same_v&lt;T, const char*&gt;);
+    return a &gt; b ? a : b;
+}
+
+int main() {
+    maxOf("apple", "pear");
+    std::cout &lt;&lt; "T 는 const char* 입니다" &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// T 는 const char* 입니다</code></pre>
+<p>번역과 실행은 통과하지만 <code>a &gt; b</code> 가 비교한 것은 글자가 아니라 두 글자 배열이 놓인 <b>주소</b>입니다. 서로 무관한 주소를 크기로 견준 결과는 약속되어 있지 않으므로, 사전순을 원하면 <code>std::string("apple")</code> 처럼 감싸서 넘기거나, §8 처럼 <code>const char*</code> 용 보통 함수를 하나 더 둡니다. <span class="chip">약속</span> 매개변수를 <code>const T&amp;</code> 로 받으면 배열이 포인터로 바뀌지 않아 이번에는 추론이 멈춥니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+template &lt;typename T&gt;
+const T&amp; maxRef(const T&amp; a, const T&amp; b) { return a &gt; b ? a : b; }
+
+int main() {
+    std::cout &lt;&lt; maxRef("apple", "pear") &lt;&lt; std::endl;
+    return 0;
+}
+// error: no matching function for call to 'maxRef'
+// note: candidate template ignored: deduced conflicting types for parameter 'T' ('char[6]' vs. 'char[5]')</code></pre>
+<p>글자 배열의 타입은 길이를 품고 있어(<code>char[6]</code> 와 <code>char[5]</code>) 두 인자가 서로 다른 <code>T</code> 를 말하기 때문입니다. 같은 템플릿이 매개변수를 받는 모양에 따라 <code>T</code> 를 다르게 추론하는 규칙은 §7 에서 표로 정리합니다.</p>
+
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · maxOf 를 부르면 T 가 무엇이 되고, 어떤 함수가 만들어지나</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>아래 호출 중 <b>정수·소수·문자열</b>을 차례로 골라 <b>T 가 무엇이 되고 만들어지는 함수의 모양이 어떻게 달라지는지</b> 봅니다.</li>
+      <li><b>int 와 double 섞기</b>를 고르고 T 를 정하지 못해 멈추는 것을 확인합니다. <b>분수(비교 있음)</b> 와 <b>분수(비교 없음)</b> 의 차이도 봅니다.</li>
+      <li>아래쪽에서 정수 두 개를 직접 넣어 <b>3000000000 이 int 에 들어가는지, 그리고 3 과 섞으면 어떻게 되는지</b> 확인합니다.</li>
+    </ol></div>
+  <div class="libs" id="l1btns"></div>
+  <div class="read" id="r1"></div>
+  <p class="cap">정수 두 개를 직접 넣어 보기</p>
+  <div class="args">
+    <label>왼쪽 <input type="text" id="e1a" value="3" inputmode="numeric" autocomplete="off" aria-label="첫 번째 정수"></label>
+    <label>오른쪽 <input type="text" id="e1b" value="7" inputmode="numeric" autocomplete="off" aria-label="두 번째 정수"></label>
+  </div>
+  <div class="btns" id="l1pre"></div>
+  <div class="read" id="r1n"></div>
+  <p class="where">정수는 −9000000000000000000 ~ 9000000000000000000 사이로 넣을 수 있고, 범위를 벗어나면 가까운 끝값으로 바꾸어 계산합니다. 숫자 글자가 어떤 타입의 값이 되는지는 크기가 정합니다. <code>int</code> 에 들어가면(−2147483648 ~ 2147483647, <code>int</code> 가 4바이트인 환경) <code>int</code>, 넘으면 <code>long</code> 입니다 <span class="chip">경험</span>. 음수는 양수 리터럴에 부호를 붙인 것이라 −2147483648 은 2147483648 의 타입을 따라 <code>long</code> 입니다. 위 버튼의 입력은 모두 실제로 번역해 견준 값입니다.</p>
+</div>
+
+<p>실험에서 본 것입니다. 호출마다 <code>T</code> 가 정해지고 그 <code>T</code> 로 함수 한 벌이 만들어집니다. 인자 둘이 다른 타입이면 <code>T</code> 가 정해지지 않아 번역이 멈추고, 정해져도 몸이 쓰는 연산이 <code>T</code> 에 없으면 몸을 만드는 단계에서 멈춥니다. 수를 직접 넣을 때는 숫자 글자의 크기가 타입을 정하므로, 크기가 다른 두 리터럴을 섞으면 <code>3</code> 처럼 작은 수도 말썽입니다. <span class="chip">약속</span></p>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>클래스 템플릿 — 어떤 타입이든 담는 그릇</h2>
+<div class="bridge">함수에서 겪은 일이 그릇에서도 똑같이 일어납니다. 정수를 쌓는 스택과 문자열을 쌓는 스택은 담는 타입만 다르고 나머지가 같습니다. 같은 방법으로 풉니다.</div>
+<p><b class="term">스택</b>(stack)은 마지막에 넣은 것을 가장 먼저 꺼내는 그릇입니다(접시를 쌓고 맨 위부터 집는 것과 같습니다). 아래 클래스 앞에 함수에서 쓴 <code>template &lt;typename T&gt;</code> 를 붙이면 <b class="term">클래스 템플릿</b>(class template, 타입을 매개변수로 받는 클래스의 틀)이 됩니다. 칸은 <code>T data_[4]</code> 로 네 개를 잡았고, <code>pop</code> 은 빈 스택을 검사하지 않으므로 아래 예는 들어 있을 때만 부릅니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+template &lt;typename T&gt;
+class Stack {
+    T data_[4];
+    int top_ = 0;
+public:
+    bool push(const T&amp; v) {
+        if (top_ == 4) return false;
+        data_[top_++] = v;
+        return true;
+    }
+    T pop() { return data_[--top_]; }
+    bool empty() const { return top_ == 0; }
+};
+
+int main() {
+    Stack&lt;int&gt; a;
+    a.push(10);
+    a.push(20);
+    std::cout &lt;&lt; a.pop() &lt;&lt; " " &lt;&lt; a.pop() &lt;&lt; std::endl;
+    Stack&lt;std::string&gt; b;
+    b.push("kim");
+    b.push("lee");
+    std::cout &lt;&lt; b.pop() &lt;&lt; " " &lt;&lt; b.pop() &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 20 10
+// lee kim</code></pre>
+<p><code>Stack&lt;int&gt;</code> 와 <code>Stack&lt;std::string&gt;</code> 은 이름은 닮았지만 컴파일러가 보기에는 <b>서로 다른 타입</b>입니다. 한쪽은 칸이 <code>int</code> 네 개이고 다른 쪽은 <code>std::string</code> 네 개라서, 메모리 칸의 구성부터 다릅니다. 함수 템플릿은 호출 인자로 <code>T</code> 를 추론했습니다. 클래스 템플릿도 C++17 부터는 <b>생성자 인자</b>로 추론할 수 있어서, 생성자가 <code>T</code> 를 받는 클래스라면 꺾쇠를 생략할 수 있습니다. 이를 <b class="term">클래스 템플릿 인자 추론</b>(CTAD, class template argument deduction)이라 합니다. <code>std::vector v{1, 2, 3};</code> 이 <code>std::vector&lt;int&gt;</code> 가 되는 것도 이 덕분입니다. 어떤 타입으로 추론되었는지는 <code>static_assert</code> 로 확인합니다. 추론 방식이 모자랄 때 「이 인자는 이 타입으로 추론하라」는 규칙을 직접 적어 주는 문법이 <b>추론 안내</b>(deduction guide)인데, 이 장에서는 깊이 다루지 않습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;type_traits&gt;
+#include &lt;vector&gt;
+
+template &lt;typename T&gt;
+struct Box {
+    T v;
+    Box(T x) : v(x) {}
+};
+
+int main() {
+    std::vector v{1, 2, 3};
+    Box b(2.5);
+    static_assert(std::is_same_v&lt;decltype(v), std::vector&lt;int&gt;&gt;);
+    static_assert(std::is_same_v&lt;decltype(b), Box&lt;double&gt;&gt;);
+    std::cout &lt;&lt; v.size() &lt;&lt; " " &lt;&lt; b.v &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 3 2.5</code></pre>
+<p>그런데 위 <code>Stack</code> 은 생성자를 만들지 않았고, <code>Stack s;</code> 처럼 인자 없이 만들면 <code>T</code> 를 알려 줄 단서가 없어 추론이 멈춥니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+template &lt;typename T&gt;
+class Stack {
+    T data_[4];
+    int top_ = 0;
+public:
+    bool empty() const { return top_ == 0; }
+};
+
+int main() {
+    Stack s;
+    std::cout &lt;&lt; s.empty() &lt;&lt; std::endl;
+    return 0;
+}
+// error: no viable constructor or deduction guide for deduction of template arguments of 'Stack'</code></pre>
+<p><code>Stack</code> 만으로는 타입이 아니라 아직 틀입니다. 타입이 되려면 <code>Stack&lt;int&gt;</code> 처럼 <code>T</code> 가 정해져야 합니다. <span class="chip">약속</span> 멤버 함수를 클래스 밖에서 정의할 때도 틀을 알려 주는 줄을 매번 붙입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+template &lt;typename T&gt;
+class Stack {
+    T data_[4];
+    int top_ = 0;
+public:
+    bool push(const T&amp; v);
+    T pop();
+};
+
+template &lt;typename T&gt;
+bool Stack&lt;T&gt;::push(const T&amp; v) {
+    if (top_ == 4) return false;
+    data_[top_++] = v;
+    return true;
+}
+
+template &lt;typename T&gt;
+T Stack&lt;T&gt;::pop() { return data_[--top_]; }
+
+int main() {
+    Stack&lt;char&gt; s;
+    s.push('a');
+    s.push('b');
+    std::cout &lt;&lt; s.pop() &lt;&lt; s.pop() &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// ba</code></pre>
+<p>클래스 밖 정의에서는 함수마다 <code>template &lt;typename T&gt;</code> 를 다시 적고, 이름을 <code>Stack&lt;T&gt;::push</code> 로 씁니다. 앞 줄을 빼먹으면 <code>T</code> 가 무엇인지 알 수 없다는 오류가 납니다.</p>
+<h3>T 에게 요구되는 것</h3>
+<p>그렇다면 <code>Stack&lt;T&gt;</code> 에 아무 타입이나 넣어도 될까요. 템플릿 몸이 <code>T</code> 에 하는 일이 곧 <code>T</code> 에게 요구되는 조건입니다. 이 <code>Stack</code> 은 <code>T data_[4]</code> 때문에 <code>T</code> 의 <b>기본 생성자</b>(인자 없이 만드는 생성자)가 필요하고, <code>push</code> 의 <code>data_[top_++] = v</code> 때문에 <b>대입</b>이 필요합니다. 기본 생성자가 없는 타입을 넣으면 번역이 멈춥니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+template &lt;typename T&gt;
+class Stack {
+    T data_[4];
+    int top_ = 0;
+public:
+    bool push(const T&amp; v) {
+        if (top_ == 4) return false;
+        data_[top_++] = v;
+        return true;
+    }
+};
+
+struct Token {
+    Token(int id) : id_(id) {}
+    int id_;
+};
+
+int main() {
+    Stack&lt;Token&gt; s;
+    std::cout &lt;&lt; "만들었습니다" &lt;&lt; std::endl;
+    return 0;
+}
+// error: call to implicitly-deleted default constructor of 'Stack&lt;Token&gt;'
+// note: default constructor of 'Stack&lt;Token&gt;' is implicitly deleted because field 'data_' has no default constructor</code></pre>
+<p>이 조건을 알아보는 길은 둘입니다. 하나는 몸을 읽는 것이고, 다른 하나는 §1 의 <code>requires</code> 처럼 조건을 템플릿 머리에 적어 두는 것입니다. 적어 두면 조건이 문서가 되고, 어긴 호출은 몸 안쪽이 아니라 호출한 줄에서 막힙니다.</p>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>비타입 템플릿 인자 — 숫자도 꺾쇠 안에 넣습니다</h2>
+<div class="bridge">§2 의 스택은 칸 수 4 가 클래스 안에 박혀 있습니다. 쓰는 쪽이 3 칸짜리, 8 칸짜리를 고르고 싶다면 타입처럼 꺾쇠 안에 숫자를 넣을 수 있어야 합니다.</div>
+<p>템플릿의 꺾쇠 안에는 타입만이 아니라 <b>값</b>도 넣을 수 있고, 이것이 <b class="term">비타입 템플릿 인자</b>(non-type template argument)입니다. <code>template &lt;typename T, int N&gt;</code> 에서 <code>T</code> 는 타입, <code>N</code> 은 정수입니다. 클래스 안에서는 <code>N</code> 을 상수처럼 씁니다. 아래 클래스는 <code>T data_[N]</code> 으로 칸을 잡고, 새로 <code>N</code> 이 1 이상인지 번역 때 확인하는 줄(<code>static_assert</code>)을 더했습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;type_traits&gt;
+
+template &lt;typename T, int N&gt;
+class Stack {
+    static_assert(N &gt; 0, "N 은 1 이상이어야 합니다");
+    T data_[N];
+    int top_ = 0;
+public:
+    bool push(const T&amp; v) {
+        if (top_ == N) return false;
+        data_[top_++] = v;
+        return true;
+    }
+    int size() const { return top_; }
+    static constexpr int capacity() { return N; }
+};
+
+template &lt;typename T, int N&gt;
+void show(const Stack&lt;T, N&gt;&amp; s) {
+    std::cout &lt;&lt; s.size() &lt;&lt; "/" &lt;&lt; N &lt;&lt; std::endl;
+}
+
+int main() {
+    Stack&lt;int, 3&gt; a;
+    Stack&lt;int, 4&gt; b;
+    a.push(1);
+    b.push(1);
+    b.push(2);
+    show(a);
+    show(b);
+    std::cout &lt;&lt; std::boolalpha;
+    std::cout &lt;&lt; std::is_same_v&lt;Stack&lt;int, 3&gt;, Stack&lt;int, 4&gt;&gt; &lt;&lt; std::endl;
+    std::cout &lt;&lt; sizeof(a) &lt;&lt; " " &lt;&lt; sizeof(b) &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 1/3
+// 2/4
+// false
+// 16 20</code></pre>
+<p>이 프로그램에서 세 가지를 읽습니다. 첫째, 함수 템플릿 <code>show</code> 는 <code>Stack&lt;T, N&gt;</code> 꼴의 인자를 받아 <code>T</code> 와 <code>N</code> 을 <b>둘 다 추론</b>합니다(<code>show(b)</code> 에서 <code>N</code> 이 4). 둘째, <code>Stack&lt;int, 3&gt;</code> 과 <code>Stack&lt;int, 4&gt;</code> 는 <b>같은 타입이 아닙니다</b>(<code>is_same_v</code> 가 <code>false</code>). 셋째, 칸이 3 개와 4 개라서 객체의 크기(<code>sizeof</code>)가 16 과 20 바이트로 다릅니다 <span class="chip">경험</span> (이 환경의 값으로, <code>int</code> 가 4바이트라 칸 3 개 12바이트에 <code>top_</code> 4바이트가 더해졌습니다). 크기가 타입의 일부라서, 두 스택을 섞어 쓰면 번역 때 막힙니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+template &lt;typename T, int N&gt;
+class Stack {
+    static_assert(N &gt; 0, "N 은 1 이상이어야 합니다");
+    T data_[N];
+    int top_ = 0;
+public:
+    bool push(const T&amp; v) {
+        if (top_ == N) return false;
+        data_[top_++] = v;
+        return true;
+    }
+    int size() const { return top_; }
+    static constexpr int capacity() { return N; }
+};
+
+int main() {
+    Stack&lt;int, 3&gt; a;
+    Stack&lt;int, 4&gt; b;
+    b = a;
+    std::cout &lt;&lt; b.size() &lt;&lt; std::endl;
+    return 0;
+}
+// error: no viable overloaded '='
+// note: candidate function (the implicit copy assignment operator) not viable: no known conversion from 'Stack&lt;[...], 3&gt;' to 'const Stack&lt;[...], 4&gt;' for 1st a …</code></pre>
+<p>길이가 다른 배열끼리 대입하지 못하는 것과 같은 일을 타입이 대신 막아 주는 셈입니다. 비타입 인자는 <b>번역 때 값이 알려진 상수</b>여야 해서, 실행 중에 바뀌는 변수 <code>n</code> 은 넣을 수 없습니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+template &lt;typename T, int N&gt;
+class Stack {
+    static_assert(N &gt; 0, "N 은 1 이상이어야 합니다");
+    T data_[N];
+    int top_ = 0;
+public:
+    bool push(const T&amp; v) {
+        if (top_ == N) return false;
+        data_[top_++] = v;
+        return true;
+    }
+    int size() const { return top_; }
+    static constexpr int capacity() { return N; }
+};
+
+int main() {
+    int n = 3;
+    Stack&lt;int, n&gt; a;
+    std::cout &lt;&lt; a.size() &lt;&lt; std::endl;
+    return 0;
+}
+// error: non-type template argument is not a constant expression</code></pre>
+<p>쓸 수 없는 값을 넣으면 <code>static_assert</code> 가 번역 때 잡아 주고, 우리가 적은 문구가 오류에 그대로 실립니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+template &lt;typename T, int N&gt;
+class Stack {
+    static_assert(N &gt; 0, "N 은 1 이상이어야 합니다");
+    T data_[N];
+    int top_ = 0;
+public:
+    bool push(const T&amp; v) {
+        if (top_ == N) return false;
+        data_[top_++] = v;
+        return true;
+    }
+    int size() const { return top_; }
+    static constexpr int capacity() { return N; }
+};
+
+int main() {
+    Stack&lt;int, 0&gt; a;
+    std::cout &lt;&lt; a.size() &lt;&lt; std::endl;
+    return 0;
+}
+// error: static assertion failed due to requirement '0 &gt; 0': N 은 1 이상이어야 합니다</code></pre>
+<p>표준 라이브러리의 <code>std::array&lt;int, 5&gt;</code> 도 같은 방식으로 칸 수를 타입에 넣은 고정 크기 배열입니다(11장).</p>
+
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · Stack&lt;T, N&gt; — N 이 바뀌면 타입과 크기가 함께 바뀝니다</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li><b>N 슬라이더</b>를 움직여 칸 수가 늘 때 <b>객체의 크기(sizeof)가 어떻게 변하는지</b> 봅니다. 원소 타입을 <code>char</code>, <code>int</code>, <code>double</code> 로 바꾸면 계단이 달라집니다.</li>
+      <li><b>넣는 개수</b>를 N 보다 크게 올려 <b>칸이 찬 뒤의 push 가 false 를 돌려주는 것</b>을 확인합니다.</li>
+      <li>아래 표에서 지금 고른 <code>Stack&lt;T, N&gt;</code> 이 <b>어떤 타입과 같은 타입인지</b> 읽습니다.</li>
+    </ol></div>
+  <div class="args" id="e2t">
+    <label class="chk"><input type="radio" name="e2t" value="char"> <code>char</code></label>
+    <label class="chk"><input type="radio" name="e2t" value="int" checked> <code>int</code></label>
+    <label class="chk"><input type="radio" name="e2t" value="double"> <code>double</code></label>
+  </div>
+  <div class="ctrl"><label for="e2n">칸 수 N</label><input type="range" id="e2n" min="1" max="16" step="1" value="4"><output id="e2no">4</output></div>
+  <div class="ctrl"><label for="e2k">push 로 넣는 횟수</label><input type="range" id="e2k" min="0" max="18" step="1" value="3"><output id="e2ko">3</output></div>
+  <div class="cells" id="e2cells" aria-live="polite"></div>
+  <div class="read" id="r2"></div>
+  <div class="tbwrap"><table id="t2"><tr><th class="l">비교 대상</th><th>같은 타입인가</th></tr></table></div>
+  <p class="where">N 은 1~16, 넣는 횟수는 0~18 사이의 작은 수라 <code>int</code> 범위를 넘지 않습니다. sizeof 와 정렬(alignment)은 구현이 정하는 값이라 <span class="chip">경험</span> 이고, 이 환경(Apple clang 21 · arm64 · libc++)에서 <code>Stack&lt;char, 1&gt;</code> ~ <code>Stack&lt;double, 16&gt;</code> 48개를 실제로 번역해 얻은 값과 아래 계산이 같은지 매번 견줍니다. 계산은 「<code>T</code> 칸 N 개를 4바이트(<code>int</code>)의 배수로 맞춘 뒤 <code>top_</code> 4바이트를 더하고, <code>T</code> 와 <code>int</code> 중 큰 정렬의 배수로 올림」입니다.</p>
+</div>
+<p>실험에서 본 것입니다. 칸 수를 하나 늘리면 크기가 원소 크기만큼 늘다가, 4바이트 단위로 맞추는 칸에서는 계단처럼 같은 값이 이어집니다(<code>char</code> 줄). 같은 <code>N</code> 이라도 <code>T</code> 가 다르면 다른 타입이고, <code>T</code> 와 <code>N</code> 이 모두 같을 때만 같은 타입입니다. <span class="chip">약속</span></p>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>특수화 — 특정 타입만 다르게</h2>
+<div class="bridge">템플릿은 모든 타입에 같은 코드를 씁니다. 그런데 어떤 타입은 그 코드가 어색하거나 낭비입니다. 출력하는 작은 틀 <code>Show&lt;T&gt;</code> 로 먼저 어색함을 봅니다.</div>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+template &lt;typename T&gt;
+struct Show {
+    static void print(const T&amp; v) { std::cout &lt;&lt; "일반: [" &lt;&lt; v &lt;&lt; "]" &lt;&lt; std::endl; }
+};
+
+int main() {
+    Show&lt;bool&gt;::print(true);
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 일반: [1]</code></pre>
+<p>일반판은 <code>bool</code> 을 <code>1</code> 로 찍습니다. <code>cout</code> 이 <code>bool</code> 을 정수처럼 출력하기 때문입니다. <code>bool</code> 만큼은 <code>참</code> 이나 <code>거짓</code> 으로 찍고 싶습니다. 그 타입에게만 다른 몸을 주는 일이 <b class="term">특수화</b>(specialization)입니다. 문법은 <code>template &lt;&gt;</code> 로 시작하고, 이름 뒤 꺾쇠에 특수화할 타입을 적습니다. 타입 하나를 콕 집어 다시 정의하는 이 방식을 <b class="term">완전 특수화</b>(full specialization)라 합니다.</p>
+<p>또 하나, 포인터는 「<code>T</code> 가 포인터라면」이라는 넓은 조건으로 한꺼번에 다르게 다루고 싶습니다. 이처럼 <code>T</code> 의 모양만 제한하고 <code>T</code> 는 여전히 남겨 두는 방식이 <b class="term">부분 특수화</b>(partial specialization)입니다. <code>Show&lt;T*&gt;</code> 가 그 예입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+template &lt;typename T&gt;
+struct Show {
+    static void print(const T&amp; v) { std::cout &lt;&lt; "일반: [" &lt;&lt; v &lt;&lt; "]" &lt;&lt; std::endl; }
+};
+
+template &lt;&gt;
+struct Show&lt;bool&gt; {
+    static void print(const bool&amp; v) { std::cout &lt;&lt; "bool: " &lt;&lt; (v ? "참" : "거짓") &lt;&lt; std::endl; }
+};
+
+template &lt;&gt;
+struct Show&lt;const char*&gt; {
+    static void print(const char* const&amp; v) { std::cout &lt;&lt; "글자 주소: \"" &lt;&lt; v &lt;&lt; "\"" &lt;&lt; std::endl; }
+};
+
+template &lt;typename T&gt;
+struct Show&lt;T*&gt; {
+    static void print(T* const&amp; p) { std::cout &lt;&lt; "포인터: 가리키는 값 " &lt;&lt; *p &lt;&lt; std::endl; }
+};
+
+int main() {
+    int n = 7;
+    Show&lt;int&gt;::print(42);
+    Show&lt;double&gt;::print(2.5);
+    Show&lt;std::string&gt;::print("kim");
+    Show&lt;bool&gt;::print(true);
+    Show&lt;const char*&gt;::print("hello");
+    Show&lt;int*&gt;::print(&amp;n);
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 일반: [42]
+// 일반: [2.5]
+// 일반: [kim]
+// bool: 참
+// 글자 주소: "hello"
+// 포인터: 가리키는 값 7</code></pre>
+<p>여섯 호출의 출력에서 각자 맞는 판이 불린 것을 확인합니다. 한 가지 짚을 곳은 <code>const char*</code> 입니다. 이 타입은 부분 특수화 <code>Show&lt;T*&gt;</code>(<code>T</code> 가 <code>const char</code>)에도, 완전 특수화 <code>Show&lt;const char*&gt;</code> 에도 맞습니다. 컴파일러는 「<b>가장 구체적인 판이 이긴다</b>」는 규칙으로 완전 특수화를 골랐습니다(출력 「글자 주소」). <span class="chip">약속</span></p>
+
+<h3>맞는 판이 여럿일 때, 그리고 적는 자리</h3>
+<p>「가장 구체적인 판이 이긴다」를 규칙으로 풉니다. 1) 완전 특수화가 맞으면 그것이 먼저입니다. 2) 부분 특수화끼리는 한쪽이 다른 쪽이 받는 경우를 모두 포함하면 <b>좁은 쪽</b>이 이깁니다. <code>const int*</code> 는 <code>Show&lt;T*&gt;</code> 와 <code>Show&lt;const T*&gt;</code> 에 모두 맞는데, 뒤쪽은 앞쪽의 일부(가리키는 쪽이 const 인 포인터)만 받으므로 뒤쪽이 이깁니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+template &lt;typename T&gt;
+struct Show {
+    static void who() { std::cout &lt;&lt; "Show&lt;T&gt;" &lt;&lt; std::endl; }
+};
+
+template &lt;typename T&gt;
+struct Show&lt;T*&gt; {
+    static void who() { std::cout &lt;&lt; "Show&lt;T*&gt;" &lt;&lt; std::endl; }
+};
+
+template &lt;typename T&gt;
+struct Show&lt;const T*&gt; {
+    static void who() { std::cout &lt;&lt; "Show&lt;const T*&gt;" &lt;&lt; std::endl; }
+};
+
+int main() {
+    Show&lt;int*&gt;::who();
+    Show&lt;const int*&gt;::who();
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// Show&lt;T*&gt;
+// Show&lt;const T*&gt;</code></pre>
+<p>3) 둘이 서로를 포함하지 않고 <b>겹치기만</b> 하면 우열이 없어 번역이 멈춥니다. 아래에서 <code>Pair&lt;int, int&gt;</code> 는 「둘째가 int 인 판」과 「첫째가 int 인 판」에 모두 맞습니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+template &lt;typename T, typename U&gt;
+struct Pair {
+    static void who() { std::cout &lt;&lt; "일반" &lt;&lt; std::endl; }
+};
+
+template &lt;typename T&gt;
+struct Pair&lt;T, int&gt; {
+    static void who() { std::cout &lt;&lt; "둘째가 int" &lt;&lt; std::endl; }
+};
+
+template &lt;typename U&gt;
+struct Pair&lt;int, U&gt; {
+    static void who() { std::cout &lt;&lt; "첫째가 int" &lt;&lt; std::endl; }
+};
+
+int main() {
+    Pair&lt;int, int&gt;::who();
+    return 0;
+}
+// error: ambiguous partial specializations of 'Pair&lt;int, int&gt;'
+// note: partial specialization matches [with T = int]</code></pre>
+<p>특수화는 <b>그 타입으로 처음 쓰는 곳보다 앞에</b> 적어야 합니다. 먼저 쓴 곳에서 일반판으로 이미 인스턴스화되었기 때문입니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+template &lt;typename T&gt;
+struct Show {
+    static void who() { std::cout &lt;&lt; "일반" &lt;&lt; std::endl; }
+};
+
+void early() { Show&lt;bool&gt;::who(); }
+
+template &lt;&gt;
+struct Show&lt;bool&gt; {
+    static void who() { std::cout &lt;&lt; "bool" &lt;&lt; std::endl; }
+};
+
+int main() {
+    early();
+    return 0;
+}
+// error: explicit specialization of 'Show&lt;bool&gt;' after instantiation
+// note: implicit instantiation first required here</code></pre>
+
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · Show&lt;T&gt;::print 를 부르면 어느 판이 불리나</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li><b>int, double, char</b> 처럼 평범한 타입은 일반판이 불리는지 확인합니다.</li>
+      <li><b>bool, const char*, int*, double*</b> 에서 <b>어느 특수판이 고르는지</b>, 맞는 판이 둘일 때 어느 쪽이 이기는지 봅니다.</li>
+    </ol></div>
+  <div class="libs" id="l3btns"></div>
+  <div class="read" id="r3"></div>
+  <div class="cand" id="c3"></div>
+  <p class="where">호출한 타입마다 따로 번역·실행한 출력과 아래 규칙의 결론이 같은지 확인합니다. 포인터 가리키는 값(<code>int*</code> 는 7, <code>double*</code> 는 1.5)은 프로그램이 정한 값입니다.</p>
+</div>
+
+<p>특수화가 쓸모 있는 사례 하나를 더 봅니다. §3 의 <code>Stack&lt;T, N&gt;</code> 에서 <code>T</code> 가 <code>bool</code> 이면 칸마다 1바이트(이 환경에서 <code>bool</code> 의 크기)를 씁니다. 그런데 참과 거짓은 비트 하나면 충분합니다. <code>N</code> 은 남겨 두고 <code>T</code> 만 <code>bool</code> 로 고정하는 부분 특수화로 8 칸을 1바이트에 모읍니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+template &lt;typename T, int N&gt;
+class Stack {
+    T data_[N];
+    int top_ = 0;
+public:
+    bool push(const T&amp; v) {
+        if (top_ == N) return false;
+        data_[top_++] = v;
+        return true;
+    }
+    T pop() { return data_[--top_]; }
+};
+
+template &lt;int N&gt;
+class Stack&lt;bool, N&gt; {
+    unsigned char bits_[(N + 7) / 8] = {};
+    int top_ = 0;
+public:
+    bool push(bool v) {
+        if (top_ == N) return false;
+        if (v) bits_[top_ / 8] |= (unsigned char)(1 &lt;&lt; (top_ % 8));
+        else bits_[top_ / 8] &amp;= (unsigned char)~(1 &lt;&lt; (top_ % 8));
+        ++top_;
+        return true;
+    }
+    bool pop() {
+        --top_;
+        return (bits_[top_ / 8] &gt;&gt; (top_ % 8)) &amp; 1;
+    }
+};
+
+int main() {
+    Stack&lt;bool, 16&gt; s;
+    for (int i = 0; i &lt; 16; ++i) s.push(i % 3 == 0);
+    for (int i = 0; i &lt; 16; ++i) std::cout &lt;&lt; s.pop();
+    std::cout &lt;&lt; std::endl;
+    std::cout &lt;&lt; sizeof(Stack&lt;char, 16&gt;) &lt;&lt; " " &lt;&lt; sizeof(Stack&lt;bool, 16&gt;) &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 1001001001001001
+// 20 8</code></pre>
+<p>첫 줄은 16번 넣은 값을 거꾸로 꺼낸 것이고(스택이라 마지막에 넣은 것이 먼저 나옵니다) 규칙대로 나왔습니다. 둘째 줄의 20 은 같은 16 칸을 1바이트 원소(<code>char</code>)로 둔 일반판의 크기이고 8 은 특수판의 크기입니다 <span class="chip">경험</span>. 특수화가 없을 때 일반판 <code>Stack&lt;bool, 16&gt;</code> 자신의 크기도 같은 환경에서 확인합니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+template &lt;typename T, int N&gt;
+class Stack {
+    T data_[N];
+    int top_ = 0;
+public:
+    bool push(const T&amp; v) {
+        if (top_ == N) return false;
+        data_[top_++] = v;
+        return true;
+    }
+    T pop() { return data_[--top_]; }
+};
+
+
+int main() {
+    std::cout &lt;&lt; sizeof(Stack&lt;bool, 16&gt;) &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 20</code></pre>
+<p>특수판의 8바이트가 어디서 나오는지는 비트 칸의 크기, <code>top_</code> 의 위치(<code>offsetof</code>), 객체의 정렬(<code>alignof</code>)로 풀어 봅니다.</p>
+<pre><code>#include &lt;cstddef&gt;
+#include &lt;iostream&gt;
+
+template &lt;typename T, int N&gt;
+class Stack {
+    T data_[N];
+    int top_ = 0;
+public:
+    bool push(const T&amp; v) {
+        if (top_ == N) return false;
+        data_[top_++] = v;
+        return true;
+    }
+    T pop() { return data_[--top_]; }
+};
+
+
+template &lt;int N&gt;
+class Stack&lt;bool, N&gt; {
+    unsigned char bits_[(N + 7) / 8] = {};
+    int top_ = 0;
+public:
+    static constexpr std::size_t bitsBytes() { return sizeof(bits_); }
+    static constexpr std::size_t topOffset() { return offsetof(Stack, top_); }
+};
+
+int main() {
+    using S = Stack&lt;bool, 16&gt;;
+    std::cout &lt;&lt; "비트 칸 " &lt;&lt; S::bitsBytes() &lt;&lt; "바이트" &lt;&lt; std::endl;
+    std::cout &lt;&lt; "top_ 위치 " &lt;&lt; S::topOffset() &lt;&lt; std::endl;
+    std::cout &lt;&lt; "정렬 " &lt;&lt; alignof(S) &lt;&lt; std::endl;
+    std::cout &lt;&lt; "전체 " &lt;&lt; sizeof(S) &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 비트 칸 2바이트
+// top_ 위치 4
+// 정렬 4
+// 전체 8</code></pre>
+<p>16 비트는 2바이트이고, <code>int</code> 인 <code>top_</code> 는 4의 배수 자리에 놓여야 해서 위치 4 에서 시작하며(그 앞 2바이트는 빈 채), 4바이트를 더하면 8 이 되어 정렬 4 의 배수입니다. 일반판 20 과 견주어 줄어든 바이트가 칸 16바이트를 2바이트로 모은 몫입니다 <span class="chip">경험</span>. 표준 라이브러리의 <code>std::vector&lt;bool&gt;</code> 도 같은 생각으로 비트를 모아 씁니다. <span class="chip">약속</span></p>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>인스턴스화 — 번역 때 타입마다 함수가 하나씩 만들어집니다</h2>
+<div class="bridge">§1 에서 「<code>T</code> 가 정해진 함수 한 벌을 만든다」고만 말했습니다. 템플릿은 정말 그 순간에 코드가 되는지, 증거를 두 가지로 확인합니다.</div>
+<p>첫 증거는 <b>부르지 않으면 만들어지지 않는다</b>입니다. 템플릿 몸에 일부러 틀린 줄(<code>int</code> 에는 없는 <code>x.nothing()</code>)을 넣고, 부르지 않았을 때와 불렀을 때를 비교합니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+template &lt;typename T&gt;
+void h(T x) { x.nothing(); }
+
+int main() {
+    std::cout &lt;&lt; "h 는 부르지 않았습니다" &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// h 는 부르지 않았습니다</code></pre>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+template &lt;typename T&gt;
+void h(T x) { x.nothing(); }
+
+int main() {
+    h(3);
+    return 0;
+}
+// error: member reference base type 'int' is not a structure or union
+// note: in instantiation of function template specialization 'h&lt;int&gt;' requested here</code></pre>
+<p>부르지 않은 템플릿의 몸은 <code>T</code> 가 없어 끝까지 검사되지 않습니다. <code>h(3)</code> 으로 <code>T</code> 가 <code>int</code> 로 정해지자 <code>h&lt;int&gt;</code> 가 만들어지며 그제야 <code>x.nothing()</code> 이 틀렸다고 잡혔습니다. 파이썬의 <code>def h(x): x.nothing()</code> 도 정의만으로는 통과하고 부를 때 틀립니다. 같은 모양이지만 파이썬은 <b>실행 중</b> 그 줄에 닿을 때, C++ 는 <b>번역 중</b> 만드는 때 알려 줍니다.</p>
+<pre><code>def h(x):
+    x.nothing()
+
+print("h 는 부르지 않았습니다")
+h(3)
+# 출력(Python 3.11):
+# h 는 부르지 않았습니다
+# AttributeError: 'int' object has no attribute 'nothing'</code></pre>
+<p>둘째 증거는 만들어진 <b>함수의 이름표</b>입니다. §1 의 <code>sq</code> 를 <code>int</code> 와 <code>double</code> 로 한 번씩 부른 프로그램을 번역만 하고(<code>-c</code>), 번역 결과 파일의 함수 이름 목록을 <code>nm</code> 으로 봅니다(0장 §1 에서 본 번역 단계 중 <b>컴파일</b> 단계가 만드는 파일입니다).</p>
+<pre class="shell"><code>$ clang++ -std=c++20 -c sq.cpp -o sq.o
+$ nm sq.o | c++filt | grep ' sq'
+T double sq&lt;double&gt;(double)
+T int sq&lt;int&gt;(int)</code></pre>
+<p>템플릿은 한 벌인데 파일에는 함수가 <b>두 개</b>(<code>double</code> 판과 <code>int</code> 판)가 있고, 부르지 않은 <code>sq&lt;long&gt;</code> 같은 것은 없습니다. 주소 열은 줄였고, 이름이 이렇게 보이는 것은 이 환경의 표시 방식입니다 <span class="chip">경험</span>. 인스턴스화는 <b>번역 때 필요한 타입마다 한 번씩</b> 일어나고, 실행할 때 타입을 보고 고르는 것이 아닙니다. <span class="chip">약속</span></p>
+
+<h3>템플릿은 몸을 헤더에 둡니다</h3>
+<p>6장처럼 선언은 헤더에, 정의는 <code>.cpp</code> 에 나누어 적으면 템플릿에서는 링크가 멈춥니다. 이유는 위 증거와 같습니다. <code>main.cpp</code> 를 번역하는 순간 <code>sq&lt;int&gt;</code> 를 만들어야 하는데 몸이 다른 파일에 있어 볼 수 없고, <code>sq.cpp</code> 를 번역할 때는 <code>T</code> 가 무엇으로 쓰일지 알 수 없어 아무것도 만들지 않습니다.</p>
+<p class="cap">sq.h</p>
+<pre><code>#pragma once
+template &lt;typename T&gt;
+T sq(T x);</code></pre>
+<p class="cap">sq.cpp</p>
+<pre><code>#include "sq.h"
+
+template &lt;typename T&gt;
+T sq(T x) { return x * x; }</code></pre>
+<p class="cap">main.cpp</p>
+<pre><code>#include &lt;iostream&gt;
+#include "sq.h"
+
+int main() {
+    std::cout &lt;&lt; sq(3) &lt;&lt; std::endl;
+    return 0;
+}</code></pre>
+<pre class="err"><code>$ clang++ -std=c++20 main.cpp sq.cpp -o app
+Undefined symbols for architecture arm64:
+  "int sq&lt;int&gt;(int)", referenced from:
+      _main in main.o
+ld: symbol(s) not found for architecture arm64
+clang++: error: linker command failed with exit code 1 (use -v to see invocation)</code></pre>
+<p>해법은 <b>몸을 헤더에 두는 것</b>입니다. <code>sq.h</code> 에 정의까지 적으면 <code>main.cpp</code> 가 헤더를 포함하는 순간 몸을 보고 필요한 판을 찍습니다.</p>
+<p class="cap">sq.h (몸까지)</p>
+<pre><code>#pragma once
+template &lt;typename T&gt;
+T sq(T x) { return x * x; }</code></pre>
+<pre class="shell"><code>$ clang++ -std=c++20 main.cpp -o app    # main.cpp 는 sq(3) 과 sq(2.5) 를 부릅니다
+$ ./app
+9 6.25</code></pre>
+<p>다른 길도 있습니다. <code>sq.cpp</code> 끝에 <code>template int sq&lt;int&gt;(int);</code> 한 줄(<b>명시적 인스턴스화</b>)을 두면 <code>int</code> 판은 그 파일에서 만들어져 <code>sq(3)</code> 은 통과하지만, 그 줄에 없는 <code>double</code> 판을 부르면 같은 링크 오류가 나서 쓸 타입을 미리 다 적어야 합니다.</p>
+<pre class="err"><code>$ clang++ -std=c++20 main.cpp sq.cpp -o app    # sq.cpp 에 int 용 명시적 인스턴스화 한 줄, main.cpp 는 sq(3) 과 sq(2.5) 를 부름
+Undefined symbols for architecture arm64:
+  "double sq&lt;double&gt;(double)", referenced from:
+      _main in main.o
+ld: symbol(s) not found for architecture arm64
+clang++: error: linker command failed with exit code 1 (use -v to see invocation)</code></pre>
+
+<h3>같은 정의가 여러 파일에 있어도 되는 이유</h3>
+<p>6장 §1 에서는 헤더에 static 멤버의 정의를 두면 파일마다 같은 이름이 생겨 <code>duplicate symbol</code> 로 링크가 멈췄습니다. 몸을 헤더에 둔 템플릿은 <code>#include</code> 한 파일마다 같은 정의가 들어가는데 왜 멈추지 않을까요. 규칙이 다르기 때문입니다. 템플릿과 1장 §4 의 <code>inline</code> 함수는 <b>같은 정의가 여러 파일에 같은 글자로 있어도 되는 예외</b>이고, 링커는 같은 이름표를 하나만 남깁니다. <span class="chip">약속</span> 확인을 위해 <code>a.cpp</code> 와 <code>main.cpp</code> 가 모두 몸이 든 <code>sq.h</code> 를 포함하고 각각 <code>sq(3)</code> 을 부르게 했습니다.</p>
+<pre class="shell"><code>$ nm a.o | c++filt | grep 'sq&lt;'
+T int sq&lt;int&gt;(int)
+$ nm main.o | c++filt | grep 'sq&lt;'
+T int sq&lt;int&gt;(int)
+$ nm app | c++filt | grep 'sq&lt;'
+T int sq&lt;int&gt;(int)
+$ ./app
+18</code></pre>
+<p>두 목적 파일에 하나씩 있던 <code>sq&lt;int&gt;</code> 가 실행 파일에는 하나입니다(주소 열은 줄였고, 이 환경의 결과입니다 <span class="chip">경험</span>). 단 조건이 있습니다. 같은 이름의 템플릿을 파일마다 <b>다른 몸</b>으로 적으면 이 약속이 깨져, 링커가 어느 하나만 조용히 남겨 결과를 말할 수 없습니다(정의되지 않은 동작). 그래서 템플릿의 몸은 헤더 한 곳에만 둡니다.</p>
+
+<h3>STL 의 문</h3>
+<p>표준 라이브러리의 <code>std::vector</code> 도 이 장에서 배운 클래스 템플릿입니다. <code>vector&lt;int&gt;</code> 와 <code>vector&lt;std::string&gt;</code> 는 같은 틀에서 번역 때 찍힌 서로 다른 타입이고, 쓰지 않은 타입의 판은 만들어지지 않습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+int main() {
+    std::vector&lt;int&gt; a{1, 2, 3};
+    std::vector&lt;std::string&gt; b{"kim", "lee"};
+    std::cout &lt;&lt; a.size() &lt;&lt; " " &lt;&lt; b.size() &lt;&lt; std::endl;
+    std::cout &lt;&lt; a[2] &lt;&lt; " " &lt;&lt; b[1] &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 3 2
+// 3 lee</code></pre>
+<p><code>vector</code>, <code>map</code>, <code>set</code> 같은 그릇(11장)과 <code>sort</code>, <code>find</code> 같은 알고리즘(12장)이 모두 템플릿이라 내가 만든 타입에도 그대로 쓸 수 있습니다. 대신 §1 에서 본 것처럼, 내 타입이 그 템플릿이 몸에서 쓰는 연산(<code>&lt;</code> 같은)을 지원해야 합니다. <span class="chip">약속</span></p>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>의존 이름과 typename — 타입이라고 알려 주기</h2>
+<div class="bridge">컨테이너를 받아 첫 원소를 가리키는 표지(반복자, iterator — 컨테이너 원소를 가리키는 값으로 12장에서 정식으로 배웁니다)를 만드는 템플릿을 적어 봅니다. 읽기 전용 표지가 <code>const_iterator</code> 입니다.</div>
+<pre class="err"><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+template &lt;typename C&gt;
+void firstOf(const C&amp; c) {
+    C::const_iterator it = c.begin();
+    std::cout &lt;&lt; *it &lt;&lt; std::endl;
+}
+
+int main() {
+    std::vector&lt;int&gt; v{4, 5, 6};
+    firstOf(v);
+    return 0;
+}
+// error: missing 'typename' prior to dependent type name 'C::const_iterator'</code></pre>
+<p>컴파일러가 <code>typename</code> 이 빠졌다고 알려 줍니다. 이유를 따라가 봅니다. <code>C::const_iterator</code> 는 템플릿 매개변수 <code>C</code> 에 <b>기대어 뜻이 정해지는 이름</b>이며, 이런 이름을 <b class="term">의존 이름</b>(dependent name)이라 합니다. <code>C</code> 가 무엇인지 모르는 채 읽는 컴파일러에게 <code>C::const_iterator</code> 는 <b>타입</b>일 수도, <code>C</code> 안의 <b>값</b>(정적 멤버)일 수도 있습니다. 이런 모호함 앞에서 규칙은 <b>값으로 읽는다</b>입니다. 값으로 읽으면 어떻게 되는지 확인합니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+struct W {
+    static int x;
+};
+int W::x = 3;
+
+template &lt;typename T&gt;
+void g() {
+    T::x * p;
+}
+
+int main() {
+    g&lt;W&gt;();
+    return 0;
+}
+// error: use of undeclared identifier 'p'</code></pre>
+<p><code>T::x * p;</code> 를 컴파일러가 곱셈으로 읽어서 <code>p</code> 가 없다고 불평했습니다. 그래서 의존 이름이 타입일 때는 앞에 <code>typename</code> 을 붙여 「이것은 타입이다」라고 알려 줍니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;set&gt;
+#include &lt;vector&gt;
+
+template &lt;typename C&gt;
+void firstOf(const C&amp; c) {
+    typename C::const_iterator it = c.begin();
+    std::cout &lt;&lt; *it &lt;&lt; std::endl;
+}
+
+int main() {
+    std::vector&lt;int&gt; v{4, 5, 6};
+    std::set&lt;int&gt; s{9, 8, 7};
+    firstOf(v);
+    firstOf(s);
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 4
+// 7</code></pre>
+<p>벡터와 집합(<code>std::set</code>)에 같은 템플릿을 썼고, 집합은 작은 것부터 정렬해 담으므로 첫 원소가 7 입니다. 이름을 쓰지 않고 <code>auto it = c.begin();</code> 로 받으면 <code>typename</code> 도 필요 없습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+template &lt;typename C&gt;
+void firstOf(const C&amp; c) {
+    auto it = c.begin();
+    std::cout &lt;&lt; *it &lt;&lt; std::endl;
+}
+
+int main() {
+    std::vector&lt;int&gt; v{4, 5, 6};
+    firstOf(v);
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 4</code></pre>
+<p>C++20 은 <code>typename</code> 이 반드시 필요한 자리를 줄였습니다. 별칭(<code>using It = C::const_iterator;</code>)이나 클래스의 멤버 선언처럼 <b>타입이 와야 한다는 것이 문법에서 분명한 자리</b>에서는 생략해도 통과합니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+template &lt;typename C&gt;
+void firstOf(const C&amp; c) {
+    using It = C::const_iterator;
+    It it = c.begin();
+    std::cout &lt;&lt; *it &lt;&lt; std::endl;
+}
+
+int main() {
+    std::vector&lt;int&gt; v{4, 5, 6};
+    firstOf(v);
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 4</code></pre>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+template &lt;typename C&gt;
+struct Holder {
+    C::const_iterator it;
+};
+
+int main() {
+    std::vector&lt;int&gt; v{4, 5, 6};
+    Holder&lt;std::vector&lt;int&gt;&gt; h{v.begin()};
+    std::cout &lt;&lt; *h.it &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 4</code></pre>
+<p>그러나 이 장 첫 오류가 난 자리, 곧 함수 몸 안의 지역 변수 선언은 여전히 <code>typename</code> 이 필요합니다. 헷갈리면 붙이는 쪽이 안전합니다. <span class="chip">약속</span></p>
+</section>
+
+<section id="sec7">
+<h2><span class="no">7</span>템플릿 타입 추론 — 참조와 const 는 어떻게 될까</h2>
+<div class="bridge">§1 에서 <code>maxOf(3, 7)</code> 은 <code>T</code> 가 <code>int</code> 가 되었습니다. 그런데 넘기는 값이 <code>const int</code> 변수이거나 참조라면, 그리고 매개변수가 <code>T</code> 가 아니라 <code>T&amp;</code> 나 <code>const T&amp;</code> 라면 <code>T</code> 는 무엇이 될까요.</div>
+<p>컴파일러가 알려 주는 타입 이름은 구현이 정하는 표시라 믿고 읽기 어렵습니다. 확실한 방법은 <b>「<code>T</code> 가 이 타입이어야 한다」고 번역 때 단언하는 것</b>입니다. <code>static_assert(std::is_same_v&lt;T, int&gt;)</code> 는 <code>T</code> 가 정확히 <code>int</code> 일 때만 통과합니다. 틀리면 번역이 멈춥니다. 이 방법으로 <code>const int c</code> 를 세 모양의 매개변수에 넘겨 봅니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;type_traits&gt;
+
+template &lt;typename T&gt;
+void byValue(T x) {
+    static_assert(std::is_same_v&lt;T, int&gt;);
+    (void)x;
+}
+
+template &lt;typename T&gt;
+void byRef(T&amp; x) {
+    static_assert(std::is_same_v&lt;T, const int&gt;);
+    (void)x;
+}
+
+template &lt;typename T&gt;
+void byCref(const T&amp; x) {
+    static_assert(std::is_same_v&lt;T, int&gt;);
+    (void)x;
+}
+
+int main() {
+    const int c = 5;
+    byValue(c);
+    byRef(c);
+    byCref(c);
+    std::cout &lt;&lt; "세 호출 모두 번역을 통과했습니다" &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 세 호출 모두 번역을 통과했습니다</code></pre>
+<p>세 호출이 모두 통과했으므로 다음과 같습니다. 값으로 받는 <code>T x</code> 에서는 <code>T</code> 가 <code>int</code>(복사본이라 const 가 떨어짐), <code>T&amp; x</code> 에서는 <code>T</code> 가 <code>const int</code>(원본을 가리키므로 const 가 <code>T</code> 안에 남음), <code>const T&amp; x</code> 에서는 <code>T</code> 가 <code>int</code>(const 는 이미 매개변수 모양에 있음)입니다. 같은 방법으로 5개의 값을 3개의 모양에 모두 넘겨 확인한 표입니다.</p>
+
+<p>이 표에 나오는 두 낱말을 정의합니다. <b class="term">맨 바깥 const</b>(top-level const)는 <b>변수 자신</b>에 붙은 <code>const</code> 입니다. <code>int* const q</code> 의 <code>const</code> 는 포인터 <code>q</code> 자신에 붙어 맨 바깥이고, <code>const int* p</code> 의 <code>const</code> 는 가리키는 <code>int</code> 에 붙어 있어 맨 바깥이 아닙니다. 값으로 받으면 복사본이 새 변수가 되므로, 원본 변수 자신의 const 만 떨어지고 가리키는 쪽 const 는 남습니다. <b class="term">lvalue</b> 는 <b>이름이 있어 주소를 얻을 수 있는 값</b>(변수 따위)이고, 리터럴 <code>5</code> 처럼 이름 없는 임시 값은 lvalue 가 아닙니다. 아래 표의 「이름 있는 값만」은 이 뜻입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;type_traits&gt;
+
+template &lt;typename T&gt;
+void checkQ(T x) {
+    static_assert(std::is_same_v&lt;T, int*&gt;);
+    (void)x;
+}
+
+template &lt;typename T&gt;
+void checkP(T x) {
+    static_assert(std::is_same_v&lt;T, const int*&gt;);
+    (void)x;
+}
+
+int main() {
+    int n = 1;
+    int* const q = &amp;n;
+    const int* p = &amp;n;
+    checkQ(q);
+    checkP(p);
+    std::cout &lt;&lt; "q 는 int*, p 는 const int*" &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// q 는 int*, p 는 const int*</code></pre>
+
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · 매개변수 모양 × 넘기는 값 — T 는 무엇이 되나</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>매개변수 모양을 <b>T x → T&amp; x → const T&amp; x</b> 순으로 바꾸며, 넘기는 값이 <code>const int c</code> 일 때 <b>T 안에 const 가 남는 것은 어느 모양인지</b> 찾습니다.</li>
+      <li><b>리터럴 5</b> 를 넘길 때 <b>어느 모양이 번역에서 멈추는지</b> 봅니다.</li>
+      <li><b>const int* p</b> 는 어느 모양에서든 <b>가리키는 쪽 const 가 남는지</b> 확인합니다.</li>
+    </ol></div>
+  <div class="args" id="e4f">
+    <label class="chk"><input type="radio" name="e4f" value="T" checked> <code>T x</code></label>
+    <label class="chk"><input type="radio" name="e4f" value="TR"> <code>T&amp; x</code></label>
+    <label class="chk"><input type="radio" name="e4f" value="CTR"> <code>const T&amp; x</code></label>
+  </div>
+  <div class="args" id="e4a">
+    <label class="chk"><input type="radio" name="e4a" value="x" checked> <code>int x</code></label>
+    <label class="chk"><input type="radio" name="e4a" value="c"> <code>const int c</code></label>
+    <label class="chk"><input type="radio" name="e4a" value="r"> <code>int&amp; r</code></label>
+    <label class="chk"><input type="radio" name="e4a" value="lit"> 리터럴 <code>5</code></label>
+    <label class="chk"><input type="radio" name="e4a" value="p"> <code>const int* p</code></label>
+  </div>
+  <div class="read" id="r4"></div>
+  <div class="tbwrap"><table id="t4"></table></div>
+  <p class="where">변수는 <code>int v = 1;</code>, <code>int x = v;</code>, <code>const int c = 1;</code>, <code>int&amp; r = v;</code>, <code>const int* p = &amp;v;</code> 이고 호출은 <code>f(x)</code>, <code>f(c)</code>, <code>f(r)</code>, <code>f(5)</code>, <code>f(p)</code> 입니다. 표의 모든 칸은 <code>static_assert</code> 로 <code>T</code> 와 매개변수의 타입을 모두 단언한 프로그램을 실제로 번역해 얻었고, 아래 화면의 규칙 계산과 같은지 매번 견줍니다.</p>
+</div>
+
+<p>실험에서 읽은 것을 규칙으로 모읍니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th>매개변수 모양</th><th class="l">T 에서 벗겨지는 것</th><th class="l">넘길 수 있는 값</th></tr>
+<tr><td><code>T x</code></td><td class="l">참조와 <b>맨 바깥</b> const 를 벗깁니다(복사본이므로). 가리키는 쪽 const 는 남습니다(<code>const int*</code>)</td><td class="l">모두</td></tr>
+<tr><td><code>T&amp; x</code></td><td class="l">참조만 벗기고 const 는 <code>T</code> 안에 남깁니다</td><td class="l">이름 있는 값만(리터럴 불가)</td></tr>
+<tr><td><code>const T&amp; x</code></td><td class="l">const 가 모양에 있으므로 <code>T</code> 에서는 맨 바깥 const 가 빠집니다</td><td class="l">모두(임시 값도 묶임)</td></tr>
+</table></div>
+<p>리터럴을 <code>T&amp;</code> 에 넘기면 <code>T</code> 는 <code>int</code> 로 추론되지만 <code>int&amp;</code> 에 임시 값을 묶을 수 없어 번역이 멈춥니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+template &lt;typename T&gt;
+void byRef(T&amp; x) { (void)x; }
+
+int main() {
+    byRef(5);
+    std::cout &lt;&lt; "통과" &lt;&lt; std::endl;
+    return 0;
+}
+// error: no matching function for call to 'byRef'
+// note: candidate function [with T = int] not viable: expects an lvalue for 1st argument</code></pre>
+<p>값으로 받으면 가리키는 쪽 const 는 남습니다. <code>const int* p</code> 의 <code>const</code> 는 포인터 자신이 아니라 가리키는 <code>int</code> 에 붙어 있어서 맨 바깥 const 가 아니기 때문입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;type_traits&gt;
+
+template &lt;typename T&gt;
+void byValue(T x) {
+    static_assert(std::is_same_v&lt;T, const int*&gt;);
+    (void)x;
+}
+
+int main() {
+    int n = 1;
+    const int* p = &amp;n;
+    byValue(p);
+    std::cout &lt;&lt; "T 는 const int* 입니다" &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// T 는 const int* 입니다</code></pre>
+<p>배열은 값으로 받으면 첫 원소 포인터로 바뀌고(<code>int*</code>), 참조로 받으면 <b>길이까지 포함한 배열 타입</b> 그대로(<code>int[3]</code>)입니다. §1 의 글자 리터럴 함정이 바로 이 규칙에서 나왔습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;type_traits&gt;
+
+template &lt;typename T&gt;
+void byValue(T x) {
+    static_assert(std::is_same_v&lt;T, int*&gt;);
+    (void)x;
+}
+
+template &lt;typename T&gt;
+void byRef(T&amp; x) {
+    static_assert(std::is_same_v&lt;T, int[3]&gt;);
+    (void)x;
+}
+
+int main() {
+    int a[3] = {1, 2, 3};
+    byValue(a);
+    byRef(a);
+    std::cout &lt;&lt; "값은 int*, 참조는 int[3]" &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 값은 int*, 참조는 int[3]</code></pre>
+</section>
+
+<section id="sec8">
+<h2><span class="no">8</span>특수화 vs 오버로딩 — 함수와 클래스는 다릅니다</h2>
+<div class="bridge">§4 에서 <code>Show&lt;T*&gt;</code> 처럼 클래스는 포인터 전체를 부분 특수화했습니다. 함수 템플릿에 같은 방법을 써 봅니다.</div>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+template &lt;typename T&gt;
+void f(T) { std::cout &lt;&lt; "일반" &lt;&lt; std::endl; }
+
+template &lt;typename T&gt;
+void f&lt;T*&gt;(T*) { std::cout &lt;&lt; "포인터" &lt;&lt; std::endl; }
+
+int main() {
+    int a = 1;
+    f(&amp;a);
+    return 0;
+}
+// error: function template partial specialization is not allowed</code></pre>
+<p><b>함수 템플릿은 부분 특수화가 되지 않습니다.</b> 클래스 템플릿에서는 완전·부분 특수화가 모두 됩니다. <span class="chip">약속</span></p>
+<pre><code>#include &lt;iostream&gt;
+
+template &lt;typename T&gt;
+struct Box {
+    static void who() { std::cout &lt;&lt; "Box&lt;T&gt;" &lt;&lt; std::endl; }
+};
+
+template &lt;typename T&gt;
+struct Box&lt;T*&gt; {
+    static void who() { std::cout &lt;&lt; "Box&lt;T*&gt;" &lt;&lt; std::endl; }
+};
+
+int main() {
+    Box&lt;int&gt;::who();
+    Box&lt;int*&gt;::who();
+    Box&lt;double*&gt;::who();
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// Box&lt;T&gt;
+// Box&lt;T*&gt;
+// Box&lt;T*&gt;</code></pre>
+<p>함수에서는 대신 <b>오버로딩</b>을 씁니다. 같은 이름의 보통 함수나 다른 템플릿을 더 두면 컴파일러가 1장 §2 의 규칙으로 호출에 가장 잘 맞는 것을 고릅니다. 템플릿이 끼면 규칙이 하나 더 붙습니다. 아래 세 후보를 두고 호출마다 무엇이 불리는지 봅니다. 후보는 템플릿 <code>f(T)</code>, 보통 함수 <code>f(double)</code>, 보통 함수 <code>f(int*)</code> 입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+template &lt;typename T&gt;
+void f(T) { std::cout &lt;&lt; "템플릿 f(T)" &lt;&lt; std::endl; }
+void f(double) { std::cout &lt;&lt; "보통 f(double)" &lt;&lt; std::endl; }
+void f(int*) { std::cout &lt;&lt; "보통 f(int*)" &lt;&lt; std::endl; }
+
+int main() {
+    int a = 1;
+    double d = 1.5;
+    f(3);
+    f(2.5);
+    f(&amp;a);
+    f(&amp;d);
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 템플릿 f(T)
+// 보통 f(double)
+// 보통 f(int*)
+// 템플릿 f(T)</code></pre>
+<p>네 호출의 결과가 직관과 다를 수 있습니다. <code>f(3)</code> 은 보통 함수가 있는데도 템플릿이 불렸습니다. 아래 실험에서 호출을 바꿔 가며 이유를 확인합니다.</p>
+
+<div class="lab" id="L5">
+  <p class="labtitle">실험 5 · f(…) 를 부르면 어느 후보가 이기나</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li><b>f(3)</b> 을 고르고 <b>템플릿이 이기는 이유</b>(<code>T</code> 가 <code>int</code> 로 정확히 맞고 <code>f(double)</code> 은 변환이 필요함)를 읽습니다.</li>
+      <li><b>f(2.5)</b> 와 <b>f(&amp;a)</b> 에서는 <b>정확히 맞는 후보가 둘로 같아 보통 함수가 이기는 것</b>을 봅니다.</li>
+      <li><b>f(2.5f)</b> 에서 승격(float→double)이 정확히 맞는 것보다 못한 것을 확인하고, <b>f&lt;&gt;(2.5)</b> 는 템플릿만 후보에 든다는 것을 봅니다.</li>
+    </ol></div>
+  <div class="libs" id="l5btns"></div>
+  <div class="cand" id="c5"></div>
+  <div class="read" id="r5"></div>
+  <p class="where">후보 셋은 위 코드와 같고 호출마다 따로 번역·실행한 출력과 아래의 순위 판정이 같은지 견줍니다. 「정확히 맞음 &gt; 승격(float→double 같은 확장) &gt; 변환(int→double 같은 바꿈)」 순서입니다. <code>int a</code>, <code>double d</code> 는 변수입니다.</p>
+</div>
+
+<p>실험에서 얻은 규칙을 순서대로 적습니다. 1) <b>더 잘 맞는 후보</b>가 이긴다(정확히 맞음, 승격, 변환 순). 2) 같다면 <b>템플릿이 아닌 보통 함수</b>가 이긴다. 3) 그래도 같다면 <b>더 특수한 템플릿</b>이 이긴다. 보통 함수가 언제나 이기는 것이 아니라 <b>같을 때만</b> 이긴다는 점이 함정입니다. <span class="chip">약속</span></p>
+
+<p>마지막으로 함수 템플릿의 <b>완전 특수화</b>는 이 고르기에 참가하지 않습니다. 고른 뒤에 그 템플릿에 특수화가 있으면 몸을 바꿔 쓸 뿐입니다. 아래 프로그램에는 첫 템플릿 <code>g(T)</code> 와 그 <code>int*</code> 특수화, 그리고 별개의 둘째 템플릿 <code>g(T*)</code> 가 있고, <code>g(&amp;a)</code> 를 부릅니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+template &lt;typename T&gt;
+void g(T) { std::cout &lt;&lt; "A: 첫째 템플릿" &lt;&lt; std::endl; }
+
+template &lt;&gt;
+void g&lt;int*&gt;(int*) { std::cout &lt;&lt; "A 의 특수화" &lt;&lt; std::endl; }
+
+template &lt;typename T&gt;
+void g(T*) { std::cout &lt;&lt; "B: 둘째 템플릿" &lt;&lt; std::endl; }
+
+int main() {
+    int a = 1;
+    g(&amp;a);
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// B: 둘째 템플릿</code></pre>
+<p>고르기에서 둘째 템플릿이 더 특수해서 이겼고, 첫 템플릿의 특수화는 기회조차 없었습니다. 둘째 템플릿을 지우면 같은 호출이 첫 템플릿의 특수화를 부릅니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+template &lt;typename T&gt;
+void g(T) { std::cout &lt;&lt; "A: 첫째 템플릿" &lt;&lt; std::endl; }
+
+template &lt;&gt;
+void g&lt;int*&gt;(int*) { std::cout &lt;&lt; "A 의 특수화" &lt;&lt; std::endl; }
+
+int main() {
+    int a = 1;
+    g(&amp;a);
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// A 의 특수화</code></pre>
+<p>이제 §1 의 글자 리터럴 함정을 풉니다. <code>const char*</code> 만 다르게 처리하려고 템플릿을 특수화하는 대신, <code>strcmp</code> 로 글자를 견주는 보통 함수를 하나 더 둡니다. <code>maxOf("apple", "pear")</code> 는 템플릿의 <code>T = const char*</code> 와 이 보통 함수가 똑같이 정확히 맞고, 같으면 보통 함수가 이기므로 글자를 견주는 쪽이 불립니다.</p>
+<pre><code>#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+
+template &lt;typename T&gt;
+T maxOf(T a, T b) { return a &gt; b ? a : b; }
+
+const char* maxOf(const char* a, const char* b) {
+    return std::strcmp(a, b) &gt; 0 ? a : b;
+}
+
+int main() {
+    std::cout &lt;&lt; maxOf("apple", "pear") &lt;&lt; std::endl;
+    std::cout &lt;&lt; maxOf("pear", "apple") &lt;&lt; std::endl;
+    std::cout &lt;&lt; maxOf(3, 7) &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// pear
+// pear
+// 7</code></pre>
+<p>특수화를 금지한다는 뜻이 아니라, 함수 특수화는 고르기에 끼지 못해 놀라기 쉬워서 오버로딩을 흔히 권합니다.</p>
+<p>그래서 함수는 특수화보다 <b>오버로딩</b>이 안전합니다. 요약하면 <b>클래스는 특수화, 함수는 오버로딩</b>입니다. <span class="chip">관례</span></p>
+</section>
+
+<section id="sec9">
+<h2><span class="no">9</span>정리와 연습</h2>
+<div class="tbwrap"><table class="route">
+<tr><th>주제</th><th class="l">한 줄 정리</th><th class="l">상태</th></tr>
+<tr><td>함수 템플릿</td><td class="l"><code>template &lt;typename T&gt;</code> 로 타입을 매개변수로 받고, 호출 인자로 <code>T</code> 를 추론합니다. 같은 <code>T</code> 에 다른 타입이 오면 번역이 멈춥니다.</td><td class="l"><span class="chip">약속</span></td></tr>
+<tr><td>인스턴스화</td><td class="l">번역 때 쓰는 타입마다 함수·클래스 한 벌이 만들어지고, 쓰지 않은 타입의 판은 없습니다. 그래서 몸을 헤더에 둡니다.</td><td class="l"><span class="chip">약속</span></td></tr>
+<tr><td>클래스 템플릿</td><td class="l"><code>Stack&lt;int&gt;</code> 와 <code>Stack&lt;std::string&gt;</code> 는 서로 다른 타입입니다.</td><td class="l"><span class="chip">약속</span></td></tr>
+<tr><td>비타입 인자</td><td class="l">번역 때 알려진 상수를 꺾쇠에 넣고, 값이 타입의 일부가 됩니다(<code>Stack&lt;int,3&gt;</code> ≠ <code>Stack&lt;int,4&gt;</code>).</td><td class="l"><span class="chip">약속</span></td></tr>
+<tr><td>특수화</td><td class="l">완전 특수화는 클래스·함수 모두, 부분 특수화는 클래스만. 가장 구체적인 판이 이깁니다.</td><td class="l"><span class="chip">약속</span></td></tr>
+<tr><td>typename</td><td class="l">의존 이름이 타입이면 함수 몸 안 선언에서 <code>typename</code> 을 붙입니다. C++20 은 문법상 분명한 자리에서 생략을 허용합니다.</td><td class="l"><span class="chip">약속</span></td></tr>
+<tr><td>타입 추론</td><td class="l">값은 참조와 맨 바깥 const 를 벗기고, <code>T&amp;</code> 는 const 를 남기며, <code>const T&amp;</code> 는 const 를 흡수합니다.</td><td class="l"><span class="chip">약속</span></td></tr>
+<tr><td>고르기</td><td class="l">더 잘 맞는 후보 &gt; 같으면 보통 함수 &gt; 더 특수한 템플릿. 함수 특수화는 고르기에 끼지 못해 오버로딩이 낫습니다.</td><td class="l"><span class="chip">약속</span> <span class="chip">관례</span></td></tr>
+</table></div>
+
+<div class="ex" data-a="1">
+  <p><b>문제 1.</b> <code>maxOf(T a, T b)</code> 를 <code>maxOf(3, 2.5)</code> 로 부르면?</p>
+  <div class="opts">
+    <label><input type="radio" name="q1" value="0"> 3 과 2.5 를 견주어 3 이 나온다</label>
+    <label><input type="radio" name="q1" value="1"> 번역이 멈춘다. 두 인자가 <code>T</code> 를 <code>int</code> 와 <code>double</code> 로 서로 다르게 말하기 때문이다</label>
+    <label><input type="radio" name="q1" value="2"> 실행 중에 멈춘다</label>
+    <label><input type="radio" name="q1" value="3"> <code>T</code> 는 두 타입 중 큰 쪽인 <code>double</code> 로 정해진다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s1"></span></details>
+</div>
+
+<div class="ex" data-a="3">
+  <p><b>문제 2.</b> <code>Stack&lt;int, 3&gt; a; Stack&lt;int, 4&gt; b; b = a;</code> 는?</p>
+  <div class="opts">
+    <label><input type="radio" name="q2" value="0"> 통과한다. 칸이 모자라 마지막 칸은 버려진다</label>
+    <label><input type="radio" name="q2" value="1"> 통과한다. 둘 다 <code>int</code> 스택이기 때문이다</label>
+    <label><input type="radio" name="q2" value="2"> 실행 중에 멈춘다</label>
+    <label><input type="radio" name="q2" value="3"> 번역이 멈춘다. 두 스택은 서로 다른 타입이다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s2"></span></details>
+</div>
+
+<div class="ex" data-a="2">
+  <p><b>문제 3.</b> 템플릿 <code>f(T)</code> 와 보통 함수 <code>f(double)</code> 가 함께 있습니다. <code>f(3)</code> 을 부르면 무엇이 불리나요?</p>
+  <div class="opts">
+    <label><input type="radio" name="q3" value="0"> 보통 함수 <code>f(double)</code>. 보통 함수가 언제나 이긴다</label>
+    <label><input type="radio" name="q3" value="1"> 번역이 멈춘다. 후보가 둘이라 모호하다</label>
+    <label><input type="radio" name="q3" value="2"> 템플릿 <code>f(T)</code>. <code>T=int</code> 가 정확히 맞고 <code>f(double)</code> 은 변환이 필요하다</label>
+    <label><input type="radio" name="q3" value="3"> 둘 다 불린다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s3"></span></details>
+</div>
+
+<div class="ex" data-a="0">
+  <p><b>문제 4.</b> 함수 템플릿 몸 안에서 <code>C::const_iterator it = c.begin();</code> 처럼 의존 이름으로 지역 변수를 선언하면?</p>
+  <div class="opts">
+    <label><input type="radio" name="q4" value="0"> 번역이 멈춘다. <code>typename</code> 이 필요하다</label>
+    <label><input type="radio" name="q4" value="1"> 통과한다. 컴파일러가 타입으로 읽는다</label>
+    <label><input type="radio" name="q4" value="2"> 통과하고 값은 0 이다</label>
+    <label><input type="radio" name="q4" value="3"> 실행 중에 멈춘다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s4"></span></details>
+</div>
+
+<div class="ex" data-a="0">
+  <p><b>문제 5.</b> <code>template &lt;typename T&gt; void byRef(T&amp; x)</code> 에 <code>const int c = 5;</code> 를 넘기면 <code>T</code> 는?</p>
+  <div class="opts">
+    <label><input type="radio" name="q5" value="0"> <code>const int</code></label>
+    <label><input type="radio" name="q5" value="1"> <code>int</code></label>
+    <label><input type="radio" name="q5" value="2"> <code>const int&amp;</code></label>
+    <label><input type="radio" name="q5" value="3"> 추론이 실패한다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s5"></span></details>
+</div>
+
+<div class="ex" data-a="2">
+  <p><b>문제 6.</b> <code>maxOf(3, 3000000000)</code> 은 같은 <code>maxOf(T a, T b)</code> 템플릿에서 어떻게 되나요? (<code>int</code> 의 최댓값은 2147483647 입니다)</p>
+  <div class="opts">
+    <label><input type="radio" name="q6" value="0"> 통과하고 3000000000 이 나온다</label>
+    <label><input type="radio" name="q6" value="1"> 통과하고 3 이 나온다. 큰 수는 잘려서 음수가 되기 때문이다</label>
+    <label><input type="radio" name="q6" value="2"> 번역이 멈춘다. <code>3</code> 은 <code>int</code>, <code>3000000000</code> 은 <code>long</code> 이라 <code>T</code> 가 둘로 갈린다</label>
+    <label><input type="radio" name="q6" value="3"> 실행 중에 정수가 넘쳐 멈춘다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s6"></span></details>
+</div>
+
+<p>템플릿으로 만든 그릇과 알고리즘의 모음이 표준 라이브러리입니다. 아직 문서형으로 옮기지 않은 장은 <a href="../../cpp.html#scene=cpp11_01">C++ 11장</a>에서 이어 읽으실 수 있습니다.</p>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0010-cpp09-operators.html">← 이전 (9장)</a><a class="ghost" href="../index.html">홈으로</a></nav>
+</main>
+
+<script>
+/* C++ 실험실 10 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+function $(id){return document.getElementById(id);}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+var DATA={"m1": {"int": {"ok": true, "out": "7\n", "msg": ""}, "double": {"ok": true, "out": "2.5\n", "msg": ""}, "string": {"ok": true, "out": "banana\n", "msg": ""}, "frac": {"ok": true, "out": "1/2\n", "msg": ""}, "fracno": {"ok": false, "out": "", "msg": "invalid operands to binary expression ('Fraction' and 'Fraction')"}, "mix": {"ok": false, "out": "", "msg": "no matching function for call to 'maxOf'"}, "cstr": {"ok": true, "out": "T 는 const char*\n", "msg": ""}, "char": {"ok": true, "out": "z\n", "msg": ""}}, "n1": {"n1": {"ok": true, "out": "7\n", "msg": ""}, "n2": {"ok": false, "out": "", "msg": "no matching function for call to 'maxOf'"}, "n3": {"ok": true, "out": "5000000000\n", "msg": ""}, "n4": {"ok": false, "out": "", "msg": "no matching function for call to 'maxOf'"}, "n5": {"ok": false, "out": "", "msg": "no matching function for call to 'maxOf'"}, "n6": {"ok": true, "out": "-2147483648\n", "msg": ""}, "n7": {"ok": true, "out": "2147483647\n", "msg": ""}, "n8": {"ok": true, "out": "-5\n", "msg": ""}}, "c4": {"int": "일반: [42]\n", "double": "일반: [2.5]\n", "string": "일반: [kim]\n", "bool": "bool: 참\n", "cstr": "글자 주소: \"hello\"\n", "intp": "포인터: 가리키는 값 7\n", "doublep": "포인터: 가리키는 값 1.5\n", "char": "일반: [x]\n"}, "c8": {"3": "템플릿 f(T)\n", "25": "보통 f(double)\n", "pa": "보통 f(int*)\n", "pd": "템플릿 f(T)\n", "ch": "템플릿 f(T)\n", "fl": "템플릿 f(T)\n", "tp": "템플릿 f(T)\n"}, "s": {"conflict": "no matching function for call to 'maxOf'", "conflict_note": "candidate template ignored: deduced conflicting types for parameter 'T' ('int' vs. 'double')", "mix": "no viable overloaded '='", "typename": "missing 'typename' prior to dependent type name 'C::const_iterator'"}, "sz": [[8, 8, 8, 8, 12, 12, 12, 12, 16, 16, 16, 16, 20, 20, 20, 20], [8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60, 64, 68], [16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136]], "same": ["false false false false", "false false false false", "false false false false", "false false true false", "false false false false", "false false false false", "false false false false", "false false false false", "false false false false", "false false false false", "false false false false", "false false false false", "false false false false", "false false false false", "false false false false", "false false false false", "false false false false", "false false false false", "true false false false", "false true false false", "false false false false", "false false false false", "false false false false", "false false false false", "false false false false", "false false false false", "false false false false", "false false false false", "false false false false", "false false false false", "false false false false", "false false false false", "false false false false", "false false false false", "false false false true", "false false false false", "false false false false", "false false false false", "false false false false", "false false false false", "false false false false", "false false false false", "false false false false", "false false false false", "false false false false", "false false false false", "false false false false", "false false false false"], "tab": {"T_x": {"fk": "T", "ak": "x", "ok": true, "T": "int", "P": "int"}, "T_c": {"fk": "T", "ak": "c", "ok": true, "T": "int", "P": "int"}, "T_r": {"fk": "T", "ak": "r", "ok": true, "T": "int", "P": "int"}, "T_lit": {"fk": "T", "ak": "lit", "ok": true, "T": "int", "P": "int"}, "T_p": {"fk": "T", "ak": "p", "ok": true, "T": "const int*", "P": "const int*"}, "TR_x": {"fk": "TR", "ak": "x", "ok": true, "T": "int", "P": "int&"}, "TR_c": {"fk": "TR", "ak": "c", "ok": true, "T": "const int", "P": "const int&"}, "TR_r": {"fk": "TR", "ak": "r", "ok": true, "T": "int", "P": "int&"}, "TR_lit": {"fk": "TR", "ak": "lit", "ok": false, "msg": "no matching function for call to 'f'", "note": "candidate function [with T = int] not viable: expects an lvalue for 1st argument", "code": "#include <type_traits>\n\ntemplate <typename T>\nvoid f(T& x) {\n    (void)x;\n}\n\nint main() {\n    int v = 1;\n    int x = v;\n    const int c = 1;\n    int& r = v;\n    const int* p = &v;\n    (void)c;\n    (void)r;\n    (void)p;\n    f(5);\n    return 0;\n}\n"}, "TR_p": {"fk": "TR", "ak": "p", "ok": true, "T": "const int*", "P": "const int*&"}, "CTR_x": {"fk": "CTR", "ak": "x", "ok": true, "T": "int", "P": "const int&"}, "CTR_c": {"fk": "CTR", "ak": "c", "ok": true, "T": "int", "P": "const int&"}, "CTR_r": {"fk": "CTR", "ak": "r", "ok": true, "T": "int", "P": "const int&"}, "CTR_lit": {"fk": "CTR", "ak": "lit", "ok": true, "T": "int", "P": "const int&"}, "CTR_p": {"fk": "CTR", "ak": "p", "ok": true, "T": "const int*", "P": "const int* const&"}}};
+
+/* ── 모형: 화면의 모든 값은 아래 순수 함수가 계산합니다 ── */
+/* 실험 1 A: 호출 고르기 */
+var OPTS=[
+  {k:'int',lbl:'정수 maxOf(3, 7)',call:'maxOf(3, 7)',ty:['int','int'],v:[3,7],kind:'num'},
+  {k:'double',lbl:'소수 maxOf(2.5, 1.5)',call:'maxOf(2.5, 1.5)',ty:['double','double'],v:[2.5,1.5],kind:'num'},
+  {k:'string',lbl:'문자열 maxOf(string, string)',call:'maxOf(std::string("banana"), std::string("apple"))',ty:['std::string','std::string'],v:['banana','apple'],kind:'str'},
+  {k:'frac',lbl:'분수 (비교 있음)',call:'maxOf(Fraction(1, 2), Fraction(1, 3))',ty:['Fraction','Fraction'],v:[[1,2],[1,3]],kind:'frac',op:true},
+  {k:'fracno',lbl:'분수 (비교 없음)',call:'maxOf(Fraction(1, 2), Fraction(1, 3))',ty:['Fraction','Fraction'],v:[[1,2],[1,3]],kind:'frac',op:false},
+  {k:'mix',lbl:'int 와 double 섞기',call:'maxOf(3, 2.5)',ty:['int','double'],v:[3,2.5],kind:'num'},
+  {k:'cstr',lbl:'글자 리터럴',call:'maxOf("apple", "pear")',ty:['const char[6]','const char[5]'],v:['apple','pear'],kind:'cstr'},
+  {k:'char',lbl:'글자 maxOf(\'a\', \'z\')',call:'maxOf(\'a\', \'z\')',ty:['char','char'],v:['a','z'],kind:'chr'}
+];
+function decay(t){return /^const char\[\d+\]$/.test(t)?'const char*':t;}
+function fmtNum(x){return String(x);}
+function modelA(o){
+  var T=o.ty.map(decay);
+  if(T[0]!==T[1])return {kind:'conflict',T:T};
+  var t=T[0];
+  if(o.kind==='frac'&&!o.op)return {kind:'noop',T:t};
+  if(o.kind==='cstr')return {kind:'ptr',T:t};
+  var a=o.v[0],b=o.v[1],r;
+  if(o.kind==='frac'){var l=BigInt(a[0])*BigInt(b[1]),rr=BigInt(b[0])*BigInt(a[1]);var w=l>rr?a:b;r=w[0]+'/'+w[1];}
+  else r=fmtNum(a>b?a:b);
+  return {kind:'ok',T:t,res:r};
+}
+/* 실험 1 B: 정수 두 개 직접 */
+var LIM=9000000000000000000n,IMIN=-2147483648n,IMAX=2147483647n;
+function parseBig(s){s=String(s).trim();if(!/^[+-]?\d{1,25}$/.test(s))return null;var v=BigInt(s);if(v>LIM)v=LIM;if(v<-LIM)v=-LIM;return v;}
+function litType(v){var a=v<0n?-v:v;return a<=IMAX?'int':'long';}
+function inInt(v){return v>=IMIN&&v<=IMAX;}
+function modelB(a,b){
+  var ta=litType(a),tb=litType(b);
+  if(ta!==tb)return {kind:'conflict',ta:ta,tb:tb};
+  return {kind:'ok',T:ta,res:String(a>b?a:b)};
+}
+var PRE1=[['3','7'],['3','3000000000'],['3000000000','5000000000'],['2147483647','2147483648'],['-2147483648','5'],['-2147483648','-2147483649'],['2147483647','2147483646'],['-2147483647','-5']];
+function preKey(a,b){for(var i=0;i<PRE1.length;i++)if(PRE1[i][0]===String(a)&&PRE1[i][1]===String(b))return 'n'+(i+1);return null;}
+/* 실험 2: Stack<T,N> */
+var SZT={'char':[1,1],'int':[4,4],'double':[8,8]},TROW={'char':0,'int':1,'double':2};
+function sizeModel(t,N){var s=SZT[t][0],a=SZT[t][1];var off=Math.ceil(N*s/4)*4;var al=Math.max(a,4);return Math.ceil((off+4)/al)*al;}
+var SAMEC=[['int',3],['int',4],['char',4],['double',3]];
+function sameModel(t,N,c){return t===c[0]&&N===c[1];}
+function labelOf(t,i){if(t==='int')return String((i+1)*10);if(t==='char')return "'"+String.fromCharCode(97+i)+"'";return String((i+1)*1.5);}
+function pushModel(N,k){return {okN:Math.min(k,N),fail:Math.max(0,k-N),top:Math.min(k,N)};}
+/* 실험 3: Show<T> */
+var T3=[
+  {k:'int',lbl:'int'},{k:'double',lbl:'double'},{k:'char',lbl:'char'},{k:'string',lbl:'std::string'},
+  {k:'bool',lbl:'bool'},{k:'cstr',lbl:'const char*'},{k:'intp',lbl:'int*'},{k:'doublep',lbl:'double*'}];
+var CAND3=[
+  {n:'Show<T>',w:'일반판',m:function(k){return true;},r:0},
+  {n:'Show<T*>',w:'부분 특수화',m:function(k){return k==='cstr'||k==='intp'||k==='doublep';},r:1},
+  {n:'Show<bool>',w:'완전 특수화',m:function(k){return k==='bool';},r:2},
+  {n:'Show<const char*>',w:'완전 특수화',m:function(k){return k==='cstr';},r:2}];
+function pick3(k){var best=null;CAND3.forEach(function(c){if(c.m(k)&&(!best||c.r>best.r))best=c;});return best;}
+function kindOfOut(s){return s.indexOf('bool:')===0?'Show<bool>':s.indexOf('글자 주소')===0?'Show<const char*>':s.indexOf('포인터')===0?'Show<T*>':'Show<T>';}
+/* 실험 4: 추론 */
+var ARG4={x:{t:'int',lv:true,lbl:'int x'},c:{t:'const int',lv:true,lbl:'const int c'},r:{t:'int',lv:true,lbl:'int& r'},lit:{t:'int',lv:false,lbl:'리터럴 5'},p:{t:'const int*',lv:true,lbl:'const int* p'}};
+var FORM4={T:'T x',TR:'T& x',CTR:'const T& x'};
+function topConst(t){return !/\*$/.test(t)&&/^const /.test(t);}
+function ded(f,a){
+  var A=ARG4[a],t=A.t;
+  if(f==='T'){var T=topConst(t)?t.replace(/^const /,''):t;return {ok:true,T:T,P:T};}
+  if(f==='TR'){if(!A.lv)return {ok:false};return {ok:true,T:t,P:t+'&'};}
+  var T2=topConst(t)?t.replace(/^const /,''):t;
+  return {ok:true,T:T2,P:/\*$/.test(T2)?T2+' const&':'const '+T2+'&'};
+}
+var WHY4={
+  T:'값으로 받으면 복사본이 만들어지므로 참조와 맨 바깥 const 는 T 에서 떨어집니다. 가리키는 쪽 const 는 복사해도 그대로입니다.',
+  TR:'참조로 받으면 원본을 가리키므로 const 가 T 안에 남습니다. 이름 없는 임시 값(리터럴)은 비 const 참조에 묶을 수 없습니다.',
+  CTR:'매개변수 모양에 이미 const 가 있어서 T 에는 맨 바깥 const 가 남지 않습니다. 임시 값도 묶입니다.'};
+/* 실험 5: f 고르기 */
+var C5=[
+  {k:'3',call:'f(3)',at:'int',kind:'val'},
+  {k:'25',call:'f(2.5)',at:'double',kind:'val'},
+  {k:'pa',call:'f(&a)',at:'int*',kind:'val'},
+  {k:'pd',call:'f(&d)',at:'double*',kind:'val'},
+  {k:'ch',call:"f('x')",at:'char',kind:'val'},
+  {k:'fl',call:'f(2.5f)',at:'float',kind:'val'},
+  {k:'tp',call:'f<>(2.5)',at:'double',kind:'tmpl'}];
+var RANKN=['정확히 맞음','승격','변환'];
+function rankDbl(at){if(at==='double')return 0;if(at==='float')return 1;if(/\*$/.test(at))return -1;return 2;}
+function rankPtr(at){return at==='int*'?0:-1;}
+function model5(c){
+  var cands=[];
+  cands.push({n:'템플릿 f(T)',tmpl:true,rank:0,note:'T = '+c.at+' 로 정확히 맞음'});
+  var rd_=rankDbl(c.at),rp=rankPtr(c.at);
+  cands.push({n:'보통 f(double)',tmpl:false,rank:c.kind==='tmpl'?-2:rd_});
+  cands.push({n:'보통 f(int*)',tmpl:false,rank:c.kind==='tmpl'?-2:rp});
+  var best=null;
+  cands.forEach(function(x){if(x.rank<0)return;
+    if(!best||x.rank<best.rank||(x.rank===best.rank&&best.tmpl&&!x.tmpl))best=x;});
+  return {cands:cands,win:best};
+}
+function winLabel(s){return s.indexOf('템플릿')===0?'템플릿 f(T)':s.indexOf('보통 f(double)')===0?'보통 f(double)':'보통 f(int*)';}
+/*MODEL-END*/
+
+function bindEv(id,ev,fn){var e=$(id);if(e)e.addEventListener(ev,fn);}
+function btnGroup(id,items,get,set,pre){
+  var el=$(id);el.innerHTML='';
+  items.forEach(function(it,i){var b=document.createElement('button');b.type='button';b.id=(pre||id)+i;b.textContent=it;b.addEventListener('click',function(){set(i);});el.appendChild(b);});
+}
+function markBtns(id,n,sel){for(var i=0;i<n;i++){var b=$(id+i);if(b)b.className=(i===sel?'on':'');}}
+
+/* 실험 1 */
+var S1={sel:0};
+function L1draw(){
+  markBtns('l1b',OPTS.length,S1.sel);
+  var o=OPTS[S1.sel],m=modelA(o),d=DATA.m1[o.k],rows='';
+  rows+='<div class="row"><span>호출 <code>'+esc(o.call)+'</code></span></div>';
+  rows+='<div class="row"><span>인자 타입 <b>'+esc(o.ty[0])+'</b>, <b>'+esc(o.ty[1])+'</b>'+(m.kind!=='conflict'?' → <code>T</code> = <b>'+esc(m.T)+'</b>':'')+'</span></div>';
+  var real,same;
+  if(m.kind==='ok'){
+    rows+='<div class="row"><span>만들어지는 함수 <code>'+esc(m.T)+' maxOf&lt;'+esc(m.T)+'&gt;('+esc(m.T)+', '+esc(m.T)+')</code> → 결과 <b>'+esc(m.res)+'</b></span></div>';
+    real=d.ok&&d.out.trim()===m.res;
+    rows+='<div class="row"><span>같은 호출을 실제로 번역·실행한 출력 <code>'+esc(d.ok?d.out.trim():d.msg)+'</code> 와 같은가 '+ok(real)+'</span></div>';
+  }else if(m.kind==='ptr'){
+    rows+='<div class="row"><span>만들어지는 함수 <code>const char* maxOf&lt;const char*&gt;(const char*, const char*)</code> → <b>글자가 아니라 두 주소를 견줍니다</b>(결과를 약속할 수 없어 값을 싣지 않습니다)</span></div>';
+    real=d.ok&&d.out.indexOf('const char*')>=0;
+    rows+='<div class="row"><span>실제로 번역하면 <code>T</code> 가 <code>const char*</code> 임을 단언한 프로그램이 통과하는가 '+ok(real)+'</span></div>';
+  }else if(m.kind==='conflict'){
+    rows+='<div class="row"><span><b class="no">T 가 정해지지 않습니다</b> — 첫 인자는 <code>'+esc(m.T[0])+'</code>, 둘째 인자는 <code>'+esc(m.T[1])+'</code> 라고 말합니다 → 번역이 멈춥니다</span></div>';
+    real=!d.ok&&d.msg.indexOf('no matching function')>=0;
+    rows+='<div class="row"><span>컴파일러가 실제로 낸 문구 <code>'+esc(d.msg)+'</code> '+ok(real)+'</span></div>';
+  }else{
+    rows+='<div class="row"><span><b class="no">T = Fraction 은 정해졌지만 몸의 <code>a &gt; b</code> 를 만들 수 없습니다</b> → 번역이 멈춥니다(<code>Fraction</code> 에 비교가 없음)</span></div>';
+    real=!d.ok&&d.msg.indexOf('invalid operands')>=0;
+    rows+='<div class="row"><span>컴파일러가 실제로 낸 문구 <code>'+esc(d.msg)+'</code> '+ok(real)+'</span></div>';
+  }
+  rd('r1',rows);
+}
+btnGroup('l1btns',OPTS.map(function(o){return o.lbl;}),null,function(i){S1.sel=i;L1draw();},'l1b');
+function L1n(){
+  var a=parseBig($('e1a').value),b=parseBig($('e1b').value),rows;
+  if(a===null||b===null){rd('r1n','<div class="row"><span>정수(예 3, −5)를 넣어 주세요. 소수점이나 글자는 정수 리터럴이 아닙니다.</span></div>');return;}
+  var m=modelB(a,b);
+  rows='<div class="row"><span>호출 <code>maxOf('+a+', '+b+')</code></span></div>';
+  rows+='<div class="row"><span><code>'+a+'</code> 은 <code>'+litType(a)+'</code> '+ok(inInt(a))+' int 범위 안 · <code>'+b+'</code> 은 <code>'+litType(b)+'</code> '+ok(inInt(b))+' int 범위 안</span></div>';
+  var key=preKey(a,b),d=key?DATA.n1[key]:null,real='';
+  if(m.kind==='ok'){
+    rows+='<div class="row"><span>둘 다 <code>'+m.T+'</code> 이므로 <code>T</code> = <b>'+m.T+'</b> → 결과 <b>'+m.res+'</b></span></div>';
+    if(d)real='<div class="row"><span>실제로 번역·실행한 출력 <code>'+esc(d.ok?d.out.trim():d.msg)+'</code> 와 같은가 '+ok(d.ok&&d.out.trim()===m.res)+'</span></div>';
+  }else{
+    rows+='<div class="row"><span><b class="no">T 가 정해지지 않습니다</b> — 왼쪽은 <code>'+m.ta+'</code>, 오른쪽은 <code>'+m.tb+'</code> → 번역이 멈춥니다</span></div>';
+    if(d)real='<div class="row"><span>컴파일러가 실제로 낸 문구 <code>'+esc(d.ok?d.out.trim():d.msg)+'</code> '+ok(!d.ok&&d.msg.indexOf('no matching function')>=0)+'</span></div>';
+  }
+  if(!d)real='<div class="row"><span>이 입력은 실제 번역 목록에 없어 계산 결과만 보입니다. 위 버튼의 입력은 모두 실제로 번역해 견준 값입니다.</span></div>';
+  rd('r1n',rows+real);
+  markBtns('l1p',PRE1.length,key?+key.slice(1)-1:-1);
+}
+btnGroup('l1pre',PRE1.map(function(p){return p[0]+', '+p[1];}),null,function(i){$('e1a').value=PRE1[i][0];$('e1b').value=PRE1[i][1];L1n();},'l1p');
+bindEv('e1a','input',L1n);bindEv('e1b','input',L1n);
+
+/* 실험 2 */
+var S2={t:'int'};
+function L2draw(){
+  var t=S2.t,N=+$('e2n').value,k=+$('e2k').value;
+  out2('e2no',N);out2('e2ko',k);
+  var pm=pushModel(N,k),cells='';
+  for(var i=0;i<N;i++)cells+='<div class="cell'+(i<pm.okN?' on':'')+'">'+(i<pm.okN?esc(labelOf(t,i)):'·')+'</div>';
+  cells+='<div class="cell top">top_ = '+pm.top+'</div>';
+  rd('e2cells',cells);
+  var sm=sizeModel(t,N),real=DATA.sz[TROW[t]][N-1];
+  var rows='<div class="row"><span>타입 <b><code>Stack&lt;'+t+', '+N+'&gt;</code></b></span></div>';
+  rows+='<div class="row"><span>칸 '+N+'개 × '+SZT[t][0]+'바이트 = '+(N*SZT[t][0])+'바이트, 4바이트 단위로 맞추면 '+(Math.ceil(N*SZT[t][0]/4)*4)+', <code>top_</code> 4바이트를 더해 정렬에 맞추면 <b>sizeof = '+sm+'</b> 바이트</span></div>';
+  rows+='<div class="row"><span>실제로 번역해 얻은 <code>sizeof(Stack&lt;'+t+', '+N+'&gt;)</code> = '+real+' 와 같은가 '+ok(real===sm)+'</span></div>';
+  rows+='<div class="row"><span>push '+k+'번 → 성공 <b>'+pm.okN+'</b>번'+(pm.fail?', <b class="no">false '+pm.fail+'번</b>(칸이 가득 참)':'')+'</span></div>';
+  rd('r2',rows);
+  var tb='<tr><th class="l">비교 대상</th><th>같은 타입인가</th><th>실제 번역과 같은가</th></tr>';
+  SAMEC.forEach(function(c,ci){
+    var m=sameModel(t,N,c);var rw=DATA.same[TROW[t]*16+N-1].split(' ')[ci]==='true';
+    tb+='<tr><td class="l"><code>Stack&lt;'+c[0]+', '+c[1]+'&gt;</code></td><td>'+(m?'<b>같음</b>':'다름')+'</td><td>'+ok(rw===m)+'</td></tr>';
+  });
+  rd('t2',tb);
+}
+function out2(id,v){var e=$(id);if(e)e.textContent=String(v);}
+Array.prototype.forEach.call(document.querySelectorAll('input[name=e2t]'),function(r){r.addEventListener('change',function(){S2.t=r.value;L2draw();});});
+bindEv('e2n','input',L2draw);bindEv('e2k','input',L2draw);
+
+/* 실험 3 */
+var S3={sel:0};
+function L3draw(){
+  markBtns('l3b',T3.length,S3.sel);
+  var t=T3[S3.sel],w=pick3(t.k),d=DATA.c4[t.k];
+  var okk=kindOfOut(d.trim())===w.n;
+  rd('r3','<div class="row"><span>호출 <code>Show&lt;'+esc(t.lbl)+'&gt;::print(…)</code> → 고른 판 <b>'+esc(w.n)+'</b> ('+w.w+')</span></div><div class="row"><span>실제로 번역·실행한 출력 <code>'+esc(d.trim())+'</code> — 출력이 말하는 판과 같은가 '+ok(okk)+'</span></div>');
+  var h='';
+  CAND3.forEach(function(c){var m=c.m(t.k);h+='<div class="'+(c===w?'pick':(m?'':'dim'))+'"><code>'+esc(c.n)+'</code><span class="rk">'+c.w+' · '+(m?'<b>맞음</b>':'맞지 않음')+(c===w?' · 이김':'')+'</span></div>';});
+  rd('c3',h);
+}
+btnGroup('l3btns',T3.map(function(t){return t.lbl;}),null,function(i){S3.sel=i;L3draw();},'l3b');
+
+/* 실험 4 */
+var S4={f:'T',a:'x'};
+function L4draw(){
+  var m=ded(S4.f,S4.a),d=DATA.tab[S4.f+'_'+S4.a],rows;
+  rows='<div class="row"><span>매개변수 <code>'+esc(FORM4[S4.f])+'</code>, 넘기는 값 <b>'+esc(ARG4[S4.a].lbl)+'</b></span></div>';
+  if(m.ok){
+    rows+='<div class="row"><span><code>T</code> = <b>'+esc(m.T)+'</b>, 매개변수의 타입 = <b>'+esc(m.P)+'</b></span></div>';
+    var same=d.ok&&d.T===m.T&&d.P===m.P;
+    rows+='<div class="row"><span>실제로 번역해 <code>static_assert</code> 로 단언한 값 <code>T = '+esc(d.ok?d.T:'(번역 실패)')+'</code>, 매개변수 <code>'+esc(d.ok?d.P:'')+'</code> 와 같은가 '+ok(same)+'</span></div>';
+  }else{
+    rows+='<div class="row"><span><b class="no">번역이 멈춥니다</b> — 이름 없는 임시 값은 비 const 참조 <code>T&amp;</code> 에 묶이지 않습니다</span></div>';
+    var same2=!d.ok;
+    rows+='<div class="row"><span>컴파일러가 실제로 낸 문구 <code>'+esc(d.msg)+'</code> · <code>'+esc(d.note)+'</code> '+ok(same2)+'</span></div>';
+  }
+  rows+='<div class="row"><span>왜: '+esc(WHY4[S4.f])+'</span></div>';
+  rd('r4',rows);
+  var tb='<tr><th class="l">매개변수 \\ 넘기는 값</th>';
+  Object.keys(ARG4).forEach(function(a){tb+='<th>'+esc(ARG4[a].lbl)+'</th>';});
+  tb+='</tr>';
+  Object.keys(FORM4).forEach(function(f){
+    tb+='<tr><td class="l"><code>'+esc(FORM4[f])+'</code></td>';
+    Object.keys(ARG4).forEach(function(a){var r=ded(f,a);var sel=(f===S4.f&&a===S4.a);
+      tb+='<td'+(sel?' class="sel"':'')+'>'+(r.ok?'<code>'+esc(r.T)+'</code>':'<span class="bd">✗ 멈춤</span>')+'</td>';});
+    tb+='</tr>';
+  });
+  rd('t4',tb);
+}
+Array.prototype.forEach.call(document.querySelectorAll('input[name=e4f]'),function(r){r.addEventListener('change',function(){S4.f=r.value;L4draw();});});
+Array.prototype.forEach.call(document.querySelectorAll('input[name=e4a]'),function(r){r.addEventListener('change',function(){S4.a=r.value;L4draw();});});
+
+/* 실험 5 */
+var S5={sel:0};
+function L5draw(){
+  markBtns('l5b',C5.length,S5.sel);
+  var c=C5[S5.sel],m=model5(c),d=DATA.c8[c.k].trim();
+  var h='';
+  m.cands.forEach(function(x){
+    var why;
+    if(x.rank===-2)why='후보 아님 — <code>f&lt;&gt;</code> 는 템플릿만 후보로 삼습니다';
+    else if(x.rank<0)why='쓸 수 없음 — 인자 '+esc(c.at)+' 를 받을 수 없습니다';
+    else why=RANKN[x.rank]+(x.tmpl?' (T = '+esc(c.at)+')':'');
+    h+='<div class="'+(x===m.win?'pick':(x.rank<0?'dim':''))+'"><code>'+esc(x.n)+'</code><span class="rk">'+why+(x===m.win?' · 이김':'')+'</span></div>';
+  });
+  rd('c5',h);
+  var tie=m.cands.filter(function(x){return x.rank>=0&&x.rank===m.win.rank;}).length>1;
+  var rows='<div class="row"><span>호출 <code>'+esc(c.call)+'</code> → 불리는 함수 <b>'+esc(m.win.n)+'</b>'+(tie?' (맞는 정도가 같아 보통 함수가 이김)':'')+'</span></div>';
+  rows+='<div class="row"><span>실제로 번역·실행한 출력 <code>'+esc(d)+'</code> 와 같은가 '+ok(winLabel(d)===m.win.n)+'</span></div>';
+  rd('r5',rows);
+}
+btnGroup('l5btns',C5.map(function(c){return c.call;}),null,function(i){S5.sel=i;L5draw();},'l5b');
+
+rd('nTerm',String(document.querySelectorAll('b.term').length));
+
+/* 연습 */
+(function(){
+  Array.prototype.forEach.call(document.querySelectorAll('.ex'),function(ex){
+    var an=+ex.getAttribute('data-a');
+    ex.querySelector('.chk').addEventListener('click',function(){
+      var sel=ex.querySelector('input[type=radio]:checked'),f=ex.querySelector('.fdb');
+      if(!sel){f.innerHTML='보기를 하나 고르세요.';return;}
+      f.innerHTML=(+sel.value===an)?'<span class="ok">✓</span> 정답입니다.':'<span class="no">✗</span> 다시 생각해 보세요.';
+    });
+  });
+  var q=DATA.s;
+  rd('s1','같은 <code>T</code> 를 쓰는 두 매개변수에 <code>int</code> 와 <code>double</code> 이 오면 <code>T</code> 가 정해지지 않습니다. §1 에서 컴파일러의 문구는 <code>'+esc(q.conflict)+'</code> 였고, 이유는 <code>'+esc(q.conflict_note)+'</code> 였습니다.');
+  rd('s2','칸 수가 다르면 서로 다른 타입이라 대입을 받는 쪽이 없습니다. §3 에서 문구는 <code>'+esc(q.mix)+'</code> 였습니다.');
+  rd('s3','<code>f(3)</code> 에서 템플릿은 <code>T=int</code> 로 정확히 맞고 <code>f(double)</code> 은 <code>int</code> 를 <code>double</code> 로 바꿔야 합니다. 더 잘 맞는 쪽이 이기므로 실제 출력은 <code>'+esc(DATA.c8['3'].trim())+'</code> 였습니다. 보통 함수가 이기는 것은 맞는 정도가 <b>같을 때</b>뿐입니다.');
+  rd('s4','지역 변수 선언에서는 의존 이름 앞에 <code>typename</code> 이 필요합니다. §6 에서 문구는 <code>'+esc(q.typename)+'</code> 였습니다.');
+  rd('s5','<code>T&amp;</code> 로 받으면 참조만 벗겨지고 const 는 남으므로 <code>T</code> = <b>'+esc(DATA.tab['TR_c'].T)+'</b>, 매개변수의 타입은 <code>'+esc(DATA.tab['TR_c'].P)+'</code> 입니다. 실험 4 의 표에서 확인한 칸입니다.');
+  rd('s6','<code>3</code> 은 <code>int</code> 이고 <code>3000000000</code> 은 <code>int</code> 가 담을 수 없어 <code>long</code> 입니다. 두 인자가 <code>T</code> 를 다르게 말하므로 번역이 멈춥니다. 실험 1 에서 <code>3, 3000000000</code> 의 문구는 <code>'+esc(DATA.n1.n2.msg)+'</code> 였습니다.');
+})();
+
+L1draw();L1n();L2draw();L3draw();L4draw();L5draw();
+
+})();
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>
