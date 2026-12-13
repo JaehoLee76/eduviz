@@ -1526,7 +1526,7 @@
       insert(40);
       insert(50);
       insert(25);
-      snap([0],'<b>완료!</b> 분할로 모든 잎이 같은 깊이를 유지하는 낮고 넓은 트리. 한 노드=디스크 블록 → 디스크 I/O가 log_t n로 최소화됩니다.',{active:rootId});
+      snap([0],'<b>완료!</b> 분할로 모든 잎이 같은 깊이를 유지하는 낮고 넓은 트리. 한 노드=디스크 블록 → 한 번 읽을 때 키를 많이 담아 층 수가 약 log_t n으로 줄고, 찾기 한 번에 읽는 블록 수가 층 수를 넘지 않습니다.',{active:rootId});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,nodes=f.nodes,root=f.root;
       ctx.textAlign='center'; ctx.fillStyle='#dfeefb'; ctx.font='600 16px sans-serif';
@@ -8155,7 +8155,7 @@
       while(nodes[xid].p!=null) rotate(xid);
       var hSimple=ht(root);
       nodes=svN; root=svR;
-      snap(0,'<b>스플레이 트리</b>: 한쪽으로 치우친 사슬(80…10), 노드 '+cnt+'개, 높이 <b>'+h0+'</b>, 평균 깊이 '+d0.toFixed(2)+'. 가장 깊은 <b>10</b>에 접근한 뒤 splay로 루트까지 끌어올립니다. 같은 방향이 연속이라 zig-zig가 반복됩니다.',{x:10});
+      snap(0,'<b>스플레이 트리</b>: 한쪽으로 치우친 사슬(80…10), 노드 '+cnt+'개, 높이(층 수) <b>'+h0+'</b>, 평균 깊이(뿌리=0, 간선 수) '+d0.toFixed(2)+'. 가장 깊은 <b>10</b>에 접근한 뒤 splay로 루트까지 끌어올립니다. 같은 방향이 연속이라 zig-zig가 반복됩니다.',{x:10});
       while(nodes[xid].p!=null){
         var p=nodes[xid].p, g=nodes[p].p;
         if(g==null){
@@ -8176,7 +8176,7 @@
         }
       }
       var h1=ht(root), d1=dsum(root,0)/cnt;
-      snap(6,'<b>완료!</b> 10이 루트가 되었고 높이는 '+h0+' → <b>'+h1+'</b>, 평균 깊이는 '+d0.toFixed(2)+' → <b>'+d1.toFixed(2)+'</b>로 줄었습니다. 같은 사슬에서 한 칸씩 단순 회전만 하면 높이가 '+hSimple+'로 사슬 그대로인데, zig-zig 가 높이를 실제로 줄였습니다. 이번 접근은 회전을 많이 했지만, 경로가 평평해져 다음 접근이 싸지므로 평균은 O(log n)(분할상환)입니다.',{x:10});
+      snap(6,'<b>완료!</b> 10이 루트가 되었고 높이는 '+h0+' → <b>'+h1+'</b>, 평균 깊이는 '+d0.toFixed(2)+' → <b>'+d1.toFixed(2)+'</b>로 줄었습니다(높이는 층 수, 평균 깊이는 뿌리를 0으로 센 간선 수라 서로 단위가 다릅니다). 같은 사슬에서 한 칸씩 단순 회전만 하면 높이가 '+hSimple+'로 사슬 그대로인데, zig-zig 가 높이를 실제로 줄였습니다. 이번 접근은 회전을 많이 했지만, 경로가 평평해져 다음 접근이 싸지므로 평균은 O(log n)(분할상환)입니다.',{x:10});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,N=f.nodes;
       var md=0; for(var q0=0;q0<N.length;q0++){ if(N[q0].dep>md) md=N[q0].dep; }
