@@ -1,0 +1,837 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>알고리즘 — 문제를 푸는 단계와 그 단계를 세는 일 · 0장 여는 장 · 알고리즘 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="가장 큰 수를 찾는 두 가지 방법의 단계 수를 직접 세어 보고, 코드 줄이 하나씩 실행되는 모습을 단계 실행 상자로 따라가며 알고리즘이 무엇인지 배우는 첫 장. 여덟 장과 심화 열일곱 편의 길도 한눈에 봅니다.">
+<meta name="theme-color" content="#1d5a9a">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#1d5a9a; --accent2:#2f6fb3; --accent-ink:#ffffff;
+  --ink:#14212e; --soft:#4f6578; --paper:#f5f8fc; --card:#ffffff;
+  --rule:#d6e3ee; --code:#eaf1f8; --tint:#e3eef8;
+  --good:#17855e; --warn:#a8641a; --bad:#c4415a;
+  --ca:#c25b1d; --cb:#2f6fd0; --cg:#17855e; --ax:#7d8fa1; --gr:#d9e5f0;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#7ab8ff; --accent2:#4f93d6; --accent-ink:#06182b;
+  --ink:#e6eef5; --soft:#9db2c4; --paper:#0e131a; --card:#161d25;
+  --rule:#26384a; --code:#0b1016; --tint:#14212e;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --ca:#ffb27a; --cb:#7ab8ff; --cg:#8fe3b5; --ax:#8aa0b4; --gr:#1c2d3d;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#7ab8ff; --accent2:#4f93d6; --accent-ink:#06182b;
+  --ink:#e6eef5; --soft:#9db2c4; --paper:#0e131a; --card:#161d25;
+  --rule:#26384a; --code:#0b1016; --tint:#14212e;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --ca:#ffb27a; --cb:#7ab8ff; --cg:#8fe3b5; --ax:#8aa0b4; --gr:#1c2d3d;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,#123f6b,#1d5a9a);color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+:root[data-theme="dark"] .hero{background:linear-gradient(135deg,#7ab8ff,#4f93d6)}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.14);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+b.term{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.wrap a{color:var(--accent)}
+/* 인물 카드 */
+.person{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:1.1rem 0}
+.person img{width:104px;height:auto;border-radius:10px;border:1px solid var(--rule);display:block}
+.person .pb{flex:1 1 220px;min-width:0}
+.person .nm{font-size:1.1rem;font-weight:800;margin:0}
+.person .sb{font-size:.88rem;color:var(--soft);margin:.15rem 0 .5rem}
+.person .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.person .go{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .95rem;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:800;text-decoration:none;font-size:.92rem;border:1px solid var(--accent);font-family:inherit;cursor:pointer}
+.wrap .person .go{color:var(--accent-ink)}
+.person button.go.alt,.wrap .person a.go.alt{background:var(--card);color:var(--accent)}
+.person.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+#cH{background:#10131b;cursor:pointer}
+#c3:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ctrl{display:grid;grid-template-columns:190px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.btns button.on{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 코드 블록 */
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.7rem .85rem;margin:.7rem 0;overflow-x:auto;font-size:.84rem;line-height:1.55}
+code{overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+pre code{font-size:inherit}
+pre.out{border-left:4px solid var(--good);margin-top:-.3rem}
+.cap{font-size:.84rem;font-weight:800;color:var(--accent);margin:.7rem 0 .1rem}
+.chip{display:inline-block;font-size:.76rem;font-weight:800;padding:.05rem .5rem;border-radius:999px;border:1px solid var(--accent);color:var(--accent);margin:0 .2rem 0 0;vertical-align:.05em;white-space:nowrap}
+/* 지도 */
+.chs td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.chs .grp td:first-child{white-space:normal;font-weight:800}
+.grp td{background:var(--tint);font-weight:800;color:var(--accent);text-align:left}
+.grp small{font-weight:400;color:var(--soft);margin-left:.4rem}
+.chs a{font-weight:700;text-decoration:none}.chs a:hover{text-decoration:underline}
+.chs small{display:block;color:var(--soft);font-size:.8rem}
+.mapinfo a{font-weight:700}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}.lab{padding:.75rem}}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">알고리즘 0장 · 여는 장</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">ALGORITHM LAB · 0장 여는 장</p>
+  <h1>알고리즘 — 문제를 푸는 단계, 그리고 그 단계를 세는 일</h1>
+  <p class="goal">알고리즘은 문제를 푸는 단계의 레시피입니다. 이 트랙은 알고리즘을 설명으로만 읽지 않고, <b>코드 한 줄이 실행될 때마다 무슨 일이 일어나는지</b>를 눈으로 따라가고, <b>단계가 몇 번 드는지</b>를 직접 세며 배웁니다. 먼저 영상으로 첫 알고리즘 이야기를 보고, 가장 큰 수를 찾는 두 가지 방법의 단계 수를 비교한 뒤(§1), 한 방법을 코드 줄 단위로 따라가 보고(§2), 앞으로 걸을 여덟 장의 길과 심화 열일곱 편을 한눈에 봅니다(§3).</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="lab" id="LH">
+  <p class="labtitle">여는 영상 · 최초의 알고리즘 이야기와 정렬하는 막대</p>
+  <canvas id="cH" aria-label="최초의 프로그래머 에이다 러브레이스의 이야기가 문구로 흐르는 동안, 여덟 개의 막대가 가장 작은 값을 앞으로 보내는 방식으로 한 단계씩 정렬되는 영상"></canvas>
+  <div class="ctrl"><label for="sH">영상 위치</label><input type="range" id="sH" min="0" max="1000" step="1" value="0"><output id="sHo"></output></div>
+  <div class="btns">
+    <button type="button" id="bH1">⏸ 멈춤</button>
+    <button type="button" id="bH2">⏭ 건너뛰기</button>
+    <button type="button" id="bH3">↻ 다시 보기</button>
+  </div>
+  <div class="read" id="rH"></div>
+  <p class="where">영상은 한 번 재생되고 멈춥니다. 화면을 누르면 끝으로 건너뜁니다. 영상 속 막대 정렬은 3장에서 직접 한 단계씩 따라갑니다.</p>
+</div>
+
+<div class="person" id="PH">
+  <img id="hImg" src="../../assets/ada.jpg" alt="최초의 프로그래머로 불리는 에이다 러브레이스의 초상" width="104" height="150">
+  <div class="pb">
+    <p class="nm">에이다 러브레이스</p>
+    <p class="sb">Ada Lovelace · 1815–1852<br>최초의 프로그래머</p>
+    <div class="acts">
+      <a class="go" href="#howto">▶ 학습 시작</a>
+      <button type="button" class="go alt" id="bRe">↻ 다시 보기</button>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <b>이 편의 선수 지식.</b> 파이썬의 리스트·반복문(<code>for</code>)·함수를 알고 계시면 충분합니다. 알고리즘은 처음이어도 됩니다. 새 용어(개념 이름)는 모두 <b><span id="nTerm"></span>개</b>이고, 처음 나오는 자리에서 뜻을 적습니다. 코드에 처음 나오는 기호와 이름(<code>len</code>, <code>!=</code>, <code>None</code> 등)은 이 개수에 넣지 않고 나오는 자리에서 한 줄씩 뜻을 적습니다.<br><b>학습 동선.</b> 이 편을 읽은 뒤 1장(알고리즘과 복잡도)부터 차례로 이어 가시면 됩니다.
+</div>
+
+<h3>이 편의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">가장 큰 수를 찾는 두 가지 방법의 단계 수를 세어 비교합니다</td><td class="l">입력 크기 슬라이더, 자료의 순서 버튼</td></tr>
+<tr><td>§2</td><td class="l">한 방법을 코드 줄과 그림으로 한 단계씩 따라갑니다</td><td class="l">단계 실행 상자의 이전·다음 버튼</td></tr>
+<tr><td>§3</td><td class="l">여덟 장의 길과 심화 열일곱 편을 봅니다</td><td class="l">정거장 이동 버튼, 장 링크</td></tr>
+<tr><td>§4</td><td class="l">연습 문제를 풉니다</td><td class="l">보기 고르기</td></tr>
+</table></div>
+
+<section id="howto">
+<h2>이 실험실 읽는 법</h2>
+<p class="where">알고리즘 트랙의 모든 장에 공통인 안내입니다. 한 번만 읽어 두시면 됩니다.</p>
+<p><b>읽는 순서.</b> 절마다 설명을 먼저 읽고, 실험 화면 맨 위의 <b>「무엇을 볼까요」</b>를 읽은 다음, 슬라이더(slider)와 버튼을 움직여 보세요. 슬라이더를 움직이면 화면의 관련된 값이 모두 함께 바뀝니다. 궁금한 점이 생기면 화면 위 막대의 <b>「AI 질문」</b> 버튼이나 <b>[💬]</b> 버튼을 눌러 보세요. 자주 나오는 질문의 답은 팝업으로 열립니다.</p>
+<p><b>새 용어 표시.</b> 새 개념의 이름은 처음 나오는 자리에서 <b class="term">이렇게 색을 입혀</b> 뜻을 적습니다. 장마다 첫머리에 그 장의 새 용어가 모두 몇 개인지 적혀 있습니다.</p>
+<p><b>단계 실행 상자.</b> 이 트랙의 중심 도구입니다. 상자 왼쪽(좁은 화면에서는 위)에 코드가 줄 번호와 함께 나오고, <b>지금 실행하는 줄이 파란 띠로 강조</b>됩니다. 오른쪽(또는 아래)에는 그 줄을 실행한 직후의 그림이, 그 밑에는 한 문장 설명이 나옵니다. 아래 버튼으로 움직입니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th>버튼</th><th class="l">하는 일</th></tr>
+<tr><td>다음 ▸</td><td class="l">다음 단계로 한 걸음 갑니다 (키보드 →)</td></tr>
+<tr><td>◂ 이전</td><td class="l">한 걸음 되돌아갑니다 (키보드 ←)</td></tr>
+<tr><td>▶ 자동</td><td class="l">약 0.8초마다 저절로 다음 단계로 갑니다. 다시 누르면 멈춥니다</td></tr>
+<tr><td>⟲ 처음으로</td><td class="l">첫 단계로 돌아갑니다</td></tr>
+</table></div>
+<p>키보드 키는 상자를 한 번 누르거나 탭으로 초점을 준 뒤에 먹습니다. 상자 안의 그림과 설명 문장에 나오는 숫자는 알고리즘이 그 단계에서 가진 값입니다. 상자의 코드는 특정 언어에 얽매이지 않고 단계를 적는 의사코드(pseudocode)라 파이썬과 모양이 다를 수 있는데, 그럴 때는 상자 바로 아래에 줄별 대응표와 <b>복사해서 그대로 돌릴 수 있는 파이썬 구현</b>이 따로 붙습니다. 이 트랙의 파이썬 코드는 복사해 그대로 실행할 수 있게 적고, 실행 결과도 함께 보여 드립니다.</p>
+<p><b>본 줄기와 심화.</b> 0장부터 8장까지가 <b>본 줄기</b>(순서대로 읽는 길)이고, <b>심화</b> 열일곱 편은 어느 장의 내용을 한 번 읽은 뒤 돌아와 더 깊이 들어가는 선택 읽기입니다. 각 장 끝에 그 장의 심화 링크가 있고, 심화 편의 첫머리에는 먼저 읽을 장이 적혀 있습니다.</p>
+<p><b>연습 문제.</b> 절 끝의 연습은 보기를 하나 고른 뒤 <b>확인</b> 버튼을 누르면 맞았는지 알려 줍니다. 풀이는 앞의 실험에서 따라가 본 방법으로 직접 따라가 보세요.</p>
+</section>
+
+<section id="sec1">
+<h2><span class="no">1</span>알고리즘이란 — 가장 큰 수를 찾는 두 가지 방법</h2>
+<p>여기 숫자 다섯 개가 있습니다. <code>3 &nbsp;7 &nbsp;2 &nbsp;8 &nbsp;5</code>. 이 중 가장 큰 수가 무엇이냐고 물으면 누구나 1초 만에 8 이라고 답합니다. 그런데 숫자가 오천 개 적힌 종이라면 어떨까요? 눈으로는 금방 지치고, 한 번 놓치면 다시 처음부터 봐야 합니다. 컴퓨터는 더합니다. 컴퓨터가 기본으로 하는 일은 <b class="term">비교</b>(comparison), 즉 <b>값 두 개를 놓고 어느 쪽이 큰지 가리는 일</b>입니다. 목록 전체를 한눈에 보고 &lsquo;저게 제일 크네&rsquo; 하고 알아보지 못합니다.</p>
+<div class="qna" data-q="컴퓨터는 왜 가장 큰 수를 한눈에 알아보지 못하나요?">컴퓨터의 기본 비교는 한 번에 <b>두 값 사이</b>의 일입니다. 사람처럼 목록 전체를 한 장면으로 보고 가장 큰 것을 알아보는 동작은 기본으로 주어지지 않습니다. 그래서 &lsquo;두 값을 비교하는 일을 어떤 순서로 몇 번 하면 답이 나오는가&rsquo;를 사람이 정해 줘야 합니다. 그 정해 준 순서가 바로 알고리즘입니다.</div>
+<p>여기서 막힙니다. &ldquo;눈으로 보면 된다&rdquo;는 방법이 통하지 않으니, <b>비교만으로 답에 이르는 길</b>을 누가 따라 해도 똑같은 결과가 나오도록 하나하나 말로 정해 줘야 합니다. 이렇게 <b>문제를 풀기 위해 정해 둔 단계의 순서</b>를 <b class="term">알고리즘</b>(algorithm)이라 부릅니다. 낱말은 9세기 수학자 알콰리즈미(al-Khwarizmi)의 이름이 라틴어로 옮겨진 데서 왔다고 알려져 있습니다.</p>
+<div class="key"><b class="h">알고리즘이 되려면 세 가지가 맞아야 합니다.</b>
+<ol>
+<li><b>단계가 분명합니다.</b> 누가 읽어도 다음에 할 일이 한 가지로 정해집니다. &lsquo;적당히 큰 걸 고른다&rsquo;는 알고리즘이 아닙니다.</li>
+<li><b>언젠가 끝납니다.</b> 1 부터 시작해 끝없이 1 씩 더하는 절차는 영원히 끝나지 않으니 알고리즘이 아닙니다. 숫자가 n 개로 정해져 있으면 n 번 안에 끝낼 수 있습니다.</li>
+<li><b>입력을 받아 출력을 냅니다.</b> 처음에 주어지는 것(<b class="term">입력</b>, input)이 있고 끝에 내놓는 답(<b class="term">출력</b>, output)이 있습니다. 여기서는 숫자 목록이 입력, 그 안의 최댓값이 출력입니다.</li>
+</ol></div>
+
+<h3>방법 하나 — 후보를 들고 한 번 훑기</h3>
+<p>손으로 해 봅니다. 첫 수 3 을 &lsquo;지금까지 본 것 중 가장 큰 수&rsquo;, 줄여서 <b class="term">후보</b>(candidate)로 정합니다. 다음 수 7 을 후보와 <b>비교</b>하니 더 큽니다. 후보를 7 로 바꿉니다. 그다음 2 는 후보 7 보다 작으니 그대로 둡니다. 8 은 7 보다 크니 후보를 8 로 바꿉니다. 마지막 5 는 8 보다 작으니 그대로입니다. 끝났을 때 후보가 <b>8</b> 입니다. 이 방법을 <b>방법 B</b>라 부르겠습니다.</p>
+<h3>방법 둘 — 모든 쌍을 비교해 &lsquo;나보다 큰 수가 없는 수&rsquo;를 찾기</h3>
+<p>다른 길도 있습니다. 각 수에게 &ldquo;너보다 큰 수가 있느냐&rdquo;를 모든 다른 수와 비교해 물어보고, <b>나보다 큰 수가 하나도 없다</b>고 답하는 수를 최댓값으로 삼는 방법입니다. 이 방법을 <b>방법 A</b>라 부르겠습니다. 둘 다 위의 세 가지를 만족하는 알고리즘이고, 같은 입력에 같은 출력을 냅니다. 그러면 막힙니다. <b>답이 같다면 어느 쪽이 더 나은 알고리즘일까요?</b></p>
+<div class="qna" data-q="최댓값이 목록에 두 번 나오면 어떻게 되나요?">방법 A 는 &lsquo;나보다 큰 수가 하나도 없다&rsquo;고 답하는 칸을 만날 때마다 그 값을 최댓값 자리에 적습니다. 목록 <code>[8, 3, 8]</code> 이면 두 8 이 모두 그렇게 답하고, 두 번째 8 이 첫 8 을 덮어씁니다. 방법 B 는 비교가 <code>&gt;</code> 라서 후보와 같은 8 을 만나도 후보를 바꾸지 않습니다. 그 결과 방법 A 는 <b id="dupA"></b>, 방법 B 는 <b id="dupB"></b> 을 고릅니다. 값은 둘 다 같고, 달라지는 것은 어느 칸의 값이냐뿐입니다. 알고리즘의 &lsquo;단계가 분명하다&rsquo;는 조건은 어느 칸을 고르느냐가 아니라 <b>다음에 할 일이 한 가지로 정해지느냐</b>이고, 두 방법 모두 이를 만족합니다. 실험 1 의 자료 순서 버튼 &lsquo;최댓값이 둘&rsquo;로 직접 볼 수 있습니다.</div>
+<p>나은 점을 가릴 기준이 필요합니다. 이 책에서 가장 먼저 쓰는 기준은 <b>일을 끝내는 데 단계가 몇 번 드는가</b>입니다. 여기서는 <b>값 두 개를 한 번 비교하는 일을 1단계</b>로 치고, 한 알고리즘이 끝까지 하는 비교의 횟수를 <b class="term">단계 수</b>(number of steps)라 부릅니다. 비교 한 번의 비용이 모두 같다고 가정한 셈입니다. 값을 변수에 넣는 일(대입)이나 <code>j != i</code> 같은 검사는 세지 않습니다. 그래도 되는지는 이 장 끝에서 의심하지 않도록, 실험 1 의 「세는 일」 버튼으로 이것들까지 함께 세어 견주어 봅니다. 그리고 목록에 든 수의 개수 n 을 <b class="term">입력 크기</b>(input size)라 부릅니다. 같은 알고리즘이라도 n 이 커지면 단계 수가 달라지므로, 단계 수는 n 에 대한 함수로 봅니다.</p>
+<p>먼저 두 방법을 파이썬으로 적습니다. <code>len(a)</code> 는 리스트 <code>a</code> 에 든 수의 개수, <code>!=</code> 는 &lsquo;같지 않다&rsquo;, <code>None</code> 은 &lsquo;아직 값이 없다&rsquo;는 뜻의 값입니다. <code>return best, steps</code> 처럼 쉼표로 두 값을 돌려주면 한 쌍으로 묶여 나옵니다.</p>
+
+<p class="cap">파이썬 · 두 방법의 구현 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>def find_max_pairs(a):
+    steps = 0                  # 비교한 횟수
+    best = None                # 아직 최댓값을 모른다는 뜻
+    for i in range(len(a)):
+        bigger = 0             # a[i] 보다 큰 수를 몇 개 만났나
+        for j in range(len(a)):
+            if j != i:         # 자기 자신과는 비교하지 않는다
+                steps += 1
+                if a[j] &gt; a[i]:
+                    bigger += 1
+        if bigger == 0:        # 나보다 큰 수가 하나도 없다
+            best = a[i]
+    return best, steps
+
+
+def find_max_scan(a):
+    steps = 0
+    best = a[0]                # 첫 수를 후보로
+    for i in range(1, len(a)):
+        steps += 1
+        if a[i] &gt; best:
+            best = a[i]
+    return best, steps
+
+
+a = [3, 7, 2, 8, 5]
+print(find_max_pairs(a))
+print(find_max_scan(a))</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>(8, 20)
+(8, 4)</code></pre>
+<p>두 방법 모두 최댓값 8 을 찾았습니다. 그런데 비교 횟수는 방법 A 가 <b>20</b>, 방법 B 가 <b>4</b> 입니다. 같은 답인데 단계 수는 다섯 배 차이입니다. 입력이 커지면 어떻게 될까요? 아래 실험에서 n 을 움직여 봅니다.</p>
+
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 두 방법의 단계 수 — n 을 키우면</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>슬라이더로 n 을 키우면서 위쪽 가로 막대의 길이 차이와 아래 그래프의 두 선(방법 A·방법 B)이 어떻게 벌어지는지 봅니다.</li>
+      <li>자료의 순서 버튼(오름차순·내림차순·섞임)을 바꿔 봅니다. 바뀌는 값과 <b>바뀌지 않는 값</b>이 무엇인지 결과 창에서 찾아봅니다.</li>
+      <li>결과 창에서 방법 A 의 단계 수가 방법 B 의 몇 배인지 읽고, 그 값을 n 과 견주어 봅니다.</li>
+      <li>「세는 일」을 &lsquo;검사·대입까지 모두&rsquo;로 바꿔 두 선이 어떻게 달라지는지, 벌어지는 모양은 그대로인지 봅니다.</li>
+      <li>자료의 순서를 &lsquo;최댓값이 둘&rsquo;로 바꿔 두 방법이 고른 칸 번호가 어떻게 다른지 봅니다.</li>
+    </ol></div>
+  <canvas id="c1" aria-label="위쪽에는 현재 n 에서 방법 A 와 방법 B 의 단계 수를 비교하는 가로 막대 두 개, 아래쪽에는 n 이 2 에서 60 까지 커질 때 두 방법의 단계 수가 어떻게 자라는지 보여 주는 꺾은선 그래프. 현재 n 의 위치에 점이 찍힙니다."></canvas>
+  <div class="ctrl"><label for="e1">입력 크기 n (목록에 든 수의 개수)</label><input type="range" id="e1" min="2" max="60" step="1" value="8"><output id="e1o"></output></div>
+  <div class="btns" id="ord1" role="group" aria-label="자료의 순서">
+    <button type="button" data-o="asc" class="on">오름차순</button>
+    <button type="button" data-o="desc">내림차순</button>
+    <button type="button" data-o="mix">섞임</button>
+    <button type="button" data-o="dup">최댓값이 둘</button>
+  </div>
+  <div class="btns" id="cnt1" role="group" aria-label="세는 일">
+    <button type="button" data-c="cmp" class="on">세는 일: 비교만</button>
+    <button type="button" data-c="all">세는 일: 검사·대입까지 모두</button>
+  </div>
+  <div class="read" id="r1"></div>
+  <div class="legend"><span><span class="sw" style="background:var(--ca)"></span>방법 A (모든 쌍)</span><span><span class="sw" style="background:var(--cb)"></span>방법 B (후보를 들고 훑기)</span></div>
+  <p class="where">&lsquo;섞임&rsquo;은 1 부터 n 까지의 수를 고정된 규칙으로 뒤섞은 것이라 같은 n 이면 늘 같은 순서입니다. 단계 수는 각 방법이 목록을 돌며 비교한 횟수를 센 값입니다.</p>
+</div>
+
+<p>실험에서 읽을 수 있는 것을 정리합니다. 방법 A 는 수 하나마다 나머지 n − 1 개와 비교하니 <b>n × (n − 1)</b> 번, 방법 B 는 첫 수를 뺀 n − 1 개를 한 번씩만 비교하니 <b>n − 1</b> 번입니다. 자료의 순서를 바꿔도 두 단계 수는 변하지 않았고, 순서에 따라 바뀐 것은 방법 B 에서 후보를 바꾼 횟수뿐입니다. 이 절차에서 비교는 &lsquo;후보가 바뀌든 말든&rsquo; 매번 하기 때문입니다. 아래 표는 n 이 10, 100, 1000 일 때 두 함수가 센 단계 수와, 앞 줄에서 몇 배로 늘었는지를 보여 줍니다. 자료는 오름차순 1, 2, …, n 입니다. 단계 수는 값이 아니라 <b>개수 n 만으로 정해지므로</b>, 어떤 수로 채운 목록이든 같은 n 이면 같은 수가 나옵니다.</p>
+<div class="tbwrap"><table id="t1">
+<tr><th>n</th><th>방법 A 단계 수</th><th>앞 줄의 몇 배</th><th>방법 B 단계 수</th><th>앞 줄의 몇 배</th></tr>
+<tr><td id="tn0"></td><td id="ta0"></td><td>—</td><td id="tb0"></td><td>—</td></tr>
+<tr><td id="tn1"></td><td id="ta1"></td><td id="tra1"></td><td id="tb1"></td><td id="trb1"></td></tr>
+<tr><td id="tn2"></td><td id="ta2"></td><td id="tra2"></td><td id="tb2"></td><td id="trb2"></td></tr>
+</table></div>
+<p>n 이 10 배 커질 때 방법 B 의 단계 수는 약 10 배, 방법 A 는 약 100 배로 늘었습니다. 같은 파이썬 코드를 이어서 실행해도 같은 수가 나옵니다. 앞의 파일 맨 끝에 아래 세 줄을 이어 붙입니다.</p>
+<p class="cap">파이썬 · 위 파일 끝에 이어 붙임</p>
+<pre><code>for n in [10, 100, 1000]:
+    data = list(range(1, n + 1))   # 오름차순 1..n
+    print(n, find_max_pairs(data)[1], find_max_scan(data)[1])</code></pre>
+<p class="cap">실행 결과 (앞의 두 줄 뒤에 이어서 나옵니다)</p>
+<pre class="out"><code>10 90 9
+100 9900 99
+1000 999000 999</code></pre>
+<p>이제 앞에서 미뤄 둔 물음, &lsquo;비교만 세어도 되는가&rsquo;를 확인합니다. 같은 두 방법에서 <b>검사(<code>j != i</code>, <code>a[j] &gt; a[i]</code>, <code>bigger == 0</code>)와 대입(<code>bigger = 0</code>, <code>bigger += 1</code>, <code>best = …</code>)을 모두 한 번에 1씩</b> 세는 판입니다. 반복문이 i 를 늘리는 일은 세지 않습니다.</p>
+<p class="cap">파이썬 · 검사와 대입을 모두 세는 판 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>def pairs_work(a):
+    work = 0
+    best = None
+    work += 1                  # best = None
+    for i in range(len(a)):
+        bigger = 0
+        work += 1              # bigger = 0
+        for j in range(len(a)):
+            work += 1          # j != i 검사
+            if j != i:
+                work += 1      # a[j] &gt; a[i] 검사
+                if a[j] &gt; a[i]:
+                    bigger += 1
+                    work += 1  # bigger += 1
+        work += 1              # bigger == 0 검사
+        if bigger == 0:
+            best = a[i]
+            work += 1          # best = a[i]
+    return best, work
+
+
+def scan_work(a):
+    work = 1                   # best = a[0]
+    best = a[0]
+    for i in range(1, len(a)):
+        work += 1              # a[i] &gt; best 검사
+        if a[i] &gt; best:
+            best = a[i]
+            work += 1          # best = a[i]
+    return best, work
+
+
+print(pairs_work([3, 7, 2, 8, 5]))
+print(scan_work([3, 7, 2, 8, 5]))
+for n in [10, 100, 1000]:
+    data = list(range(1, n + 1))
+    print(n, pairs_work(data)[1], scan_work(data)[1])</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>(8, 67)
+(8, 7)
+10 257 19
+100 25052 199
+1000 2500502 1999</code></pre>
+<p>이렇게 일을 더 많이 세면 두 방법의 수가 모두 커집니다. 그래도 n 이 10 에서 1000 으로 커질 때 방법 A 는 약 <b id="wrA"></b> 배, 방법 B 는 약 <b id="wrB"></b> 배로 늘어, 비교만 셌을 때(<b id="crA"></b> 배, <b id="crB"></b> 배)와 같은 모양입니다. 무엇을 한 번으로 세느냐는 숫자의 크기를 바꿀 뿐, A 가 n 의 제곱꼴로 불어나고 B 가 n 에 비례해 늘어나는 모양은 바꾸지 못합니다. 그래서 이 책은 가장 단순한 &lsquo;비교만&rsquo;을 셉니다. 일의 종류마다 비용이 다르다고 쳐도, 비교 한두 번의 비용이 몇 배 차이 나는 정도로는 n 이 커질 때 벌어지는 이 모양이 뒤집히지 않습니다.</p>
+<p>이렇게 <b>입력 크기가 커질 때 단계 수가 어떤 모양으로 자라는가</b>를 따지는 일을 <b class="term">복잡도</b>(complexity) 분석이라 부릅니다. 1장의 주제이고, 앞으로 모든 알고리즘을 같은 자로 비교하게 해 줍니다. 한 가지 약속을 해 둡니다. 여기서는 걸린 시간(초)이 아니라 <b>비교 횟수</b>를 셌습니다. 초는 컴퓨터와 프로그램 언어마다 달라지지만, 비교 횟수는 어디서 돌려도 같기 때문입니다.</p>
+<div class="qna" data-q="그냥 걸린 시간을 재면 안 되나요?">걸린 시간은 컴퓨터의 속도, 쓰는 언어, 같은 시각에 돌고 있는 다른 프로그램에 따라 달라져서 알고리즘 자체의 성질을 말해 주지 못합니다. 비교 횟수는 알고리즘과 입력만 정해지면 어디서나 같은 값이라 알고리즘끼리 공정하게 견줄 수 있습니다. 실제 시간은 단계 수에 한 단계의 비용을 곱한 것에 가까우니, 단계 수가 터무니없이 늘어나는 알고리즘은 아무리 빠른 컴퓨터로도 감당하기 어렵습니다.</div>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>한 줄씩 직접 보기 — 단계 실행 상자</h2>
+<div class="bridge">§1 에서 방법 B 의 단계 수를 n − 1 이라고 세었습니다. n 이 5 이면 4 번입니다. 정말 그렇게 움직이는지, 코드 줄을 한 줄씩 밟으며 확인합니다.</div>
+<p>글로 읽은 알고리즘은 &lsquo;그렇다더라&rsquo;로 남기 쉽습니다. 믿는 대신 눈으로 보려면, <b>코드의 어느 줄이 지금 실행되는지</b>와 <b>그때 값이 어떻게 바뀌는지</b>를 같이 볼 수 있어야 합니다. 이 트랙에서는 그것을 <b>단계 실행 상자</b>라 부릅니다. 쓰는 법은 위의 「이 실험실 읽는 법」에 있습니다.</p>
+<p>아래 상자는 방법 B(후보를 들고 훑기)를 같은 자료 <code>[3, 7, 2, 8, 5]</code> 로 돌립니다. 상자의 코드는 파이썬이 아니라 <b class="term">의사코드</b>(pseudocode)입니다. 의사코드는 특정 언어에 얽매이지 않고 단계를 적는 글이고, 여기서는 C 라는 다른 프로그래밍 언어와 닮은 모양을 빌렸습니다. 이 트랙에서 상자는 알고리즘의 단계를 눈으로 보는 용도이고, 실제로 돌려 보는 코드는 파이썬입니다. 파이썬과 모양만 다를 뿐 줄 하나가 하는 일은 같습니다. 줄 번호는 0 번부터 셉니다. 상자 아래 대응표에서 줄마다 파이썬으로 무엇에 해당하는지 읽을 수 있습니다.</p>
+<p><b>상자가 멈추는 줄.</b> 상자는 비교(3번 줄)와 후보 바꾸기(4번 줄)처럼 <b>일이 일어나는 줄</b>에서만 멈춥니다. 2번 줄(<code>for</code>)은 한 바퀴가 끝날 때마다 i 를 하나 늘리고 다음 비교로 넘어가게 하는 줄이라 따로 멈추지 않습니다. 그래서 상자에서 강조되는 줄은 1번(첫 후보), 3번, 4번, 6번(답) 뿐입니다. 2번 줄이 건너뛰어진다고 해서 반복이 없다는 뜻이 아니라, 3번 줄이 나타나는 횟수가 곧 바퀴 수입니다.</p>
+
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 최댓값 찾기를 한 줄씩 실행해 보기</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li><b>다음 ▸</b> 을 눌러 3번 줄(비교)과 4번 줄(후보 바꾸기)이 어떤 순서로 나타나는지 봅니다. 4번 줄이 실행되지 않고 지나가는 단계도 있습니다.</li>
+      <li>그림에서 주황색 점선이 &lsquo;지금까지의 최대(후보)&rsquo;입니다. 후보가 바뀔 때만 점선이 올라갑니다.</li>
+      <li>마지막 단계까지 가서, 3번 줄이 모두 몇 번 나타났는지 세어 보고 아래 결과 창의 값과 견줍니다.</li>
+    </ol></div>
+  <div class="stepper" data-scene="algo1_01" data-title="최댓값 찾기 — 한 줄씩 실행"></div>
+  <div class="read" id="r2"></div>
+  <p class="where">상자 아래 결과 창의 숫자는 상자가 기록한 단계에서 줄 번호별로 센 값입니다. 폭이 좁은 화면에서는 코드가 위, 그림이 아래에 놓입니다. 마지막 단계의 설명에 나오는 <b>O(n)</b> 은 <a href="../../algo.html#scene=algo1_03">1장</a>에서 정의하는 표기입니다. 여기서는 &lsquo;단계 수가 n 에 비례해 늘어난다&rsquo;는 뜻으로만 읽으시면 됩니다.</p>
+</div>
+
+<h3>코드 줄과 파이썬의 대응</h3>
+<p>상자의 코드에 나오는 몇 가지부터 읽어 둡니다. <code>a[0]</code> 의 0 은 <b class="term">인덱스</b>(index), 곧 칸 번호이고 0 부터 셉니다. 그래서 다섯 칸짜리 목록의 칸 번호는 0 부터 4 까지입니다. <code>i++</code> 는 &lsquo;i 에 1 을 더한다&rsquo;, <code>{ }</code> 중괄호는 파이썬의 들여쓰기처럼 묶음의 시작과 끝을 나타냅니다. <code>int</code> 는 &lsquo;이 이름에는 정수(integer)를 담는다&rsquo;는 표시로, 파이썬은 이런 표시 없이 이름에 바로 값을 넣습니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th>줄</th><th class="l">상자의 코드 (C)</th><th class="l">파이썬으로는</th></tr>
+<tr><td>0</td><td class="l"><code>int findMax(int a[], int n) {</code></td><td class="l"><code>def find_max_scan(a):</code> — 함수를 만든다. 정수 목록 <code>a</code> 와 개수 <code>n</code> 을 받는다(파이썬은 <code>len(a)</code> 로 알 수 있다)</td></tr>
+<tr><td>1</td><td class="l"><code>int max = a[0];</code></td><td class="l"><code>best = a[0]</code> — 첫 수를 후보로</td></tr>
+<tr><td>2</td><td class="l"><code>for (int i = 1; i &lt; n; i++) {</code></td><td class="l"><code>for i in range(1, len(a)):</code> — 칸 번호 1 부터 끝까지 되풀이</td></tr>
+<tr><td>3</td><td class="l"><code>if (a[i] &gt; max)</code></td><td class="l"><code>if a[i] &gt; best:</code> — 비교</td></tr>
+<tr><td>4</td><td class="l"><code>max = a[i];</code></td><td class="l"><code>best = a[i]</code> — 후보를 바꾼다</td></tr>
+<tr><td>5</td><td class="l"><code>}</code></td><td class="l">(반복의 끝)</td></tr>
+<tr><td>6</td><td class="l"><code>return max;</code></td><td class="l"><code>return best</code> — 답을 돌려준다</td></tr>
+<tr><td>7</td><td class="l"><code>}</code></td><td class="l">(함수의 끝)</td></tr>
+</table></div>
+<p>상자가 한 일을 같은 자료로 파이썬에서 되풀이하면 이렇습니다. 각 줄이 상자의 비교 단계와 하나씩 대응합니다.</p>
+<p class="cap">파이썬 · 후보가 바뀌는 순간을 출력</p>
+<pre><code>a = [3, 7, 2, 8, 5]
+best = a[0]
+changes = 0
+for i in range(1, len(a)):
+    if a[i] &gt; best:
+        print("a[" + str(i) + "] =", a[i], "| 후보 =", best, "| 더 큼 → 후보를 바꿉니다")
+        best = a[i]
+        changes += 1
+    else:
+        print("a[" + str(i) + "] =", a[i], "| 후보 =", best, "| 더 크지 않음")
+print("최댓값", best, "· 비교", len(a) - 1, "번 · 후보를 바꾼 횟수", changes)</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>a[1] = 7 | 후보 = 3 | 더 큼 → 후보를 바꿉니다
+a[2] = 2 | 후보 = 7 | 더 크지 않음
+a[3] = 8 | 후보 = 7 | 더 큼 → 후보를 바꿉니다
+a[4] = 5 | 후보 = 8 | 더 크지 않음
+최댓값 8 · 비교 4 번 · 후보를 바꾼 횟수 2</code></pre>
+<p>상자에서 센 비교 단계의 수, 후보를 바꾼 단계의 수가 이 출력의 4 와 2 와 같습니다. 비교는 자료가 정해지면 n − 1 번으로 고정이고, 후보가 바뀌는 횟수만 자료에 따라 달라집니다. 이로써 §1 에서 세었던 &lsquo;방법 B 의 단계 수 = n − 1&rsquo;이 직접 확인됩니다.</p>
+<div class="qna" data-q="비교가 n번이 아니라 n−1번인 이유는 무엇인가요?">첫 수 <code>a[0]</code> 는 아무와도 비교하지 않고 그대로 후보가 됩니다. 비교는 칸 번호 1 부터 n − 1 까지의 n − 1 개 수에 대해서만 한 번씩 일어납니다. 목록이 다섯 개이면 비교가 네 번이고, 상자에서 3번 줄이 정확히 네 번 나타납니다.</div>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>앞으로 걸을 길 — 여덟 정거장과 심화 열일곱 편</h2>
+<div class="bridge">§1·§2 에서 한 문제를 풀고, 그 문제를 푸는 비용(단계 수)을 쟀습니다. 앞으로의 장은 이 두 가지, 곧 <b>푸는 방법을 만드는 일</b>과 <b>그 비용을 재는 일</b>을 넓혀 가는 길입니다.</div>
+<p>알고리즘 공부는 흩어진 주제를 따로 외우는 일이 아니라 여덟 개의 정거장을 순서대로 밟는 한 줄기 길입니다. 앞 정거장이 뒤 정거장의 도구가 되도록 순서가 짜여 있습니다. 아래 지도에서 한 정거장씩 따라가며, 각 정거장이 앞에서 무엇을 받아 오고 무엇을 묻는지 읽어 보세요.</p>
+
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · 여덟 정거장 따라가기</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li><b>다음 정거장 ▸</b> 을 눌러 한 정거장씩 갑니다. 지나온 정거장이 초록으로 바뀌고, 지금 정거장이 주황으로 강조됩니다.</li>
+      <li>정거장마다 결과 창의 「앞에서 받아 오는 것」을 읽고, 그 도구가 정말 앞 정거장에서 나왔는지 확인합니다.</li>
+      <li>링크를 누르면 그 장을 장면형 화면에서 먼저 볼 수 있습니다.</li>
+    </ol></div>
+  <canvas id="c3" tabindex="0" aria-label="여덟 개의 정거장이 물결 모양의 길 위에 이어져 있고, 지금 정거장은 주황색, 지나온 정거장은 초록색으로 표시되는 지도"></canvas>
+  <div class="btns">
+    <button type="button" id="p3b">◂ 이전 정거장</button>
+    <button type="button" id="p3n">다음 정거장 ▸</button>
+    <button type="button" id="p3z">⏮ 처음으로</button>
+  </div>
+  <div class="read mapinfo" id="r3"></div>
+  <p class="where">버튼 대신 지도를 누른 채 키보드 ← → 로도 움직일 수 있습니다.</p>
+</div>
+
+<p>순서에 대해 가장 많이 나오는 의문 하나를 먼저 풀어 둡니다. 1장에서 &lsquo;절반씩 버리며 찾기&rsquo;의 감을 미리 맛보는데도, 정렬을 탐색보다 먼저 두는 까닭이 무엇일까요? 절반씩 버리며 찾는 방법(이분 탐색, binary search)은 <b>가운데 값과 비교해 어느 쪽 절반을 통째로 버릴지 정하는</b> 방법입니다. 목록이 줄 서 있지 않으면 &lsquo;가운데보다 작으니 오른쪽 절반은 버려도 된다&rsquo;는 판단이 틀립니다. 그래서 1장은 감만 맛보고, 줄 세우는 법(3장)을 배운 뒤 4장에서 정식으로 다룹니다.</p>
+
+<h3>본 줄기 — 여덟 장</h3>
+<div class="tbwrap"><table class="chs" id="tchs">
+<tr><th>장</th><th class="l">이름과 첫 장면</th><th class="l">들어 있는 주제</th></tr>
+<tr class="grp"><td colspan="3">재는 법과 담는 법 · 1~2장<small>비용을 재는 자를 만들고, 값을 담는 그릇을 배웁니다</small></td></tr>
+<tr><td>1장</td><td class="l"><a href="../../algo.html#scene=algo1_01">알고리즘과 복잡도</a></td><td class="l">알고리즘 · 효율성 · 빅오 표기법 · 절반씩 버리기 · 복잡도 등급</td></tr>
+<tr><td>2장</td><td class="l"><a href="../../algo.html#scene=algo2_01">자료구조</a></td><td class="l">배열 · 연결 리스트 · 스택 · 큐 · 해시 테이블</td></tr>
+<tr class="grp"><td colspan="3">줄 세우고 찾기 · 3~4장<small>자료를 정리하는 법과 원하는 값을 찾는 법</small></td></tr>
+<tr><td>3장</td><td class="l"><a href="../../algo.html#scene=algo3_01">정렬</a></td><td class="l">버블 · 선택 · 삽입 · 병합 · 퀵 정렬</td></tr>
+<tr><td>4장</td><td class="l"><a href="../../algo.html#scene=algo4_01">탐색</a></td><td class="l">선형 탐색 · 이분 탐색 · 둘의 비교 · 탐색 전략 · 문자열</td></tr>
+<tr class="grp"><td colspan="3">구조로 잇기 · 5~6장<small>계층으로 두고, 연결망으로 둡니다</small></td></tr>
+<tr><td>5장</td><td class="l"><a href="../../algo.html#scene=algo5_01">트리</a></td><td class="l">이진 트리 · 순회 · 이진 탐색 트리 · 힙 · 균형</td></tr>
+<tr><td>6장</td><td class="l"><a href="../../algo.html#scene=algo6_01">그래프</a></td><td class="l">그래프 표현과 저장 · BFS · DFS · 다익스트라</td></tr>
+<tr class="grp"><td colspan="3">푸는 전략 · 7~8장<small>문제를 푸는 큰 방법들</small></td></tr>
+<tr><td>7장</td><td class="l"><a href="../../algo.html#scene=algo7_01">동적 계획법</a></td><td class="l">순진한 재귀의 함정 · 메모이제이션 · 타뷸레이션 · 격자 DP</td></tr>
+<tr><td>8장</td><td class="l"><a href="../../algo.html#scene=algo8_01">설계 패러다임</a></td><td class="l">그리디 · 그리디의 함정 · 분할 정복 · P vs NP</td></tr>
+</table></div>
+
+<h3>심화 — 열일곱 편</h3>
+<p>본 줄기 장을 읽은 뒤 더 파고들고 싶을 때 가는 선택 읽기입니다. 어느 장에 붙는지도 함께 적었습니다.</p>
+<div class="tbwrap"><table class="chs" id="tadv">
+<tr><th>심화</th><th class="l">이름과 첫 장면</th><th class="l">붙는 장</th></tr>
+<tr><td>1</td><td class="l"><a href="../../algo.html#scene=algo2_06">정수론</a></td><td class="l">2장 자료구조</td></tr>
+<tr><td>2</td><td class="l"><a href="../../algo.html#scene=algo2_07">계산기하</a></td><td class="l">2장 자료구조</td></tr>
+<tr><td>3</td><td class="l"><a href="../../algo.html#scene=algo2_08">고급 자료구조</a></td><td class="l">2장 자료구조</td></tr>
+<tr><td>4</td><td class="l"><a href="../../algo.html#scene=algo3_04">정렬 심화</a></td><td class="l">3장 정렬</td></tr>
+<tr><td>5</td><td class="l"><a href="../../algo.html#scene=algo4_05">문자열</a></td><td class="l">4장 탐색</td></tr>
+<tr><td>6</td><td class="l"><a href="../../algo.html#scene=algo5_06">균형 트리</a></td><td class="l">5장 트리</td></tr>
+<tr><td>7</td><td class="l"><a href="../../algo.html#scene=algo5_07">고급 트리</a></td><td class="l">5장 트리</td></tr>
+<tr><td>8</td><td class="l"><a href="../../algo.html#scene=algo6_06">가중 그래프 심화</a></td><td class="l">6장 그래프</td></tr>
+<tr><td>9</td><td class="l"><a href="../../algo.html#scene=algo6_07">네트워크 플로우</a></td><td class="l">6장 그래프</td></tr>
+<tr><td>10</td><td class="l"><a href="../../algo.html#scene=algo6_08">매칭·쌍대성</a></td><td class="l">6장 그래프</td></tr>
+<tr><td>11</td><td class="l"><a href="../../algo.html#scene=algo6_09">고급 그래프 DFS 응용</a></td><td class="l">6장 그래프</td></tr>
+<tr><td>12</td><td class="l"><a href="../../algo.html#scene=algo7_06">고급 DP</a></td><td class="l">7장 동적 계획법</td></tr>
+<tr><td>13</td><td class="l"><a href="../../algo.html#scene=algo7_07">DP 최적화·수열·조합</a></td><td class="l">7장 동적 계획법</td></tr>
+<tr><td>14</td><td class="l"><a href="../../algo.html#scene=algo8_01">그리디·분할 정복·P vs NP 심화</a></td><td class="l">8장 설계 패러다임</td></tr>
+<tr><td>15</td><td class="l"><a href="../../algo.html#scene=algo8_06">분할 정복·다항식·백트래킹</a></td><td class="l">8장 설계 패러다임</td></tr>
+<tr><td>16</td><td class="l"><a href="../../algo.html#scene=algo8_07">조합·게임·점화식</a></td><td class="l">8장 설계 패러다임</td></tr>
+<tr><td>17</td><td class="l"><a href="../../algo.html#scene=algo8_08">LLM·온톨로지</a></td><td class="l">8장 설계 패러다임</td></tr>
+</table></div>
+<p>이 편의 장·심화 링크는 모두 장면형 화면으로 연결됩니다. 문서로 옮겨진 장은 <a href="../index.html">차례</a>에서 &lsquo;문서로 읽는 장&rsquo;으로 올라오고, 이 표의 링크는 그 장을 문서로 옮긴 뒤 문서 쪽으로 바뀝니다.</p>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>연습</h2>
+<p>앞의 실험에서 직접 따라가 본 것만으로 풀 수 있는 문제입니다.</p>
+
+<div class="ex" data-a="2">
+  <p><b>문제 1.</b> 수 8 개에서 최댓값을 방법 A(모든 쌍 비교)로 찾으면 단계 수(비교 횟수)는 얼마입니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q1" value="0"> 7</label>
+    <label><input type="radio" name="q1" value="1"> 8</label>
+    <label><input type="radio" name="q1" value="2"> 56</label>
+    <label><input type="radio" name="q1" value="3"> 64</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s1"></span></details>
+</div>
+
+<div class="ex" data-a="1">
+  <p><b>문제 2.</b> 실험 2 의 자료 <code>[3, 7, 2, 8, 5]</code> 에서 방법 B 가 후보를 바꾼 횟수는 몇 번입니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q2" value="0"> 1번</label>
+    <label><input type="radio" name="q2" value="1"> 2번</label>
+    <label><input type="radio" name="q2" value="2"> 3번</label>
+    <label><input type="radio" name="q2" value="3"> 4번</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s2"></span></details>
+</div>
+
+<div class="ex" data-a="2">
+  <p><b>문제 3.</b> 입력 크기 n 이 100 에서 200 으로 두 배가 되면 방법 A 의 단계 수는 약 몇 배가 됩니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q3" value="0"> 약 2배</label>
+    <label><input type="radio" name="q3" value="1"> 약 3배</label>
+    <label><input type="radio" name="q3" value="2"> 약 4배</label>
+    <label><input type="radio" name="q3" value="3"> 약 8배</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s3"></span></details>
+</div>
+
+<div class="ex" data-a="1">
+  <p><b>문제 4.</b> 1장에서 &lsquo;절반씩 버리기&rsquo;를 미리 맛보는데도 정렬(3장)을 탐색(4장)보다 먼저 두는 까닭은 무엇입니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q4" value="0"> 탐색이 정렬보다 훨씬 어려워서</label>
+    <label><input type="radio" name="q4" value="1"> 절반씩 버리며 찾는 방법은 목록이 줄 서 있어야 맞게 작동해서</label>
+    <label><input type="radio" name="q4" value="2"> 정렬 알고리즘이 먼저 만들어졌기 때문에</label>
+    <label><input type="radio" name="q4" value="3"> 순서에는 특별한 이유가 없다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s4"></span></details>
+</div>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="../index.html">홈으로</a><a class="ghost" href="../../algo.html#scene=algo1_01">다음 (1장) — 장면형으로 →</a></nav>
+
+</main>
+
+<script>
+/* 알고리즘 실험실 0 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+var MONO='ui-monospace,Menlo,Consolas,monospace';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {ca:cv('--ca'),cb:cv('--cb'),cg:cv('--cg'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),good:cv('--good'),code:cv('--code'),tint:cv('--tint'),rule:cv('--rule'),accent:cv('--accent'),warn:cv('--warn')};}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function out(id,t){var e=$(id);if(e)e.textContent=t;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function comma(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+function GP(id,H){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));
+  var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:W<560,col:COL()};}
+function G(id,r,rm){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));var mob=W<560;return GP(id,Math.round(W*(mob?(rm||r*1.3):r)));}
+function ss(a,b,x){x=(x-a)/(b-a);x=x<0?0:x>1?1:x;return x*x*(3-2*x);}
+function wrap(x,s,maxW){var lines=[],cur='',words=s.split(' ');
+  words.forEach(function(w){var t=cur?cur+' '+w:w;if(x.measureText(t).width<=maxW||!cur){cur=t;}else{lines.push(cur);cur=w;}});
+  if(cur)lines.push(cur);
+  var res=[];lines.forEach(function(l){if(x.measureText(l).width<=maxW){res.push(l);return;}var c='';for(var i=0;i<l.length;i++){if(x.measureText(c+l[i]).width>maxW){res.push(c);c=l[i];}else c+=l[i];}if(c)res.push(c);});
+  return res;}
+function rrect(x,a,b,w,h,r){x.beginPath();if(x.roundRect){x.roundRect(a,b,w,h,r);}else{x.rect(a,b,w,h);}}
+
+/*ALGO-BEGIN*/
+/* 두 방법 — 파이썬 find_max_pairs / find_max_scan 과 같은 순서로 돌며 비교 횟수를 센다 */
+function findMaxPairs(a){var steps=0,work=1,best=null,bi=-1;
+  for(var i=0;i<a.length;i++){var bigger=0;work++;
+    for(var j=0;j<a.length;j++){work++;if(j!==i){steps++;work++;if(a[j]>a[i]){bigger++;work++;}}}
+    work++;if(bigger===0){best=a[i];bi=i;work++;}}
+  return {best:best,steps:steps,work:work,idx:bi};}
+function findMaxScan(a){var steps=0,work=1,best=a[0],bi=0,changes=0;
+  for(var i=1;i<a.length;i++){steps++;work++;if(a[i]>best){best=a[i];bi=i;changes++;work++;}}
+  return {best:best,steps:steps,work:work,idx:bi,changes:changes};}
+/* 자료 만들기: 오름차순·내림차순·고정 규칙으로 뒤섞은 순열(1..n)·최댓값이 둘인 목록 */
+function makeData(n,kind){var a=[],i;
+  if(kind==='asc'){for(i=1;i<=n;i++)a.push(i);return a;}
+  if(kind==='desc'){for(i=n;i>=1;i--)a.push(i);return a;}
+  if(kind==='dup'){for(i=1;i<=n;i++)a.push(i);a[0]=n;return a;}
+  for(i=1;i<=n;i++)a.push(i);
+  var s=(12345+n*7919)>>>0;
+  for(i=n-1;i>0;i--){s=(Math.imul(s,1664525)+1013904223)>>>0;var j=s%(i+1),t=a[i];a[i]=a[j];a[j]=t;}
+  return a;}
+/*ALGO-END*/
+
+/* ── 여는 영상 : 에이다 러브레이스 이야기 + 막대가 단계를 밟아 정렬 ── */
+var CAPS=[
+  ['알고리즘의 세계로 초대합니다'],
+  ['1843년, 에이다 러브레이스가 인류 최초의 알고리즘을 적습니다.','배비지의 ‘해석기관’을 위한 한 줄 한 줄의 절차였죠.'],
+  ['그녀는 내다봤어요 — 기계가 숫자를 넘어','음악도, 무엇이든 ‘절차’로 다룰 수 있다고.'],
+  ['알고리즘이란 ‘문제를 푸는 단계의 레시피’.','컴퓨터는 그 단계를 충실히 밟을 뿐이죠.'],
+  ['정렬하고, 탐색하고, 길을 찾는 수많은 레시피 —','이 세계로, 함께 들어가 볼까요?']
+];
+var NAMES=['초대','1843년의 첫 알고리즘','기계가 다룰 수 있는 것','단계의 레시피','함께 시작'];
+var BASE=[5,2,8,1,6,4,7,3];
+var AI=new Image(),AOK=false;AI.onload=function(){AOK=true;drawHero();};AI.src='../../assets/ada.jpg';
+var ANIM=1080,FADE=18,HOLD=0,KMS=0.036;
+var HS={acc:0,playing:true,ended:false,last:0,raf:0};
+function selSteps(k){var arr=BASE.slice(),nB=arr.length;
+  for(var p=0;p<k&&p<nB;p++){var mi=p;for(var j=p+1;j<nB;j++)if(arr[j]<arr[mi])mi=j;var t=arr[p];arr[p]=arr[mi];arr[mi]=t;}
+  return arr;}
+function drawHero(){
+  var g=G('cH',0.56,1.22),x=g.x,W=g.W,H=g.H,mob=g.mob,acc=HS.acc;
+  var ph=Math.min(acc,ANIM)/ANIM;if(ph>0.9999)ph=0.9999;
+  var seam=acc<FADE?0.3+0.7*acc/FADE:1,fr=acc/0.6;
+  x.fillStyle='#10131b';x.fillRect(0,0,W,H);
+  if(AOK){var ar=AI.width/AI.height||0.7,dh=H*(mob?0.9:0.84),dw=dh*ar;
+    x.save();x.globalAlpha=(0.40+0.03*Math.sin(fr*0.012))*seam;if('filter' in x)x.filter='blur(3px)';
+    x.drawImage(AI,W*0.5-dw/2,H*0.50-dh/2,dw,dh);x.restore();}
+  // 정렬 막대(선택 정렬, 단계마다 실제로 계산)
+  var nB=BASE.length,steps=Math.floor(ss(0.22,0.86,ph)*nB),arr=selSteps(steps);
+  var bw=Math.min(46,W*0.07),gap=bw*0.35,totW=nB*bw+(nB-1)*gap,bx0=W/2-totW/2,baseY=H*0.72,unit=H*0.045;
+  x.globalAlpha=seam;
+  for(var b=0;b<nB;b++){var bx=bx0+b*(bw+gap),hh=arr[b]*unit,sorted=(b<steps);
+    x.fillStyle=sorted?'rgba(143,227,181,0.85)':'rgba(122,184,255,0.8)';x.fillRect(bx,baseY-hh,bw,hh);
+    x.fillStyle='#cfe6ff';x.font='600 12px '+FONT;x.textAlign='center';x.fillText(String(arr[b]),bx+bw/2,baseY-hh-6);}
+  x.globalAlpha=1;
+  x.fillStyle='#9b99a3';x.font='12px '+FONT;x.textAlign='center';x.globalAlpha=ss(0.2,0.4,ph)*seam;
+  var cap2=wrap(x,'기계가 단계를 밟아 정렬합니다 — 가장 작은 값을 골라 앞으로 보내는 방식('+Math.min(steps,nB)+'/'+nB+' 단계)',W-24);
+  cap2.forEach(function(l,k){x.fillText(l,W/2,H*0.80+k*16);});
+  x.globalAlpha=1;
+  // 대화체 문구
+  var slot=1/CAPS.length,ci=Math.min(CAPS.length-1,Math.floor(ph/slot)),lp=(ph-ci*slot)/slot;
+  var aa=(lp<0.2?lp/0.2:(lp>0.8&&ci<CAPS.length-1)?(1-lp)/0.2:1)*seam;
+  var lines=CAPS[ci],mainF=Math.max(16,Math.min(33,W*(mob?0.047:0.039))),subF=Math.max(13,Math.min(21,W*(mob?0.036:0.024)));
+  x.textAlign='center';x.textBaseline='alphabetic';x.shadowColor='rgba(0,0,0,0.65)';x.shadowBlur=14;
+  var yy=H*(mob?0.04:0.07)+mainF;
+  for(var li=0;li<lines.length;li++){var big=(li===0),fs=big?mainF:subF;
+    x.font=(big?'600 ':'400 ')+fs+'px '+FONT;
+    x.fillStyle=big?'rgba(180,214,255,'+aa.toFixed(3)+')':'rgba(224,230,245,'+(aa*0.92).toFixed(3)+')';
+    var ws=wrap(x,lines[li],W-24);
+    ws.forEach(function(w1){x.fillText(w1,W/2,yy);yy+=fs*1.3;});
+    yy+=4;}
+  x.shadowBlur=0;
+  syncHero(ci);
+}
+function syncHero(ci){
+  $('sH').value=Math.round(Math.min(HS.acc,ANIM)/ANIM*1000);
+  out('sHo',Math.round(Math.min(HS.acc,ANIM)/ANIM*100)+'%');
+  $('bH1').textContent=HS.playing?'⏸ 멈춤':'▶ 계속';
+  $('bH1').disabled=HS.ended;
+  $('bH2').disabled=HS.ended;
+  $('PH').classList.toggle('on',HS.ended);
+  rd('rH','<div class="row"><span>장면 <b>'+(ci+1)+' / '+CAPS.length+'</b> · '+NAMES[ci]+'</span><span>'+(HS.ended?'영상이 끝났습니다. ↻ 로 다시 볼 수 있습니다.':(HS.playing?'재생 중':'멈춤'))+'</span></div>');
+}
+function tickHero(now){HS.raf=0;if(!HS.playing)return;var dt=HS.last?now-HS.last:16.7;if(dt<0||dt>200)dt=16.7;HS.last=now;HS.acc+=dt*KMS;
+  if(HS.acc>=ANIM){HS.acc=ANIM;HS.playing=false;HS.ended=true;}
+  drawHero();if(HS.playing)HS.raf=requestAnimationFrame(tickHero);}
+function playHero(){if(HS.raf)return;HS.playing=true;HS.last=0;HS.raf=requestAnimationFrame(tickHero);}
+function pauseHero(){HS.playing=false;if(HS.raf){cancelAnimationFrame(HS.raf);HS.raf=0;}HS.last=0;}
+function skipHero(){pauseHero();HS.acc=ANIM;HS.ended=true;drawHero();}
+function replayHero(){pauseHero();HS.acc=0;HS.ended=false;playHero();}
+$('bH1').addEventListener('click',function(){if(HS.ended)return;if(HS.playing){pauseHero();drawHero();}else{playHero();}});
+$('bH2').addEventListener('click',skipHero);
+$('bH3').addEventListener('click',replayHero);
+$('bRe').addEventListener('click',function(){replayHero();$('LH').scrollIntoView({behavior:'smooth',block:'start'});});
+$('cH').addEventListener('click',function(){if(!HS.ended)skipHero();});
+$('sH').addEventListener('input',function(){pauseHero();HS.acc=val('sH')/1000*ANIM;HS.ended=HS.acc>=ANIM;drawHero();});
+if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){HS.acc=ANIM;HS.ended=true;HS.playing=false;}
+
+/* ── 실험 1 : 두 방법의 단계 수 ── */
+var ORD='asc',CNT='cmp',NMAX=60;
+function pairsAt(n){return findMaxPairs(makeData(n,'asc')).steps;}
+function scanAt(n){return findMaxScan(makeData(n,'asc')).steps;}
+var CACHE={};
+function curveData(){var key=CNT+ORD;if(CACHE[key])return CACHE[key];var A=[],B=[];
+  for(var n=2;n<=NMAX;n++){var d=makeData(n,ORD),ra=findMaxPairs(d),rb=findMaxScan(d);
+    A.push(CNT==='all'?ra.work:ra.steps);B.push(CNT==='all'?rb.work:rb.steps);}
+  return (CACHE[key]={A:A,B:B});}
+function L1draw(){
+  var n=val('e1');out('e1o',String(n));
+  var data=makeData(n,ORD),ra=findMaxPairs(data),rb=findMaxScan(data),truth=Math.max.apply(null,data);
+  var WK=(CNT==='all'),CURVE=curveData();
+  var g=G('c1',0.64,1.05),x=g.x,W=g.W,H=g.H,C=g.col,mob=g.mob;
+  var fs=mob?12:13;
+  // 위쪽: 현재 n 의 가로 막대 두 개
+  var lx=mob?10:16,barL=lx+(mob?96:128),barW=W-barL-(mob?66:84),bh=mob?22:26,top=14;
+  var va=WK?ra.work:ra.steps,vb=WK?rb.work:rb.steps;
+  var items=[['방법 A',va,C.ca],['방법 B',vb,C.cb]],mx=Math.max(va,1);
+  x.font='700 '+fs+'px '+FONT;x.textBaseline='middle';
+  items.forEach(function(it,k){var y=top+k*(bh+10);
+    x.fillStyle=C.soft;x.textAlign='left';x.fillText(it[0]+' · n='+n,lx,y+bh/2);
+    x.fillStyle=C.gr;rrect(x,barL,y,barW,bh,6);x.fill();
+    var w=Math.max(2,barW*it[1]/mx);x.fillStyle=it[2];rrect(x,barL,y,w,bh,6);x.fill();
+    x.fillStyle=C.ink;x.textAlign='left';x.fillText(comma(it[1]),barL+barW+8,y+bh/2);});
+  // 아래쪽: 꺾은선 그래프(n=2..60)
+  var gy0=top+2*(bh+10)+16,pl=mob?44:58,pr=mob?14:22,pt=gy0+6,pb=H-(mob?30:34),gw=W-pl-pr,gh=pb-pt;
+  var ymax=Math.max.apply(null,CURVE.A);
+  function X(v){return pl+gw*(v-2)/(NMAX-2);}function Y(v){return pb-gh*v/ymax;}
+  x.textBaseline='alphabetic';
+  x.strokeStyle=C.rule;x.lineWidth=1;x.font='11px '+FONT;x.fillStyle=C.soft;
+  [0,0.25,0.5,0.75,1].forEach(function(f){var v=Math.round(ymax*f),yy=Y(v);x.beginPath();x.moveTo(pl,yy);x.lineTo(pl+gw,yy);x.stroke();x.textAlign='right';x.fillText(comma(v),pl-6,yy+4);});
+  [2,10,20,30,40,50,60].forEach(function(v){x.textAlign='center';x.fillText(String(v),X(v),pb+15);});
+  x.textAlign='center';x.fillText('입력 크기 n',pl+gw/2,H-6);
+  x.save();x.translate(12,pt+gh/2);x.rotate(-Math.PI/2);x.textAlign='center';x.fillText(WK?'센 일의 수':'단계 수',0,0);x.restore();
+  function line(arr,col){x.strokeStyle=col;x.lineWidth=2.4;x.beginPath();arr.forEach(function(v,k){var px=X(k+2),py=Y(v);if(k===0)x.moveTo(px,py);else x.lineTo(px,py);});x.stroke();}
+  line(CURVE.A,C.ca);line(CURVE.B,C.cb);
+  // 현재 n 의 위치
+  x.strokeStyle=C.accent;x.lineWidth=1.2;x.setLineDash([4,4]);x.beginPath();x.moveTo(X(n),pt);x.lineTo(X(n),pb);x.stroke();x.setLineDash([]);
+  [[va,C.ca],[vb,C.cb]].forEach(function(p){x.fillStyle=p[1];x.beginPath();x.arc(X(n),Y(p[0]),5,0,7);x.fill();x.strokeStyle=C.card;x.lineWidth=1.5;x.stroke();});
+  // 읽기
+  var shown=data.slice(0,16).join(', ')+(data.length>16?', …':'');
+  var same=(ra.best===rb.best)&&(rb.best===truth);
+  var ONAME={asc:'오름차순',desc:'내림차순',mix:'섞임',dup:'최댓값이 둘'};
+  var h='<div class="row"><span>자료 ('+n+'개, '+ONAME[ORD]+'): <b>'+shown+'</b></span></div>';
+  if(!WK){
+    h+='<div class="row"><span>방법 A: 최댓값 <b>'+ra.best+'</b> · 단계 수 <b>'+comma(ra.steps)+'</b></span><span>식 n×(n−1) = <b>'+comma(n*(n-1))+'</b> '+ok(ra.steps===n*(n-1))+'</span></div>'
+     +'<div class="row"><span>방법 B: 최댓값 <b>'+rb.best+'</b> · 단계 수 <b>'+comma(rb.steps)+'</b></span><span>식 n−1 = <b>'+(n-1)+'</b> '+ok(rb.steps===n-1)+'</span><span>후보를 바꾼 횟수 <b>'+rb.changes+'</b></span></div>';
+  }else{
+    h+='<div class="row"><span>방법 A: 최댓값 <b>'+ra.best+'</b> · 센 일 <b>'+comma(ra.work)+'</b> (그중 비교 <b>'+comma(ra.steps)+'</b>)</span></div>'
+     +'<div class="row"><span>방법 B: 최댓값 <b>'+rb.best+'</b> · 센 일 <b>'+comma(rb.work)+'</b> (그중 비교 <b>'+comma(rb.steps)+'</b>)</span><span>후보를 바꾼 횟수 <b>'+rb.changes+'</b></span></div>';
+  }
+  h+='<div class="row"><span>고른 칸 번호(0 부터): 방법 A <b>'+ra.idx+'</b> · 방법 B <b>'+rb.idx+'</b>'+(ra.idx!==rb.idx?' — 값은 같지만 칸이 다릅니다. A 는 나보다 큰 수가 없는 칸을 만날 때마다 덮어써 마지막 칸을, B 는 <code>&gt;</code> 라서 같은 값으로는 후보를 바꾸지 않아 처음 칸을 지킵니다.':'')+'</span></div>'
+   +'<div class="row"><span>두 방법이 같은 답이고 목록의 최댓값과도 같은가 '+ok(same)+'</span><span>A 의 수는 B 의 <b>'+(va/vb).toFixed(1)+'</b> 배 (n = '+n+', '+(WK?'검사·대입까지 모두':'비교만')+')</span></div>';
+  rd('r1',h);
+}
+$('e1').addEventListener('input',L1draw);
+Array.prototype.forEach.call($('ord1').querySelectorAll('button'),function(b){b.addEventListener('click',function(){ORD=b.getAttribute('data-o');
+  Array.prototype.forEach.call($('ord1').querySelectorAll('button'),function(c){var on=c===b;c.classList.toggle('on',on);c.setAttribute('aria-pressed',on?'true':'false');});L1draw();});});
+Array.prototype.forEach.call($('cnt1').querySelectorAll('button'),function(b){b.addEventListener('click',function(){CNT=b.getAttribute('data-c');
+  Array.prototype.forEach.call($('cnt1').querySelectorAll('button'),function(c){var on=c===b;c.classList.toggle('on',on);c.setAttribute('aria-pressed',on?'true':'false');});L1draw();});});
+/* 표: n = 10, 100, 1000 */
+(function(){var ns=[10,100,1000],pa=[],pb=[];
+  ns.forEach(function(n,k){var d=makeData(n,'asc'),a=findMaxPairs(d).steps,b=findMaxScan(d).steps;pa.push(a);pb.push(b);
+    out('tn'+k,String(n));out('ta'+k,comma(a));out('tb'+k,comma(b));
+    if(k>0){out('tra'+k,(a/pa[k-1]).toFixed(1)+' 배');out('trb'+k,(b/pb[k-1]).toFixed(1)+' 배');}});
+})();
+
+/* 비교만 센 값과 검사·대입까지 센 값의 늘어난 배수, 그리고 최댓값이 둘인 자료 */
+(function(){var a10=makeData(10,'asc'),a1k=makeData(1000,'asc');
+  out('wrA',(findMaxPairs(a1k).work/findMaxPairs(a10).work).toFixed(0));
+  out('wrB',(findMaxScan(a1k).work/findMaxScan(a10).work).toFixed(0));
+  out('crA',(findMaxPairs(a1k).steps/findMaxPairs(a10).steps).toFixed(0));
+  out('crB',(findMaxScan(a1k).steps/findMaxScan(a10).steps).toFixed(0));
+  var d=[8,3,8],pa=findMaxPairs(d),pb=findMaxScan(d);
+  out('dupA',String(pa.best)+' (칸 '+pa.idx+')');out('dupB',String(pb.best)+' (칸 '+pb.idx+')');
+})();
+
+/* ── 실험 2 : 단계 실행 상자에서 센 값 ── */
+var BOXA=[3,7,2,8,5];
+function L2fill(){
+  var inst=window.EduStepper&&window.EduStepper.instances[0];
+  if(!inst||!inst.frames||!inst.frames.length){rd('r2','<div class="row"><span>상자를 불러오는 중입니다.</span></div>');return;}
+  var fr=inst.frames,cmp=0,upd=0;
+  fr.forEach(function(f){var ln=Array.isArray(f.line)?f.line[0]:f.line;if(ln===3)cmp++;else if(ln===4)upd++;});
+  var py=findMaxScan(BOXA);
+  rd('r2','<div class="row"><span>상자가 기록한 전체 단계 <b>'+fr.length+'</b></span><span>3번 줄(비교)이 나온 횟수 <b>'+cmp+'</b></span><span>4번 줄(후보 바꾸기)이 나온 횟수 <b>'+upd+'</b></span></div>'
+    +'<div class="row"><span>같은 자료를 findMaxScan 으로 돌렸을 때 단계 수 <b>'+py.steps+'</b> '+ok(py.steps===cmp)+'</span><span>후보를 바꾼 횟수 <b>'+py.changes+'</b> '+ok(py.changes===upd)+'</span></div>');
+}
+rd('r2','<div class="row"><span>상자를 불러오는 중입니다.</span></div>');
+function startBoxes(){
+  if(window.EduStepper&&window.EduStepper.startAll){window.EduStepper.startAll().then(function(){L2fill();setTimeout(L2fill,300);});}
+  else setTimeout(startBoxes,100);
+}
+startBoxes();
+
+/* ── 실험 3 : 여덟 정거장 ── */
+var STOPS=[
+  {n:'복잡도',ch:1,id:'algo1_01',role:'재는 법',takes:'§1 에서 직접 한 일, 곧 비교 횟수를 세어 두 방법을 견주는 일을 모든 알고리즘에 쓸 수 있는 자로 다듬습니다.',q:'답이 같은 두 방법 중 어느 쪽이 나은지를 어떻게 말할 수 있을까요?'},
+  {n:'자료구조',ch:2,id:'algo2_01',role:'담는 법',takes:'복잡도라는 자 — 값을 어떤 그릇에 담느냐에 따라 넣고 꺼내고 찾는 단계 수가 어떻게 달라지는지 잽니다.',q:'배열·연결 리스트·스택·큐·해시 테이블은 각각 무엇이 쉽고 무엇이 어렵습니까?'},
+  {n:'정렬',ch:3,id:'algo3_01',role:'줄 세우는 법',takes:'자료구조의 배열 — 칸 번호로 바로 읽고 맞바꿀 수 있는 그릇 위에서 값을 줄 세웁니다.',q:'줄 세우는 방법이 여럿이면 어느 것이 얼마나 빠릅니까?'},
+  {n:'탐색',ch:4,id:'algo4_01',role:'찾는 법',takes:'정렬 — 줄 서 있는 자료는 가운데와 비교해 절반씩 버리며 찾을 수 있습니다.',q:'원하는 값을 찾는 데 비교를 얼마나 적게 할 수 있습니까?'},
+  {n:'트리',ch:5,id:'algo5_01',role:'계층 구조',takes:'탐색과 정렬의 생각 — 줄 세워 둔 효과를 가지가 갈라지는 그릇 모양으로 옮겨, 찾기와 넣기를 함께 빠르게 합니다.',q:'값을 계층으로 두면 찾기·넣기·꺼내기가 어떻게 달라집니까?'},
+  {n:'그래프',ch:6,id:'algo6_01',role:'연결망',takes:'트리 — 가지가 갈라지기만 하는 구조를 넘어, 서로 자유롭게 이어진 것들(지도·친구 관계)을 다룹니다.',q:'이어진 것들 사이에서 가까운 길, 가장 빠른 길을 어떻게 찾습니까?'},
+  {n:'동적 계획법',ch:7,id:'algo7_01',role:'최적화',takes:'복잡도 — 같은 계산을 되풀이하면 단계 수가 터지는 모습을 보고, 한 번 계산한 것을 적어 두고 다시 쓰는 법을 배웁니다.',q:'같은 계산이 되풀이되는 문제를 어떻게 한 번씩만 계산합니까?'},
+  {n:'설계 패러다임',ch:8,id:'algo8_01',role:'큰 전략',takes:'앞의 모든 도구 — 그리디·분할 정복처럼 문제를 푸는 큰 방법을 정리하고, 컴퓨터로 풀기 어려운 문제의 경계(P vs NP)를 봅니다.',q:'문제를 푸는 큰 전략에는 무엇이 있고, 풀기 어려운 문제는 어디서 갈립니까?'}
+];
+var S3=0;
+function stopPos(i,x0,x1,baseY,amp,n){var f=(n>1)?i/(n-1):0;return [x0+(x1-x0)*f,baseY+Math.sin(f*Math.PI*2.2)*amp];}
+function L3draw(){
+  var g=G('c3',0.42,0.95),x=g.x,W=g.W,H=g.H,C=g.col,mob=g.mob,n=STOPS.length;
+  var x0=W*0.09,x1=W*0.91,baseY=H*0.50,amp=H*(mob?0.17:0.2);
+  x.strokeStyle=C.ax;x.globalAlpha=0.5;x.lineWidth=3;x.setLineDash([2,9]);x.lineCap='round';x.beginPath();
+  for(var i=0;i<n;i++){var p=stopPos(i,x0,x1,baseY,amp,n);if(i===0)x.moveTo(p[0],p[1]);else x.lineTo(p[0],p[1]);}
+  x.stroke();x.setLineDash([]);x.globalAlpha=1;
+  var R=mob?15:18;
+  for(i=0;i<n;i++){var q=stopPos(i,x0,x1,baseY,amp,n),done=i<S3-1,here=(i===S3-1);
+    x.fillStyle=here?C.ca:(done?C.cg:C.tint);x.globalAlpha=here||done?0.3:1;x.beginPath();x.arc(q[0],q[1],R,0,7);x.fill();x.globalAlpha=1;
+    x.strokeStyle=here?C.ca:(done?C.cg:C.cb);x.lineWidth=here?3:2;x.stroke();
+    x.fillStyle=here?C.ca:(done?C.good:C.ink);x.font='700 '+(mob?12:14)+'px '+FONT;x.textAlign='center';x.textBaseline='middle';x.fillText(String(i+1),q[0],q[1]);x.textBaseline='alphabetic';
+    x.fillStyle=here?C.ca:C.soft;x.font=(here?'700 ':'')+(mob?11:12)+'px '+FONT;x.fillText(STOPS[i].n,q[0],q[1]+(q[1]<baseY?-(R+9):(R+17)));}
+  x.fillStyle=C.soft;x.font='12px '+FONT;x.textAlign='center';
+  x.fillText(S3===0?'출발 전 — 다음 정거장 ▸ 을 눌러 시작합니다':(S3+' / '+n+' 번째 정거장'),W/2,H-10);
+  var d=S3>0?STOPS[S3-1]:null;
+  if(!d){rd('r3','<div class="row"><span>정거장 <b>0 / '+n+'</b> · 지나온 정거장 <b>0</b>개</span></div><div class="row"><span>출발선입니다. 첫 정거장은 §1 에서 이미 해 본 일, 단계 수를 세는 일에서 시작합니다.</span></div>');}
+  else{rd('r3','<div class="row"><span>정거장 <b>'+S3+' / '+n+'</b> · <b>'+d.n+'</b> ('+d.role+') · 지나온 정거장 <b>'+(S3-1)+'</b>개 · 남은 정거장 <b>'+(n-S3)+'</b>개</span></div>'
+    +'<div class="row"><span>앞에서 받아 오는 것: '+esc(d.takes)+'</span></div>'
+    +'<div class="row"><span>이 장의 물음: <b>'+esc(d.q)+'</b></span></div>'
+    +'<div class="row"><span><a href="../../algo.html#scene='+d.id+'">'+d.ch+'장 '+esc(d.n)+' — 장면형으로 보기 →</a></span></div>');}
+  $('p3b').disabled=S3<=0;$('p3z').disabled=S3<=0;$('p3n').disabled=S3>=n;
+}
+$('p3n').addEventListener('click',function(){S3=Math.min(STOPS.length,S3+1);L3draw();});
+$('p3b').addEventListener('click',function(){S3=Math.max(0,S3-1);L3draw();});
+$('p3z').addEventListener('click',function(){S3=0;L3draw();});
+$('c3').addEventListener('keydown',function(e){if(e.key==='ArrowRight'){S3=Math.min(STOPS.length,S3+1);L3draw();e.preventDefault();}else if(e.key==='ArrowLeft'){S3=Math.max(0,S3-1);L3draw();e.preventDefault();}});
+
+/* ── 새 용어 개수 ── */
+out('nTerm',String(document.querySelectorAll('b.term').length-1));
+
+/* ── 연습 ── */
+(function(){
+  var p8=findMaxPairs(makeData(8,'asc')).steps;
+  rd('s1','방법 A 는 수 하나마다 나머지 n − 1 개와 비교하므로 n × (n − 1) 번입니다. n = 8 이면 8 × 7 = <b>'+p8+'</b> 번이고, 같은 코드로 8 개짜리 목록을 직접 세어도 '+p8+' 이 나옵니다. 8 은 방법 B 의 단계 수(7)이고, 64 는 자기 자신과도 비교할 때의 수입니다.');
+  var ch=findMaxScan(BOXA).changes;
+  rd('s2','후보는 처음에 3 입니다. 7 을 만나 7 로, 8 을 만나 8 로 바뀌고, 2 와 5 는 후보보다 작아 그대로입니다. 바뀐 횟수는 <b>'+ch+'</b> 번이고, 단계 실행 상자에서 4번 줄이 나타난 횟수와 같습니다. 비교한 횟수(4번)와 후보를 바꾼 횟수는 다른 값입니다.');
+  var a1=pairsAt(100),a2=pairsAt(200),n1m=100-1,n2m=200-1;
+  rd('s3','방법 A 의 단계 수는 n × (n − 1) 입니다. n = 100 이면 '+comma(a1)+' 번, n = 200 이면 '+comma(a2)+' 번이라 '+(a2/a1).toFixed(2)+' 배, 곧 <b>약 4 배</b>입니다. n 이 두 배가 되면 n 이 들어간 곱셈의 두 자리가 모두 두 배가 되기 때문입니다. 정확히 4 배가 아닌 것은 n × (n − 1) 의 (n − 1) 이 두 배가 아니라 '+(n1m)+' 에서 '+(n2m)+' 로 늘기 때문입니다. n 이 클수록 4 에 가까워집니다. 이렇게 &lsquo;n 이 두 배면 몇 배&rsquo;를 어림하는 법은 <a href="../../algo.html#scene=algo1_03">1장</a>에서 정리합니다.');
+  rd('s4','절반씩 버리며 찾는 방법은 가운데 값과 견주어 한쪽 절반을 통째로 버립니다. 목록이 줄 서 있어야 &lsquo;가운데보다 작으면 왼쪽에 있다&rsquo;는 판단이 맞습니다. 그래서 1장에서는 감만 보고, 줄 세우는 법을 3장에서 배운 뒤 4장에서 정식으로 다룹니다.');
+  var NOTE=['정답입니다.','다시 생각해 보세요.'];
+  Array.prototype.forEach.call(document.querySelectorAll('.ex'),function(ex){
+    var an=+ex.getAttribute('data-a');
+    ex.querySelector('.chk').addEventListener('click',function(){
+      var sel=ex.querySelector('input[type=radio]:checked'),f=ex.querySelector('.fdb');
+      if(!sel){f.innerHTML='보기를 하나 고르세요.';return;}
+      var good=(+sel.value===an);
+      f.innerHTML=good?'<span class="ok">✓</span> '+NOTE[0]:'<span class="no">✗</span> '+NOTE[1];
+    });
+  });
+})();
+
+function drawAll(){drawHero();L1draw();L3draw();L2fill();}
+window.addEventListener('resize',drawAll);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+drawAll();playHeroIfNeeded();
+function playHeroIfNeeded(){if(!HS.ended)playHero();}
+window.ALGOTRACE={findMaxPairs:findMaxPairs,findMaxScan:findMaxScan,makeData:makeData};
+})();
+</script>
+<script src="../stepper.js"></script>
+<script src="../../adp/tutor.js"></script>
+</body></html>

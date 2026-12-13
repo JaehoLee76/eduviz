@@ -13,7 +13,7 @@
   if(window.EduStepper) return;
   var SELF=(document.currentScript&&document.currentScript.src)||'';
   var JS_BASE=SELF.replace(/[?#].*$/,'').replace(/\/algolab\/stepper\.js$/,'/js/');
-  var MIN_W=300;            // 캔버스 논리 너비 하한(이보다 좁으면 논리 크기는 유지하고 CSS 로 비율 축소 — 장면 글자 11px 이상이 0.9배 아래로 내려가지 않는 폭)
+  var MIN_W=380;            // 캔버스 논리 너비 하한(이보다 좁으면 논리 크기는 유지하고 CSS 로 비율 축소 — 장면 글자 11px 이상이 0.9배 아래로 내려가지 않는 폭)
   var WIDE_AT=780;          // 상자 안쪽 너비가 이 이상이면 코드 왼쪽 · 캔버스 오른쪽
   var AUTO_MS=820;          // 장면형 화면의 자동 재생 간격과 같음
 
