@@ -8434,20 +8434,20 @@
       // 0-4: 4 matched(3) -> 4 odd, 3 even
       label[4]='odd'; label[3]='even'; tree.push(4); tree.push(3);
       snap([3],'0–4 (비매칭): 4는 <b>odd</b>. 4는 3과 매칭 → 3에 <b>even</b>.',{label:label,tree:tree,curEdge:[0,4],mode:'grow'});
-      snap([2,3],'자유 정점 5는 1과만 이어져 있는데, 1은 이미 <b>odd</b>로 라벨돼 있어 이 라벨대로는 1에서 5로 나아갈 수 없습니다. 증대 경로 0-4-3-2-1-5(사이클을 반대로 한 바퀴)가 실제로 있는데도 놓치는 상황입니다.',{label:label,tree:tree,curEdge:[1,5],mode:'grow'});
+      snap([2,3],'자유 정점 5는 1과만 이어져 있는데, 1은 이미 <b>odd</b>로 라벨돼 있어 이 라벨대로는 1에서 5로 나아갈 수 없습니다. 이 예에서 정점 0 에서 시작하면 증대 경로 0-4-3-2-1-5(사이클을 반대로 한 바퀴)가 실제로 있는데도 놓칩니다(정점 5 에서 시작하면 수축 없이도 찾습니다).',{label:label,tree:tree,curEdge:[1,5],mode:'grow'});
       // edge 2-3: even-even -> blossom
       snap([4],'간선 <b>2–3</b> 검사: 2도 even, 3도 even! <b>even–even 간선</b> → 홀수 길이 교대 사이클(블로섬) 발견!',{label:label,tree:tree,curEdge:[2,3],mode:'detect'});
       var blossom=[0,1,2,3,4];
       snap([4,5],'블로섬 = 사이클 <b>0-1-2-3-4</b> (정점 5개, 홀수). 1·4는 한쪽에서 보면 odd, 다른 쪽으로 돌아 보면 even 입니다 — 한 정점이 두 라벨을 갖는 모순.',{label:label,tree:tree,blossom:blossom,mode:'detect'});
       // contract
       snap([5],'<b>수축(contract)</b>: 블로섬 전체를 하나의 슈퍼 정점 b로 합칩니다. b는 루트를 품고 있어 even 이고, 바깥 이웃은 5뿐입니다.',{label:label,tree:tree,blossom:blossom,mode:'contract'});
-      snap([6,7],'수축된 그래프에서 b–5 는 even 에서 자유 정점으로 가는 간선이라 <b>증대 경로 b–5</b>가 됩니다. 수축 없이는 못 찾던 경로가 보입니다.',{label:label,tree:tree,blossom:blossom,mode:'aug'});
+      snap([6,7],'이 예에서 정점 0 에서 시작한 탐색도 수축된 그래프에서는 b–5 가 even 에서 자유 정점으로 가는 간선이라 <b>증대 경로 b–5</b>가 됩니다. 수축 없이는 못 찾던 경로가 보입니다.',{label:label,tree:tree,blossom:blossom,mode:'aug'});
       // expand: 경로 0-4-3-2-1-5
       var pathE=[[0,4],[4,3],[3,2],[2,1],[1,5]];
       snap([8],'<b>펼침(expand)</b>: 5와 이어진 곳이 1이므로, 루트 0에서 1까지 가는 사이클 위의 길을 고릅니다. 비매칭·매칭이 번갈아 나오는 쪽은 <b>0-4-3-2-1</b> 입니다. 전체 증대 경로: 0–4–3–2–1–5.',{blossom:blossom,path:pathE,mode:'path'});
       match={}; match[0]=4;match[4]=0; match[3]=2;match[2]=3; match[1]=5;match[5]=1;
       snap([7],'경로의 매칭/비매칭을 뒤집습니다 → 매칭 = {(0,4),(2,3),(1,5)}, 크기 <b>3</b>. 모든 정점이 짝을 찾았습니다.',{mode:'expand'});
-      snap([1],'더 이상 자유 정점이 없어 증대 경로가 없습니다 → <b>최대 매칭 = 3</b>. 블로섬 수축 덕에 일반 그래프도 다항시간 O(V³)에 해결됩니다.',{mode:'done'});
+      snap([1],'더 이상 자유 정점이 없어 증대 경로가 없습니다 → <b>최대 매칭 = 3</b>. 블로섬 수축을 더하면 일반 그래프도 다항시간에 풀립니다(알려진 상한 O(V³)).',{mode:'done'});
       return st;
     },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
@@ -11541,7 +11541,7 @@
           hlRow:(o.hlRow==null?-1:o.hlRow), hlCol:(o.hlCol==null?-1:o.hlCol),
           zeros:o.zeros||false, assign:o.assign?o.assign.slice():null, mode:o.mode||'',
           rowCov:o.rowCov?o.rowCov.slice():null, colCov:o.colCov?o.colCov.slice():null, mval:(o.mval==null?-1:o.mval) }); }
-      snap(0,'<b>헝가리안</b>: 4×4 비용 행렬에서 각 일꾼을 서로 다른 일에 1:1 배정해 <b>총비용 최소</b>로. 모든 배정은 4!=24가지지만 O(n³)에 정확히 풉니다.',{mode:'init'});
+      snap(0,'<b>헝가리안</b>: 4×4 비용 행렬에서 각 일꾼을 서로 다른 일에 1:1 배정해 <b>총비용 최소</b>로. 모든 배정은 4!=24가지지만 알려진 상한 O(n³)으로 정확히 풉니다.',{mode:'init'});
       // ① 행 축소 (전 행 한 번에)
       var rmins=[]; for(var i=0;i<n;i++) rmins.push(Math.min.apply(null,M[i]));
       snap(1,'각 행의 최솟값 = <b>'+rmins.join(', ')+'</b>. 한 행 전체에서 같은 값을 빼도 최적 배정 위치는 그대로입니다(그 행에서 정확히 한 칸을 고르므로 모든 배정이 같은 값만큼 줄어듭니다).',{mode:'row'});
@@ -11592,7 +11592,7 @@
       var total=0, pairs=[];
       for(i=0;i<n;i++){ total+=C0[i][assign[i]]; pairs.push(R[i]+'→'+C[assign[i]]+'('+C0[i][assign[i]]+')'); }
       snap(7,'이제 0들로 <b>완전 매칭 성공</b>! 서로 다른 행·열에서 0 하나씩 — 모든 0을 덮으려면 직선이 4줄 필요하다는 뜻이고, 이것이 최적의 신호입니다.',{zeros:true,assign:assign,mode:'matched'});
-      snap(7,'<b>최적 배정</b>: '+pairs.join(', ')+'. 원래 행렬 기준 총비용 = <b>'+total+'</b> (최소). 직선 덮기·조정이 '+iter+'번 돌았습니다. 헝가리안 O(n³).',{assign:assign,mode:'done'});
+      snap(7,'<b>최적 배정</b>: '+pairs.join(', ')+'. 원래 행렬 기준 총비용 = <b>'+total+'</b> (최소). 직선 덮기·조정이 '+iter+'번 돌았습니다. 헝가리안의 알려진 상한은 O(n³)입니다.',{assign:assign,mode:'done'});
       return st;
     },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
@@ -11645,8 +11645,8 @@
 
   { id:'algo_br_hopcroft', branchOf:'algo6_01',
     code:[
-      'while bfsLayers():            // ① 레벨 BFS (자유 좌측 = 레벨 0)',
-      'for u in leftFree:            // ② 레벨이 맞는 길만 DFS',
+      'while bfsLayers():            // 1) 레벨 BFS (자유 좌측 = 레벨 0)',
+      'for u in leftFree:            // 2) 레벨이 맞는 길만 DFS',
       '  if dfsAugment(u): matching++',
       'dfsAugment(u):',
       '  for v in adj[u]:',
@@ -18439,7 +18439,7 @@
         if(extra) for(var k in extra) f[k]=extra[k]; st.push(f); }
       snap(0,'<b>딜워스 정리</b>: 부분순서를 덮는 최소 사슬 수 = 최대 반사슬 크기. 이분 매칭으로 계산합니다. 순서는 점 a(1,2) b(2,1) c(2,3) d(3,2) e(4,4)에서 <b>x좌표도 y좌표도 더 크면 더 크다</b>고 정합니다.', {});
       snap(1,'각 원소 x를 좌측 xₗ·우측 xᵣ로 복제합니다.', {});
-      snap(2,'관계 x&lt;y마다 간선 xₗ–yᵣ: <b>'+relStr.join(', ')+'</b>. a&lt;e 처럼 건너뛴 쌍도 넣어야 사슬 a→c→e 가 매칭으로 이어집니다.', {});
+      snap(2,'관계 x&lt;y마다 간선 xₗ–yᵣ: <b>'+relStr.join(', ')+'</b>. 비교 가능한 모든 쌍(건너뛴 쌍 포함)을 간선으로 넣는 것이 원칙입니다. 이 예에서는 이웃한 쌍만으로도 같은 답이 나오지만, 그렇지 않은 순서 집합도 있습니다.', {});
       var m=0;
       for(var u=0;u<n;u++){
         snap(5,'좌측 <b>'+NM[u]+'ₗ</b>에서 증가 경로(augment) 탐색 시작.', {curL:u});
