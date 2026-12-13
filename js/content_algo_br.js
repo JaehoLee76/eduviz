@@ -16156,7 +16156,7 @@
       // copy leaf5 (id9)
       snap([1,2],'마지막 경로 노드 = 잎 5. <b>복사해 갱신</b> → 새 잎(9). 루트→잎 경로 노드 3개만 새로 만들었습니다.',{shown:3,cur:5,rootNew:true});
       snap([10],'<b>버전 1 루트 = 노드 7</b>로 저장. 옛 루트 4는 그대로 살아 있어 버전 0이 손상 없이 보존됩니다.',{shown:3,rootNew:true});
-      snap([10],'<b>완료!</b> 7노드 트리에서 갱신 1회에 새 노드 3개(=높이 O(log n))뿐. 옛 버전 질의·롤백·동시성이 안전. 영속 세그먼트 트리의 토대입니다.',{shown:3,rootNew:true});
+      snap([10],'<b>완료!</b> 7노드 트리에서 갱신 1회에 새 노드 3개(균형 트리라 높이가 O(log n))뿐. 옛 버전 질의·롤백·동시성이 안전. 영속 세그먼트 트리의 토대입니다.',{shown:3,rootNew:true});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       ctx.textAlign='center'; ctx.fillStyle='#dfeefb'; ctx.font='600 16px sans-serif';
@@ -17764,7 +17764,7 @@
           snap(5,'<b>'+NM[u]+'</b>는 가벼운 자식이라(keep=false) 전역 카운터에서 서브트리를 <b>모두 제거</b>. 형제와 섞이지 않게 정리.', u, {cleared:true});
         }
       })(0,true);
-      snap(4,'<b>완료!</b> 모든 서브트리 distinct: A=3, B=2, C=2, D·E·F=1. 각 정점은 light edge 지날 때만 재추가 → O(n log n).', 0, {done:true});
+      snap(4,'<b>완료!</b> 모든 서브트리 distinct: '+NM.map(function(n,i){return n+'='+ans[i];}).join(', ')+'. 각 정점은 light edge 지날 때만 재추가 → O(n log n).', 0, {done:true});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,NM=f.NM;
       var COL=['','#7ab8ff','#ffb27a','#f4a0c0']; // 색 인덱스 1~3
@@ -22859,7 +22859,7 @@
       enc(P1,K1,lab1,1);
       enc(P2,K2,lab2,2);
       var same=(lab1[0]===lab2[0]);
-      snap(6, '루트 라벨 비교: 트리1=<b>"'+lab1[0]+'"</b>, 트리2=<b>"'+lab2[0]+'"</b> → '+(same?'<b>같음 ⟹ 동형!</b> 자식 정렬 덕에 순서 차이를 무시.':'다름 ⟹ 비동형.')+' 각 노드 1회 → O(n).', 0, {final:true, same:same});
+      snap(6, '루트 라벨 비교: 트리1=<b>"'+lab1[0]+'"</b>, 트리2=<b>"'+lab2[0]+'"</b> → '+(same?'<b>같음 ⟹ 동형!</b> 자식 정렬 덕에 순서 차이를 무시.':'다름 ⟹ 비동형.')+' 노드마다 이름은 한 번씩 붙이지만 문자열을 이어 붙이면 사슬에서 글자 수의 합이 n(n+1)까지 커지고, 정수 번호로 바꾸면 비교 정렬로는 O(n log n), 층마다 기수 정렬로 번호를 매기면(AHU) O(n)입니다.', 0, {final:true, same:same});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       function drawTree(P,K,lab,ox,scale,tag,treeNo){
