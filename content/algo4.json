@@ -106,6 +106,16 @@
   "narr": "탐색을 배웠으니, 가장 흔한 탐색 대상인 <b>문자열(텍스트)</b> 전용 도구들로 들어갑니다. 텍스트는 길고, 같은 질문(이 패턴이 어디 있나? 이게 회문인가? 서로 다른 부분문자열은 몇 개인가?)을 수없이 던지므로 전용 무기가 필요합니다. 학습 지도는 다섯 단계이고 심화학습의 순서와 같습니다 — 1) <b>해싱</b>으로 '같은가?'를 O(1)에 답하고, 2) <b>한 패턴 찾기</b>(KMP·KMP 자동자·Z 함수)로 '어디 있나?'를 선형에 풀고, 3) <b>재활용의 확장</b>(매내처·아호-코라식 — 앞 매칭의 '이미 맞춘 정보 재활용'을 회문과 여러 패턴으로 넓힌 묶음)을 다루고, 4) <b>접미사 색인</b>(접미사 배열·구축법·SA-IS·LCP·접미사 트리·SAM·SAM 응용)으로 텍스트를 통째로 색인해 무엇이든 빠르게 답하고, 5) <b>회문 트리와 Lyndon 분해</b>로 구조를 더 깊이 봅니다. ↓ 심화학습에서 이 순서대로 하나씩 직접 돌려 보세요.",
   "hint": "문자열 = 해싱 → 한 패턴 → 재활용 확장 → 색인 → 회문 트리·Lyndon",
   "more": "이 섹션의 큰 그림: 문자열 알고리즘은 '<b>반복되는 비교를 어떻게 없앨까</b>'라는 한 가지 질문의 변주입니다. 해싱은 비교 자체를 숫자 비교로 줄이고(O(1)), KMP·Z는 이미 일치시킨 정보를 버리지 않아 매칭을 선형으로 만들며, 매내처는 같은 재활용 아이디어로 가장 긴 회문을 찾고, 아호-코라식은 매칭 아이디어를 여러 패턴으로 확장합니다. 접미사 배열·트리·오토마톤은 텍스트를 한 번 전처리해 두면 이후 어떤 부분문자열 질의도 빠르게 답하는 '만능 색인'이고, 마지막에 회문 트리와 Lyndon 분해가 구조를 더 깊이 보여 줍니다. 무엇을 먼저 쓰나: 실무와 대회에서는 구현이 단순하고 메모리가 작은 <b>접미사 배열(+LCP)</b>을 먼저 씁니다. 글자를 하나씩 붙이며 실시간으로 갱신해야 하거나 부분문자열의 끝 위치 집합(endpos) 구조가 필요하면 <b>접미사 트리(우코넨)·접미사 오토마톤(SAM)</b>을 고릅니다. 앞 장의 정렬·이분 탐색·트라이가 여기서 다시 도구로 쓰입니다.",
-  "more_en": "Big picture: string algorithms are variations on one question — <b>how do we avoid redundant comparisons?</b> Hashing reduces comparison to integer equality (O(1)); KMP/Z never discard already-matched information, making matching linear; Aho-Corasick extends that to many patterns. Suffix arrays/trees/automata preprocess the text once so any later substring query is fast — a universal index. Sorting, binary search, and tries from earlier chapters return here as tools."
+  "more_en": "Big picture: string algorithms are variations on one question — <b>how do we avoid redundant comparisons?</b> Hashing reduces comparison to integer equality (O(1)); KMP/Z never discard already-matched information, making matching linear; Aho-Corasick extends that to many patterns. Suffix arrays/trees/automata preprocess the text once so any later substring query is fast — a universal index. Sorting, binary search, and tries from earlier chapters return here as tools.",
+  "xref": [
+   {
+    "href": "algolab/labs/0014-algo-deep-strings.html",
+    "scene": "doc",
+    "label": "문자열 심화 문서",
+    "sub": "4장 심화 · 해시에서 접미사 오토마톤까지 열다섯 절",
+    "icon": "📖",
+    "track": "algo"
+   }
+  ]
  }
 }
