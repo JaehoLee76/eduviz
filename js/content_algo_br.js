@@ -18726,7 +18726,7 @@
       var r=redc(T);
       snap(4,'REDC 1단계: m = (T·n′) mod 32 = ('+T+'·'+ninv+') & 31 = <b>'+r.m+'</b>. 이 m 이 T+m·n 을 32의 배수로 만듭니다.',{aR:aR,bR:bR,T:T,r:r,stage:'redc1'});
       snap([5],'2단계: T + m·n = '+T+' + '+r.m+'·17 = '+r.add+', 이는 32의 배수. <b>÷32 (= >>5 시프트!)</b> → t = <b>'+r.t+'</b>.',{aR:aR,bR:bR,T:T,r:r,stage:'redc2'});
-      snap([6,7],'3단계: t='+r.t+(r.sub?(' ≥ 17 → 17 빼기 → '):(' < 17 → 그대로 → '))+'<b>'+r.fin+'</b>. = (a·b)·R mod n = a·b 의 <b>몽고메리 표현</b>.',{aR:aR,bR:bR,T:T,r:r,stage:'redc3'});
+      snap([6,7],'3단계: t='+r.t+(r.sub?(' ≥ 17 → 17 빼기 → '):(' < 17 → 그대로 → '))+'<b>'+r.fin+'</b>. 이 값은 (a·b)·R mod n, 곧 a·b 의 <b>몽고메리 표현</b>입니다.',{aR:aR,bR:bR,T:T,r:r,stage:'redc3'});
       var r2=redc(r.fin);
       snap(8,'영역 복귀: REDC('+r.fin+') → m='+r2.m+', ('+r.fin+'+'+r2.mn+')÷'+R+' = <b>'+r2.fin+'</b>. 즉 <b>'+a+'·'+b+' mod '+n+' = '+r2.fin+'</b> ('+(a*b)+' − '+(Math.floor(a*b/n)*n)+'). 곱셈 한 번 안의 REDC 에는 나눗셈(%)이 없고 시프트만 있습니다. 다만 이 예는 곱이 한 번뿐이라 입구·출구 변환 때문에 일반 % 한 번보다 오히려 비쌉니다. 같은 n 으로 곱을 수없이 이어 갈 때 이득이 납니다.',{aR:aR,bR:bR,T:T,r:r,r2:r2,stage:'done'});
       return st; },
