@@ -1,0 +1,1564 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>알고리즘 — 설계 패러다임: 그리디, 분할 정복, P 와 NP · 8장 · 알고리즘 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="큰 동전부터 담기가 어떤 동전 체계에서는 맞고 어떤 체계에서는 틀리는 것을 세는 데서 출발해, 활동 선택으로 그리디가 맞는 까닭(교환 논증)을 익히고, 분할 정복의 걸음 수를 점화식과 층별 표로 읽고, 풀기와 확인의 걸음 수가 갈리는 문제에서 P 와 NP 를 만나 본 줄기를 마무리하는 8장.">
+<meta name="theme-color" content="#1d5a9a">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#1d5a9a; --accent2:#2f6fb3; --accent-ink:#ffffff;
+  --ink:#14212e; --soft:#4f6578; --paper:#f5f8fc; --card:#ffffff;
+  --rule:#d6e3ee; --code:#eaf1f8; --tint:#e3eef8;
+  --good:#17855e; --warn:#a8641a; --bad:#c4415a;
+  --ca:#c25b1d; --cb:#2f6fd0; --cg:#17855e; --ax:#7d8fa1; --gr:#d9e5f0;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#7ab8ff; --accent2:#4f93d6; --accent-ink:#06182b;
+  --ink:#e6eef5; --soft:#9db2c4; --paper:#0e131a; --card:#161d25;
+  --rule:#26384a; --code:#0b1016; --tint:#14212e;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --ca:#ffb27a; --cb:#7ab8ff; --cg:#8fe3b5; --ax:#8aa0b4; --gr:#1c2d3d;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#7ab8ff; --accent2:#4f93d6; --accent-ink:#06182b;
+  --ink:#e6eef5; --soft:#9db2c4; --paper:#0e131a; --card:#161d25;
+  --rule:#26384a; --code:#0b1016; --tint:#14212e;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --ca:#ffb27a; --cb:#7ab8ff; --cg:#8fe3b5; --ax:#8aa0b4; --gr:#1c2d3d;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,#123f6b,#1d5a9a);color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+:root[data-theme="dark"] .hero{background:linear-gradient(135deg,#7ab8ff,#4f93d6)}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.14);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+h2.part{font-size:1.5rem;margin-top:2.8rem;border-bottom:3px solid var(--accent)}
+.partlead{color:var(--soft);margin:.3rem 0 1rem}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+b.term{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.wrap a{color:var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+.ctrl{display:grid;grid-template-columns:190px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.btns button.on{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 코드 블록 */
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.7rem .85rem;margin:.7rem 0;overflow-x:auto;font-size:.84rem;line-height:1.55}
+code{overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+pre code{font-size:inherit}
+pre.out{border-left:4px solid var(--good);margin-top:-.3rem}
+.cap{font-size:.84rem;font-weight:800;color:var(--accent);margin:.7rem 0 .1rem}
+.chip{display:inline-block;font-size:.76rem;font-weight:800;padding:.05rem .5rem;border-radius:999px;border:1px solid var(--accent);color:var(--accent);margin:0 .2rem 0 0;vertical-align:.05em;white-space:nowrap}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}.lab{padding:.75rem}}
+
+/* 수식(MathML) */
+math{font-size:1.25rem;color:var(--ink)}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.8rem 0;
+  overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:.3rem;text-wrap:balance;word-break:keep-all;line-height:1.45}
+.eq .note{display:block;font-size:.86rem;color:var(--soft);margin-top:.35rem;word-break:keep-all;overflow-wrap:break-word;text-align:left}
+.eq math[display="block"]{margin:.6rem 0}
+.eq math~.eqlab{margin-top:.9rem}
+.note math{font-size:1.3em}
+.read math,.look math,.bridge math,.key math,.ex math{font-size:1.3em}
+p math,li math,td math,th math,.where math,.fdb math,.sol math,.opts math,.qna math{font-size:1.12em}
+@media(max-width:520px){math{font-size:1.12rem}}
+.read sup,td sup,p sup{font-size:.75em;line-height:0}
+
+/* 인접 행렬 표 */
+table.mx{width:auto;margin:.5rem auto}
+table.mx th,table.mx td{min-width:0;padding:.3rem .5rem;word-break:normal}
+table.mx td.ru,table.mx th.ru{background:color-mix(in srgb,var(--ca) 22%,transparent)}
+table.mx td.cv,table.mx th.cv{background:color-mix(in srgb,var(--cb) 22%,transparent)}
+table.mx td.at{outline:3px solid var(--ink);outline-offset:-3px;font-weight:800}
+
+/* DP 표 */
+table.mx td.cg{background:color-mix(in srgb,var(--cg) 28%,transparent)}
+table.mx td.cp{background:color-mix(in srgb,var(--bad) 24%,transparent)}
+table.mx td.cn{color:var(--soft)}
+table.mx td.l,table.mx th.l{white-space:nowrap}
+table.dpt{width:auto;margin:.5rem auto;font-size:.88rem}
+table.dpt th,table.dpt td{min-width:0;padding:.28rem .5rem;word-break:normal;white-space:nowrap}
+.ordbox{display:flex;flex-wrap:wrap;gap:.3rem .5rem;font-size:.9rem;margin:.3rem 0}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">알고리즘 8장 · 설계 패러다임</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">ALGORITHM LAB · 8장 설계 패러다임</p>
+  <h1>설계 패러다임 — 그리디, 분할 정복, 그리고 빠르게 풀 방법을 모르는 문제</h1>
+  <p class="goal">7장까지는 문제마다 알맞은 도구를 하나씩 얻었습니다. 이 장은 문제를 푸는 큰 방법 둘과 그 한계를 봅니다. 먼저 눈앞에서 가장 좋아 보이는 것을 고르고 되돌아보지 않는 그리디(§1)가 어떤 동전에서는 맞고 어떤 동전에서는 틀리는 것을 세고, 맞는다는 것을 증명하는 법(교환 논증, §4)을 활동 선택 문제로 익힙니다(§2~§5). 다음으로 문제를 쪼개 푸는 분할 정복의 세 걸음과 걸음 수를 층마다 더해 읽는 법(§6~§7)을 봅니다. 마지막으로 정답을 확인하는 일은 쉬운데 푸는 일은 빠르게 해낸 사람이 아직 없는 문제(§8~§11)를 만나고, 0장부터 이어 온 본 줄기를 한 장의 지도로 마무리합니다(§13). 이 장이 던지는 물음은 둘입니다. 같은 방법이 어떤 입력에서는 맞고 어떤 입력에서는 틀리는데 맞는다는 것은 어떻게 아는가(§1), 그리고 모든 문제를 빠르게 풀 수 있는가(§8)입니다. 이 장은 두 부분입니다. <b>1부</b>는 본 줄기이고, <b>2부</b>는 선택으로 어려움을 옮기는 환원을 직접 확인합니다.</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="card">
+  <b>이 편의 선수 지식.</b> 0장부터 7장까지 읽으셨다면 충분합니다. <b>O 표기</b>(1장 <a href="0002-algo01-complexity.html#sec3">§3</a>), <b>재귀·분할 정복·병합 정렬의 층별 표</b>(3장 <a href="0004-algo03-sorting.html#sec6">§6</a>), <b>이분 탐색</b>(4장 <a href="0005-algo04-search.html#sec3">§3</a>), <b>동전 거스름과 최적 부분 구조</b>(7장 <a href="0008-algo07-dp.html#sec4">§4</a>·<a href="0008-algo07-dp.html#sec5">§5</a>), <b>0/1 배낭</b>(7장 <a href="0008-algo07-dp.html#sec7">§7</a>), <b>유사 다항 시간</b>(7장 <a href="0008-algo07-dp.html#sec10">§10</a>)을 앞에서 배운 것으로 씁니다. 1장의 빠른 거듭제곱(<a href="0002-algo01-complexity.html#sec6">§6</a>)과 마스터 정리(<a href="0002-algo01-complexity.html#sec8">§8</a>)는 선택 절이라 이 편은 그것을 전제하지 않고 필요한 층별 표를 §6~§7 에서 다시 세웁니다.
+  <b>공통 안내.</b> 읽는 법과 <b>단계 실행 상자</b> 쓰는 법은 0장의 <a href="0001-algo00-intro.html#howto">「이 실험실 읽는 법」</a>에 있습니다. 이 장의 상자 안 코드는 0장에서 정한 의사코드(pseudocode)이고, 본문의 파이썬 코드는 파일 하나로 저장해 그대로 실행하는 것이며 아래의 출력은 실제로 돌려 얻은 결과입니다. 상자 코드의 줄 번호는 맨 윗줄이 0번이고, 이 장에서 「N번 줄」이라고 쓴 곳은 모두 상자에 보이는 그 번호입니다.
+  <b>학습 동선.</b> <b>1부만 읽어도 본 줄기가 끝납니다.</b> 2부는 선택이라 소절 첫 줄에 먼저 읽어야 할 1부 절을 적어 두었습니다. 허프먼 코딩·근사 알고리즘 같은 더 깊은 주제는 1부 끝의 「이 장의 심화」에서 고르실 수 있습니다. 새 용어는 1부에서 <b id="nTerm1">0</b> 개, 2부에서 <b id="nTerm2">0</b> 개이고, 처음 나오는 자리에 굵게 표시하고 뜻을 적었습니다.
+</div>
+
+<h3>이 편의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><th colspan="3" class="l">1부 · 본 줄기</th></tr>
+<tr><td>§1</td><td class="l">7장의 큰 동전부터 담기를 동전 체계 여섯 가지에서 세어 맞을 때와 틀릴 때를 보고, 돌려 보는 것만으로는 부족하다는 막힘을 만듭니다</td><td class="l">동전 체계 고르기, 금액 슬라이더</td></tr>
+<tr><td>§2</td><td class="l">활동 선택 문제를 정하고 훑는 순서 규칙 셋(끝이 이른 순·짧은 순·시작이 이른 순)을 모든 부분집합 검사와 견줍니다</td><td class="l">입력과 규칙 고르기</td></tr>
+<tr><td>§3</td><td class="l">끝이 이른 순 규칙을 코드 줄과 함께 한 단계씩 따라가고 걸음 수를 셉니다</td><td class="l">단계 실행 상자, 입력 고르기</td></tr>
+<tr><td>§4</td><td class="l">왜 맞는지를 교환 논증으로 증명하고, 최적해를 바꿔 넣어 봅니다</td><td class="l">최적해 고르기, 바꾸기 전후 비교</td></tr>
+<tr><td>§5</td><td class="l">같은 논증이 동전에서는 어디서 통하고 어디서 막히는지, 배낭은 어떤지 보고, 그리디가 맞기 위한 두 속성을 7장의 표 채우기와 견줍니다</td><td class="l">읽기와 표</td></tr>
+<tr><td>§6</td><td class="l">분할 정복의 세 걸음을 3장·4장과 다시 맞춰 보고, 합치기가 어려운 문제(가장 큰 연속 부분합)로 시험합니다</td><td class="l">단계 실행 상자, n 슬라이더</td></tr>
+<tr><td>§7</td><td class="l">점화식과 재귀 트리로 층마다 일을 더해 걸음 수의 세 모양을 읽습니다</td><td class="l">a·c·n 슬라이더</td></tr>
+<tr><td>§8</td><td class="l">부분집합 합 문제를 풀 때와 답을 확인할 때의 걸음 수가 갈리는 것을 세고, 걸음 수를 무엇에 대해 세는지(입력 크기)를 정합니다</td><td class="l">단계 실행 상자, n 슬라이더</td></tr>
+<tr><td>§9</td><td class="l">풀기와 확인의 갈림에 이름(P, NP)을 붙이고, 증거와 외판원 문제를 정의합니다</td><td class="l">읽기와 표</td></tr>
+<tr><td>§10</td><td class="l">환원과 NP-완전, 그리고 아직 모른다는 지위를 정직하게 가립니다</td><td class="l">읽기</td></tr>
+<tr><td>§11</td><td class="l">NP-완전 문제를 실무에서 만나면 무엇을 하는지, 표 채우기가 NP-완전과 부딪치지 않는 까닭(유사 다항 시간)과 전수 탐색과의 갈림을 셉니다</td><td class="l">n·자릿수 슬라이더</td></tr>
+<tr><td>§12</td><td class="l">연습 문제 일곱 개</td><td class="l">풀고 확인</td></tr>
+<tr><td>§13</td><td class="l">본 줄기의 끝 — 0장부터 8장까지를 한 표로 묶고 심화 길잡이를 줍니다</td><td class="l">읽기</td></tr>
+<tr><th colspan="3" class="l">2부 · 더 나아가기 (선택)</th></tr>
+<tr><td>A</td><td class="l">환원 — 부분집합 합을 「둘로 같게 나누기」로 바꿔 답이 같음을 확인합니다</td><td class="l">목표 슬라이더</td></tr>
+</table></div>
+
+<div id="part1">
+<h2 class="part" id="part1h">1부 · 본 줄기</h2>
+<p class="partlead">그리디가 맞을 때와 틀릴 때를 세고, 맞는다는 것을 증명하는 법을 익힌 뒤, 분할 정복의 걸음 수를 읽고, 풀기와 확인의 갈림에서 P 와 NP 를 만나는 줄기입니다. 이것으로 본 줄기가 끝납니다.</p>
+
+<section id="sec1">
+<h2><span class="no">1</span>되돌아보지 않는 선택 — 그리디</h2>
+<div class="bridge">7장은 모든 경우를 표로 따져 최선을 찾았습니다. 이번에는 반대로, 따져 보지 않고 눈앞에서 가장 좋아 보이는 것을 고르는 방법에서 출발합니다.</div>
+<p>거스름돈을 줄 때 큰 동전부터 내는 사람은 아무 표도 만들지 않습니다. 눈앞에서 가장 큰 동전을 하나 내고, 남은 금액에서 같은 일을 되풀이할 뿐입니다. 이처럼 매 단계에서 지금 가장 좋아 보이는 선택을 하고, 한 번 고른 것은 다시 무르지 않는 방법을 <b class="term">그리디</b>(greedy, 욕심쟁이 방법)라 부르겠습니다. 한 번 훑으면 끝나서 빠르고, 훑는 순서를 정하려고 정렬이 필요하면 정렬의 걸음 수(3장)가 더해질 뿐입니다.</p>
+<p>이 방법의 문제는 7장 <a href="0008-algo07-dp.html#sec5">§5</a> 에서 이미 만났습니다. 동전 {1, 3, 4} 로 6 원을 만들 때 큰 동전부터 담으면 4 + 1 + 1 로 <b data-v="a1g"></b> 개인데, 3 + 3 으로 <b data-v="a1d"></b> 개면 됩니다. 눈앞에서 가장 큰 동전 4 를 고른 것이 뒤에서 손해가 된 것입니다. 한편 현실의 동전 {1, 5, 10, 25} 는 큰 동전부터 담아도 한 번도 틀리지 않았습니다. 같은 방법이 어떤 동전 체계에서는 맞고 어떤 체계에서는 틀립니다. 7장은 이 한 쌍만 보았으니, 여기서는 동전 체계를 여섯 가지로 늘려 같은 일을 세어 봅니다.</p>
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 큰 동전부터 담기가 틀리는 금액</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>체계 {1, 3, 4} 에서 금액을 6 으로 두고, 큰 동전부터 담은 개수와 가장 적게 담은 개수(표를 채워 얻은 값)가 다른지 봅니다.</li>
+      <li>금액을 움직이며 그림의 분홍 칸(틀리는 금액)이 어떤 간격으로 나타나는지 읽습니다.</li>
+      <li>{1, 5, 10, 25} 와 {1, 2, 4, 8, 16} 으로 바꾸면 분홍 칸이 하나도 없고, {1, 5, 10, 20, 25} 에서는 처음 틀리는 금액이 어디인지 찾습니다.</li>
+    </ol></div>
+  <div class="btns" id="s1b" role="group" aria-label="동전 체계 고르기"></div>
+  <div class="ctrl"><label for="e1a">금액</label><input type="range" id="e1a" min="1" max="200" step="1" value="6"><output id="e1ao"></output></div>
+  <canvas id="c1" aria-label="1 원부터 200 원까지 금액마다 큰 동전부터 담은 개수가 가장 적은 개수와 같은지를 칸으로 나타낸 그림. 틀리는 금액은 분홍."></canvas>
+  <div class="read" id="r1"></div>
+</div>
+<p>아래 파이썬은 같은 비교를 여섯 체계에서 1 원부터 200 원까지 모두 합니다. 가장 적은 개수는 7장 §5 의 표 채우기로 구했고, 큰 동전부터 담는 방법은 금액을 큰 동전으로 나눈 몫만큼 담고 나머지로 넘어갑니다.</p>
+<p class="cap">파이썬 · 큰 동전부터 담기가 최선이 아닌 금액 세기 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code># 큰 동전부터 담는 방법과 표(DP)로 구한 최소 개수를 1 ~ 200 원에서 견준다
+def greedy_count(coins, a):
+    n = 0
+    for c in sorted(coins, reverse=True):
+        n += a // c
+        a %= c
+    return n if a == 0 else None
+
+def best_counts(coins, top):
+    INF = 10**9
+    dp = [0] + [INF] * top
+    for a in range(1, top + 1):
+        for c in coins:
+            if c &lt;= a and dp[a - c] + 1 &lt; dp[a]:
+                dp[a] = dp[a - c] + 1
+    return dp
+
+systems = [[1, 3, 4], [1, 5, 12], [1, 5, 10, 20, 25], [1, 5, 10, 25],
+           [1, 10, 50, 100, 500], [1, 2, 4, 8, 16]]
+for coins in systems:
+    dp = best_counts(coins, 200)
+    wrong = [a for a in range(1, 201) if greedy_count(coins, a) != dp[a]]
+    print(coins, "· 틀린 금액", len(wrong), "개", wrong[:5])</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>[1, 3, 4] · 틀린 금액 49 개 [6, 10, 14, 18, 22]
+[1, 5, 12] · 틀린 금액 63 개 [15, 16, 20, 21, 27]
+[1, 5, 10, 20, 25] · 틀린 금액 35 개 [40, 41, 42, 43, 44]
+[1, 5, 10, 25] · 틀린 금액 0 개 []
+[1, 10, 50, 100, 500] · 틀린 금액 0 개 []
+[1, 2, 4, 8, 16] · 틀린 금액 0 개 []</code></pre>
+<div class="read">{1, 3, 4} 는 200 원 중 <b data-v="a1w1"></b> 개 금액에서 틀리고, {1, 5, 12} 는 <b data-v="a1w2"></b> 개, {1, 5, 10, 20, 25} 는 <b data-v="a1w3"></b> 개에서 틀립니다. 나머지 세 체계는 한 번도 틀리지 않습니다. {1, 5, 10, 20, 25} 가 처음 틀리는 금액은 <b data-v="a1f3"></b> 원입니다(25 + 10 + 5 의 3 개보다 20 + 20 의 2 개가 적습니다).</div>
+<p>여기서 막힙니다. 틀리지 않는 세 체계는 200 원까지 돌려 보니 틀린 곳이 없었을 뿐입니다. 그것은 「틀린 예를 못 찾았다」는 뜻이지 「앞으로도 틀리지 않는다」는 보증이 아닙니다. 확인한 범위(200 원) 밖은 말할 수 없고, 동전 체계가 바뀌면 처음부터 다시 돌려야 합니다. 그리디를 믿고 쓰려면 「이 문제에서 이 규칙은 반드시 최선이다」를 말로 보일 수 있어야 합니다. 이것이 이 장의 첫 물음입니다. 같은 방법이 어떤 입력에서는 맞고 어떤 입력에서는 틀리는데, 맞는다는 것은 어떻게 아는가. 그 방법이 §4 의 교환 논증이고, 동전으로는 §5 에서 돌아옵니다. 증명하기 좋은 문제 하나를 §2 에서 먼저 만납니다.</p>
+<div class="key"><b class="h">이 절에서 얻은 것.</b> 그리디는 한 번 훑는 빠른 방법이지만 항상 최선은 아닙니다. 돌려 봐서 틀린 곳이 없다는 것은 반례를 못 찾았다는 뜻일 뿐이라, 믿으려면 증명이 필요합니다.</div>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>활동 선택 — 어떤 순서로 훑을까</h2>
+<div class="bridge">§1 의 동전은 증명하기에 까다롭습니다. 그래서 증명하기 좋은 문제를 하나 골랐습니다. 방 하나를 쓰려는 활동들을 겹치지 않게 최대한 많이 고르는 문제입니다.</div>
+<p>회의실 하나를 빌리려는 활동이 n 개 있고, 활동마다 시작 시각 s 와 끝나는 시각 f 가 있습니다. 활동은 s 에 시작해 f 에 끝나고, 모든 활동은 s &lt; f 입니다(길이가 0 인 활동은 없습니다). 한 활동이 끝나는 시각이 다른 활동이 시작하는 시각 이하이면 두 활동은 겹치지 않습니다(4 에 끝나는 활동과 4 에 시작하는 활동은 함께 쓸 수 있습니다). 서로 겹치지 않게 가장 많은 활동을 고르는 문제를 <b class="term">활동 선택 문제</b>(activity selection problem)라 합니다.</p>
+<p>모든 선택을 따져 보면 어떨까요. 활동마다 「고른다 / 안 고른다」 둘이니 가능한 선택은 2^n 가지입니다. 활동 8 개면 <b data-v="a2p8"></b> 가지이지만 활동 40 개면 <b data-v="a2p40"></b> 가지라, 하나씩 검사할 수 없습니다. 그래서 그리디를 시도합니다. 활동을 어떤 순서로 훑으며, 이미 고른 것과 겹치지 않으면 고르고 겹치면 건너뜁니다. 그렇다면 어떤 순서로 훑을까요? 자연스러운 후보가 셋 있습니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th>규칙</th><th class="l">훑는 순서</th><th class="l">그럴듯한 이유</th></tr>
+<tr><td>끝이 이른 순</td><td class="l">끝나는 시각이 이른 것부터(같으면 시작이 이른 것부터)</td><td class="l">일찍 끝나면 방이 일찍 비어 뒤에 더 넣을 수 있습니다</td></tr>
+<tr><td>짧은 순</td><td class="l">시간 길이(f − s)가 짧은 것부터</td><td class="l">짧은 활동이 방을 덜 차지합니다</td></tr>
+<tr><td>시작이 이른 순</td><td class="l">시작 시각이 이른 것부터</td><td class="l">일찍 시작하면 빈 시간이 생기지 않습니다</td></tr>
+</table></div>
+<p>세 규칙은 훑는 순서만 다르고, 「이미 고른 것과 안 겹치면 고른다」는 틀은 같습니다. 같은 입력에 세 규칙을 적용하고, 모든 부분집합 2^n 개를 검사해 얻은 진짜 최댓값과 견주는 것이 아래 실험입니다.</p>
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 세 규칙을 같은 입력에서 비교하기</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>「원 예제」에서 세 규칙을 차례로 눌러 고른 개수를 봅니다. 시작이 이른 순이 다른 둘보다 적습니다.</li>
+      <li>「반례 1」에서 짧은 순을, 「반례 2」에서 시작이 이른 순을 눌러 진짜 최댓값보다 적게 고르는 것을 확인합니다.</li>
+      <li>네 입력 모두에서 끝이 이른 순이 진짜 최댓값과 같은지 봅니다.</li>
+    </ol></div>
+  <div class="btns" id="a2in" role="group" aria-label="입력 고르기"></div>
+  <div class="btns" id="a2rule" role="group" aria-label="규칙 고르기"></div>
+  <canvas id="c2" aria-label="활동을 시간 축에 막대로 그린 그림. 고른 활동은 초록."></canvas>
+  <div class="read" id="r2"></div>
+</div>
+<p>아래 파이썬은 같은 비교를, 시각 0~6 사이의 모든 활동 21 개 중 서로 다른 4 개를 고르는 모든 입력에서 합니다. 입력마다 모든 부분집합을 검사해 진짜 최댓값을 구하고(<code>best_size</code>), 규칙마다 틀린 입력의 수를 셉니다.</p>
+<p class="cap">파이썬 · 세 규칙이 틀리는 입력 세기 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code># 활동 선택: 같은 고르는 틀에 순서 규칙만 바꿔 넣는다
+from itertools import combinations
+
+def compatible(a, b):                   # 활동 = (시작, 끝). 하나의 끝이 다른 하나의 시작 이하이면 안 겹침
+    return a[1] &lt;= b[0] or b[1] &lt;= a[0]
+
+def pick(acts, key):                    # key 순서로 훑으며, 이미 고른 것과 안 겹치면 고른다
+    chosen = []
+    for a in sorted(acts, key=key):
+        if all(compatible(a, c) for c in chosen):
+            chosen.append(a)
+    return chosen
+
+def best_size(acts):                    # 모든 부분집합을 검사해 구한 진짜 최댓값
+    best = 0
+    for mask in range(1 &lt;&lt; len(acts)):
+        sub = [acts[i] for i in range(len(acts)) if mask &gt;&gt; i &amp; 1]
+        if all(compatible(x, y) for x, y in combinations(sub, 2)):
+            best = max(best, len(sub))
+    return best
+
+rules = {
+    "끝이 이른 순": lambda a: (a[1], a[0]),
+    "끝이 이른 순(끝이 같으면 늦게 시작한 것 먼저)": lambda a: (a[1], -a[0]),
+    "짧은 순": lambda a: (a[1] - a[0], a[0]),
+    "시작이 이른 순": lambda a: (a[0], a[1]),
+}
+cells = [(s, f) for s in range(7) for f in range(s + 1, 7)]       # 0~6 시각 사이의 모든 활동 21 개
+fail = {name: 0 for name in rules}
+first = {}
+total = 0
+for acts in combinations(cells, 4):                                # 서로 다른 활동 4 개를 고르는 모든 경우
+    total += 1
+    opt = best_size(list(acts))
+    for name, key in rules.items():
+        if len(pick(acts, key)) != opt:
+            fail[name] += 1
+            first.setdefault(name, acts)
+print("입력", total, "가지 (활동 4 개)")
+for name in rules:
+    print(name, "· 틀린 입력", fail[name], "가지", "· 처음 만난 반례", first.get(name))
+
+demo = [(1, 4), (3, 5), (0, 6), (5, 7), (3, 9), (5, 9), (6, 10), (8, 11)]
+print("예제 8 개 · 진짜 최댓값", best_size(demo))
+for name, key in rules.items():
+    print(" ", name, "→", len(pick(demo, key)), "개", pick(demo, key))</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>입력 5985 가지 (활동 4 개)
+끝이 이른 순 · 틀린 입력 0 가지 · 처음 만난 반례 None
+끝이 이른 순(끝이 같으면 늦게 시작한 것 먼저) · 틀린 입력 0 가지 · 처음 만난 반례 None
+짧은 순 · 틀린 입력 34 가지 · 처음 만난 반례 ((0, 1), (1, 4), (3, 5), (4, 6))
+시작이 이른 순 · 틀린 입력 948 가지 · 처음 만난 반례 ((0, 1), (1, 4), (2, 3), (3, 4))
+예제 8 개 · 진짜 최댓값 3
+  끝이 이른 순 → 3 개 [(1, 4), (5, 7), (8, 11)]
+  끝이 이른 순(끝이 같으면 늦게 시작한 것 먼저) → 3 개 [(1, 4), (5, 7), (8, 11)]
+  짧은 순 → 3 개 [(3, 5), (5, 7), (8, 11)]
+  시작이 이른 순 → 2 개 [(0, 6), (6, 10)]</code></pre>
+<div class="read">입력 <b data-v="a2tot"></b> 가지 중 끝이 이른 순은 <b data-v="a2f1"></b> 가지, 짧은 순은 <b data-v="a2f2"></b> 가지, 시작이 이른 순은 <b data-v="a2f3"></b> 가지에서 진짜 최댓값보다 적게 고릅니다. 끝이 같은 활동이 있을 때 어느 쪽을 먼저 보든(둘째 줄) 틀린 입력은 <b data-v="a2f1b"></b> 가지입니다.</div>
+<p>짧은 순의 첫 반례 (0, 1), (1, 4), (3, 5), (4, 6) 에서는 가장 짧은 (0, 1) 을 고른 뒤 (3, 5) 를 고르고, 나머지 둘이 (3, 5) 와 겹쳐 2 개에서 멈춥니다. 진짜 최댓값은 (0, 1), (1, 4), (4, 6) 의 3 개입니다. 짧은 활동 하나가 긴 활동 둘을 가로막은 것입니다. 시작이 이른 순의 첫 반례 (0, 1), (1, 4), (2, 3), (3, 4) 에서는 길게 걸친 (1, 4) 를 먼저 고르는 바람에 (2, 3) 과 (3, 4) 를 놓칩니다.</p>
+<p>끝이 이른 순은 이 입력들에서는 틀리지 않았습니다. 그러나 「활동 4 개, 시각 0~6」이라는 좁은 범위의 0 입니다. §1 의 200 원처럼 이것도 반례를 못 찾았다는 뜻일 뿐입니다. 먼저 이 규칙이 코드에서 어떻게 움직이는지 §3 에서 한 단계씩 보고, §4 에서 모든 입력에 대해 증명합니다.</p>
+<div class="key"><b class="h">이 절에서 얻은 것.</b> 그럴듯한 규칙이 셋 있었는데 둘은 반례가 있습니다. 어느 규칙이 맞는지는 그럴듯함이 아니라 반례를 찾거나 증명하는 것으로 가려야 합니다.</div>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>끝나는 시각이 이른 것부터 — 한 단계씩</h2>
+<div class="bridge">§2 에서 반례를 못 찾은 규칙을 코드 줄과 함께 따라갑니다. 이 규칙은 고른 활동 전부와 견줄 필요가 없고, 가장 나중에 고른 활동의 끝 시각 하나만 기억하면 됩니다.</div>
+<p>왜 하나만 기억해도 될까요. 끝이 이른 순으로 훑으면 고른 활동은 시간 순서대로 한 줄로 놓이고, 가장 나중에 고른 활동이 가장 늦게 끝납니다. 새로 본 활동의 시작이 그 끝 시각 이상이면 앞서 고른 모든 활동은 그보다 먼저 끝났으니 그것들과도 겹치지 않습니다. 시작이 그 끝보다 이르면 방금 고른 활동과 겹치니 건너뜁니다. 그래서 §2 의 「이미 고른 것 전부와 비교하기」와 「직전에 고른 것의 끝 시각 하나와 비교하기」는 같은 결과를 냅니다. 아래 상자가 이 규칙을 한 단계씩 보입니다.</p>
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · 끝이 이른 순으로 활동 고르기</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>「다음」을 누르면 활동이 끝나는 시각 순으로 하나씩 주황이 되고, 직전에 고른 활동의 끝 시각과 견줍니다.</li>
+      <li>안 겹치면 초록(고름), 겹치면 그대로(건너뜀)인 것을 봅니다.</li>
+      <li>입력을 「반례 1」로 바꿔 §2 에서 짧은 순이 놓쳤던 활동 셋이 모두 고르게 되는지 봅니다.</li>
+    </ol></div>
+  <div class="btns" id="a3in" role="group" aria-label="입력 고르기"></div>
+  <div class="stepper" id="sAct" data-scene="algo8_doc_actsel" data-title="활동 선택 — 끝나는 시각이 이른 것부터"></div>
+  <div class="read" id="rAct"></div>
+</div>
+<p><b>상자가 멈추는 줄.</b> 이 상자는 <span data-stops="sAct"></span> 에서 멈춥니다. 줄 번호는 맨 윗줄(<code>GREEDY-ACTIVITY(acts) {</code>)이 0번입니다. <span data-ln="sAct" data-m="정렬"></span>번 줄에서 끝나는 시각 순으로 줄 세우고, <span data-ln="sAct" data-m="acts\[0\]"></span>번 줄에서 가장 먼저 끝나는 활동을 고르고, <span data-ln="sAct" data-m="for m"></span>번 줄에서 다음 활동으로 넘어가고, <span data-ln="sAct" data-m="start\[m\]"></span>번 줄에서 새 활동의 시작 시각을 직전에 고른 활동의 끝 시각과 견주고, <span data-ln="sAct" data-m="A ∪"></span>번 줄에서 안 겹치면 고르고, <span data-ln="sAct" data-m="return"></span>번 줄에서 결과를 돌려줍니다. 결과 창의 「비교 횟수」는 비교 줄(<span data-ln="sAct" data-m="start\[m\]"></span>번 줄)에서 멈춘 횟수이고, 활동이 n 개이면 n − 1 번입니다.</p>
+<p>걸음 수는 두 덩이입니다. 활동을 끝나는 시각 순으로 줄 세우는 정렬(3장의 병합 정렬은 n log n 에 비례합니다)과, 한 번 훑는 n − 1 번의 비교입니다. 모든 부분집합을 검사하는 2^n 과 견주면 활동이 40 개일 때 훑기는 <b data-v="a3c40"></b> 번이라 비교가 되지 않습니다. 같은 입력에서 상자가 고른 결과가 §2 의 파이썬 규칙과 같다는 것을 결과 창이 확인합니다.</p>
+<div class="key"><b class="h">이 절에서 얻은 것.</b> 끝이 이른 순 그리디는 정렬 한 번과 한 번 훑기로 끝나고, 직전에 고른 활동의 끝 시각 하나만 기억합니다. 남은 일은 이 규칙이 왜 항상 최선인지를 보이는 것입니다.</div>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>왜 맞는가 — 바꿔 넣어도 손해가 없다</h2>
+<div class="bridge">§2 는 입력 <b data-v="a2tot"></b> 가지에서, §3 은 예제 몇 개에서 틀리지 않음을 보았습니다. 이 절은 모든 입력에서 끝이 이른 순이 최선임을 말로 보입니다. 낯설면 실험 4 가 같은 일을 숫자로 한 번 해 보입니다.</div>
+<p>활동을 끝나는 시각 순으로 a1, a2, … 라 부릅니다. 끝이 같은 활동끼리는 어느 쪽을 앞에 두어도 이 절의 논증이 그대로 서고(논증이 쓰는 것은 끝 시각이 이르거나 같다는 부등식뿐입니다), §2 의 규칙표와 아래 파이썬은 시작이 이른 쪽을 앞에 둡니다. a1 이 가장 먼저 끝나는 활동입니다. 겹치지 않는 활동의 집합 가운데 개수가 가장 많은 것을 <b class="term">최적해</b>(optimal solution)라 부릅니다. 최적해는 여럿일 수 있습니다. 증명할 첫 주장은 이것입니다. <b>a1 을 담은 최적해가 적어도 하나 있다.</b></p>
+<ol>
+<li>최적해 하나를 O 라 잡고, O 에서 가장 먼저 끝나는 활동을 b 라 합니다. b 가 a1 이면 O 는 이미 a1 을 담았으니 끝입니다.</li>
+<li>b 가 a1 이 아니면, O 에서 b 를 빼고 a1 을 넣은 새 집합 O′ 를 만듭니다. a1 은 모든 활동 중 가장 먼저 끝나니 a1 이 끝나는 시각은 b 가 끝나는 시각 이하입니다.</li>
+<li>O 의 활동들은 서로 겹치지 않으니 시간 순서대로 한 줄로 놓이고, b 가 가장 먼저 끝나니 나머지 활동은 모두 b 가 끝난 뒤에 시작합니다. 그러니 나머지의 시작 시각은 b 의 끝 시각 이상이고 따라서 a1 의 끝 시각 이상입니다. 그러므로 O′ 에서 a1 은 나머지와 겹치지 않고, 활동 수는 O 와 같습니다. O′ 도 최적해이고 a1 을 담습니다.</li>
+</ol>
+<p>이렇게 최적해의 한 조각을 그리디가 고른 것으로 <b>바꿔 넣어도 손해가 없음</b>을 보이는 논증을 <b class="term">교환 논증</b>(exchange argument)이라 부릅니다. 바꿔 넣을 수 있었던 까닭은 a1 이 b 보다 일찍 끝나서, b 가 있던 자리에 넣어도 뒤의 활동들과 겹치지 않았기 때문입니다.</p>
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · 최적해에서 a1 로 바꿔 넣어 보기</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>입력을 「줄지은 활동 6개」로 두고, a1 을 담지 않은 최적해(버튼)를 하나 고릅니다.</li>
+      <li>위 줄(바꾸기 전)에서 분홍으로 표시된 b 가 아래 줄(바꾼 뒤)에서 a1(주황)으로 바뀌는 것을 봅니다.</li>
+      <li>결과 창에서 바꾸기 전과 후 모두 겹치는 쌍이 0 개이고 활동 수가 같은지 확인합니다. a1 을 이미 담은 최적해를 고르면 바꿀 일이 없다고 나옵니다.</li>
+    </ol></div>
+  <div class="btns" id="a4in" role="group" aria-label="입력 고르기"></div>
+  <div class="btns" id="a4opt" role="group" aria-label="최적해 고르기"></div>
+  <canvas id="c4" aria-label="바꾸기 전과 바꾼 뒤의 최적해를 시간 축에 그린 두 줄."></canvas>
+  <div class="read" id="r4"></div>
+</div>
+<p>이 주장은 첫 선택 한 번에 대한 것입니다. 그리디는 이를 되풀이하니, 되풀이가 정말 최적에 이르는지를 <b>귀납</b>(처음 경우가 참이고, 어느 경우가 참이면 다음 경우도 참임을 보이는 방법)으로 잇습니다. 명제 P(k) 를 「그리디가 처음 k 개를 고른 뒤에, 그 k 개를 모두 담은 최적해가 있다」라고 하겠습니다.</p>
+<ul>
+<li><b>P(0).</b> 아무것도 고르지 않은 상태를 담은 최적해는 아무 최적해나 됩니다. 최적해는 존재하니 참입니다.</li>
+<li><b>P(k) 이면 P(k+1).</b> P(k) 의 최적해를 O 라 하고, 그리디가 처음 k 개를 고른 집합을 G, G 의 마지막 활동(가장 늦게 끝나는 것)을 g 라 합니다. 「g 가 끝난 뒤에 시작하는 활동들」(시작 시각이 g 의 끝 시각 이상인 것 전부)을 R 이라 부르겠습니다. 네 걸음으로 잇습니다.
+<ol>
+<li><b>O 에서 G 를 뺀 활동은 모두 R 에 듭니다.</b> G 밖의 활동 x 가 O 에 있다고 합니다. O 안에서 x 는 g 와 겹치지 않으니 g 가 끝난 뒤에 시작하거나(그러면 R 에 듭니다), g 가 시작하기 전에 끝납니다. 뒤쪽이라면 x 의 끝 시각은 g 의 끝 시각보다 이르니, 끝 시각 순으로 훑는 그리디는 g 보다 x 를 먼저 봅니다. 그때까지 고른 활동은 G 의 일부이고 모두 O 안에 있어 x 와 겹치지 않으니, 그리디는 x 를 골랐을 것입니다. 그러면 x 가 G 안에 있어야 하는데 G 밖이라 했으니 어긋납니다. 그러므로 x 는 R 에 듭니다.</li>
+<li><b>R 은 같은 꼴의 더 작은 문제이고, O 에서 G 를 뺀 것은 그 최적해입니다.</b> 문제는 「R 의 활동 가운데 겹치지 않게 가장 많이 고르기」입니다. O 에서 G 를 뺀 집합은 이 문제의 해이고, 최적이기도 합니다. R 에서 더 큰 해가 있다면, R 의 활동은 G 의 어느 활동과도 겹치지 않으니 G 에 붙여 O 보다 큰 해가 나오기 때문입니다.</li>
+<li><b>그리디의 다음 선택은 이 작은 문제에서 그리디가 고르는 첫 활동입니다.</b> 그리디는 g 를 고른 뒤 이어 훑다가 g 와 겹치지 않는 첫 활동, 곧 R 에 속한 첫 활동을 고릅니다. R 의 활동은 g 가 끝난 뒤에 시작하므로 끝 시각이 g 보다 뒤라 훑는 순서도 g 보다 뒤이고, 그 앞에서 g 와 겹쳐 건너뛴 활동은 R 에 없습니다. 그러니 그리디의 다음 선택 g′ 은 R 을 같은 순서로 훑을 때 맨 앞의 활동, 곧 R 에서 가장 먼저 끝나는 활동입니다. 아래 표의 마지막 두 열이 이것을 센 값입니다.</li>
+<li><b>첫 주장을 R 에 적용합니다.</b> R 에서 가장 먼저 끝나는 g′ 을 담은 R 의 최적해 O″ 가 있습니다. G 와 O″ 를 합친 집합은 O 와 개수가 같고(O″ 도 R 의 최적해라 개수가 O 에서 G 를 뺀 것과 같습니다) 서로 겹치지 않으니 최적해이며, G 와 g′ 을 모두 담습니다. 이것이 P(k+1) 입니다.</li>
+</ol>
+끝 시각이 같은 활동이 여럿이어도 같은 논증입니다. 첫 주장은 a1 의 끝이 b 의 끝 이하라는 것만 쓰고, 위 네 걸음은 끝 시각이 같은 활동끼리 어느 쪽을 먼저 훑든 달라지지 않습니다.</li>
+<li><b>끝.</b> 그리디가 멈췄을 때 고른 집합을 G 라 하면 P 에 따라 G 를 담은 최적해 O* 가 있습니다. O* 에 G 밖의 활동이 있다면 그 활동은 G 의 어느 활동과도 겹치지 않으니 그리디가 멈추지 않았어야 하므로 어긋납니다. 따라서 O* = G 이고, G 는 최적해입니다.</li>
+</ul>
+<p>아래 표는 §3 의 「원 예제」에서 이 귀납을 직접 확인한 것입니다. 그리디가 k 번째까지 고른 뒤, 그것을 모두 담은 최적해가 아직 남아 있는지를 모든 부분집합을 검사해 센 결과이고, 마지막 두 열은 위 셋째 걸음의 R(마지막으로 고른 활동이 끝난 뒤 시작하는 활동들)에서 가장 먼저 끝나는 활동이 그리디의 다음 선택과 같은지를 확인한 것입니다.</p>
+<div class="tbwrap"><table class="dpt" id="t4k"></table></div>
+<p>아래 파이썬은 이 증명의 2~3 번 줄이 실제로 맞는지를 작은 입력 전부에서 확인합니다. 활동 5 개를 고르는 모든 입력에서, 최적해를 모두 늘어놓고, a1 을 안 담은 것은 b 를 a1 으로 바꿔 넣은 뒤 겹치지 않는지, 활동 수가 그대로인지를 검사합니다. 이것은 증명을 대신하는 것이 아니라, 증명의 문장이 맞게 쓰였는지를 점검하는 것입니다(증명은 모든 입력에 대한 것이고 이 점검은 활동 5 개·시각 0~6 에 한정됩니다).</p>
+<p class="cap">파이썬 · 바꿔 넣기가 손해가 아닌지 확인 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code># 교환 논증을 모든 작은 입력에서 확인: 최적해의 첫 활동을 가장 먼저 끝나는 활동으로 바꿔도 손해가 없는가
+from itertools import combinations
+
+def compatible(a, b):
+    return a[1] &lt;= b[0] or b[1] &lt;= a[0]
+
+def all_ok(sub):
+    return all(compatible(x, y) for x, y in combinations(sub, 2))
+
+def optimal_sets(acts):                  # 최댓값을 내는 모든 부분집합
+    sets = []
+    for mask in range(1 &lt;&lt; len(acts)):
+        sub = [acts[i] for i in range(len(acts)) if mask &gt;&gt; i &amp; 1]
+        if all_ok(sub):
+            sets.append(sub)
+    top = max(len(s) for s in sets)
+    return [s for s in sets if len(s) == top]
+
+cells = [(s, f) for s in range(7) for f in range(s + 1, 7)]
+inputs = already = swapped = bad = 0
+for acts in combinations(cells, 5):      # 서로 다른 활동 5 개를 고르는 모든 경우
+    inputs += 1
+    g = min(acts, key=lambda a: (a[1], a[0]))        # 가장 먼저 끝나는 활동
+    for opt in optimal_sets(list(acts)):
+        if g in opt:
+            already += 1
+            continue
+        swapped += 1
+        first = min(opt, key=lambda a: (a[1], a[0]))  # 최적해에서 가장 먼저 끝나는 활동
+        new = [x for x in opt if x != first] + [g]    # 그것을 g 로 바꿔 넣음
+        if not (all_ok(new) and len(new) == len(opt)):
+            bad += 1
+print("입력", inputs, "가지 · 최적해 중 g 를 이미 담은 것", already, "개 · 바꿔 넣어 본 것", swapped, "개 · 바꾼 뒤 겹치거나 개수가 줄어든 것", bad, "개")
+
+# 예제 8 개에서, 그리디가 k 번째까지 고른 것을 포함하는 최적해가 아직 있는가
+demo = [(1, 4), (3, 5), (0, 6), (5, 7), (3, 9), (5, 9), (6, 10), (8, 11)]
+chosen = []
+for a in sorted(demo, key=lambda a: (a[1], a[0])):
+    if all(compatible(a, c) for c in chosen):
+        chosen.append(a)
+        has = [o for o in optimal_sets(demo) if all(c in o for c in chosen)]
+        print("k =", len(chosen), "· 고른 것", chosen, "· 이것을 포함하는 최적해", len(has), "개")</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>입력 20349 가지 · 최적해 중 g 를 이미 담은 것 31382 개 · 바꿔 넣어 본 것 19226 개 · 바꾼 뒤 겹치거나 개수가 줄어든 것 0 개
+k = 1 · 고른 것 [(1, 4)] · 이것을 포함하는 최적해 1 개
+k = 2 · 고른 것 [(1, 4), (5, 7)] · 이것을 포함하는 최적해 1 개
+k = 3 · 고른 것 [(1, 4), (5, 7), (8, 11)] · 이것을 포함하는 최적해 1 개</code></pre>
+<div class="read">입력 <b data-v="a4in"></b> 가지에서 최적해는 모두 <b data-v="a4all"></b> 개이고, 그중 a1 을 이미 담은 것이 <b data-v="a4has"></b> 개, 바꿔 넣어 본 것이 <b data-v="a4swap"></b> 개이며, 바꾼 뒤 겹치거나 개수가 줄어든 것은 <b data-v="a4bad"></b> 개입니다.</div>
+<div class="key"><b class="h">이 절에서 얻은 것.</b> 그리디가 맞는다는 증명은 두 걸음입니다. 첫 선택을 최적해 안에 넣어도 손해가 없음을 바꿔 넣기로 보이고(교환 논증), 그 선택 뒤에 남는 같은 꼴의 문제로 귀납해 잇습니다. 여기서 쓰인 두 사실, 곧 첫 선택이 최적해에 들어갈 수 있다는 것과 선택 뒤에 같은 꼴의 문제가 남는다는 것이 그리디가 맞는 조건입니다.</div>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>맞는 자리와 틀리는 자리 — 동전과 배낭으로 돌아가기</h2>
+<div class="bridge">§1 의 물음은 동전이었습니다. §4 의 바꿔 넣기가 동전과 배낭에서는 어디서 통하고 어디서 막히는지 봅니다.</div>
+<p>활동 선택에서 바꿔 넣기가 통한 이유는 「바꿔 넣을 자리가 있었다」는 것입니다. a1 이 b 보다 일찍 끝나서, b 의 자리에 a1 을 넣어도 뒤의 활동들과 겹치지 않았습니다. 동전에서는 어떨까요. {1, 3, 4} 로 6 원을 만드는 최적해는 3 + 3 의 <b data-v="a1d"></b> 개입니다. 큰 동전 4 를 담은 해는 남은 2 원을 1 + 1 로 채우는 4 + 1 + 1 의 <b data-v="a5four"></b> 개뿐이라 최적해가 아닙니다. 3 + 3 에서 3 하나를 4 로 바꿔 보면 합이 7 이 되어 6 원이 아니게 됩니다. 합이 정해진 문제에서는 마음대로 큰 것으로 바꿔 넣을 수 없고, 「첫 선택을 담은 최적해가 있다」는 주장이 첫 걸음에서 거짓입니다.</p>
+<p>동전 체계에 따라서는 다른 종류의 바꿔 넣기가 통합니다. 동전이 1 = c[1] &lt; c[2] &lt; … &lt; c[m] 이고 각 동전이 바로 아래 동전의 배수이면(예: {1, 5, 10, 50, 100, 500}) 큰 동전부터 담기가 최선임을 네 걸음으로 보입니다.</p>
+<ol>
+<li>최적해에서 i 번째 동전 c[i](i &lt; m)의 개수는 c[i+1] ÷ c[i] − 1 개 이하입니다. 그보다 많으면 c[i] 를 c[i+1] ÷ c[i] 개 모아 큰 동전 c[i+1] 하나로 바꿔 동전 수가 줄고(c[i+1] ÷ c[i] 는 2 이상입니다), 이것은 그 해가 최적이라는 것과 어긋납니다.</li>
+<li>그러면 가장 큰 동전보다 작은 동전들이 낼 수 있는 금액은 모두 합해도 (c[2] − c[1]) + (c[3] − c[2]) + … + (c[m] − c[m−1]) = c[m] − 1 이하입니다. i 번째 동전이 낼 수 있는 금액이 (c[i+1] ÷ c[i] − 1) × c[i] = c[i+1] − c[i] 이하이기 때문입니다.</li>
+<li>금액 A 를 만드는 최적해가 가장 큰 동전 c[m] 을 q 개 쓴다고 합니다. 나머지 A − q × c[m] 은 작은 동전들이 내는 금액이니 0 이상 c[m] − 1 이하이고, 그런 q 는 A 를 c[m] 으로 나눈 몫 하나뿐입니다. 곧 최적해가 쓰는 가장 큰 동전의 개수는 큰 동전부터 담는 방법이 담는 개수와 같습니다.</li>
+<li>이 최적해에서 큰 동전을 뺀 나머지는 남은 금액을 작은 동전(역시 배수 체계)으로 만드는 최적해입니다. 더 적게 만드는 방법이 있다면 그것으로 바꿔 끼워 전체 개수가 줄어들 것이기 때문입니다. 같은 논증을 되풀이하면 모든 단계에서 그리디의 선택과 같아집니다.</li>
+</ol>
+<p>아래 파이썬이 배수 체계 세 가지와 아닌 두 가지를 1 원부터 1000 원까지 확인합니다. 배낭도 같은 코드의 뒷부분에서 7장 §7 의 예를 다시 셉니다(무게와 가치 (1, 3), (2, 5), (3, 6), 용량 5).</p>
+<p class="cap">파이썬 · 배수 체계 판정과 큰 동전부터 담기, 배낭에서 가치 ÷ 무게 순 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code># 동전 체계의 모양과 큰 동전부터 담기가 맞는지, 그리고 0/1 배낭에서의 가치 ÷ 무게 순서
+def greedy_count(coins, a):
+    n = 0
+    for c in sorted(coins, reverse=True):
+        n += a // c
+        a %= c
+    return n if a == 0 else None
+
+def best_counts(coins, top):
+    INF = 10**9
+    dp = [0] + [INF] * top
+    for a in range(1, top + 1):
+        for c in coins:
+            if c &lt;= a and dp[a - c] + 1 &lt; dp[a]:
+                dp[a] = dp[a - c] + 1
+    return dp
+
+def chain(coins):                         # 각 동전이 바로 작은 동전의 배수인가
+    s = sorted(coins)
+    return all(s[i + 1] % s[i] == 0 for i in range(len(s) - 1))
+
+for coins in ([1, 2, 4, 8, 16], [1, 3, 9, 27], [1, 10, 50, 100, 500], [1, 5, 10, 25], [1, 3, 4]):
+    dp = best_counts(coins, 1000)
+    wrong = sum(1 for a in range(1, 1001) if greedy_count(coins, a) != dp[a])
+    print(coins, "· 배수 체계", chain(coins), "· 1~1000 원 중 틀린 금액", wrong, "개")
+
+items = [(1, 3), (2, 5), (3, 6)]          # (무게, 가치), 용량 5
+cap = 5
+order = sorted(items, key=lambda x: x[1] / x[0], reverse=True)
+left, value, frac = cap, 0, 0.0
+for w, v in order:
+    if w &lt;= left:
+        left -= w
+        value += v
+print("0/1: 가치 ÷ 무게 큰 순으로 담기", value)
+best = max(sum(v for w, v in sub) for mask in range(8)
+           for sub in [[items[i] for i in range(3) if mask &gt;&gt; i &amp; 1]]
+           if sum(w for w, v in sub) &lt;= cap)
+print("0/1: 모든 경우를 따진 최댓값", best)
+left, frac = cap, 0.0
+for w, v in order:                        # 쪼갤 수 있다면: 남은 용량만큼 비율로 담음
+    take = min(w, left)
+    frac += v * take / w
+    left -= take
+print("쪼갤 수 있을 때 같은 순서로 담기", round(frac, 2))</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>[1, 2, 4, 8, 16] · 배수 체계 True · 1~1000 원 중 틀린 금액 0 개
+[1, 3, 9, 27] · 배수 체계 True · 1~1000 원 중 틀린 금액 0 개
+[1, 10, 50, 100, 500] · 배수 체계 True · 1~1000 원 중 틀린 금액 0 개
+[1, 5, 10, 25] · 배수 체계 False · 1~1000 원 중 틀린 금액 0 개
+[1, 3, 4] · 배수 체계 False · 1~1000 원 중 틀린 금액 249 개
+0/1: 가치 ÷ 무게 큰 순으로 담기 8
+0/1: 모든 경우를 따진 최댓값 11
+쪼갤 수 있을 때 같은 순서로 담기 12.0</code></pre>
+<div class="tbwrap"><table class="route" id="t5">
+</table></div>
+<p>표에서 {1, 5, 10, 25} 는 배수 체계가 아닌데도 1000 원까지 한 번도 틀리지 않았습니다. 배수 체계는 큰 동전부터 담기가 맞는 <b>충분한</b> 조건이지 필요한 조건이 아닙니다. 1000 원까지 확인했다는 것은 §1 에서 말한 대로 「확인한 범위」일 뿐 보증이 아닙니다. 보증은 증명이 하는데, {1, 5, 10, 25} 에는 위와 같은 바꿔 넣기 증명이 있습니다. 아래 질문 상자에서 보입니다. 반대로 {1, 3, 4} 는 1000 원 중 <b data-v="a5w249"></b> 개 금액에서 틀립니다.</p>
+<div class="qna" data-q="{1, 5, 10, 25} 는 배수 체계가 아닌데 왜 큰 동전부터가 최선인가요?" data-label="{1, 5, 10, 25} 는 왜 맞나요">같은 바꿔 넣기로 보입니다. 금액 A 의 최적해가 25 원을 A 를 25 로 나눈 몫보다 적게 쓴다고 해 봅니다. 그러면 25 원이 아닌 동전들의 합이 25 이상입니다. 그 동전들을 살펴봅니다. 1 원이 5 개 이상이면 5 원 하나로 바꿔 줄일 수 있으니 1 원은 4 개 이하, 5 원이 2 개 이상이면 10 원 하나로 바꿔 줄일 수 있으니 5 원은 1 개 이하입니다. 5 원이 1 개 있으면 합이 25 이상이려면 10 원이 2 개 이상이어야 하고(4 + 5 + 10 = 19 라서), 5 원이 없으면 10 원이 3 개 이상이어야 합니다(4 + 10 + 10 = 24 라서). 그러니 5 원 하나와 10 원 둘(동전 3 개)은 25 원 하나로, 10 원 셋(동전 3 개)은 25 원 하나와 5 원 하나(동전 2 개)로 바꿔 동전 수가 줄어듭니다. 이것은 그 해가 최적이라는 것과 어긋나니, 최적해는 25 원을 몫만큼 쓰고, 나머지 24 원 이하는 {1, 5, 10} 의 배수 체계로 풀립니다. 이 증명은 {1, 5, 10, 25} 의 숫자에 기댄 것이라 다른 체계에 그대로 옮겨지지 않습니다. {1, 5, 10, 20, 25} 에서는 10 원 둘을 20 원 하나로 바꾸는 길이 열려, 40 원이 20 + 20 의 2 개가 되어 25 + 10 + 5 의 3 개를 이깁니다.</div>
+<p>배낭은 7장 §7 에서 가치 ÷ 무게가 큰 물건부터 담으면 <b data-v="a5g8"></b>, 표를 채우면 <b data-v="a5d11"></b> 이었습니다. 물건을 쪼개 담을 수 있다면 같은 순서로 담아 <b data-v="a5f12"></b> 가 됩니다. 쪼갤 수 있는 배낭에서는 이 순서가 최선임이 증명되어 있고(심화의 「분할 가능 배낭」), 이 편은 그 증명을 다루지 않습니다. 쪼갤 수 있으면 남는 용량을 채우는 바꿔 넣기가 되고, 쪼갤 수 없으면 되지 않기 때문입니다.</p>
+<p>그래서 어떤 그리디를 믿으려면 두 속성이 <b>모두</b> 필요합니다. 첫째, 첫 선택을 최적해에 넣어도 손해가 없는지(이름은 <b class="term">그리디 선택 속성</b>, greedy-choice property). 둘째, 그 선택을 하고 남은 문제의 최적해를 붙이면 전체의 최적해가 되는지(7장 §4 의 최적 부분 구조입니다. 활동 선택에서는 §4 귀납의 둘째 걸음이 이것입니다). 7장의 동적 계획법이 요구한 것은 둘째 속성뿐이었습니다. 동적 계획법은 첫 선택을 모든 경우로 시도해 가장 좋은 것을 고르니 첫 선택이 최선이라는 보증이 필요 없고, 그리디는 첫 선택을 하나만 고르니 첫째 속성까지 있어야 합니다. 그래서 {1, 3, 4} 의 큰 동전부터 담기가 틀리는 것은 최적 부분 구조가 없어서가 아니라(7장이 표로 푼 것이 그 증거입니다) 그리디 선택 속성이 없어서입니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th class="l">문제</th><th class="l">그리디 선택 속성(첫 선택이 최적해에 드는가)</th><th class="l">최적 부분 구조</th><th class="l">결과</th></tr>
+<tr><td class="l">활동 선택 · 끝이 이른 순</td><td class="l">있음(§4 의 첫 주장)</td><td class="l">있음(§4 의 둘째 걸음)</td><td class="l">그리디가 맞습니다</td></tr>
+<tr><td class="l">배수 체계 동전</td><td class="l">있음(위 셋째 걸음)</td><td class="l">있음(위 넷째 걸음)</td><td class="l">그리디가 맞습니다</td></tr>
+<tr><td class="l">동전 {1, 3, 4}, 6 원</td><td class="l">없음 — 4 를 담은 해는 최소 <b data-v="a5four"></b> 개, 최적은 <b data-v="a1d"></b> 개</td><td class="l">있음(7장의 표 채우기)</td><td class="l">그리디는 틀리고 표 채우기가 맞습니다</td></tr>
+<tr><td class="l">쪼갤 수 없는 배낭, 용량 5</td><td class="l">없음 — 가치 ÷ 무게가 가장 큰 (1, 3) 을 담은 해는 최대 <b data-v="a5k9"></b>, 최적은 <b data-v="a5d11"></b></td><td class="l">있음(7장의 표 채우기)</td><td class="l">그리디는 틀리고 표 채우기가 맞습니다</td></tr>
+</table></div>
+<p>하나라도 없으면 그리디는 믿을 수 없고, 그때는 §2 처럼 작은 입력을 전부 돌려 반례를 찾거나, 7장의 표 채우기로 바꿉니다.</p>
+<div class="key"><b class="h">이 절에서 얻은 것.</b> 그리디가 맞는 자리에서는 바꿔 넣어도 손해가 없고, 틀리는 자리에서는 바꿔 넣기가 첫 걸음에서 막힙니다. 같은 그리디라도 문제와 입력의 모양에 따라 맞기도 하고 틀리기도 하니, 규칙마다 증명하거나 반례를 찾아야 합니다.</div>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>쪼개고 · 풀고 · 합친다 — 분할 정복</h2>
+<div class="bridge">그리디는 한 걸음씩 문제를 줄여 나갔습니다. 이번에는 문제를 같은 모양의 더 작은 문제 여럿으로 쪼개 푸는 방법입니다. 7장은 이 방법 중 조각이 겹치는 경우를 다뤘고(<a href="0008-algo07-dp.html#sec4">§4</a>), 여기서는 겹치지 않는 경우를 봅니다.</div>
+<p>3장 <a href="0004-algo03-sorting.html#sec6">§6</a> 에서 이름 붙인 분할 정복(divide and conquer)을 세 걸음으로 적습니다. <b>쪼개기</b>는 문제를 같은 모양의 더 작은 문제로 나누는 일, <b>풀기</b>는 조각마다 같은 방법을 쓰는 일(충분히 작으면 바로 답을 냄), <b>합치기</b>는 조각의 답으로 전체의 답을 만드는 일입니다. 앞에서 만난 알고리즘을 이 세 걸음에 놓아 봅니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th class="l">알고리즘</th><th class="l">쪼개기</th><th class="l">풀 조각 수</th><th class="l">합치기에 드는 일</th></tr>
+<tr><td class="l">병합 정렬(3장 §6)</td><td class="l">줄을 반으로 자릅니다</td><td class="l">2 개</td><td class="l">이미 줄 선 두 줄을 병합 — 합친 값 수만큼</td></tr>
+<tr><td class="l">이분 탐색(4장 <a href="0005-algo04-search.html#sec3">§3</a>)</td><td class="l">가운데와 견주어 한쪽을 버립니다</td><td class="l">1 개</td><td class="l">없음 — 남은 조각의 답이 곧 전체의 답</td></tr>
+<tr><td class="l">빠른 거듭제곱(1장 <a href="0002-algo01-complexity.html#sec6">§6</a>, 선택)</td><td class="l">지수를 절반으로 줄입니다</td><td class="l">1 개</td><td class="l">곱셈 한두 번</td></tr>
+</table></div>
+<p>세 알고리즘은 합치기가 쉬웠습니다. 병합 한 번이거나, 아예 없거나, 곱셈 한두 번이었습니다. 합치기가 쉽지 않은 문제를 하나 봅니다. 수 n 개가 한 줄로 놓여 있을 때, 연속한 구간(비어 있지 않은) 중 합이 가장 큰 구간의 합을 구하는 문제입니다. 예를 들어 [−2, 5, 1, −3, 4, 0, −4, 3] 에서 가장 큰 합은 <b data-v="a6best"></b> 이고, 5 + 1 + (−3) + 4 가 그것입니다.</p>
+<p>여기서 막힙니다. 줄을 반으로 쪼개 왼쪽 반과 오른쪽 반에서 각각 가장 큰 합을 구해도, 위 예의 답은 나오지 않습니다. 답 구간 5 + 1 + (−3) + 4 는 가운데를 가로질러(앞의 세 수는 왼쪽 반, 4 는 오른쪽 반) 걸쳐 있어서, 어느 반에서도 보이지 않습니다. 그래서 합치기가 일을 해야 합니다. 합치기는 세 후보 중 가장 큰 것을 고릅니다. 왼쪽 반 안의 답, 오른쪽 반 안의 답, 그리고 <b>가운데를 걸친 구간의 답</b>입니다. 걸친 구간은 가운데에서 왼쪽으로 뻗는 부분과 오른쪽으로 뻗는 부분이 이어진 것이라, 왼쪽 부분과 오른쪽 부분을 따로 가장 좋게 고르면 됩니다. 가운데에서 왼쪽으로 한 칸씩 늘리며 합이 가장 큰 곳을 찾고(lbest), 오른쪽으로도 똑같이 합니다(rbest). 합치기가 쓰는 덧셈은 칸마다 한 번씩이라 구간의 길이만큼입니다.</p>
+<div class="eq"><span class="eqlab">합치기 — 세 후보 중 가장 큰 것</span><math display="block"><mrow><mtext>답</mtext><mo>=</mo><mi>max</mi><mo stretchy="false">(</mo><mtext>왼쪽 반의 답</mtext><mo>,</mo><mtext>오른쪽 반의 답</mtext><mo>,</mo><mtext>lbest</mtext><mo>+</mo><mtext>rbest</mtext><mo stretchy="false">)</mo></mrow></math><span class="note">lbest 는 가운데에서 왼쪽으로 뻗은 구간의 가장 큰 합, rbest 는 가운데에서 오른쪽으로 뻗은 구간의 가장 큰 합입니다. 바닥은 원소 하나인 구간(답은 그 원소)입니다.</span></div>
+<div class="lab" id="L5">
+  <p class="labtitle">실험 5 · 가장 큰 연속 부분합을 쪼개 풀기</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>「다음」을 누르며 구간이 반으로 쪼개지고, 가장 작은 조각(원소 하나)부터 답이 올라오는 것을 봅니다. 쪼개는 일은 위에서 아래로, 합치는 일은 아래에서 위로 일어납니다.</li>
+      <li>합치기에서 분홍 칸이 가운데를 걸친 구간이고, 그 합이 왼쪽 반의 답이나 오른쪽 반의 답보다 클 때 전체 답이 걸친 구간에서 나오는 것을 찾습니다.</li>
+      <li>아래쪽의 「원소를 더한 횟수」가 합치기마다 구간의 길이만큼 늘어나는지 봅니다.</li>
+    </ol></div>
+  <div class="stepper" id="sMax" data-scene="algo8_doc_maxsub" data-title="가장 큰 연속 부분합 — 쪼개기·풀기·합치기"></div>
+  <div class="read" id="rMax"></div>
+</div>
+<p><b>상자가 멈추는 줄.</b> 이 상자는 <span data-stops="sMax"></span> 에서 멈춥니다. 줄 번호는 맨 윗줄(<code>BEST(lo, hi) {</code>)이 0번입니다. <span data-ln="sMax" data-m="BEST\(lo"></span>번 줄은 구간 하나의 풀이를 시작하는 곳이고, <span data-ln="sMax" data-m="바닥"></span>번 줄은 원소 하나인 구간의 답을 돌려주고, <span data-ln="sMax" data-m="mid ="></span>번 줄은 쪼개고, <span data-ln="sMax" data-m="풀기"></span>번 줄은 두 조각을 푸는 호출(풀기)이고, <span data-ln="sMax" data-m="lbest"></span>·<span data-ln="sMax" data-m="rbest"></span>번 줄은 가운데를 걸친 구간의 왼쪽·오른쪽 부분을 구하고, <span data-ln="sMax" data-m="return max"></span>번 줄은 합치고, 맨 끝 <span data-ln="sMax" data-m="^\}"></span>번 줄은 이 구간의 답을 올려보내며 끝납니다. 3장 §6 에서 센 것처럼 같은 층의 일을 모으면 층마다 구간 길이의 합, 곧 n 입니다. 아래 파이썬이 그 세기를 합니다. 덧셈은 가운데 걸친 구간을 구할 때 칸을 하나씩 더한 횟수만 셉니다. 비교 대상인 「모든 구간 방법」은 시작 칸마다 끝 칸을 하나씩 늘려 가며 구간 합을 한 칸씩 더해 가는 방법이고, 구간이 n(n + 1) ÷ 2 개라 덧셈도 그만큼입니다.</p>
+<p class="cap">파이썬 · 가장 큰 연속 부분합 — 쪼개 풀기와 모든 구간 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code># 분할 정복: 가장 큰 연속 부분합. 쪼개기 · 각각 풀기 · 가운데를 걸치는 경우를 따로 합치기
+def make(n, shift=0):                     # 고정된 규칙으로 만든 수열 (난수 없음)
+    return [(i * 7 + 3 + shift) % 11 - 5 for i in range(n)]
+
+def best_split(a, lo, hi, depth, adds):
+    if hi - lo == 1:                      # 바닥: 원소 하나
+        return a[lo]
+    mid = (lo + hi) // 2
+    left = best_split(a, lo, mid, depth + 1, adds)      # 왼쪽 반에서만 사는 최선
+    right = best_split(a, mid, hi, depth + 1, adds)     # 오른쪽 반에서만 사는 최선
+    s, lbest = 0, None
+    for i in range(mid - 1, lo - 1, -1):                # 가운데에서 왼쪽으로 한 칸씩 늘리며
+        s += a[i]
+        adds[depth] = adds.get(depth, 0) + 1
+        lbest = s if lbest is None or s &gt; lbest else lbest
+    s, rbest = 0, None
+    for i in range(mid, hi):                            # 가운데에서 오른쪽으로 한 칸씩 늘리며
+        s += a[i]
+        adds[depth] = adds.get(depth, 0) + 1
+        rbest = s if rbest is None or s &gt; rbest else rbest
+    return max(left, right, lbest + rbest)              # 세 후보 중 가장 큰 것
+
+def best_all(a):                                        # 모든 구간을 하나씩 더해 보는 방법
+    best, adds = None, 0
+    for i in range(len(a)):
+        s = 0
+        for j in range(i, len(a)):
+            s += a[j]
+            adds += 1
+            best = s if best is None or s &gt; best else best
+    return best, adds
+
+a = make(8)
+print("a =", a)
+adds = {}
+print("쪼개 푼 답", best_split(a, 0, len(a), 0, adds), "· 모든 구간 답", best_all(a)[0])
+print("층별 덧셈", [adds[d] for d in sorted(adds)], "· 합", sum(adds.values()), "· 모든 구간 방법의 덧셈", best_all(a)[1])
+same = 0
+for n in range(1, 65):
+    for shift in range(11):
+        b = make(n, shift)
+        same += best_split(b, 0, n, 0, {}) == best_all(b)[0]
+print("n = 1 ~ 64, 수열 11 가지씩 모두", 64 * 11, "개 중 답이 같은 것", same, "개")
+for n in (8, 16, 32, 64):
+    ad = {}
+    best_split(make(n), 0, n, 0, ad)
+    print("n =", n, "· 쪼개 푼 덧셈", sum(ad.values()), "· 모든 구간 방법의 덧셈", best_all(make(n))[1])</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>a = [-2, 5, 1, -3, 4, 0, -4, 3]
+쪼개 푼 답 7 · 모든 구간 답 7
+층별 덧셈 [8, 8, 8] · 합 24 · 모든 구간 방법의 덧셈 36
+n = 1 ~ 64, 수열 11 가지씩 모두 704 개 중 답이 같은 것 704 개
+n = 8 · 쪼개 푼 덧셈 24 · 모든 구간 방법의 덧셈 36
+n = 16 · 쪼개 푼 덧셈 64 · 모든 구간 방법의 덧셈 136
+n = 32 · 쪼개 푼 덧셈 160 · 모든 구간 방법의 덧셈 528
+n = 64 · 쪼개 푼 덧셈 384 · 모든 구간 방법의 덧셈 2080</code></pre>
+<p>세 가지를 읽습니다. 첫째, 두 방법의 답은 길이 1~64 의 수열 <b data-v="a6seq"></b> 개에서 모두 같았습니다(마지막에서 둘째 줄). 둘째, 길이 8 에서는 층이 셋이고 층마다 덧셈이 8 번이라 합이 <b data-v="a6s8"></b> 번이며 모든 구간 방법의 <b data-v="a6a8"></b> 번과 큰 차이가 없습니다. 셋째, 길이가 64 가 되면 <b data-v="a6s64"></b> 번 대 <b data-v="a6a64"></b> 번으로 벌어집니다. 작은 n 에서는 쪼개 푸는 이득이 작고, n 이 커질수록 커집니다. 아래 실험이 n 을 바꿔 가며 같은 세기를 합니다. 참고로 이 문제는 왼쪽부터 한 번만 훑으며 푸는 방법도 있어 걸음이 n 에 비례합니다(7장 심화의 <a href="../../algo.html#scene=algo_br_kadane">최대 부분 배열 — 카데인 알고리즘</a>). 여기서는 합치기가 일을 하는 문제의 연습으로 골랐을 뿐, 이 문제에 쪼개 풀기가 꼭 필요하다는 뜻이 아닙니다.</p>
+<div class="lab" id="L6">
+  <p class="labtitle">실험 6 · 쪼개 풀기의 덧셈 수와 모든 구간 방법의 덧셈 수</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>n 을 8, 16, 32, 64 로 두고 층마다 덧셈 수가 얼마인지, 그 합이 n × 층 수인지 봅니다.</li>
+      <li>n 을 2 의 거듭제곱이 아닌 수(예 10, 37)로 두고 층마다 덧셈이 n 이하인지 봅니다.</li>
+      <li>아래 막대 둘이 n 이 커질수록 벌어지는 것을 봅니다.</li>
+    </ol></div>
+  <div class="ctrl"><label for="e6n">수열의 길이 n</label><input type="range" id="e6n" min="1" max="64" step="1" value="8"><output id="e6no"></output></div>
+  <canvas id="c6" aria-label="쪼개 푸는 방법과 모든 구간 방법의 덧셈 수를 나타낸 막대."></canvas>
+  <div class="tbwrap"><table class="dpt" id="t6"></table></div>
+  <div class="read" id="r6"></div>
+</div>
+<div class="key"><b class="h">이 절에서 얻은 것.</b> 분할 정복은 쪼개기·풀기·합치기의 세 걸음이고, 조각이 겹치지 않는다는 점이 7장과 다릅니다. 합치기가 쉽지 않은 문제에서는 합치기의 일이 걸음 수를 정하며, 그 일을 층마다 모으면 걸음 수가 보입니다. 다음 절은 이 세기를 식으로 만듭니다.</div>
+</section>
+
+<section id="sec7">
+<h2><span class="no">7</span>점화식과 층마다 더하기 — 걸음 수의 세 모양</h2>
+<div class="bridge">§6 의 층별 세기는 n = 8 과 n = 64 에서 한 것입니다. n 이 바뀔 때마다 돌려 볼 수는 없으니, 이 세기를 식으로 적고 식에서 모양을 읽는 법을 만듭니다. 1장 <a href="0002-algo01-complexity.html#sec8">§8</a> 의 선택 절과 같은 이야기이고, 이 편은 그것을 전제하지 않고 처음부터 셉니다.</div>
+<p>크기 n 문제를 푸는 걸음 수를 T(n) 이라 하면, §6 의 쪼개 푸는 방법은 크기 n ÷ 2 짜리 조각 둘을 풀고 합치는 데 덧셈 n 번을 쓰니 T(n) = 2 · T(n ÷ 2) + n 입니다. 이처럼 크기 n 문제의 걸음 수를 더 작은 같은 문제의 걸음 수로 적은 식을 <b class="term">점화식</b>(recurrence)이라 합니다. 조각이 a 개이고 합치기의 일이 n^c 인 경우로 일반화해 적습니다. n 은 2 의 거듭제곱 n = 2^k 로 두고, 크기 1 문제는 걸음 1 번(T(1) = 1)으로 칩니다. §6 에서는 바닥(원소 하나)에서 덧셈을 하지 않았으니, §6 에서 센 n = 8 의 덧셈 <b data-v="a7sec6"></b> 번은 이 식의 T(8) = <b data-v="a7t8"></b> 에서 맨 아래 층의 걸음 <b data-v="a7bot"></b> 번을 뺀 값입니다.</p>
+<div class="eq"><span class="eqlab">이 절의 점화식 — 크기 n ÷ 2 짜리 조각 a 개와 합치기의 일 n^c</span><math display="block"><mrow><mi>T</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo>=</mo><mi>a</mi><mo>·</mo><mi>T</mi><mo stretchy="false">(</mo><mfrac><mi>n</mi><mn>2</mn></mfrac><mo stretchy="false">)</mo><mo>+</mo><msup><mi>n</mi><mi>c</mi></msup></mrow></math><span class="note">c = 0 은 합치기가 상수 1 번(이분 탐색), c = 1 은 합치기가 n 번(병합 정렬, §6), c = 2 는 n² 번(모든 쌍을 따지는 합치기)입니다.</span></div>
+<p>막힘은 이 식을 풀어 걸음 수의 모양을 읽는 일입니다. 식만 보아서는 모양이 보이지 않으니 §6 에서 한 방식을 그대로 씁니다. 문제를 쪼갠 모양을 위에서 아래로 그린 그림을 <b class="term">재귀 트리</b>(recursion tree)라 합니다. 맨 위(0 층)에 크기 n 문제 하나가 있고, 한 층 내려갈 때마다 문제 하나가 크기 반으로 줄어든 문제 a 개로 갈라집니다. j 층에는 문제가 a^j 개 있고, 각각 크기 n ÷ 2^j 에서 합치는 데 (n ÷ 2^j)^c 걸음이 듭니다. 맨 아래 k 층의 문제는 크기 1 이라 각각 1 걸음입니다.</p>
+<div class="eq"><span class="eqlab">j 층이 하는 일, 그리고 층을 모두 더한 걸음 수</span><math display="block"><mrow><mtext>j 층의 일</mtext><mo>=</mo><msup><mi>a</mi><mi>j</mi></msup><mo>·</mo><msup><mrow><mo stretchy="false">(</mo><mfrac><mi>n</mi><msup><mn>2</mn><mi>j</mi></msup></mfrac><mo stretchy="false">)</mo></mrow><mi>c</mi></msup></mrow></math><math display="block"><mrow><mi>T</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>0</mn></mrow><mi>k</mi></munderover><msup><mi>a</mi><mi>j</mi></msup><mo>·</mo><msup><mrow><mo stretchy="false">(</mo><mfrac><mi>n</mi><msup><mn>2</mn><mi>j</mi></msup></mfrac><mo stretchy="false">)</mo></mrow><mi>c</mi></msup></mrow></math><span class="note">k = log₂ n 입니다. 맨 아래 층(j = k)에서는 (n ÷ 2^k)^c = 1 이라 문제 하나가 1 걸음입니다.</span></div>
+<div class="lab" id="L7">
+  <p class="labtitle">실험 7 · 층마다 일을 더하기</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>a = 2, c = 1(병합 정렬)에서 모든 층의 일이 같고 합계가 n × (층 수)에 가까운 것을 봅니다.</li>
+      <li>a = 4, c = 1 로 올리면 아래 층이 가장 크고, a = 1, c = 2 로 바꾸면 맨 위 층이 가장 큽니다. 두 경우 합계가 어느 한 층의 몇 배인지 읽습니다.</li>
+      <li>결과 창의 비 r 이 1 보다 큰지, 같은지, 작은지에 따라 가장 큰 층이 어디인지 확인합니다. 층을 모두 더한 값이 점화식을 그대로 푼 값과 같은지도 봅니다.</li>
+    </ol></div>
+  <div class="ctrl"><label for="e7a">조각 수 a</label><input type="range" id="e7a" min="1" max="4" step="1" value="2"><output id="e7ao"></output></div>
+  <div class="ctrl"><label for="e7c">합치기의 일 n^c 의 c</label><input type="range" id="e7c" min="0" max="2" step="1" value="1"><output id="e7co"></output></div>
+  <div class="ctrl"><label for="e7k">층 수 k (n = 2^k)</label><input type="range" id="e7k" min="2" max="16" step="1" value="6"><output id="e7ko"></output></div>
+  <canvas id="c7" aria-label="층마다 하는 일을 막대로 나타낸 그림. 위 층이 위쪽."></canvas>
+  <div class="tbwrap"><table class="dpt" id="t7"></table></div>
+  <div class="read" id="r7"></div>
+</div>
+<p>실험에서 한 층 내려갈 때 일이 몇 배가 되는지를 읽습니다. j + 1 층의 일을 j 층의 일로 나누면 a ÷ 2^c 입니다. 이 값을 r 이라 하겠습니다.</p>
+<div class="eq"><span class="eqlab">한 층 내려갈 때 일이 곱해지는 수</span><math display="block"><mrow><mi>r</mi><mo>=</mo><mfrac><mi>a</mi><msup><mn>2</mn><mi>c</mi></msup></mfrac></mrow></math></div>
+<p>이 r 이 층의 일을 어떻게 정하는지 보입니다. j 층의 일은 a^j · (n ÷ 2^j)^c = n^c · (a ÷ 2^c)^j = n^c · r^j 입니다. 곧 0 층의 일 n^c 에서 시작해 한 층 내려갈 때마다 r 배가 되는 수열입니다. 앞의 항에 같은 수를 곱해 가며 늘어놓은 수열을 <b class="term">등비수열</b>(geometric sequence)이라 하고, 곱하는 수 r 을 그 비라 부르겠습니다. 걸음 수 T(n) 은 이 층의 일을 0 층부터 맨 아래 k 층까지 더한 값, 곧 등비수열의 합입니다. 합 S 에 r 을 곱한 것에서 S 를 빼면 가운데 항이 모두 지워져 맨 앞 항과 맨 끝 항만 남으니, 합에는 한 줄 공식이 있습니다.</p>
+<div class="eq"><span class="eqlab">층의 일을 모두 더한 값 — 등비수열의 합</span><math display="block"><mrow><mi>T</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo>=</mo><msup><mi>n</mi><mi>c</mi></msup><mo>·</mo><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo>+</mo><msup><mi>r</mi><mn>2</mn></msup><mo>+</mo><mo>…</mo><mo>+</mo><msup><mi>r</mi><mi>k</mi></msup><mo stretchy="false">)</mo></mrow><mo>=</mo><msup><mi>n</mi><mi>c</mi></msup><mo>·</mo><mfrac><mrow><msup><mi>r</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>−</mo><mn>1</mn></mrow><mrow><mi>r</mi><mo>−</mo><mn>1</mn></mrow></mfrac></mrow></math><span class="note">r ≠ 1 일 때입니다. r = 1 이면 모든 항이 1 이라 합은 n^c · (k + 1) 입니다.</span></div>
+<p>이 공식이 세 경우를 가릅니다.</p>
+<ul>
+<li><b>r &gt; 1</b> 이면 합은 맨 아래 층의 일 n^c · r^k 의 r ÷ (r − 1) 배보다 작습니다(r = 2 이면 2 배 미만, r = 4 이면 4/3 배 미만). 층마다 일이 늘어 맨 아래 층(잎 a^k 개, a^k = n^(log₂ a)) 하나가 합의 (r − 1) ÷ r 보다 큰 몫(r = 2 이면 절반 넘게)을 차지하니 그 층이 전체를 정합니다.</li>
+<li><b>r = 1</b> 이면 모든 층의 일이 n^c 로 같아 합은 (층 수 k + 1) × (한 층의 일), 곧 n^c 에 층 수 k 가 곱해진 꼴입니다.</li>
+<li><b>r &lt; 1</b> 이면 합은 맨 위 층의 일 n^c 의 1 ÷ (1 − r) 배보다 작습니다(r = 1/2 이면 2 배 미만, r = 1/4 이면 4/3 배 미만). 층마다 일이 줄어 맨 위 층의 n^c 이 전체를 정합니다.</li>
+</ul>
+<p>이 세 경우를 일반적인 식(조각 크기 n ÷ b 와 합치기 f(n))으로 읽는 규칙을 <b class="term">마스터 정리</b>(master theorem)라 하고, 그 일반형과 세 경우는 1장 <a href="0002-algo01-complexity.html#sec8">§8</a> 에 있습니다. 이 편은 일반형을 다루지 않고 위 꼴(b = 2, f = n^c)만 다룹니다. 이 꼴에서는 n = 2^k 일 때 층의 일을 더한 값이 T(n) 과 정확히 같으니 위 등비수열의 합이 곧 증명이고, 일반형의 증명은 1장도 이 편도 싣지 않습니다. 아래 표는 a 와 c 의 아홉 짝에서 n = 2^10 과 n = 2^20 일 때 T(n) 을 위에서 읽은 모양(r &gt; 1 이면 맨 아래 층의 일 a^k, r = 1 이면 n^c · k, r &lt; 1 이면 맨 위 층의 일 n^c)으로 나눈 값입니다. 마지막 열은 공식이 k 가 한없이 커질 때 이 값이 다가간다고 말하는 값(r &gt; 1 이면 r ÷ (r − 1), r &lt; 1 이면 1 ÷ (1 − r), r = 1 이면 1)이고, 앞의 두 열이 거기에 다가가는 것을 확인합니다.</p>
+<div class="tbwrap"><table class="route" id="t7all"></table></div>
+<div class="qna" data-q="비 r 이 1 에 아주 가까우면(예 1.01) 어느 층이 전체를 정하나요?" data-label="r 이 1 에 아주 가까우면">a 와 c 가 정수라 이 편의 실험에서는 r 이 1.01 이 될 수 없지만, 위 공식은 어떤 r 에도 통합니다. r = 1.01 이면 합은 맨 아래 층의 r ÷ (r − 1) = <b data-v="a7r101"></b> 배보다 작습니다. 다만 그렇게 눌리는 것은 층이 아주 많을 때입니다. 층이 k + 1 개일 때 (합 ÷ 맨 아래 층)은 k = 10 에서 <b data-v="a7g10"></b>, k = 100 에서 <b data-v="a7g100"></b>, k = 1000 에서 <b data-v="a7g1000"></b> 입니다. k 가 작을 때는 층의 일이 거의 같아 합이 (층 수) × (한 층의 일) 에 가깝고, k 가 아주 커야 비로소 맨 아래 층의 몇십 배 안으로 눌립니다. 그래서 r 이 1 보다 조금만 클 때는 「맨 아래 층이 정한다」가 현실의 입력 크기에서 나타나는 것이 늦습니다. n 이 한없이 클 때의 결론, 곧 r &gt; 1 이면 맨 아래 층이 정한다는 것은 달라지지 않습니다.</div>
+<p class="cap">파이썬 · 점화식을 그대로 풀기와 층마다 더하기 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code># 점화식 T(n) = a·T(n/2) + n^c (T(1) = 1) 를 두 방법으로 계산: 그대로 풀기 / 층마다 일을 더하기
+def T(n, a, c):
+    return 1 if n == 1 else a * T(n // 2, a, c) + n ** c
+
+def layers(k, a, c):                       # n = 2^k. j 층: 문제 a^j 개, 크기 n / 2^j, 문제 하나의 일 (n / 2^j)^c
+    n = 2 ** k
+    return [a ** j * (n &gt;&gt; j) ** c for j in range(k + 1)]
+
+k = 10
+for a, c in ((2, 1), (4, 1), (2, 2), (1, 0)):
+    n = 2 ** k
+    lay = layers(k, a, c)
+    print("a =", a, "c =", c, "· 맨 위 층", lay[0], "· 맨 아래 층", lay[-1],
+          "· 층 합", sum(lay), "· T(1024) =", T(n, a, c), "· 같음", sum(lay) == T(n, a, c))
+n = 2 ** k
+print("T(2,1)/(n·k) =", round(T(n, 2, 1) / (n * k), 3))
+print("T(4,1)/n² =", round(T(n, 4, 1) / n ** 2, 3), "· T(2,2)/n² =", round(T(n, 2, 2) / n ** 2, 3), "· T(1,0) =", T(n, 1, 0), "= k + 1")</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>a = 2 c = 1 · 맨 위 층 1024 · 맨 아래 층 1024 · 층 합 11264 · T(1024) = 11264 · 같음 True
+a = 4 c = 1 · 맨 위 층 1024 · 맨 아래 층 1048576 · 층 합 2096128 · T(1024) = 2096128 · 같음 True
+a = 2 c = 2 · 맨 위 층 1048576 · 맨 아래 층 1024 · 층 합 2096128 · T(1024) = 2096128 · 같음 True
+a = 1 c = 0 · 맨 위 층 1 · 맨 아래 층 1 · 층 합 11 · T(1024) = 11 · 같음 True
+T(2,1)/(n·k) = 1.1
+T(4,1)/n² = 1.999 · T(2,2)/n² = 1.999 · T(1,0) = 11 = k + 1</code></pre>
+<p>위 실행 결과에서 병합 정렬(a = 2, c = 1)의 T(n) ÷ (n × k) 는 <b data-v="a7m"></b> 로 n log n 에 가깝고, 이분 탐색(a = 1, c = 0)은 층 수 k + 1 = <b data-v="a7b"></b> 걸음에 머뭅니다. 반면 a = 4, c = 1 은 T(n) ÷ n² 가 <b data-v="a7q"></b> 로 n² 에 가깝습니다. 조각을 넷으로 쪼개면서 합치기가 n 이면 쪼갠 보람이 없습니다. 쪼갠다고 해서 항상 빨라지는 것은 아니고, 조각 수와 합치기의 일이 어떻게 맞서는지가 정합니다. 이 편의 층 표는 n 이 2 의 거듭제곱일 때만 셉니다.</p>
+<div class="key"><b class="h">이 절에서 얻은 것.</b> 분할 정복의 걸음 수는 점화식으로 적고 재귀 트리의 층을 더해 읽습니다. 한 층 내려갈 때 일이 곱해지는 수 r = a ÷ 2^c 가 1 보다 큰지, 같은지, 작은지에 따라 맨 아래 층, 모든 층, 맨 위 층이 걸음 수를 정합니다.</div>
+</section>
+
+<section id="sec8">
+<h2><span class="no">8</span>풀기와 확인 — 걸음 수가 갈리는 문제</h2>
+<div class="bridge">지금까지 만난 문제(정렬, 활동 선택, 연속 부분합, 최단 경로)는 모두 입력 크기의 거듭제곱 정도의 걸음으로 풀렸습니다. 마지막으로 이 장의 둘째 물음, 곧 모든 문제를 빠르게 풀 수 있는가를 묻게 만드는 문제를 하나 봅니다.</div>
+<p>양의 정수 n 개와 0 이상의 목표값 t 가 주어졌을 때, 몇 개를 골라 합이 정확히 t 가 되게 할 수 있는지를 묻는 문제를 <b class="term">부분집합 합 문제</b>(subset sum)라 합니다. 하나도 고르지 않은 빈 부분집합도 부분집합으로 치고 그 합은 0 이니, 목표 0 의 답은 언제나 「있다」입니다. 예를 들어 수 [15, 36, 18, 39, 21] 과 목표 78 이면 18 + 39 + 21 = 78 이라 「있다」이고, 목표 64 이면 「없다」입니다.</p>
+<p>이 문제는 7장의 배낭과 닮았습니다. 값이 작을 때는 그 표를 채워 풀 수 있지만 값이 크면 표가 너무 커집니다(§11). 그래서 일반적인 입력에서 가장 단순한 방법은 가능한 부분집합을 하나씩 모두 검사하는 것입니다. 가능한 후보를 하나도 빼지 않고 하나씩 따져 보는 이 방법을 <b class="term">전수 탐색</b>(exhaustive search)이라 합니다. 수마다 넣거나 뺀다고 정하니 부분집합은 2^n 개이고, 아래 상자는 n = 5 의 32 개를 번호 순서로 하나씩 검사합니다. 입력은 「만들 수 있는 목표」와 「만들 수 없는 목표」 둘입니다.</p>
+<div class="lab" id="L8">
+  <p class="labtitle">실험 8 · 부분집합을 하나씩 모두 검사하기</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>「다음」을 누를 때마다 부분집합 하나(고른 수는 주황)가 검사되고 합이 목표와 견주어집니다. 아래 작은 칸 32 개가 검사한 부분집합입니다.</li>
+      <li>「만들 수 있는 목표」에서는 합이 같은 부분집합을 만나면 멈추고, 「만들 수 없는 목표」에서는 칸을 32 개 모두 채운 뒤에야 「없음」이 나오는 것을 봅니다.</li>
+      <li>끝난 뒤 결과 창에서 검사한 부분집합 수가 목표에 따라 어떻게 다른지, 2^n 과 같은지 확인합니다.</li>
+    </ol></div>
+  <div class="btns" id="a8in" role="group" aria-label="목표 고르기"></div>
+  <div class="stepper" id="sSub" data-scene="algo8_doc_subset" data-title="부분집합 합 — 전수 탐색 (n = 5)"></div>
+  <div class="read" id="rSub"></div>
+</div>
+<p><b>상자가 멈추는 줄.</b> 이 상자는 <span data-stops="sSub"></span> 에서 멈춥니다. 줄 번호는 맨 윗줄(<code>SUBSET-SUM(a, target) {</code>)이 0번입니다. <span data-ln="sSub" data-m="for mask"></span>번 줄이 부분집합 하나를 정하고, <span data-ln="sSub" data-m="s ="></span>번 줄이 그 합을 구하고, <span data-ln="sSub" data-m="if \(s"></span>번 줄이 목표와 견주며, <span data-ln="sSub" data-m="return 없음"></span>번 줄은 끝까지 못 찾았을 때만 닿습니다.</p>
+<p>여기서 풀기와 다른 일을 하나 봅니다. 누군가 「이 부분집합이 답입니다」라고 내밀었다고 해 봅니다. 그 부분집합의 수들을 더해 목표와 견주면 끝입니다. 이렇게 후보 하나가 주어졌을 때 그것이 답인지 가리는 일을 <b>확인</b>이라 부르겠습니다. 확인은 수 n 개를 한 번씩 보며 더하면 되니 n 걸음입니다(덧셈 한 번을 한 걸음으로 셉니다. 이 셈이 언제까지 맞는지는 아래에서 정합니다). 풀기는 2^n 개를 모두 검사해야 할 수 있는데, 확인은 n 걸음입니다. 아래 파이썬이 둘을 센 값입니다. 수는 고정된 규칙(<code>make</code>)으로 만들었고 모두 3 의 배수입니다. 「만들 수 없는 목표」는 합의 절반 근처에서 3 의 배수가 아닌 수로 잡았으니, 전수 탐색은 이 사실을 모르고 끝까지 검사합니다.</p>
+<p class="cap">파이썬 · 전수 탐색과 확인의 걸음 수 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code># 부분집합 합: 풀기(전수 탐색)와 답 확인
+def make(n):                               # 고정된 규칙의 수 n 개 (모두 3 의 배수)
+    return [3 * (5 + (7 * i) % 13) for i in range(n)]
+
+def solve(a, target):                      # 모든 부분집합을 번호 순서로 하나씩 검사
+    checked = 0
+    for mask in range(1 &lt;&lt; len(a)):
+        checked += 1
+        if sum(a[i] for i in range(len(a)) if mask &gt;&gt; i &amp; 1) == target:
+            return mask, checked
+    return None, checked
+
+def verify(a, mask, target):               # 답(어느 것을 고르는가)이 주어졌을 때: n 개를 더해 본다
+    steps = 0
+    s = 0
+    for i in range(len(a)):
+        steps += 1
+        if mask &gt;&gt; i &amp; 1:
+            s += a[i]
+    return s == target, steps
+
+print("n = 5 의 수", make(5))
+for n in (5, 10, 14, 16):
+    a = make(n)
+    yes = sum(a[n // 2:])                      # 만들 수 있는 목표(뒤쪽 절반의 합)
+    half = sum(a) // 2
+    no = half - half % 3 + 1                   # 3 의 배수가 아니어서 절대 만들 수 없는 목표
+    m1, c1 = solve(a, yes)
+    m2, c2 = solve(a, no)
+    ok, st = verify(a, m1, yes)
+    print("n =", n, "· 목표", yes, "→ 찾음", m1 is not None, "· 검사한 부분집합", c1,
+          "· 확인", ok, st, "걸음 | 목표", no, "→ 찾음", m2 is not None, "· 검사한 부분집합", c2, "= 2^n", c2 == 2 ** n)</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>n = 5 의 수 [15, 36, 18, 39, 21]
+n = 5 · 목표 78 → 찾음 True · 검사한 부분집합 29 · 확인 True 5 걸음 | 목표 64 → 찾음 False · 검사한 부분집합 32 = 2^n True
+n = 10 · 목표 186 → 찾음 True · 검사한 부분집합 235 · 확인 True 10 걸음 | 목표 157 → 찾음 False · 검사한 부분집합 1024 = 2^n True
+n = 14 · 목표 249 → 찾음 True · 검사한 부분집합 508 · 확인 True 14 걸음 | 목표 223 → 찾음 False · 검사한 부분집합 16384 = 2^n True
+n = 16 · 목표 258 → 찾음 True · 검사한 부분집합 955 · 확인 True 16 걸음 | 목표 250 → 찾음 False · 검사한 부분집합 65536 = 2^n True</code></pre>
+<div class="lab" id="L9">
+  <p class="labtitle">실험 9 · 수의 개수 n 을 늘리며 풀기와 확인 세기</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>n 을 올릴 때 「만들 수 없는 목표」의 검사한 부분집합 수가 한 번 올릴 때마다 두 배가 되는지, 확인 걸음은 1 씩 느는지 봅니다.</li>
+      <li>「만들 수 있는 목표」로 바꾸면 검사 수가 들쭉날쭉한 것을 봅니다. 번호 순서로 처음 만나는 답이 어디 있는지에 따른 것이라, 늘 이득을 주지는 않습니다.</li>
+      <li>n = 18 에서 「만들 수 없는 목표」의 검사 수가 2^18 과 같은지 읽습니다. 18 보다 큰 n 은 아래 식으로 셉니다.</li>
+    </ol></div>
+  <div class="btns" id="a9t" role="group" aria-label="목표 고르기"></div>
+  <div class="ctrl"><label for="e9n">수의 개수 n</label><input type="range" id="e9n" min="2" max="18" step="1" value="10"><output id="e9no"></output></div>
+  <canvas id="c9" aria-label="확인 걸음, 검사한 부분집합 수, 2의 n제곱을 로그 눈금으로 나타낸 막대."></canvas>
+  <div class="read" id="r9"></div>
+</div>
+<p>n 이 더 크면 직접 돌릴 수 없으니 식으로 셉니다. 2^n 은 n = 30 에서 <b data-v="a9p30"></b>, n = 60 에서 <b data-v="a9p60"></b>(약 1.15 × 10^18)입니다. 확인은 n = 60 이어도 60 걸음입니다. 이 값들은 돌린 결과가 아니라 2 를 n 번 곱한 식의 값입니다.</p>
+<p>풀기와 확인의 걸음 수를 가르는 선을 말로 정하려면, 걸음 수를 무엇에 대해 셀지부터 정해야 합니다. 지금까지는 수의 개수 n 으로 셌는데, 수가 아주 크면 그것만으로 부족하기 때문입니다. 그래서 한 번만 정의합니다. 입력을 컴퓨터에 적는 데 드는 글자(비트)의 수를 <b class="term">입력 크기</b>(input size)라 합니다. 수 n 개가 모두 몇 자리 안팎의 작은 수이면 입력을 적는 길이는 n 에 비례하니, 입력 크기를 n 이라 쓰는 것은 「각 수가 작다」는 가정에서의 근사입니다. 이 가정에서는 수 하나를 더하는 일도 한 걸음으로 칩니다. 수가 컴퓨터가 한 번에 다루는 크기를 넘으면(1장 <a href="0002-algo01-complexity.html#sec6">§6</a> 의 대목) 더하는 데도 자릿수만큼 걸리지만, 그때도 확인은 모든 수의 자릿수를 한 번씩 훑는 만큼, 곧 입력 크기에 비례하는 걸음이라 다항입니다. 이 정의에서 갈리는 것이 하나 더 있습니다. 수 하나 t 가 입력에서 차지하는 길이는 t 의 값이 아니라 자릿수입니다. t = 10^d 이면 d + 1 글자입니다. §11 이 이 차이를 씁니다.</p>
+<p>이제 다항 시간을 정합니다. 걸음 수가 입력 크기 N 에 대해 어떤 상수 k 가 있어 N^k 이하이면 <b class="term">다항 시간</b>(polynomial time)이라 합니다(k 는 N 이 변해도 변하지 않는 수). 이 절은 수가 작다는 가정으로 N 을 n 이라 쓰겠습니다. 확인은 n 걸음이니 다항 시간입니다. 2^n 은 다항 시간이 아닙니다. k 를 아무리 크게 잡아도 n 이 충분히 크면 2^n 이 n^k 를 넘어서기 때문입니다. 아래 표는 k 마다 「그 뒤로는 계속 2^n 이 n^k 보다 큰」 첫 n 을 n = 200 까지 훑어 센 값입니다. k 가 커지면 늦어질 뿐 결국 넘어섭니다(200 너머에서도 넘어서는 것은 수학 사실이고 이 표로는 확인하지 않습니다).</p>
+<div class="tbwrap"><table class="dpt" id="t8"></table></div>
+<div class="key"><b class="h">이 절에서 얻은 것.</b> 부분집합 합은 풀기에 2^n 개를 검사해야 할 수 있지만 확인은 n 걸음입니다. 풀기와 확인의 걸음 수가 다항 시간과 그보다 훨씬 큰 값으로 갈리는 문제가 있습니다. 이 갈림에 이름을 붙이는 것이 다음 절입니다.</div>
+</section>
+
+<section id="sec9">
+<h2><span class="no">9</span>P 와 NP — 풀기와 확인의 갈림에 이름을 붙이면</h2>
+<div class="bridge">§8 에서 풀기와 확인의 걸음 수가 갈렸습니다. 그 갈림을 문제들의 모임 둘로 가르면 컴퓨터과학에서 가장 유명한 물음이 나옵니다.</div>
+<p>먼저 문제의 꼴을 하나로 맞춥니다. 답이 「그렇다」 또는 「아니다」 둘 중 하나인 문제를 <b class="term">예·아니오 문제</b>(decision problem)라 합니다. 부분집합 합은 「합이 t 인 부분집합이 있는가」이니 예·아니오 문제입니다. 최대로 많이 고르는 문제도 「k 개 이상 고를 수 있는가」로 바꾸면 예·아니오 문제가 됩니다(활동 선택 문제는 「겹치지 않는 활동을 k 개 이상 고를 수 있는가」).</p>
+<p>예·아니오 문제 중 <b>다항 시간에 풀 수 있는</b> 것의 모임을 <b class="term">P</b> 라 합니다. 이 장의 활동 선택(§3)과 6장의 「s 에서 t 까지 간선 k 개 이하의 경로가 있는가」(BFS)가 P 에 속합니다.</p>
+<p>이어서 NP 를 정합니다. 답이 「그렇다」일 때 그 이유를 보이는 것을 <b class="term">증거</b>(certificate)라 부르겠습니다. 부분집합 합이라면 합이 t 가 되는 부분집합 하나입니다. <b>답이 「그렇다」일 때 입력 크기의 다항 길이의 증거가 있고, 그 증거가 맞는지를 다항 시간에 확인할 수 있는</b> 예·아니오 문제의 모임을 <b class="term">NP</b> 라 합니다. 증거의 길이도 다항이어야 하는 까닭은, 증거가 지수 길이이면 읽는 데만 지수 시간이 들어 「확인이 쉽다」는 말이 뜻을 잃기 때문입니다. 부분집합 합의 증거는 어느 수를 고르는지 적은 n 칸이고, 확인은 n 걸음에 더해 보는 일이니 NP 에 속합니다. NP 는 「풀기 어려운 문제의 모임」이 아니라 「답을 보여 주면 확인이 쉬운 문제의 모임」입니다.</p>
+<p>이름의 NP 는 비결정적 다항 시간(nondeterministic polynomial time)의 줄임말이고, not polynomial 의 약자가 아닙니다. 처음 정의는 갈림길마다 옳은 쪽을 운 좋게 짐작해 따라가는 가상의 기계가 다항 시간에 답에 이르는 문제의 모임이었습니다. 「운 좋게 짐작한 길」이 곧 증거이고 그 길이 맞는지를 다항 시간에 확인하는 것이니, 위의 증거 정의와 같은 말입니다. 이 편은 가상의 기계는 다루지 않고 증거 정의만 씁니다.</p>
+<p>P 에 속하는 문제는 NP 에도 속합니다. 증거를 받지 않고 직접 풀어서 답을 얻으면 되기 때문입니다(P ⊆ NP). 그러면 물음이 하나 남습니다. NP 에 속하는 문제, 곧 확인이 쉬운 문제는 모두 풀기도 쉬울까요? 곧 P = NP 일까요?</p>
+<p>아래 표를 읽기 전에 셋째 문제를 먼저 정의합니다. <b class="term">외판원 문제</b>(travelling salesman problem)는 도시 n 개와 도시 쌍마다의 거리가 주어졌을 때, 모든 도시를 한 번씩 거쳐 출발한 도시로 돌아오는 순회 가운데 총 길이가 k 이하인 것이 있는지를 묻는 예·아니오 문제입니다. 증거는 도시를 방문하는 순서이고, 확인은 거리를 더해 k 와 견주는 일입니다. 아래 표는 이 장에서 만난 세 문제를 놓은 것입니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th class="l">문제 (예·아니오 꼴)</th><th class="l">푸는 걸음 수</th><th class="l">확인하는 걸음 수</th><th class="l">알려진 소속</th></tr>
+<tr><td class="l">겹치지 않는 활동을 k 개 이상 고를 수 있는가</td><td class="l">정렬 + 한 번 훑기 (§3)</td><td class="l">고른 활동들이 안 겹치는지 보는 일 — 다항</td><td class="l">P (따라서 NP)</td></tr>
+<tr><td class="l">합이 t 가 되는 부분집합이 있는가</td><td class="l">전수 탐색은 최대 2^n (§8). 값이 작으면 표 채우기 (§11)</td><td class="l">n 걸음 (§8)</td><td class="l">NP — P 에 속하는지는 모릅니다</td></tr>
+<tr><td class="l">길이 k 이하의 외판원 순회가 있는가(출발점을 정하면 순회는 (n − 1)! 가지)</td><td class="l">알려진 가장 빠른 방법도 지수 꼴</td><td class="l">순회 하나의 길이를 더해 보는 일 — 다항</td><td class="l">NP — P 에 속하는지는 모릅니다</td></tr>
+</table></div>
+<div class="key"><b class="h">이 절에서 얻은 것.</b> P 는 다항 시간에 풀 수 있는 예·아니오 문제, NP 는 답의 증거를 다항 시간에 확인할 수 있는 예·아니오 문제이고, P ⊆ NP 입니다. 남은 물음은 NP 의 문제가 모두 P 에도 속하는가(P = NP)입니다.</div>
+</section>
+
+<section id="sec10">
+<h2><span class="no">10</span>NP-완전 — 어려움을 옮기는 환원, 그리고 아직 모른다</h2>
+<div class="bridge">NP 안에는 활동 선택처럼 쉽게 풀리는 문제와, 부분집합 합처럼 빠른 방법을 못 찾은 문제가 섞여 있습니다. 못 찾은 문제 가운데서도 가장 어려운 쪽을 가려내는 도구가 환원입니다.</div>
+<p>어떤 문제가 어렵다는 것을 처음부터 보이기는 어렵습니다. 대신 이미 어렵다고 알려진 문제를 빌려 옵니다. 문제 A 의 입력을 다항 시간에 문제 B 의 입력으로 바꾸어, B 의 답이 곧 A 의 답이 되게 하는 변환을 <b class="term">환원</b>(reduction)이라 합니다. B 를 다항 시간에 푸는 방법이 있다면, 입력을 바꾸는 데 다항 시간, B 를 푸는 데 다항 시간이 들어 합쳐도 다항 시간이라 A 도 다항 시간에 풀립니다. 거꾸로 A 가 어렵다면 B 도 그만큼 어렵습니다. 2부 A 에서 부분집합 합을 「둘로 합이 같게 나누기」로 바꾸는 환원을 직접 확인합니다.</p>
+<p>환원을 써서 이렇게 정의합니다. NP 에 속하고, NP 의 모든 문제가 환원되는 문제를 <b class="term">NP-완전</b>(NP-complete)이라 합니다. NP 안에서 가장 어려운 문제들이라는 뜻입니다. NP-완전 문제 하나를 다항 시간에 풀 수 있다면 NP 의 모든 문제가 다항 시간에 풀립니다(환원으로 그 문제로 바꾸면 되니까요). 곧 P = NP 가 됩니다. 부분집합 합, 외판원 문제, 불리언 식이 참이 될 수 있는지를 묻는 SAT 는 NP-완전임이 증명된 문제들입니다(증명은 이 편에서 하지 않습니다).</p>
+<p>그렇다면 부분집합 합은 영영 빠르게 풀 수 없는 문제일까요. 그것은 아직 모릅니다. 증명된 것, 모르는 것, 믿는 것을 갈라 둡니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th>지위</th><th class="l">내용</th></tr>
+<tr><td>증명된 것</td><td class="l">P ⊆ NP. NP-완전 문제가 있다(SAT, 부분집합 합 등). NP-완전 문제 하나라도 다항 시간에 풀리면 NP 전체가 다항 시간에 풀립니다.</td></tr>
+<tr><td>아직 모르는 것</td><td class="l">P = NP 인가. 알려진 NP-완전 문제 어느 것에도 다항 시간 방법을 찾지 못했고, 그런 방법이 없다는 증명도 없습니다.</td></tr>
+<tr><td>믿음(증명 아님)</td><td class="l">많은 연구자가 P ≠ NP 라고 믿지만, 믿음이지 증명이 아닙니다.</td></tr>
+</table></div>
+<p>그래서 「부분집합 합은 풀 수 없다」가 아니라 「지금까지 누구도 다항 시간에 푸는 방법을 찾지 못했다」가 정확한 말입니다. §8 의 2^n 은 그 가장 단순한 방법의 걸음 수이지, 이 문제가 본질적으로 2^n 걸음이 든다는 증명이 아닙니다.</p>
+<div class="key"><b class="h">이 절에서 얻은 것.</b> 환원은 어려움을 문제에서 문제로 옮기는 도구이고, NP-완전은 NP 안에서 가장 어려운 문제입니다. NP-완전 문제를 다항 시간에 풀 수 있는지(P = NP)는 아직 모릅니다.</div>
+</section>
+
+<section id="sec11">
+<h2><span class="no">11</span>NP-완전 문제를 실무에서 만나면</h2>
+<div class="bridge">어떤 문제가 NP-완전이라는 것을 알았다고 포기하는 것은 아닙니다. 알고 나면 무엇을 할지가 달라집니다.</div>
+<p>부분집합 합으로 보면 선택지는 입력의 모양에 따라 갈립니다.</p>
+<ul>
+<li><b>n 이 작으면 전수 탐색.</b> n = 20 이면 부분집합이 2^20 = 1,048,576 개라 §8 의 방법으로 충분합니다.</li>
+<li><b>값이 작으면 표 채우기.</b> 목표 t 까지의 합을 만들 수 있는지를 칸마다 적는 표(7장의 배낭과 같은 틀)는 칸이 n × (t + 1) 개 이하입니다. 7장 §10 에서 본 대로 이것은 입력의 값에 비례하는 걸음 수라 값이 클수록 폭발합니다. 입력 크기(§8)에서 t 가 차지하는 길이는 자릿수라, 자릿수가 하나 늘면 t 가 10 배가 되어 칸도 10 배가 됩니다.</li>
+<li><b>정확한 답을 포기하면 근사 알고리즘.</b> 다항 시간에 풀되, 답이 최선에서 얼마나 떨어질 수 있는지 상한을 증명한 방법을 <b class="term">근사 알고리즘</b>(approximation algorithm)이라 합니다. 대표 예와 증명은 심화에 있습니다.</li>
+<li><b>보장 없이 잘 되는 방법은 휴리스틱.</b> 증명된 보장은 없지만 대개 쓸 만한 답을 빠르게 내는 방법을 <b class="term">휴리스틱</b>(heuristic)이라 합니다. 그리디도 보장이 없으면 휴리스틱입니다. §1~§5 처럼 반례를 찾아 어디서 틀리는지 알고 써야 합니다.</li>
+<li><b>입력의 모양을 이용.</b> §5 의 배수 체계 동전처럼 특수한 입력에서는 그리디가 맞는 경우가 있습니다. 입력이 그 모양인지 먼저 확인합니다.</li>
+</ul>
+<p>여기서 의문이 하나 듭니다. 부분집합 합은 NP-완전이라 다항 시간 방법이 알려지지 않았다고 했는데(§10), 표 채우기는 n × (t + 1) 칸이면 풀립니다. 이것이 다항 시간이라면 P = NP 를 보인 것 아닌가요? 아닙니다. §8 에서 정한 입력 크기로 세면 t 는 값이 아니라 t 를 적는 길이(자릿수)입니다. t = 10^d 이면 적는 길이는 d + 1 글자인데 칸 수 n × (t + 1) 은 약 n × 10^d 이라, 길이가 한 글자 늘 때마다 열 배씩 늘어나는 지수입니다. 예를 들어 n = 20 이면 d = 3 일 때 칸 수 상한이 <b data-v="a10k3"></b>, d = 6 일 때 <b data-v="a10k6"></b> 로, t 를 적는 길이는 3 글자 늘었을 뿐인데 칸 수는 약 <b data-v="a10kr"></b> 배가 됩니다. 이처럼 걸음 수가 입력의 값에 비례해 입력 크기에 대해서는 지수가 되는 시간을 유사 다항 시간(pseudo-polynomial time, 7장 <a href="0008-algo07-dp.html#sec10">§10</a>)이라 하고, 다항 시간이 아니니 NP-완전과 부딪치지 않습니다. 표 채우기가 쓸 만한 때는 t 의 자릿수가 작을 때입니다.</p>
+<p>둘째 선택지의 갈림을 숫자로 봅니다. 실험 10 은 표 채우기의 칸 수 상한 n × (t + 1) 과 전수 탐색의 2^n 을 나란히 놓고, 작은 입력에서는 두 방법을 실제로 돌려 답이 같은지 확인합니다. 아래 파이썬이 같은 일을 합니다.</p>
+<p class="cap">파이썬 · 부분집합 합을 표로 풀기와 전수 탐색의 걸음 수 비교하기 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code># 부분집합 합을 표(칸 = 부분집합 합 후보)로 풀기: 걸음 수 n·(목표+1) 과 전수 탐색의 2^n 을 견준다
+def make(n):
+    return [3 * (5 + (7 * i) % 13) for i in range(n)]
+
+def table_solve(a, target):
+    ok = [True] + [False] * target          # ok[s]: 지금까지 본 수들로 합 s 를 만들 수 있는가
+    cells = 0
+    for x in a:
+        for s in range(target, x - 1, -1):  # 큰 쪽부터 갱신(0/1 배낭과 같은 방향)
+            cells += 1
+            if ok[s - x]:
+                ok[s] = True
+    return ok[target], cells
+
+def brute(a, target):
+    for mask in range(1 &lt;&lt; len(a)):
+        if sum(a[i] for i in range(len(a)) if mask &gt;&gt; i &amp; 1) == target:
+            return True
+    return False
+
+agree = 0
+for n in range(2, 13):
+    a = make(n)
+    for target in range(0, sum(a) + 1, 7):
+        agree += table_solve(a, target)[0] == brute(a, target)
+print("표로 푼 답과 전수 탐색이 같은 경우", agree, "가지")
+n = 20
+for digits in (2, 4, 6, 9, 12):
+    target = 10 ** digits
+    print("목표 t = 10^%d" % digits, "· 표의 칸 수 상한 n·(목표+1) =", n * (target + 1), "· 전수 탐색의 부분집합 수", 2 ** n,
+          "· 표가 더 적음" if n * (target + 1) &lt; 2 ** n else "· 전수 탐색이 더 적음")</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>표로 푼 답과 전수 탐색이 같은 경우 333 가지
+목표 t = 10^2 · 표의 칸 수 상한 n·(목표+1) = 2020 · 전수 탐색의 부분집합 수 1048576 · 표가 더 적음
+목표 t = 10^4 · 표의 칸 수 상한 n·(목표+1) = 200020 · 전수 탐색의 부분집합 수 1048576 · 표가 더 적음
+목표 t = 10^6 · 표의 칸 수 상한 n·(목표+1) = 20000020 · 전수 탐색의 부분집합 수 1048576 · 전수 탐색이 더 적음
+목표 t = 10^9 · 표의 칸 수 상한 n·(목표+1) = 20000000020 · 전수 탐색의 부분집합 수 1048576 · 전수 탐색이 더 적음
+목표 t = 10^12 · 표의 칸 수 상한 n·(목표+1) = 20000000000020 · 전수 탐색의 부분집합 수 1048576 · 전수 탐색이 더 적음</code></pre>
+<div class="lab" id="L10">
+  <p class="labtitle">실험 10 · 표 채우기와 전수 탐색 중 어느 쪽이 적을까</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>n = 20 으로 두고 d 를 올리며(목표 t = 10^d) 표 채우기의 칸 수 상한이 전수 탐색의 2^20 을 넘는 d 를 찾습니다.</li>
+      <li>d = 3 으로 두고 n 을 올리면 두 값이 어느 n 에서 뒤바뀌는지 봅니다.</li>
+      <li>결과 창의 마지막 줄에서, 수의 개수를 12 개까지로 줄이고 목표를 합의 절반으로 한 입력에 실제로 두 방법을 돌려 답이 같은지(✓)와, 표를 채운 칸 수가 상한 이하인지 확인합니다.</li>
+    </ol></div>
+  <div class="ctrl"><label for="e10n">수의 개수 n</label><input type="range" id="e10n" min="2" max="40" step="1" value="20"><output id="e10no"></output></div>
+  <div class="ctrl"><label for="e10d">목표 t = 10^d 의 d</label><input type="range" id="e10d" min="1" max="12" step="1" value="3"><output id="e10do"></output></div>
+  <canvas id="c10" aria-label="표 채우기의 칸 수 상한과 전수 탐색의 부분집합 수를 로그 눈금 막대로 나타낸 그림."></canvas>
+  <div class="read" id="r10"></div>
+</div>
+<div class="tbwrap"><table class="route">
+<tr><th class="l">입력의 모양</th><th class="l">쓰는 방법</th><th class="l">얻는 것</th><th class="l">잃는 것</th></tr>
+<tr><td class="l">n 이 작다</td><td class="l">전수 탐색</td><td class="l">정확한 답, 단순</td><td class="l">n 이 커지면 2^n 으로 불가능</td></tr>
+<tr><td class="l">값이 작다</td><td class="l">표 채우기</td><td class="l">정확한 답, n × t 걸음</td><td class="l">값이 크면 폭발(유사 다항 시간)</td></tr>
+<tr><td class="l">정확한 답이 필요 없다</td><td class="l">근사 알고리즘</td><td class="l">다항 시간 + 품질 상한의 증명</td><td class="l">최선이 아닐 수 있음</td></tr>
+<tr><td class="l">대충 쓸 만하면 된다</td><td class="l">휴리스틱</td><td class="l">대개 빠르고 쓸 만함</td><td class="l">보장 없음 — 반례를 알고 써야 함</td></tr>
+<tr><td class="l">입력이 특수한 모양</td><td class="l">그 모양을 쓰는 그리디·표</td><td class="l">정확하고 빠름</td><td class="l">모양이 깨지면 틀림</td></tr>
+</table></div>
+<div class="key"><b class="h">이 절에서 얻은 것.</b> NP-완전이라고 알면 「모든 입력에서 빠르고 정확하게」를 포기하는 대신 입력의 크기, 값의 크기, 필요한 정확도에 맞춰 방법을 고릅니다. 이것이 무엇을 빠르게 풀 수 있고 무엇이 어려운지를 아는 일의 쓸모입니다.</div>
+</section>
+
+<section id="sec12">
+<h2><span class="no">12</span>연습 — 직접 확인하기</h2>
+<div class="bridge">앞의 절에서 만든 도구를 일곱 문제로 점검합니다. 보기를 고르고 「확인」을 누르면 맞았는지 알려 주고, 「풀이 보기」에서 계산한 값으로 설명합니다.</div>
+
+<div class="ex" data-a="1">
+  <p><b>문제 1.</b> 동전 {1, 5, 12} 로 15 원을 만들 때 큰 동전부터 담으면 몇 개입니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q1" value="0"> 3 개</label>
+    <label><input type="radio" name="q1" value="1"> 4 개</label>
+    <label><input type="radio" name="q1" value="2"> 5 개</label>
+    <label><input type="radio" name="q1" value="3"> 15 개</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s1"></span></details>
+</div>
+
+<div class="ex" data-a="1">
+  <p><b>문제 2.</b> §2 의 「반례 1」((0, 1), (1, 4), (3, 5), (4, 6))에서 짧은 순이 고르는 활동은 몇 개입니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q2" value="0"> 1 개</label>
+    <label><input type="radio" name="q2" value="1"> 2 개</label>
+    <label><input type="radio" name="q2" value="2"> 3 개</label>
+    <label><input type="radio" name="q2" value="3"> 4 개</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s2"></span></details>
+</div>
+
+<div class="ex" data-a="1">
+  <p><b>문제 3.</b> §4 의 바꿔 넣기에서 「a1 은 모든 활동 중 가장 먼저 끝난다」는 사실은 어디에 쓰입니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q3" value="0"> O′ 의 활동 수가 O 와 같음을 보이는 데</label>
+    <label><input type="radio" name="q3" value="1"> a1 이 O 의 나머지 활동과 겹치지 않음을 보이는 데</label>
+    <label><input type="radio" name="q3" value="2"> b 가 O 에서 가장 먼저 끝남을 보이는 데</label>
+    <label><input type="radio" name="q3" value="3"> 귀납의 처음 경우 P(0) 을 보이는 데</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s3"></span></details>
+</div>
+
+<div class="ex" data-a="2">
+  <p><b>문제 4.</b> 점화식 T(n) = 4 · T(n ÷ 2) + n 에서 n = 2^10 일 때, 재귀 트리에서 일이 가장 큰 층은 어디입니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q4" value="0"> 맨 위 층</label>
+    <label><input type="radio" name="q4" value="1"> 가운데 층</label>
+    <label><input type="radio" name="q4" value="2"> 맨 아래 층</label>
+    <label><input type="radio" name="q4" value="3"> 층마다 같다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s4"></span></details>
+</div>
+
+<div class="ex" data-a="2">
+  <p><b>문제 5.</b> 부분집합 합에서 n = 20 일 때 부분집합을 번호 순서로 모두 검사하면 최대 몇 개를 검사합니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q5" value="0"> 20 개</label>
+    <label><input type="radio" name="q5" value="1"> 400 개</label>
+    <label><input type="radio" name="q5" value="2"> 1,048,576 개</label>
+    <label><input type="radio" name="q5" value="3"> 20! 개</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s5"></span></details>
+</div>
+
+<div class="ex" data-a="1">
+  <p><b>문제 6.</b> 다음 중 이 장에서 증명된 것으로 말한 것은 무엇입니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q6" value="0"> NP 는 풀기 어려운 문제의 모임이다</label>
+    <label><input type="radio" name="q6" value="1"> P 에 속하는 문제는 NP 에도 속한다</label>
+    <label><input type="radio" name="q6" value="2"> 부분집합 합은 다항 시간에 풀 수 없다</label>
+    <label><input type="radio" name="q6" value="3"> P ≠ NP 이다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s6"></span></details>
+</div>
+
+<div class="ex" data-a="1">
+  <p><b>문제 7.</b> n = 20, 목표 t = 10^9 인 부분집합 합에서 걸음 수의 상한이 더 작은 쪽은 어느 것입니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q7" value="0"> 표 채우기 (칸 수 상한 n × (t + 1))</label>
+    <label><input type="radio" name="q7" value="1"> 전수 탐색 (2^n)</label>
+    <label><input type="radio" name="q7" value="2"> 두 값이 같다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s7"></span></details>
+</div>
+</section>
+
+<section id="sec13">
+<h2><span class="no">13</span>본 줄기의 끝 — 0장부터 8장까지를 한 장의 지도로</h2>
+<div class="bridge">이 장이 던진 물음은 둘이었습니다. §1 의 「같은 방법이 어떤 입력에서는 맞고 어떤 입력에서는 틀리는데, 맞는다는 것은 어떻게 아는가」와 §8 의 「모든 문제를 빠르게 풀 수 있는가」입니다. 먼저 그 둘에 답하고, 0장부터 걸어온 길을 한 표로 묶습니다.</div>
+<p>첫째 물음의 답은 §4 와 §5 입니다. 그리디는 돌려 보는 것으로는 믿을 수 없고, 첫 선택을 최적해에 넣어도 손해가 없다는 교환 논증과 귀납으로 증명해야 합니다. 같은 그리디가 활동 선택(끝이 이른 순)에서는 맞고, 짧은 순에서는 틀리며, 동전에서는 체계에 따라 갈렸습니다(§5). 분할 정복은 쪼개기·풀기·합치기로 적고 층마다 더해 걸음 수를 읽습니다(§6~§7). 둘째 물음의 답은 「모른다」입니다. 확인이 쉬운 NP 의 문제 가운데 빠르게 푸는 방법을 아무도 찾지 못한 것이 있고, 그것이 P = NP 인지는 열린 문제입니다(§9~§10). 그래서 실무에서는 입력의 크기와 값, 필요한 정확도에 맞춰 방법을 고릅니다(§11).</p>
+<p>이제 본 줄기를 한 표로 묶습니다. 각 장은 앞 장에서 풀지 못한 하나의 물음에서 출발했고, 그 답으로 도구를 하나씩 얻었습니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th>장</th><th class="l">그 장이 출발한 물음</th><th class="l">그 장에서 얻은 도구</th></tr>
+<tr><td>0</td><td class="l">컴퓨터는 목록을 한눈에 볼 수 없는데, 비교만으로 답에 이르는 길을 누가 따라 해도 같은 결과가 나오게 어떻게 정하는가 — 가장 큰 수를 찾는 두 방법</td><td class="l"><a href="0001-algo00-intro.html">알고리즘의 뜻, 단계 실행 상자</a></td></tr>
+<tr><td>1</td><td class="l">같은 합을 내는 두 방법의 비용이 왜 다르고, 그 비용을 어떻게 비교하는가</td><td class="l"><a href="0002-algo01-complexity.html">자라는 모양의 다섯 등급, 빅오·Θ 표기, 분할상환</a></td></tr>
+<tr><td>2</td><td class="l">번호만 알면 값이 있는 곳을 계산 한 번으로 알 수는 없을까 — 같은 값을 담는 그릇에 따라 일의 비용이 왜 갈리는가</td><td class="l"><a href="0003-algo02-data-structures.html">배열·연결 리스트·스택·큐·해시 테이블</a></td></tr>
+<tr><td>3</td><td class="l">뒤죽박죽 들어온 값에는 이분 탐색을 쓸 수 없는데, 줄 세우는 값을 치르고도 정렬해 두는 쪽이 이득인가</td><td class="l"><a href="0004-algo03-sorting.html">다섯 정렬, 병합 정렬의 층별 세기</a></td></tr>
+<tr><td>4</td><td class="l">같은 목록에서 같은 값을 찾는 데, 방법에 따라 비교가 몇 번 드는가</td><td class="l"><a href="0005-algo04-search.html">선형 탐색, 이분 탐색, 둘의 비교</a></td></tr>
+<tr><td>5</td><td class="l">찾기도 넣기도 순서 묻기도 모두 빠른 그릇은 없는가</td><td class="l"><a href="0006-algo05-trees.html">이진 트리, 순회, 이진 탐색 트리, 힙</a></td></tr>
+<tr><td>6</td><td class="l">트리에 담을 수 없는 관계(역과 구간)에서 가장 적게 지나는 길을 어떻게 찾는가</td><td class="l"><a href="0007-algo06-graphs.html">그래프 표현, BFS·DFS, 다익스트라</a></td></tr>
+<tr><td>7</td><td class="l">정의 그대로 풀면 같은 질문이 되풀이되는데, 그 낭비를 어떻게 없애는가</td><td class="l"><a href="0008-algo07-dp.html">메모이제이션, 표 채우기, 동적 계획법</a></td></tr>
+<tr><td>8</td><td class="l">같은 방법이 어떤 입력에서는 맞고 어떤 입력에서는 틀리는데 맞는다는 것은 어떻게 아는가(§1), 모든 문제를 빠르게 풀 수 있는가(§8)</td><td class="l">이 장 — 그리디와 교환 논증, 분할 정복, P 와 NP</td></tr>
+</table></div>
+<p>이 표를 가로지르는 사실이 둘 있습니다. 첫째, 좋은 그릇이 좋은 방법을 낳았습니다. 줄 세운 목록이 이분 탐색(4장)을, 우선순위 큐가 다익스트라의 빠른 꼴(6장)을, 해시가 평균 상수 걸음의 찾기(2장)를 가능하게 했습니다. 둘째, 모든 선택에는 대가가 있었습니다. 시간과 공간을 맞바꾸고(7장은 표를 쓰는 대신 걸음을 줄였습니다), 단순함과 정확함을 맞바꾸며(이 장의 그리디), 마지막에는 정확함과 걸음 수를 맞바꿉니다(§11). 수학도 곳곳에서 되돌아왔습니다. 로그(1장)와 점화식(이 장 §7)이 그것입니다. 결국 모든 장이 「어떻게 더 적은 걸음으로 풀 것인가, 그 걸음을 어떻게 세어 확인할 것인가」라는 하나의 물음으로 이어져 있었습니다.</p>
+
+<h3>이 장의 심화</h3>
+<p>이 장의 내용을 더 깊이 파고드는 선택 읽기입니다. 장면형 화면으로 열립니다. 첫 칸의 숫자는 아래 「심화 열일곱 편」 표의 번호이고, 14 번 편 하나가 네 묶음으로 나뉩니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th>표의 번호 · 묶음</th><th class="l">주제</th></tr>
+<tr><td>14 · 그리디</td><td class="l"><a href="../../algo.html#scene=algo8_01">그리디 — 매 순간 최선을 골라</a> · <a href="../../algo.html#scene=algo_br_actsel">활동 선택 — 가장 먼저 끝나는 것부터</a> · <a href="../../algo.html#scene=algo_br_huffman">허프만 코딩 — 최적 압축</a> · <a href="../../algo.html#scene=algo_br_fracknap">분할 가능 배낭 — 비율 높은 것부터</a> · <a href="../../algo.html#scene=algo_br_greedy_proof">그리디는 왜 최적인가 — 교환 논법</a> · <a href="../../algo.html#scene=algo_br_matroid">매트로이드 — 그리디가 최적인 추상 구조</a> · <a href="../../algo.html#scene=algo_br_online">온라인 알고리즘 — 미래를 모른 채</a> · <a href="../../algo.html#scene=algo_br_dinkelbach">분수계획법(Dinkelbach) — 비율 최적화</a> · <a href="../../algo.html#scene=algo_br_ex_greedy">그리디·허프만 5제</a></td></tr>
+<tr><td>14 · 분할 정복</td><td class="l"><a href="../../algo.html#scene=algo8_03">분할 정복 — 쪼개서 정복하기</a> · <a href="../../algo.html#scene=algo_br_mitm">중간에서 만나기 — 지수를 절반으로</a> · <a href="../../algo.html#scene=algo_br_ex_divide">분할 정복 5제</a></td></tr>
+<tr><td>14 · P vs NP</td><td class="l"><a href="../../algo.html#scene=algo8_04">P vs NP — 컴퓨터의 한계</a> · <a href="../../algo.html#scene=algo_br_reduction">환원 — 어려움을 옮기는 기술</a> · <a href="../../algo.html#scene=algo_br_approx">근사 알고리즘 — 최적은 못 풀어도</a> · <a href="../../algo.html#scene=algo_br_anneal">시뮬레이티드 어닐링 — 가끔 손해도 받아들이기</a> · <a href="../../algo.html#scene=algo_br_ex_complexity">NP·근사 5제</a></td></tr>
+<tr><td>14 · 수치·최적화·학습</td><td class="l"><a href="../../algo.html#scene=algo8_05">알고리즘의 여정 — 본 줄기의 끝</a> · <a href="../../algo.html#scene=algo_br_gauss">가우스 소거법 — 연립 일차방정식 풀기</a> · <a href="../../algo.html#scene=algo_br_lu">LU 분해 — 행렬을 삼각형 둘로</a> · <a href="../../algo.html#scene=algo_br_lp">선형계획법 — 제약 속 최적화</a> · <a href="../../algo.html#scene=algo_br_graddesc">경사하강법 — 비용을 굴려 내리기</a> · <a href="../../algo.html#scene=algo_br_kmeans">k-평균 클러스터링 — 끼리끼리 묶기</a> · <a href="../../algo.html#scene=algo_br_lagrange">라그랑주 보간 — 점들을 지나는 다항식 한 개</a> · <a href="../../algo.html#scene=algo_br_simpson">심슨 공식 — 곡선 아래 넓이를 포물선으로</a></td></tr>
+<tr><td>15 · 분할 정복·다항식·백트래킹</td><td class="l"><a href="../../algo.html#scene=algo8_06">분할정복·다항식·백트래킹 심화</a> · <a href="../../algo.html#scene=algo_br_karatsuba">카라츠바 — 곱셈 4번을 3번으로</a> · <a href="../../algo.html#scene=algo_br_strassen">스트라센 행렬곱 — 8번을 7번으로</a> · <a href="../../algo.html#scene=algo_br_fft">FFT — 곱셈을 O(n log n)으로</a> · <a href="../../algo.html#scene=algo_br_nqueens">백트래킹 — N-퀸과 되돌아가기</a></td></tr>
+<tr><td>16 · 조합·게임·점화식</td><td class="l"><a href="../../algo.html#scene=algo8_07">조합·게임·점화식 분석</a> · <a href="../../algo.html#scene=algo_br_recursiontree">재귀 트리 — 층마다 비용을 더해 답을 추측</a> · <a href="../../algo.html#scene=algo_br_substitution">치환법 — 답을 추측하고 귀납으로 증명</a> · <a href="../../algo.html#scene=algo_br_akrabazzi">아크라-바지 정리 — 불균등 분할 점화식의 마스터</a> · <a href="../../algo.html#scene=algo_br_incexc">포함배제 원리 — 겹친 것을 더하고 빼며 세기</a> · <a href="../../algo.html#scene=algo_br_grundy">님과 그런디 — 공정 게임의 승패를 XOR로</a></td></tr>
+<tr><td>17 · LLM·온톨로지</td><td class="l"><a href="../../algo.html#scene=algo8_08">세계 수준 LLM을 만든다는 것</a> · <a href="../../algo.html#scene=algo8_09">온톨로지 — 세계를 모델링해 결정을 자동화한다</a></td></tr>
+</table></div>
+
+<h3>심화 열일곱 편 — 한눈에</h3>
+<p>본 줄기를 마쳤으니 어느 장에서 이어 가도 됩니다. 아래 열일곱 편은 모두 장면형 화면으로 열리는 선택 읽기이고, 어느 장에 붙는지 함께 적었습니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th>번호</th><th class="l">이름</th><th class="l">붙는 장</th></tr>
+<tr><td>1</td><td class="l"><a href="../../algo.html#scene=algo2_06">정수론</a></td><td class="l">2장 자료구조</td></tr>
+<tr><td>2</td><td class="l"><a href="../../algo.html#scene=algo2_07">계산기하</a></td><td class="l">2장 자료구조</td></tr>
+<tr><td>3</td><td class="l"><a href="../../algo.html#scene=algo2_08">고급 자료구조</a></td><td class="l">2장 자료구조</td></tr>
+<tr><td>4</td><td class="l"><a href="../../algo.html#scene=algo3_04">정렬 심화</a></td><td class="l">3장 정렬</td></tr>
+<tr><td>5</td><td class="l"><a href="../../algo.html#scene=algo4_05">문자열</a></td><td class="l">4장 탐색</td></tr>
+<tr><td>6</td><td class="l"><a href="../../algo.html#scene=algo5_06">균형 트리</a></td><td class="l">5장 트리</td></tr>
+<tr><td>7</td><td class="l"><a href="../../algo.html#scene=algo5_07">고급 트리</a></td><td class="l">5장 트리</td></tr>
+<tr><td>8</td><td class="l"><a href="../../algo.html#scene=algo6_06">가중 그래프 심화</a></td><td class="l">6장 그래프</td></tr>
+<tr><td>9</td><td class="l"><a href="../../algo.html#scene=algo6_07">네트워크 플로우</a></td><td class="l">6장 그래프</td></tr>
+<tr><td>10</td><td class="l"><a href="../../algo.html#scene=algo6_08">매칭·쌍대성</a></td><td class="l">6장 그래프</td></tr>
+<tr><td>11</td><td class="l"><a href="../../algo.html#scene=algo6_09">고급 그래프 DFS 응용</a></td><td class="l">6장 그래프</td></tr>
+<tr><td>12</td><td class="l"><a href="../../algo.html#scene=algo7_06">고급 DP</a></td><td class="l">7장 동적 계획법</td></tr>
+<tr><td>13</td><td class="l"><a href="../../algo.html#scene=algo7_07">DP 최적화·수열·조합</a></td><td class="l">7장 동적 계획법</td></tr>
+<tr><td>14</td><td class="l"><a href="../../algo.html#scene=algo8_01">그리디·분할 정복·P vs NP 심화</a></td><td class="l">8장 설계 패러다임</td></tr>
+<tr><td>15</td><td class="l"><a href="../../algo.html#scene=algo8_06">분할 정복·다항식·백트래킹</a></td><td class="l">8장 설계 패러다임</td></tr>
+<tr><td>16</td><td class="l"><a href="../../algo.html#scene=algo8_07">조합·게임·점화식</a></td><td class="l">8장 설계 패러다임</td></tr>
+<tr><td>17</td><td class="l"><a href="../../algo.html#scene=algo8_08">LLM·온톨로지</a></td><td class="l">8장 설계 패러다임</td></tr>
+</table></div>
+<div class="labnav bot" style="margin:1.6rem 0 .4rem"><a href="../../algo.html#scene=algo2_06">다음 (심화 · 정수론) — 장면형으로 →</a></div>
+</section>
+</div>
+
+<div id="part2">
+<h2 class="part" id="part2h">2부 · 더 나아가기 (선택)</h2>
+<p class="partlead">1부만으로 본 줄기가 끝납니다. 여기서부터는 필요할 때 돌아와 읽는 소절이고, 소절 첫 줄에 먼저 읽어야 할 1부 절을 적어 두었습니다.</p>
+
+<section id="secA">
+<h2><span class="no">A</span>환원 — 부분집합 합을 「둘로 같게 나누기」로 바꾸기</h2>
+<p class="where">이 소절에 필요한 것: 1부 §8 (부분집합 합), §10 (환원)</p>
+<div class="bridge">§10 은 환원을 말로만 정의했습니다. 실제 변환 하나를 만들고, 두 문제의 답이 모든 경우에서 같음을 확인합니다.</div>
+<p>양의 정수 모음을 두 묶음으로 나누어 두 묶음의 합이 같게 할 수 있는지를 묻는 예·아니오 문제를 <b class="term">같게 나누기</b>(partition)라 부르겠습니다. 부분집합 합 (S, t) 를 이 문제의 입력으로 바꾸는 변환은 이렇습니다. S 의 합을 s 라 하고, S 에 수 둘 s + t 와 2s − t 를 덧붙입니다.</p>
+<ul>
+<li>새 모음의 합은 s + (s + t) + (2s − t) = 4s 이니, 같게 나누려면 한 묶음의 합이 2s 여야 합니다.</li>
+<li>(부분집합 합이 「있다」이면) S 에서 합이 t 인 부분집합 X 를 골라 X 와 2s − t 를 한 묶음으로 두면 합이 t + (2s − t) = 2s 라 나누어집니다.</li>
+<li>(같게 나누기가 「된다」이면) 덧붙인 두 수의 합은 3s 로 2s 보다 크니 같은 묶음에 있을 수 없습니다. 2s − t 가 든 묶음에서 그 수를 빼면 S 의 원소만으로 합이 t 인 부분집합이 남습니다.</li>
+</ul>
+<p>(여기서 S 는 양의 정수 모음이고 0 ≤ t ≤ s 로 둡니다. t 가 s 보다 크면 부분집합 합은 당연히 「없다」입니다.) 변환은 합을 구하고 수 둘을 덧붙이는 n 걸음이라 다항 시간입니다. 그러니 같게 나누기를 다항 시간에 풀 수 있다면 부분집합 합도 풀립니다. 아래 파이썬은 수 1~4 로 만든 길이 1~5 의 모든 모음과 목표 0~합 의 모든 경우에서 두 답이 같은지 셉니다.</p>
+<p class="cap">파이썬 · 부분집합 합을 같게 나누기로 환원하고 답을 비교하기 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code># 환원: 「합이 정확히 t 인 부분집합이 있는가」를 「둘로 합이 같게 나눌 수 있는가」로 바꾼다
+from itertools import combinations_with_replacement
+
+def subset_sum(a, t):                       # 가능한 합의 집합을 만들어 본다
+    sums = {0}
+    for x in a:
+        sums |= {s + x for s in sums}
+    return t in sums
+
+def can_split_equally(a):                   # 전체 합의 절반이 되는 부분집합이 있는가
+    total = sum(a)
+    return total % 2 == 0 and subset_sum(a, total // 2)
+
+def reduce_to_split(a, t):                  # 입력을 바꾸는 규칙: 수 두 개를 덧붙인다
+    s = sum(a)
+    return a + [s + t, 2 * s - t]
+
+checked = mismatch = 0
+for n in range(1, 6):
+    for a in combinations_with_replacement(range(1, 5), n):    # 수 1~4 로 만든 모든 모음
+        a = list(a)
+        for t in range(0, sum(a) + 1):
+            checked += 1
+            if subset_sum(a, t) != can_split_equally(reduce_to_split(a, t)):
+                mismatch += 1
+print("확인한 (모음, 목표) 쌍", checked, "개 · 두 답이 다른 것", mismatch, "개")
+a = [3, 5, 7]
+s = sum(a)
+print("예: 모음", a, "· 합", s, "→ 목표 8 이면", reduce_to_split(a, 8), "· 새 모음의 합", sum(reduce_to_split(a, 8)))</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>확인한 (모음, 목표) 쌍 1385 개 · 두 답이 다른 것 0 개
+예: 모음 [3, 5, 7] · 합 15 → 목표 8 이면 [3, 5, 7, 23, 22] · 새 모음의 합 60</code></pre>
+<div class="lab" id="LA">
+  <p class="labtitle">실험 11 · 같은 입력의 두 답</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>S = [3, 5, 7, 9] 에서 목표 t 를 움직이며 새 모음의 두 덧붙인 수와 합이 어떻게 바뀌는지 봅니다.</li>
+      <li>부분집합 합이 「있다」이면 같은 t 에서 같게 나누기도 「된다」이고, 나누는 두 묶음의 합이 모두 2s 인지 확인합니다.</li>
+      <li>아래 줄에서 t = 0 부터 s 까지 모두 돌렸을 때 두 답이 다른 목표가 0 개인지 봅니다.</li>
+    </ol></div>
+  <div class="ctrl"><label for="eAt">목표 t</label><input type="range" id="eAt" min="0" max="24" step="1" value="8"><output id="eAto"></output></div>
+  <div class="read" id="rA"></div>
+</div>
+</section>
+</div>
+
+<nav class="labnav bot"><a class="ghost" href="0008-algo07-dp.html">← 이전 (7장)</a><a class="ghost" href="../index.html">홈으로</a><a class="ghost" href="../../algo.html#scene=algo2_06">다음 (심화 · 정수론) — 장면형으로 →</a></nav>
+
+</main>
+
+<script>
+/* 알고리즘 실험실 8 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {ca:cv('--ca'),cb:cv('--cb'),cg:cv('--cg'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),good:cv('--good'),code:cv('--code'),tint:cv('--tint'),rule:cv('--rule'),accent:cv('--accent'),warn:cv('--warn')};}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function out(id,t){var e=$(id);if(e)e.textContent=t;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function comma(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+function GP(id,H){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));
+  var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:W<560,col:COL()};}
+function rrect(x,a,b,w,h,r){x.beginPath();if(x.roundRect){x.roundRect(a,b,w,h,r);}else{x.rect(a,b,w,h);}}
+function f1(v){return (Math.round(v*10)/10).toFixed(1);}
+function f3(v){return String(Math.round(v*1000)/1000);}
+function setV(id,t){Array.prototype.forEach.call(document.querySelectorAll('[data-v="'+id+'"]'),function(e){e.textContent=t;});}
+/*ALGO-BEGIN*/
+
+/* 8장 설계 패러다임 — 순수 함수들(본문 파이썬과 같은 규칙). 화면 그리기와 분리해 둠 */
+/* 활동 = [시작, 끝]. 하나의 끝이 다른 하나의 시작 이하이면 안 겹친다 */
+function compat(a,b){return a[1]<=b[0]||b[1]<=a[0];}
+function allOk(sub){var i,j;for(i=0;i<sub.length;i++)for(j=i+1;j<sub.length;j++)if(!compat(sub[i],sub[j]))return false;return true;}
+function comb(arr,k,cb){var n=arr.length,idx=[];(function go(s){if(idx.length===k){cb(idx.map(function(i){return arr[i];}));return;}for(var i=s;i<n;i++){idx.push(i);go(i+1);idx.pop();}})(0);}
+function sortBy(acts,key){return acts.slice().sort(function(x,y){var kx=key(x),ky=key(y);return (kx[0]-ky[0])||(kx[1]-ky[1]);});}
+function pickBy(acts,key){var ch=[];sortBy(acts,key).forEach(function(a){if(ch.every(function(c){return compat(a,c);}))ch.push(a);});return ch;}
+var RULES=[
+  {name:'끝이 이른 순',key:function(a){return [a[1],a[0]];}},
+  {name:'끝이 이른 순(끝이 같으면 늦게 시작한 것 먼저)',key:function(a){return [a[1],-a[0]];}},
+  {name:'짧은 순',key:function(a){return [a[1]-a[0],a[0]];}},
+  {name:'시작이 이른 순',key:function(a){return [a[0],a[1]];}}];
+function subsetsOf(acts){var out=[],m,i;for(m=0;m<(1<<acts.length);m++){var s=[];for(i=0;i<acts.length;i++)if(m>>i&1)s.push(acts[i]);out.push(s);}return out;}
+function bestSize(acts){var b=0;subsetsOf(acts).forEach(function(s){if(allOk(s)&&s.length>b)b=s.length;});return b;}
+function optimalSets(acts){var sets=subsetsOf(acts).filter(allOk),top=0;sets.forEach(function(s){if(s.length>top)top=s.length;});return sets.filter(function(s){return s.length===top;});}
+function allCells(){var c=[],s,f;for(s=0;s<7;s++)for(f=s+1;f<7;f++)c.push([s,f]);return c;}
+function ruleScan(){var cells=allCells(),total=0,fail=[0,0,0,0],first=[null,null,null,null];
+  comb(cells,4,function(acts){total++;var opt=bestSize(acts);RULES.forEach(function(r,i){if(pickBy(acts,r.key).length!==opt){fail[i]++;if(!first[i])first[i]=acts.slice();}});});
+  return {total:total,fail:fail,first:first};}
+function minBy(arr){var b=arr[0];arr.forEach(function(a){if(a[1]<b[1]||(a[1]===b[1]&&a[0]<b[0]))b=a;});return b;}
+function exchangeScan(){var cells=allCells(),inputs=0,already=0,swapped=0,bad=0;
+  comb(cells,5,function(acts){inputs++;var g=minBy(acts);
+    optimalSets(acts).forEach(function(opt){
+      if(opt.some(function(x){return x===g;})){already++;return;}
+      swapped++;var first=minBy(opt),nw=opt.filter(function(x){return x!==first;}).concat([g]);
+      if(!(allOk(nw)&&nw.length===opt.length))bad++;});});
+  return {inputs:inputs,already:already,swapped:swapped,bad:bad};}
+function sameAct(a,b){return a[0]===b[0]&&a[1]===b[1];}
+function hasAct(set,a){return set.some(function(x){return sameAct(x,a);});}
+/* 동전 */
+function greedyCount(coins,a){var n=0;coins.slice().sort(function(x,y){return y-x;}).forEach(function(c){n+=Math.floor(a/c);a%=c;});return a===0?n:null;}
+function greedyList(coins,a){var l=[];coins.slice().sort(function(x,y){return y-x;}).forEach(function(c){while(a>=c){l.push(c);a-=c;}});return l;}
+function bestCounts(coins,top){var INF=1e9,dp=[0],a,i;for(a=1;a<=top;a++)dp.push(INF);
+  for(a=1;a<=top;a++)for(i=0;i<coins.length;i++){var c=coins[i];if(c<=a&&dp[a-c]+1<dp[a])dp[a]=dp[a-c]+1;}return dp;}
+function bestUsed(coins,a){var dp=bestCounts(coins,a),used=[];while(a>0){var i,done=false;for(i=0;i<coins.length&&!done;i++){var c=coins[i];if(c<=a&&dp[a-c]+1===dp[a]){used.push(c);a-=c;done=true;}}}return used;}
+function chain(coins){var s=coins.slice().sort(function(x,y){return x-y;}),i;for(i=0;i<s.length-1;i++)if(s[i+1]%s[i]!==0)return false;return true;}
+function coinWrong(coins,top){var dp=bestCounts(coins,top),w=[],a;for(a=1;a<=top;a++)if(greedyCount(coins,a)!==dp[a])w.push(a);return w;}
+/* 배낭(7장 §7 의 예): 무게·가치 */
+function knapGreedy(items,cap){var ord=items.slice().sort(function(x,y){return y[1]/y[0]-x[1]/x[0];}),left=cap,v=0;ord.forEach(function(it){if(it[0]<=left){left-=it[0];v+=it[1];}});return v;}
+function knapBest(items,cap){var best=0,m;for(m=0;m<(1<<items.length);m++){var w=0,v=0,i;for(i=0;i<items.length;i++)if(m>>i&1){w+=items[i][0];v+=items[i][1];}if(w<=cap&&v>best)best=v;}return best;}
+function knapFrac(items,cap){var ord=items.slice().sort(function(x,y){return y[1]/y[0]-x[1]/x[0];}),left=cap,v=0;ord.forEach(function(it){var t=Math.min(it[0],left);v+=it[1]*t/it[0];left-=t;});return v;}
+/* 가장 큰 연속 부분합 */
+function makeSeq(n,shift){var a=[],i;for(i=0;i<n;i++)a.push((i*7+3+(shift||0))%11-5);return a;}
+function bestSplit(a,lo,hi,depth,adds){if(hi-lo===1)return a[lo];var mid=(lo+hi)>>1,L=bestSplit(a,lo,mid,depth+1,adds),R=bestSplit(a,mid,hi,depth+1,adds),s=0,lb=null,rb=null,i;
+  for(i=mid-1;i>=lo;i--){s+=a[i];adds[depth]=(adds[depth]||0)+1;if(lb===null||s>lb)lb=s;}
+  s=0;for(i=mid;i<hi;i++){s+=a[i];adds[depth]=(adds[depth]||0)+1;if(rb===null||s>rb)rb=s;}
+  return Math.max(L,R,lb+rb);}
+function bestAll(a){var best=null,adds=0,i,j;for(i=0;i<a.length;i++){var s=0;for(j=i;j<a.length;j++){s+=a[j];adds++;if(best===null||s>best)best=s;}}return {best:best,adds:adds};}
+function addsTotal(n){var ad={};bestSplit(makeSeq(n,0),0,n,0,ad);var t=0,k;for(k in ad)t+=ad[k];return {total:t,per:ad};}
+/* 점화식 T(n) = a·T(n/2) + n^c, T(1) = 1 */
+function Trec(n,a,c){return n===1?1:a*Trec(Math.floor(n/2),a,c)+Math.pow(n,c);}
+function layers(k,a,c){var n=Math.pow(2,k),r=[],j;for(j=0;j<=k;j++)r.push(Math.pow(a,j)*Math.pow(n/Math.pow(2,j),c));return r;}
+function sumArr(x){var s=0;x.forEach(function(v){s+=v;});return s;}
+/* 부분집합 합 */
+function makeSub(n){var a=[],i;for(i=0;i<n;i++)a.push(3*(5+(7*i)%13));return a;}
+function maskSum(a,mask){var s=0,i;for(i=0;i<a.length;i++)if(mask>>i&1)s+=a[i];return s;}
+function solveSub(a,t){var m,c=0,top=Math.pow(2,a.length);for(m=0;m<top;m++){c++;if(maskSum(a,m)===t)return {mask:m,checked:c};}return {mask:null,checked:c};}
+function verifySub(a,mask,t){var s=0,steps=0,i;for(i=0;i<a.length;i++){steps++;if(mask>>i&1)s+=a[i];}return {ok:s===t,steps:steps};}
+function subTargets(n){var a=makeSub(n),half=Math.floor(sumArr(a)/2);return {yes:sumArr(a.slice(Math.floor(n/2))),no:half-half%3+1};}
+function tableSolve(a,t){var okk=[true],s,cells=0;for(s=1;s<=t;s++)okk.push(false);
+  a.forEach(function(x){for(s=t;s>=x;s--){cells++;if(okk[s-x])okk[s]=true;}});return {ok:okk[t],cells:cells};}
+function bruteSub(a,t){return solveSub(a,t).mask!==null;}
+function sumsSet(a){var S={0:true};a.forEach(function(x){var K=Object.keys(S).map(Number);K.forEach(function(s){S[s+x]=true;});});return S;}
+function subsetSumHas(a,t){return !!sumsSet(a)[t];}
+function canSplit(a){var tot=sumArr(a);return tot%2===0&&subsetSumHas(a,tot/2);}
+function reduceToSplit(a,t){var s=sumArr(a);return a.concat([s+t,2*s-t]);}
+function reduceScan(){var checked=0,mismatch=0,n,a;
+  function rec(len,start,cur){if(cur.length===len){var s=sumArr(cur),t;for(t=0;t<=s;t++){checked++;if(subsetSumHas(cur,t)!==canSplit(reduceToSplit(cur,t)))mismatch++;}return;}
+    for(var v=start;v<=4;v++){cur.push(v);rec(len,v,cur);cur.pop();}}
+  for(n=1;n<=5;n++)rec(n,1,[]);
+  return {checked:checked,mismatch:mismatch};}
+function splitGroups(a){var tot=sumArr(a),m;if(tot%2)return null;for(m=0;m<(1<<a.length);m++)if(maskSum(a,m)===tot/2){var g1=[],g2=[],i;for(i=0;i<a.length;i++)(m>>i&1?g1:g2).push(a[i]);return [g1,g2];}return null;}
+
+/* 단계 상자용 장면: 입력으로 단계 기록(프레임)을 만든다. 같은 알고리즘, 같은 규칙 */
+function fmt(a){return '('+a[0]+', '+a[1]+')';}
+var ACT_CODE=['GREEDY-ACTIVITY(acts) {','  acts 를 끝나는 시각 순으로 정렬','  A = [ acts[0] ]                       // 가장 먼저 끝나는 활동','  for m = 1 .. n-1:','    if (start[m] >= end(A 의 마지막))   // 안 겹치면','      A = A ∪ { acts[m] }','  return A','}'];
+function actFrames(acts){var ord=sortBy(acts,RULES[0].key),n=ord.length,st=[],chosen=[],last=null,status=[],m;
+  for(m=0;m<n;m++)status.push('wait');
+  function snap(line,cap,o){var f={line:line,cap:cap,ord:ord,status:status.slice(),chosen:chosen.slice(),last:last,m:-1},k;if(o)for(k in o)f[k]=o[k];st.push(f);}
+  snap(1,'활동 '+n+' 개를 끝나는 시각 순(같으면 시작이 이른 순)으로 줄 세웁니다. 활동은 (시작, 끝) 으로 적습니다.');
+  chosen.push(0);status[0]='pick';last=ord[0][1];
+  snap(2,'가장 먼저 끝나는 활동 '+fmt(ord[0])+' 을 고릅니다. 직전에 고른 활동의 끝 시각은 <b>'+last+'</b> 입니다.',{m:0});
+  for(m=1;m<n;m++){var a=ord[m];
+    if(a[0]>=last){snap([3,4],'활동 '+fmt(a)+' : 시작 '+a[0]+' ≥ 직전에 고른 끝 '+last+' 이니 안 겹칩니다.',{m:m});
+      status[m]='pick';chosen.push(m);var was=last;last=a[1];
+      snap(5,'활동 '+fmt(a)+' 을 <b>고릅니다</b>. 직전에 고른 끝 시각이 '+was+' 에서 <b>'+last+'</b> 로 바뀝니다.',{m:m});}
+    else{status[m]='skip';snap([3,4],'활동 '+fmt(a)+' : 시작 '+a[0]+' &lt; 직전에 고른 끝 '+last+' 이니 겹칩니다. <b>건너뜁니다</b>.',{m:m});}}
+  var opt=bestSize(acts);
+  snap(6,'<b>완료!</b> 고른 활동 <b>'+chosen.length+'</b> 개 : '+chosen.map(function(i){return fmt(ord[i]);}).join(' ')+'. 모든 부분집합을 따져 구한 최댓값은 '+opt+' 개입니다.',{phase:'end'});
+  return st;}
+var ACT_PRE=[
+  {t:'원 예제 (활동 8 개)',acts:[[1,4],[3,5],[0,6],[5,7],[3,9],[5,9],[6,10],[8,11]]},
+  {t:'반례 1 (짧은 순이 틀림)',acts:[[0,1],[1,4],[3,5],[4,6]]},
+  {t:'반례 2 (시작이 이른 순이 틀림)',acts:[[0,1],[1,4],[2,3],[3,4]]},
+  {t:'줄지은 활동 6 개 (최적해가 여럿)',acts:[[0,2],[1,3],[2,4],[3,5],[4,6],[5,7]]}];
+var I3=0;
+function actInput(){return '활동 '+ACT_PRE[I3].acts.length+' 개 · '+ACT_PRE[I3].t;}
+
+var MAX_CODE=['BEST(lo, hi) {                         // [lo, hi) 의 가장 큰 연속 부분합','  if (hi - lo == 1) return a[lo]       // 바닥: 원소 하나','  mid = (lo + hi) / 2                  // 쪼개기','  L = BEST(lo, mid);  R = BEST(mid, hi)   // 풀기','  lbest = mid 에서 왼쪽으로 늘린 구간의 가장 큰 합','  rbest = mid 에서 오른쪽으로 늘린 구간의 가장 큰 합','  return max(L, R, lbest + rbest)      // 합치기','}'];
+function maxFrames(a){var n=a.length,st=[],nodes=[],adds=0;
+  function snap(line,cap,o){var f={line:line,cap:cap,a:a,n:n,nodes:nodes.map(function(x){return {lo:x.lo,hi:x.hi,d:x.d,state:x.state,ans:x.ans};}),adds:adds,cross:null,act:-1},k;if(o)for(k in o)f[k]=o[k];st.push(f);}
+  function rng(lo,hi){return '['+lo+', '+hi+')';}
+  function visit(lo,hi,d){var nd={lo:lo,hi:hi,d:d,state:'act',ans:null},idx=nodes.length;nodes.push(nd);
+    if(hi-lo===1){nd.ans=a[lo];nd.state='done';snap(1,'구간 '+rng(lo,hi)+' 은 원소 하나 → 가장 큰 합은 그 원소 <b>'+a[lo]+'</b> 입니다(바닥).',{act:idx});return a[lo];}
+    var mid=(lo+hi)>>1;snap(2,'구간 '+rng(lo,hi)+' 을 가운데 mid = '+mid+' 에서 둘로 <b>쪼갭니다</b>: '+rng(lo,mid)+' 와 '+rng(mid,hi)+'.',{act:idx});
+    var L=visit(lo,mid,d+1),R=visit(mid,hi,d+1),i,s,lb=null,rb=null,bi=mid-1,bj=mid;
+    snap(3,'두 조각의 답이 돌아왔습니다: 왼쪽 반 L = <b>'+L+'</b>, 오른쪽 반 R = <b>'+R+'</b>.',{act:idx});
+    s=0;for(i=mid-1;i>=lo;i--){s+=a[i];if(lb===null||s>lb){lb=s;bi=i;}}adds+=mid-lo;
+    snap(4,'가운데에서 왼쪽으로 한 칸씩 늘려 가며 합을 보면 가장 큰 합은 구간 '+rng(bi,mid)+' 의 <b>lbest = '+lb+'</b> 입니다(칸 '+(mid-lo)+' 개를 더함).',{act:idx,cross:[bi,mid]});
+    s=0;for(i=mid;i<hi;i++){s+=a[i];if(rb===null||s>rb){rb=s;bj=i+1;}}adds+=hi-mid;
+    snap(5,'가운데에서 오른쪽으로 늘려 가며 가장 큰 합은 구간 '+rng(mid,bj)+' 의 <b>rbest = '+rb+'</b> 입니다(칸 '+(hi-mid)+' 개를 더함).',{act:idx,cross:[bi,bj]});
+    var best=Math.max(L,R,lb+rb);nd.ans=best;nd.state='done';
+    snap(6,'합치기: max(L = '+L+', R = '+R+', 가운데를 걸친 '+lb+' + '+rb+' = '+(lb+rb)+') = <b>'+best+'</b>'+(best===lb+rb&&lb+rb>Math.max(L,R)?' — 답이 가운데를 걸친 구간 '+rng(bi,bj)+' 에서 나왔습니다.':'.'),{act:idx,cross:[bi,bj]});
+    return best;}
+  snap(0,'수열 ['+a.join(', ')+'] 의 가장 큰 연속 부분합을 BEST(0, '+n+') 으로 구합니다. 아래 칸은 구간을 쪼갠 모양입니다.');
+  var r=visit(0,n,0);
+  snap(7,'<b>완료!</b> 가장 큰 연속 부분합 = <b>'+r+'</b>. 원소를 더한 횟수는 모두 <b>'+adds+'</b> 번입니다.',{phase:'end'});
+  return st;}
+var MAXA=makeSeq(8,0);
+
+var SUB_CODE=['SUBSET-SUM(a, target) {','  for mask = 0 .. 2^n − 1:              // 부분집합 하나를 정한다','    s = mask 가 고른 수들의 합','    if (s == target) return mask       // 찾음','  return 없음                          // 2^n 개를 다 검사했는데 없음','}'];
+var SUBT=0;
+function subFrames(a,target){var n=a.length,top=Math.pow(2,n),st=[],m;
+  function pick(mask){var r=[],i;for(i=0;i<n;i++)if(mask>>i&1)r.push(a[i]);return r;}
+  function snap(line,cap,o){var f={line:line,cap:cap,a:a,n:n,target:target,top:top,mask:-1,sum:null,checked:0,found:-1},k;if(o)for(k in o)f[k]=o[k];st.push(f);}
+  for(m=0;m<top;m++){var s=maskSum(a,m),p=pick(m);
+    snap([1,2],'부분집합 번호 <b>'+m+'</b> : 고른 수 '+(p.length?'{'+p.join(', ')+'}':'없음(빈 집합)')+' → 합 s = <b>'+s+'</b> (목표 '+target+').',{mask:m,sum:s,checked:m+1});
+    if(s===target){snap(3,'합 s 와 목표가 모두 <b>'+s+'</b> 로 같습니다 → 번호 '+m+' 번 부분집합을 돌려주고 끝냅니다. 검사한 부분집합은 <b>'+(m+1)+'</b> 개였습니다.',{mask:m,sum:s,checked:m+1,found:m,phase:'end'});return st;}
+    snap(3,'s = '+s+' ≠ 목표 '+target+'. 다음 부분집합으로 갑니다.',{mask:m,sum:s,checked:m+1});}
+  snap(4,'<b>완료!</b> 부분집합 '+top+' 개(= 2^'+n+')를 모두 검사했지만 합이 '+target+' 인 것은 없습니다.',{mask:-1,checked:top,phase:'end'});
+  return st;}
+function subInput(){var t=subTargets(5);return '수 {'+makeSub(5).join(', ')+'} · 목표 '+(SUBT===0?t.yes:t.no);}
+
+/*ALGO-END*/
+function nameList(a){return a.map(fmt).join(' ');}
+
+/* ── 공통 그리기 ── */
+function mkBtns(boxId,labels,getI,onPick){var box=$(boxId);box.innerHTML='';
+  labels.forEach(function(t,i){var b=document.createElement('button');b.type='button';b.textContent=t;if(i===getI())b.className='on';
+    b.addEventListener('click',function(){Array.prototype.forEach.call(box.querySelectorAll('button'),function(c,j){c.classList.toggle('on',j===i);});onPick(i);});box.appendChild(b);});}
+/* 막대: rows = [{lab,v,col,txt}], o.log 이면 로그 눈금 */
+function drawBars(id,rows,o){o=o||{};var bh=o.bh||26,gap=o.gap||12,H=rows.length*(bh+gap)+12;var g=GP(id,H),x=g.x,W=g.W,C=g.col,mob=g.mob;
+  var lw=mob?Math.min(128,Math.round(W*0.36)):Math.min(240,Math.round(W*0.3)),vw=mob?84:120,bl=12+lw,bw=Math.max(40,W-bl-vw-8);
+  function sc(v){return o.log?Math.log(v+1)/Math.LN10:v;}
+  var mx=0;rows.forEach(function(r){if(r.v!=null&&sc(r.v)>mx)mx=sc(r.v);});if(mx<=0)mx=1;
+  x.textBaseline='middle';
+  rows.forEach(function(r,k){var y=8+k*(bh+gap);
+    x.font='700 '+(mob?11:12)+'px '+FONT;x.fillStyle=C.soft;x.textAlign='left';x.fillText(r.lab,12,y+bh/2);
+    x.fillStyle=C.gr;rrect(x,bl,y,bw,bh,5);x.fill();
+    x.fillStyle=r.col;rrect(x,bl,y,Math.max(3,bw*sc(r.v)/mx),bh,5);x.fill();x.fillStyle=C.ink;x.fillText(r.txt!=null?r.txt:comma(r.v),bl+bw+8,y+bh/2);});
+  return g;}
+/* 시간 축 위의 활동 막대들. rows = [{a:[s,f],col,lab}] */
+function drawTL(g,rows,x0,y0,rh,tmax,labw){var x=g.x,C=g.col,W=g.W,L=x0+labw,pw=W-L-14,t;
+  function X(v){return L+pw*v/tmax;}
+  x.font='11px '+FONT;x.textBaseline='middle';x.textAlign='center';
+  for(t=0;t<=tmax;t++){x.strokeStyle=C.rule;x.lineWidth=1;x.beginPath();x.moveTo(X(t),y0-4);x.lineTo(X(t),y0+rows.length*rh+2);x.stroke();x.fillStyle=C.soft;x.fillText(String(t),X(t),y0+rows.length*rh+14);}
+  rows.forEach(function(r,k){var y=y0+k*rh;x.textAlign='left';x.fillStyle=C.soft;x.font='700 12px '+FONT;x.fillText(r.lab||fmt(r.a),x0,y+rh/2);
+    x.fillStyle=r.col;rrect(x,X(r.a[0])+1,y+3,Math.max(4,X(r.a[1])-X(r.a[0])-2),rh-6,5);x.fill();});
+  return {X:X,bottom:y0+rows.length*rh+22};}
+
+/* ── 실험 1: 큰 동전부터 담기 ── */
+var SYS=[[1,3,4],[1,5,12],[1,5,10,20,25],[1,5,10,25],[1,10,50,100,500],[1,2,4,8,16]],S1=0;
+function L1draw(){var coins=SYS[S1],a=Math.round(val('e1a'));out('e1ao',a+' 원');
+  var dp=bestCounts(coins,200),wrong=coinWrong(coins,200),isW={};wrong.forEach(function(w){isW[w]=1;});
+  var cols=20,rows=10,L=56,H=rows*22+12,g=GP('c1',H),x=g.x,C=g.col,cw=(g.W-L-8)/cols,k,r,c;
+  x.font='11px '+FONT;x.textBaseline='middle';x.textAlign='right';
+  for(r=0;r<rows;r++){x.fillStyle=C.soft;x.fillText((r*cols+1)+'~'+((r+1)*cols),L-6,6+r*22+10);}
+  for(r=0;r<rows;r++)for(c=0;c<cols;c++){k=r*cols+c+1;x.fillStyle=isW[k]?C.bad+'cc':C.cb+'55';x.fillRect(L+c*cw+1,6+r*22+1,cw-2,20);
+    if(k===a){x.strokeStyle=C.ink;x.lineWidth=2.5;x.strokeRect(L+c*cw,6+r*22,cw,22);}}
+  var gl=greedyList(coins,a),gc=gl.length,bu=bestUsed(coins,a);
+  rd('r1','<div class="row"><span>동전 {'+coins.join(', ')+'} · 금액 <b>'+a+'</b> 원 · 큰 동전부터 담으면 <b>'+gl.join(' + ')+'</b> = <b>'+gc+'</b> 개 · 가장 적게 담으면 <b>'+bu.join(' + ')+'</b> = <b>'+dp[a]+'</b> 개 '+ok(gc===dp[a])+'</span></div>'
+   +'<div class="row"><span>1~200 원 중 큰 동전부터 담는 방법이 최선이 아닌 금액 <b>'+wrong.length+'</b> 개(분홍 칸)'+(wrong.length?' · 처음 5 개: '+wrong.slice(0,5).join(', '):'')+'</span></div>');}
+
+/* ── 실험 2: 규칙 셋 견주기 ── */
+var I2=0,R2=0,RIDX=[0,2,3];
+function L2draw(){var acts=ACT_PRE[I2].acts,rule=RULES[RIDX[R2]],ch=pickBy(acts,rule.key),opt=bestSize(acts),rh=26,tmax=0;
+  acts.forEach(function(a){if(a[1]>tmax)tmax=a[1];});
+  var H=acts.length*rh+54,g=GP('c2',H),C=g.col;
+  var rows=acts.map(function(a){return {a:a,col:hasAct(ch,a)?C.cg:C.gr,lab:fmt(a)};});
+  drawTL(g,rows,10,10,rh,tmax,60);
+  var all=RULES.map(function(r){return pickBy(acts,r.key).length;});
+  rd('r2','<div class="row"><span>'+rule.name+' → 고른 활동 <b>'+ch.length+'</b> 개 : '+nameList(ch)+'</span></div>'
+   +'<div class="row"><span>모든 부분집합 <b>'+comma(Math.pow(2,acts.length))+'</b> 개를 검사해 구한 최댓값 <b>'+opt+'</b> '+ok(ch.length===opt)+(ch.length===opt?' (이 입력에서는 최선)':' (최선보다 '+(opt-ch.length)+' 개 적음)')+'</span></div>'
+   +'<div class="row"><span>이 입력에서 세 규칙: 끝이 이른 순 <b>'+all[0]+'</b> 개 · 짧은 순 <b>'+all[2]+'</b> 개 · 시작이 이른 순 <b>'+all[3]+'</b> 개</span></div>');}
+
+/* ── 실험 4: 바꿔 넣기 ── */
+var I4=0,O4=0,OPTS4=[];
+function setOpts4(){OPTS4=optimalSets(ACT_PRE[I4].acts);O4=0;
+  mkBtns('a4opt',OPTS4.map(function(o,i){return '최적해 '+(i+1)+' : '+nameList(sortBy(o,RULES[0].key));}),function(){return O4;},function(i){O4=i;L4draw();});}
+function L4draw(){var acts=ACT_PRE[I4].acts,g1=minBy(acts),O=sortBy(OPTS4[O4],RULES[0].key),has=hasAct(O,g1),first=O[0],tmax=0;
+  acts.forEach(function(a){if(a[1]>tmax)tmax=a[1];});
+  var nw=has?O:O.filter(function(a){return !sameAct(a,first);}).concat([g1]);
+  var H=150,g=GP('c4',H),C=g.col,x=g.x;x.textBaseline='middle';
+  function row(set,y,mark,markCol,title){var L=10+20,pw=g.W-L-14;x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.fillText(title,10,y-12);
+    function X(v){return L+pw*v/tmax;}var t;
+    x.font='11px '+FONT;x.textAlign='center';
+    for(t=0;t<=tmax;t++){x.strokeStyle=C.rule;x.lineWidth=1;x.beginPath();x.moveTo(X(t),y);x.lineTo(X(t),y+34);x.stroke();x.fillStyle=C.soft;x.fillText(String(t),X(t),y+44);}
+    set.forEach(function(a){var m=mark&&sameAct(a,mark);x.fillStyle=m?markCol:C.cg;rrect(x,X(a[0])+1,y+4,Math.max(4,X(a[1])-X(a[0])-2),26,5);x.fill();
+      x.fillStyle=C.ink;x.font='700 11px '+FONT;x.textAlign='center';x.fillText(fmt(a),(X(a[0])+X(a[1]))/2,y+17);});}
+  row(O,24,has?null:first,C.bad,'바꾸기 전 O (분홍 = O 에서 가장 먼저 끝나는 활동 b)');
+  row(nw,96,has?null:g1,C.ca,'바꾼 뒤 O′ (주황 = a1)');
+  var bad=allOk(nw)&&nw.length===O.length?0:1;
+  rd('r4','<div class="row"><span>a1 = <b>'+fmt(g1)+'</b>(가장 먼저 끝나는 활동) · O = '+nameList(O)+' ('+O.length+' 개)</span></div>'
+   +(has?'<div class="row"><span>이 최적해는 a1 을 이미 담고 있어 바꿀 일이 없습니다.</span></div>'
+        :'<div class="row"><span>O 에서 가장 먼저 끝나는 활동 b = <b>'+fmt(first)+'</b> 를 빼고 a1 을 넣으면 O′ = '+nameList(sortBy(nw,RULES[0].key))+' · 활동 수 '+nw.length+' 개 = '+O.length+' 개 '+ok(nw.length===O.length)+' · 겹치는 쌍 <b>'+(bad?'있음':'0 개')+'</b> '+ok(!bad)+' · a1 의 끝 '+g1[1]+' ≤ b 의 끝 '+first[1]+' '+ok(g1[1]<=first[1])+'</span></div>'));}
+
+/* ── 실험 6: 쪼개 푼 덧셈 수와 모든 구간 방법 ── */
+function L6draw(){var n=Math.round(val('e6n'));out('e6no',String(n));var r=addsTotal(n),al=bestAll(makeSeq(n,0)).adds,C=COL();
+  drawBars('c6',[{lab:'쪼개 풀기',v:r.total,col:C.cb},{lab:'모든 구간',v:al,col:C.ca}]);
+  var ks=Object.keys(r.per).map(Number).sort(function(p,q){return p-q;}),h='<table class="dpt"><tr><th>층</th><th>그 층에서 더한 횟수</th><th>n 이하인가</th></tr>';
+  ks.forEach(function(d){h+='<tr><td>'+d+'</td><td>'+r.per[d]+'</td><td>'+ok(r.per[d]<=n)+'</td></tr>';});if(!ks.length)h+='<tr><td colspan="3">쪼갤 일이 없습니다(원소 하나)</td></tr>';
+  $('t6').innerHTML=h.replace('<table class="dpt">','')+'';
+  rd('r6','<div class="row"><span>n = <b>'+n+'</b> · 쪼개 푼 덧셈 <b>'+r.total+'</b> 번 (층 '+ks.length+' 개) · 모든 구간 방법 <b>'+comma(al)+'</b> 번 = n(n+1)/2 = '+comma(n*(n+1)/2)+' '+ok(al===n*(n+1)/2)+'</span></div>'
+   +'<div class="row"><span>두 방법의 답이 같은지: 쪼개 푼 답 <b>'+bestSplit(makeSeq(n,0),0,n,0,{})+'</b> · 모든 구간 답 <b>'+bestAll(makeSeq(n,0)).best+'</b> '+ok(bestSplit(makeSeq(n,0),0,n,0,{})===bestAll(makeSeq(n,0)).best)+'</span></div>');}
+
+/* ── 실험 7: 층마다 일을 더하기 ── */
+function L7draw(){var a=Math.round(val('e7a')),c=Math.round(val('e7c')),k=Math.round(val('e7k')),n=Math.pow(2,k);
+  out('e7ao',String(a));out('e7co',String(c));out('e7ko',String(k)+' (n = '+comma(n)+')');
+  var lay=layers(k,a,c),tot=sumArr(lay),mx=0,mj=0,j,C=COL(),r=a/Math.pow(2,c);
+  lay.forEach(function(v,i){if(v>mx){mx=v;mj=i;}});
+  var allEq=lay.every(function(v){return v===lay[0];});
+  var rows=lay.map(function(v,i){return {lab:'층 '+i,v:v,col:(allEq||i===mj)?C.ca:C.cb,txt:comma(v)};});
+  drawBars('c7',rows,{bh:14,gap:4});
+  var h='<tr><th>층 j</th><th>문제 수 a^j</th><th>문제 하나의 크기 n÷2^j</th><th>문제 하나의 일</th><th>층의 일</th></tr>';
+  for(j=0;j<=k;j++){h+='<tr><td>'+j+'</td><td>'+comma(Math.pow(a,j))+'</td><td>'+comma(n/Math.pow(2,j))+'</td><td>'+comma(Math.pow(n/Math.pow(2,j),c))+'</td><td>'+comma(lay[j])+'</td></tr>';}
+  $('t7').innerHTML=h;
+  var shape=r>1?'맨 아래 층이 가장 큽니다':r===1?'모든 층의 일이 같습니다':'맨 위 층이 가장 큽니다';
+  rd('r7','<div class="row"><span>r = a ÷ 2^c = '+a+' ÷ '+Math.pow(2,c)+' = <b>'+f3(r)+'</b> → '+(r>1?'r &gt; 1':r===1?'r = 1':'r &lt; 1')+' : <b>'+shape+'</b>'+(allEq?'':' (가장 큰 층 = '+mj+' 층)')+'</span></div>'
+   +'<div class="row"><span>층을 모두 더한 값 <b>'+comma(tot)+'</b> · 점화식을 그대로 푼 T(n) = <b>'+comma(Trec(n,a,c))+'</b> '+ok(tot===Trec(n,a,c))+' · 가장 큰 층이 합의 <b>'+f1(100*mx/tot)+'</b> %</span></div>');}
+function geomR(r,k){return (Math.pow(r,k+1)-1)/((r-1)*Math.pow(r,k));}
+function t7all(){var h='<tr><th>(a, c)</th><th>r = a ÷ 2^c</th><th>읽은 모양</th><th>T(n) ÷ 모양 (k = 10)</th><th>T(n) ÷ 모양 (k = 20)</th><th>공식이 말하는 값 (k 가 한없이 클 때)</th></tr>',pairs=[[1,0],[2,0],[4,0],[1,1],[2,1],[4,1],[1,2],[2,2],[4,2]];
+  pairs.forEach(function(p){var a=p[0],c=p[1],r=a/Math.pow(2,c),nm;
+    function shape(k){var n=Math.pow(2,k);return r>1?Math.pow(a,k):r===1?Math.pow(n,c)*k:Math.pow(n,c);}
+    nm=r>1?'맨 아래 층의 일 a^k':r===1?'n^c · k':'맨 위 층의 일 n^c';
+    var T10=sumArr(layers(10,a,c)),T20=sumArr(layers(20,a,c)),lim=r>1?r/(r-1):r===1?1:1/(1-r);
+    h+='<tr><td>'+a+', '+c+'</td><td>'+f3(r)+'</td><td class="l">'+nm+'</td><td>'+f3(T10/shape(10))+'</td><td>'+f3(T20/shape(20))+'</td><td>'+f3(lim)+'</td></tr>';});
+  $('t7all').innerHTML=h;}
+
+/* ── 실험 9: n 을 늘리며 풀기와 확인 ── */
+var T9=0;
+function L9draw(){var n=Math.round(val('e9n'));out('e9no',String(n));var a=makeSub(n),t=subTargets(n),tg=T9===0?t.yes:t.no,r=solveSub(a,tg),vf=r.mask!==null?verifySub(a,r.mask,tg):null,C=COL();
+  drawBars('c9',[{lab:'확인 걸음',v:vf?vf.steps:n,col:C.cg,txt:String(vf?vf.steps:n)},{lab:'검사한 부분집합',v:r.checked,col:C.ca},{lab:'2^n (전부 검사)',v:Math.pow(2,n),col:C.cb}],{log:true});
+  rd('r9','<div class="row"><span>n = <b>'+n+'</b> · 목표 <b>'+tg+'</b> ('+(T9===0?'만들 수 있는 목표':'만들 수 없는 목표 — 수가 모두 3 의 배수인데 목표는 아님')+') → '+(r.mask!==null?'찾음':'없음')+' · 검사한 부분집합 <b>'+comma(r.checked)+'</b> 개'+(T9===1?' = 2^n '+ok(r.checked===Math.pow(2,n)):'')+'</span></div>'
+   +'<div class="row"><span>'+(vf?'답이 주어졌을 때 확인하는 걸음 <b>'+vf.steps+'</b> = n '+ok(vf.steps===n)+' · 확인 결과 '+ok(vf.ok):'답이 없으니 확인할 대상이 없습니다')+' · 막대는 로그 눈금(한 칸마다 10 배)입니다</span></div>');}
+function t8build(){var h='<tr><th>k</th><th>이후로 계속 2^n &gt; n^k 가 되는 가장 이른 n (n ≤ 200 에서 훑음)</th><th>그 n 에서 2^n ÷ n^k</th></tr>';
+  [1,2,3,5,10,20].forEach(function(k){var n0=-1,n;for(n=200;n>=1;n--){if(n*Math.LN2>k*Math.log(n))n0=n;else break;}
+    h+='<tr><td>'+k+'</td><td>'+(n0<0?'200 안에서는 없음':n0)+'</td><td>'+(n0<0?'—':f1(Math.exp(n0*Math.LN2-k*Math.log(n0))))+'</td></tr>';});
+  $('t8').innerHTML=h;}
+
+/* ── 실험 10: 표 채우기 칸 수와 전수 탐색 ── */
+function L10draw(){var n=Math.round(val('e10n')),d=Math.round(val('e10d'));out('e10no',String(n));out('e10do',String(d));var C=COL(),tb=n*(Math.pow(10,d)+1),br=Math.pow(2,n);
+  drawBars('c10',[{lab:'표 채우기 칸 수 상한',v:tb,col:C.cb},{lab:'전수 탐색 2^n',v:br,col:C.ca}],{log:true});
+  var m=Math.min(n,12),a=makeSub(m),t=Math.floor(sumArr(a)/2),ts=tableSolve(a,t),bs=bruteSub(a,t);
+  rd('r10','<div class="row"><span>n = <b>'+n+'</b> · 목표 t = 10^'+d+' = '+comma(Math.pow(10,d))+' · 표의 칸 수 상한 n × (t + 1) = <b>'+comma(tb)+'</b> · 전수 탐색 2^n = <b>'+comma(br)+'</b> → <b>'+(tb<br?'표 채우기':tb>br?'전수 탐색':'같음')+'</b> 쪽이 적습니다(막대는 로그 눈금)</span></div>'
+   +'<div class="row"><span>직접 돌려 본 확인(수 '+m+' 개 {'+a.join(', ')+'}, 목표 '+t+') : 표로 푼 답 '+(ts.ok?'있음':'없음')+' · 전수 탐색 답 '+(bs?'있음':'없음')+' '+ok(ts.ok===bs)+' · 표를 채우며 쓴 칸 <b>'+comma(ts.cells)+'</b> ≤ 상한 '+comma(m*(t+1))+' '+ok(ts.cells<=m*(t+1))+'</span></div>');}
+
+/* ── 2부 실험 11: 환원 ── */
+var SA=[3,5,7,9];
+function LAdraw(){var t=Math.round(val('eAt')),s=sumArr(SA);out('eAto',String(t));var nw=reduceToSplit(SA,t),ya=subsetSumHas(SA,t),yb=canSplit(nw),gr=splitGroups(nw),mm=0,tt;
+  for(tt=0;tt<=s;tt++)if(subsetSumHas(SA,tt)!==canSplit(reduceToSplit(SA,tt)))mm++;
+  rd('rA','<div class="row"><span>S = {'+SA.join(', ')+'} · 합 s = <b>'+s+'</b> · 목표 t = <b>'+t+'</b> → 덧붙이는 수 s + t = <b>'+(s+t)+'</b>, 2s − t = <b>'+(2*s-t)+'</b> · 새 모음 {'+nw.join(', ')+'} 의 합 <b>'+sumArr(nw)+'</b> = 4s = '+(4*s)+' '+ok(sumArr(nw)===4*s)+'</span></div>'
+   +'<div class="row"><span>부분집합 합 (S, t) : <b>'+(ya?'있다':'없다')+'</b> · 같게 나누기 (새 모음) : <b>'+(yb?'된다':'안 된다')+'</b> '+ok(ya===yb)+(gr?' · 나눈 두 묶음 {'+gr[0].join(', ')+'} (합 '+sumArr(gr[0])+') 와 {'+gr[1].join(', ')+'} (합 '+sumArr(gr[1])+') · 둘 다 2s = '+(2*s)+' '+ok(sumArr(gr[0])===2*s&&sumArr(gr[1])===2*s):'')+'</span></div>'
+   +'<div class="row"><span>t = 0 부터 '+s+' 까지 모두 돌려 두 답이 다른 목표 <b>'+mm+'</b> 개 '+ok(mm===0)+'</span></div>');}
+
+/* ── 단계 상자: 어두운 바탕 그리기 ── */
+var SC_BLU='#7ab8ff',SC_ORA='#ffb27a',SC_GRN='#8fe3b5',SC_PNK='#f4a0c0',SC_DIM='#6f6e7a';
+function hdr(V,title,leg){var ctx=V.ctx,fs=16,ls=[leg],k;ctx.textAlign='center';ctx.fillStyle='#dfeefb';ctx.font='600 '+fs+'px sans-serif';while(ctx.measureText(title).width>V.W-16&&fs>11){fs--;ctx.font='600 '+fs+'px sans-serif';}ctx.fillText(title,V.W/2,46);
+  ctx.fillStyle='#8a8893';ctx.font='12px sans-serif';
+  if(ctx.measureText(leg).width>V.W-16){var parts=leg.split(' · '),h=Math.ceil(parts.length/2);ls=[parts.slice(0,h).join(' · '),parts.slice(h).join(' · ')];}
+  for(k=0;k<ls.length;k++){fs=12;ctx.font=fs+'px sans-serif';while(ctx.measureText(ls[k]).width>V.W-12&&fs>11){fs--;ctx.font=fs+'px sans-serif';}ctx.fillText(ls[k],V.W/2,66+k*15);}}
+function actDraw(V,f){if(!f)return;var ctx=V.ctx,n=f.ord.length,y0=120,rh=Math.min(30,(V.H-y0-44)/n),labw=64,L=14+labw,pw=V.W-L-16,tmax=0,t,k;
+  f.ord.forEach(function(a){if(a[1]>tmax)tmax=a[1];});
+  function X(v){return L+pw*v/tmax;}
+  hdr(V,'활동 선택 — 끝나는 시각이 이른 것부터','줄 = 활동(끝나는 순) · 초록 = 고름 · 주황 테두리 = 지금 보는 활동 · 분홍 = 겹쳐 건너뜀 · 점선 = 직전에 고른 끝 시각');
+  ctx.textBaseline='middle';
+  for(t=0;t<=tmax;t++){ctx.strokeStyle='rgba(255,255,255,0.10)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(t),y0-4);ctx.lineTo(X(t),y0+n*rh+2);ctx.stroke();ctx.fillStyle='#9db6d6';ctx.font='12px sans-serif';ctx.textAlign='center';ctx.fillText(String(t),X(t),y0+n*rh+14);}
+  for(k=0;k<n;k++){var a=f.ord[k],y=y0+k*rh,s=f.status[k],cur=(f.m===k);
+    ctx.textAlign='left';ctx.fillStyle=cur?SC_ORA:'#9db6d6';ctx.font='700 12px sans-serif';ctx.fillText(fmt(a),14,y+rh/2);
+    ctx.fillStyle=s==='pick'?'rgba(143,227,181,0.55)':s==='skip'?'rgba(244,160,192,0.30)':'rgba(122,184,255,0.18)';
+    ctx.strokeStyle=cur?SC_ORA:s==='pick'?SC_GRN:s==='skip'?SC_PNK:'rgba(122,184,255,0.55)';ctx.lineWidth=cur?3:1.5;
+    var bx=X(a[0])+1,bw=Math.max(4,X(a[1])-X(a[0])-2);ctx.fillRect(bx,y+3,bw,rh-6);ctx.strokeRect(bx,y+3,bw,rh-6);}
+  if(f.last!=null){ctx.strokeStyle=SC_ORA;ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(X(f.last),y0-4);ctx.lineTo(X(f.last),y0+n*rh+2);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=SC_ORA;ctx.font='700 12px sans-serif';ctx.textAlign='center';ctx.fillText('직전 끝 '+f.last,Math.min(V.W-44,Math.max(L+30,X(f.last))),y0-12);}
+  ctx.textAlign='center';ctx.fillStyle=SC_GRN;ctx.font='700 13px sans-serif';ctx.fillText('고른 활동 '+f.chosen.length+' 개',V.W/2,V.H-12);ctx.textBaseline='alphabetic';}
+function maxDraw(V,f){if(!f)return;var ctx=V.ctx,n=f.n,cw=Math.min(54,(V.W-24)/n),x0=(V.W-cw*n)/2,ay=102,ah=28,k,D=0;
+  f.nodes.forEach(function(nd){if(nd.d>D)D=nd.d;});
+  hdr(V,'가장 큰 연속 부분합 — 쪼개기 · 풀기 · 합치기','위 줄 = 수열 · 아래 = 쪼갠 구간(깊이별) · 주황 = 지금 구간 · 초록 = 답이 나온 구간 · 분홍 = 가운데를 걸친 구간');
+  ctx.textBaseline='middle';ctx.textAlign='center';
+  for(k=0;k<n;k++){ctx.fillStyle='rgba(122,184,255,0.14)';ctx.fillRect(x0+k*cw+1,ay,cw-2,ah);ctx.strokeStyle='rgba(122,184,255,0.55)';ctx.lineWidth=1.2;ctx.strokeRect(x0+k*cw+1,ay,cw-2,ah);
+    ctx.fillStyle='#dfeefb';ctx.font='700 14px sans-serif';ctx.fillText(String(f.a[k]),x0+k*cw+cw/2,ay+ah/2);}
+  if(f.cross){var c0=f.cross[0],c1=f.cross[1];ctx.strokeStyle=SC_PNK;ctx.lineWidth=3;ctx.strokeRect(x0+c0*cw,ay-2,(c1-c0)*cw,ah+4);}
+  var ty=ay+ah+16,step=Math.min(34,(V.H-ty-30)/(D+1)),bh=Math.max(22,step-6);
+  f.nodes.forEach(function(nd,i){var bx=x0+nd.lo*cw+2,bw=(nd.hi-nd.lo)*cw-4,by=ty+nd.d*step,act=(i===f.act);
+    ctx.fillStyle=nd.state==='done'?'rgba(143,227,181,0.30)':'rgba(255,178,122,0.18)';ctx.strokeStyle=act?SC_ORA:nd.state==='done'?SC_GRN:'rgba(255,178,122,0.5)';ctx.lineWidth=act?3:1.4;
+    ctx.fillRect(bx,by,bw,bh);ctx.strokeRect(bx,by,bw,bh);
+    ctx.fillStyle=nd.state==='done'?SC_GRN:'#c9b69c';ctx.font='700 13px sans-serif';ctx.textAlign='center';
+    var lab=(nd.hi-nd.lo>=2?'['+nd.lo+','+nd.hi+') ':'')+(nd.ans!=null?'→ '+nd.ans:'?');
+    if(ctx.measureText(lab).width>bw-4)lab=nd.ans!=null?String(nd.ans):'?';
+    ctx.fillText(lab,bx+bw/2,by+bh/2);});
+  ctx.fillStyle=SC_PNK;ctx.font='700 13px sans-serif';ctx.textAlign='center';ctx.fillText('원소를 더한 횟수 '+f.adds,V.W/2,V.H-12);ctx.textBaseline='alphabetic';}
+function subDraw(V,f){if(!f)return;var ctx=V.ctx,n=f.n,cw=Math.min(60,(V.W-24)/n),x0=(V.W-cw*n)/2,ay=100,ah=30,k;
+  hdr(V,'부분집합 합 — 부분집합을 번호 순서로 하나씩 검사','위 줄 = 수(주황 = 이번 부분집합이 고른 수) · 아래 칸 = 부분집합 번호(초록 = 합이 목표와 같음 · 파랑 = 이미 검사함)');
+  ctx.textBaseline='middle';ctx.textAlign='center';
+  for(k=0;k<n;k++){var on=f.mask>=0&&(f.mask>>k&1);ctx.fillStyle=on?'rgba(255,178,122,0.35)':'rgba(122,184,255,0.12)';ctx.fillRect(x0+k*cw+2,ay,cw-4,ah);ctx.strokeStyle=on?SC_ORA:'rgba(122,184,255,0.5)';ctx.lineWidth=on?2.5:1.2;ctx.strokeRect(x0+k*cw+2,ay,cw-4,ah);
+    ctx.fillStyle=on?SC_ORA:'#dfeefb';ctx.font='700 14px sans-serif';ctx.fillText(String(f.a[k]),x0+k*cw+cw/2,ay+ah/2);}
+  ctx.fillStyle='#dfeefb';ctx.font='700 14px sans-serif';
+  ctx.fillText((f.sum!=null?'합 s = '+f.sum:'합 s = —')+'   ·   목표 '+f.target,V.W/2,ay+ah+22);
+  var gc=Math.min(8,f.top),gr=Math.ceil(f.top/gc),gy=ay+ah+42,gw=(V.W-28)/gc,gh=Math.min(26,(V.H-gy-34)/gr),m;
+  for(m=0;m<f.top;m++){var r=Math.floor(m/gc),c=m%gc,seen=m<f.checked,fd=m===f.found,cur=m===f.mask;
+    ctx.fillStyle=fd?'rgba(143,227,181,0.55)':seen?'rgba(122,184,255,0.30)':'rgba(255,255,255,0.05)';ctx.strokeStyle=cur?SC_ORA:fd?SC_GRN:'rgba(255,255,255,0.18)';ctx.lineWidth=cur?3:1;
+    ctx.fillRect(14+c*gw+1,gy+r*gh+1,gw-3,gh-3);ctx.strokeRect(14+c*gw+1,gy+r*gh+1,gw-3,gh-3);
+    ctx.fillStyle=fd?SC_GRN:seen?'#dfeefb':'#6f6e7a';ctx.font='12px sans-serif';ctx.fillText(String(m),14+c*gw+gw/2,gy+r*gh+gh/2);}
+  ctx.fillStyle=SC_PNK;ctx.font='700 13px sans-serif';ctx.fillText('검사한 부분집합 '+f.checked+' 개 / '+f.top,V.W/2,V.H-12);ctx.textBaseline='alphabetic';}
+
+/* ── 장면 등록과 단계 상자 ── */
+window.ALGO_DOC_SCENES=window.ALGO_DOC_SCENES={
+  algo8_doc_actsel:{id:'algo8_doc_actsel',code:ACT_CODE,input:actInput(),build:function(V){return actFrames(ACT_PRE[I3].acts);},draw:actDraw},
+  algo8_doc_maxsub:{id:'algo8_doc_maxsub',code:MAX_CODE,input:'수열 ['+MAXA.join(', ')+'] · 원소 '+MAXA.length+' 개',build:function(V){return maxFrames(MAXA);},draw:maxDraw},
+  algo8_doc_subset:{id:'algo8_doc_subset',code:SUB_CODE,input:subInput(),build:function(V){var a=makeSub(5),t=subTargets(5);return subFrames(a,SUBT===0?t.yes:t.no);},draw:subDraw}
+};
+function BX(id){var e=$(id),i=e&&e.__stpInst;return (i&&i.ready&&i.frames&&i.frames.length)?i:null;}
+function lines(f){return [].concat(f.line);}
+function cntLine(inst,l){var n=0;inst.frames.forEach(function(f){if(lines(f).indexOf(l)>=0)n++;});return n;}
+function stopsOf(inst){var u={};inst.frames.forEach(function(f){lines(f).forEach(function(l){u[l]=1;});});
+  var used=[],un=[],k,L=inst.sc&&inst.sc.code?inst.sc.code.length:0;for(k=0;k<L;k++){(u[k]?used:un).push(k);}return {used:used,un:un};}
+function fillStops(){Array.prototype.forEach.call(document.querySelectorAll('[data-stops]'),function(e){
+  var inst=BX(e.getAttribute('data-stops'));if(!inst){e.textContent='(상자를 불러오는 중)';return;}
+  var s=stopsOf(inst);e.textContent=s.used.join(', ')+'번 줄'+(s.un.length?'(이 예제에서 멈추지 않는 줄: '+s.un.join(', ')+'번)':'');});}
+var WAIT='<div class="row"><span>상자를 불러오는 중입니다.</span></div>';
+function lastF(inst){return inst.frames[inst.frames.length-1];}
+function fillAct(){var inst=BX('sAct');if(!inst){rd('rAct',WAIT);return;}var acts=ACT_PRE[I3].acts,L=lastF(inst),want=pickBy(acts,RULES[0].key),got=L.chosen.map(function(i){return L.ord[i];}),cmp=cntLine(inst,4),opt=bestSize(acts);
+  rd('rAct','<div class="row"><span>상자가 고른 활동 <b>'+got.length+'</b> 개 : '+nameList(got)+' = 위 파이썬 규칙(끝이 이른 순)의 결과 '+ok(JSON.stringify(got)===JSON.stringify(want))+'</span></div>'
+   +'<div class="row"><span>비교(4번 줄에서 멈춘 횟수) <b>'+cmp+'</b> = n − 1 = '+(acts.length-1)+' '+ok(cmp===acts.length-1)+' · 모든 부분집합을 검사한 최댓값 <b>'+opt+'</b> '+ok(got.length===opt)+' · 단계 <b>'+inst.frames.length+'</b> 개</span></div>');}
+function fillMax(){var inst=BX('sMax');if(!inst){rd('rMax',WAIT);return;}var L=lastF(inst),ad={},ans=bestSplit(MAXA,0,MAXA.length,0,ad),al=bestAll(MAXA),ks=Object.keys(ad).map(Number).sort(function(p,q){return p-q;}),tot=sumArr(ks.map(function(d){return ad[d];}));
+  rd('rMax','<div class="row"><span>마지막 단계의 답 <b>'+L.nodes[0].ans+'</b> = 쪼개 푼 답 '+ans+' = 모든 구간을 더한 답 '+al.best+' '+ok(L.nodes[0].ans===ans&&ans===al.best)+'</span></div>'
+   +'<div class="row"><span>원소를 더한 횟수 <b>'+L.adds+'</b> = 층별 '+ks.map(function(d){return ad[d];}).join(' + ')+' = '+tot+' '+ok(L.adds===tot)+' · 모든 구간 방법의 덧셈 '+al.adds+' 번 · 단계 <b>'+inst.frames.length+'</b> 개</span></div>');}
+function fillSub(){var inst=BX('sSub');if(!inst){rd('rSub',WAIT);return;}var a=makeSub(5),t=subTargets(5),tg=SUBT===0?t.yes:t.no,r=solveSub(a,tg),L=lastF(inst);
+  rd('rSub','<div class="row"><span>수 {'+a.join(', ')+'} · 목표 <b>'+tg+'</b> → '+(r.mask!==null?'찾음(번호 '+r.mask+')':'없음')+' · 검사한 부분집합 <b>'+L.checked+'</b> 개 = 위 파이썬의 센 값 '+r.checked+' '+ok(L.checked===r.checked)+(r.mask===null?' = 2^5 = 32 '+ok(L.checked===32):'')+'</span></div>'
+   +(r.mask!==null?'<div class="row"><span>답이 주어졌을 때 확인은 수 5 개를 한 번씩 더하는 <b>'+verifySub(a,r.mask,tg).steps+'</b> 걸음 '+ok(verifySub(a,r.mask,tg).ok)+'</span></div>':''));}
+function lnOf(inst,re){var code=inst.sc&&inst.sc.code||[],k,r=new RegExp(re);for(k=0;k<code.length;k++)if(r.test(code[k]))return k;return -1;}
+function fillLn(){Array.prototype.forEach.call(document.querySelectorAll('[data-ln]'),function(e){var inst=BX(e.getAttribute('data-ln'));if(!inst){e.textContent='?';return;}var k=lnOf(inst,e.getAttribute('data-m'));e.textContent=k<0?'?':String(k);});}
+function fillBoxes(){fillLn();fillAct();fillMax();fillSub();fillStops();}
+var WRAPIDS=['sAct','sMax','sSub'];
+function wrapBoxes(){WRAPIDS.forEach(function(id){var el=$(id),inst=el&&el.__stpInst;if(!inst||!inst.ready||inst.__wrapped)return;var sc=inst.sc,ob=sc.build,od=sc.draw;
+  sc.build=function(V){var fr=ob.call(sc,V)||[],n=fr.length;return fr.map(function(f,i){var g={},k;for(k in f)g[k]=f[k];g.__k=i+1;g.__n=n;return g;});};
+  sc.draw=function(V,f){od.call(sc,V,f);if(!f||!f.__n)return;var c=V.ctx,t=(f.__k===1?'시작 전 · ':'')+'단계 '+f.__k+' / '+f.__n,w;
+    c.save();c.font='600 12px sans-serif';c.textAlign='left';c.textBaseline='middle';w=c.measureText(t).width+18;
+    c.fillStyle='rgba(16,19,27,0.92)';c.strokeStyle='#4a5670';c.lineWidth=1;rrect(c,V.W-w-8,6,w,22,6);c.fill();c.stroke();
+    c.fillStyle='#b9c8dc';c.fillText(t,V.W-w-8+9,17);c.restore();};
+  inst.__wrapped=true;inst.rebuild();inst.i=0;inst.paint();});}
+function startBoxes(){if(window.EduStepper&&window.EduStepper.startAll){window.EduStepper.startAll().then(function(){wrapBoxes();fillBoxes();setTimeout(fillBoxes,300);});}else setTimeout(startBoxes,100);}
+function reloadBox(id,inp){var inst=$(id).__stpInst;if(!inst||!inst.ready)return;inst.stopAuto();var e=inst.box.querySelector('.stp-in');if(e)e.textContent=inp;inst.rebuild();inst.i=0;inst.paint();fillBoxes();}
+['rAct','rMax','rSub'].forEach(function(i){rd(i,WAIT);});
+
+/* ── 귀납 표(§4)와 §5 표 ── */
+function t4kBuild(){var acts=ACT_PRE[0].acts,ord=sortBy(acts,RULES[0].key),ops=optimalSets(acts),ch=pickBy(acts,RULES[0].key),k,
+  h='<tr><th>k</th><th>처음 k 개로 고른 것</th><th>그것을 담은 최적해 수</th><th>있는가</th><th>R 에서 가장 먼저 끝나는 활동</th><th>그리디의 다음 선택과 같은가</th></tr>';
+  for(k=1;k<=ch.length;k++){var sub=ch.slice(0,k),last=ch[k-1],cnt=ops.filter(function(o){return sub.every(function(c){return hasAct(o,c);});}).length,
+    R=ord.filter(function(a){return a[0]>=last[1];}),nxt=k<ch.length?ch[k]:null,first=R.length?R[0]:null;
+    h+='<tr><td>'+k+'</td><td class="l">'+nameList(sub)+'</td><td>'+cnt+'</td><td>'+ok(cnt>0)+'</td><td class="l">'+(first?nameList([first]):'없음(R 이 비어 있습니다)')+'</td><td class="l">'+(nxt?(nameList([nxt])+' '+ok(sameAct(first,nxt))):'그리디가 멈춥니다 '+ok(R.length===0))+'</td></tr>';}
+  h+='<tr><td>끝</td><td class="l">고른 것 전부 = '+nameList(ch)+'</td><td colspan="4" class="l">모든 부분집합을 따진 최댓값 '+bestSize(acts)+' = 고른 개수 '+ch.length+' '+ok(bestSize(acts)===ch.length)+'</td></tr>';
+  $('t4k').innerHTML=h;}
+function t5Build(){var h='<tr><th class="l">동전 체계</th><th>배수 체계인가</th><th>1~1000 원 중 큰 동전부터가 틀리는 금액</th></tr>';
+  [[1,2,4,8,16],[1,3,9,27],[1,10,50,100,500],[1,5,10,25],[1,3,4]].forEach(function(c){h+='<tr><td class="l">{'+c.join(', ')+'}</td><td>'+(chain(c)?'예':'아니오')+'</td><td>'+coinWrong(c,1000).length+' 개</td></tr>';});
+  $('t5').innerHTML=h;}
+
+/* ── 본문 속 숫자 ── */
+var CACHE={};
+function fillText(){var c1=[1,3,4],rs,ex,cs,k;
+  if(!CACHE.rs){CACHE.rs=ruleScan();CACHE.ex=exchangeScan();}
+  rs=CACHE.rs;ex=CACHE.ex;
+  setV('a1g',String(greedyList(c1,6).length));setV('a1d',String(bestCounts(c1,6)[6]));
+  var w=[coinWrong(SYS[0],200),coinWrong(SYS[1],200),coinWrong(SYS[2],200)];
+  setV('a1w1',String(w[0].length));setV('a1w2',String(w[1].length));setV('a1w3',String(w[2].length));setV('a1f3',String(w[2][0]));
+  setV('a2p8',comma(Math.pow(2,8)));setV('a2p40',comma(Math.pow(2,40)));
+  setV('a2tot',comma(rs.total));setV('a2f1',String(rs.fail[0]));setV('a2f2',String(rs.fail[2]));setV('a2f3',String(rs.fail[3]));setV('a2f1b',String(rs.fail[1]));
+  setV('a3c40','39');
+  setV('a4in',comma(ex.inputs));setV('a4all',comma(ex.already+ex.swapped));setV('a4has',comma(ex.already));setV('a4swap',comma(ex.swapped));setV('a4bad',String(ex.bad));
+  setV('a5w249',String(coinWrong(c1,1000).length));
+  var it=[[1,3],[2,5],[3,6]];setV('a5g8',String(knapGreedy(it,5)));setV('a5d11',String(knapBest(it,5)));setV('a5f12',String(knapFrac(it,5)));
+  setV('a6best',String(bestSplit(MAXA,0,8,0,{})));
+  var sm=0,sh;for(var n=1;n<=64;n++)for(sh=0;sh<11;sh++){var b=makeSeq(n,sh);if(bestSplit(b,0,n,0,{})===bestAll(b).best)sm++;}
+  setV('a6seq',String(sm));
+  setV('a6s8',String(addsTotal(8).total));setV('a6a8',String(bestAll(makeSeq(8,0)).adds));setV('a6s64',String(addsTotal(64).total));setV('a6a64',comma(bestAll(makeSeq(64,0)).adds));
+  var n10=1024;setV('a7m',f3(Trec(n10,2,1)/(n10*10)));setV('a7b',String(10+1));setV('a7q',f3(Trec(n10,4,1)/(n10*n10)));
+  setV('a7t8',String(Trec(8,2,1)));setV('a7bot',String(Math.pow(2,3)));setV('a7sec6',String(addsTotal(8).total));
+  setV('a5four',String(1+bestCounts(c1,2)[2]));
+  var kb=0,km;for(km=0;km<8;km++){if(!(km&1))continue;var w=0,v=0,q;for(q=0;q<3;q++)if(km>>q&1){w+=it[q][0];v+=it[q][1];}if(w<=5&&v>kb)kb=v;}
+  setV('a5k9',String(kb));
+  setV('a7r101',f3(1.01/(1.01-1)));setV('a7g10',f1(geomR(1.01,10)));setV('a7g100',f1(geomR(1.01,100)));setV('a7g1000',f1(geomR(1.01,1000)));
+  var c10a=20*(Math.pow(10,3)+1),c10b=20*(Math.pow(10,6)+1);setV('a10k3',comma(c10a));setV('a10k6',comma(c10b));setV('a10kr',String(Math.round(c10b/c10a)));
+  setV('a9p30',comma(Math.pow(2,30)));setV('a9p60',typeof BigInt==='function'?comma((BigInt(1)<<BigInt(60)).toString()):'약 1.15 × 10^18');}
+function fillEx(){var c=[1,5,12],gl=greedyList(c,15),bu=bestUsed(c,15),sh=pickBy(ACT_PRE[1].acts,RULES[2].key),lay=layers(10,4,1),n20=Math.pow(2,20);
+  rd('s1','큰 동전부터 담으면 '+gl.join(' + ')+' = <b>'+gl.length+'</b> 개이고, 가장 적게 담으면 '+bu.join(' + ')+' = '+bu.length+' 개입니다(§1).');
+  rd('s2','짧은 순으로 훑으면 '+nameList(sh)+' 의 <b>'+sh.length+'</b> 개를 고르고, 가장 많이 고르면 3 개입니다(§2).');
+  rd('s3','b 가 O 에서 가장 먼저 끝나는 활동이라는 것은 정의입니다. a1 의 끝 ≤ b 의 끝이고, O 의 나머지 활동은 b 가 끝난 뒤에 시작하므로 a1 의 끝 ≤ 나머지의 시작입니다. 이 부등식이 O′ 에서 a1 이 나머지와 겹치지 않는 까닭입니다(§4).');
+  rd('s4','r = 4 ÷ 2 = 2 &gt; 1 이라 층마다 일이 두 배가 됩니다. 맨 위 층의 일 '+comma(lay[0])+', 맨 아래 층의 일 <b>'+comma(lay[10])+'</b> 로 맨 아래 층이 가장 큽니다(§7).');
+  rd('s5','부분집합은 수마다 넣거나 뺀다 둘이라 2^20 = <b>'+comma(n20)+'</b> 개입니다(§8).');
+  rd('s6','P ⊆ NP 는 증명되었습니다(풀 수 있으면 그 풀이로 답을 확인하면 됩니다). 나머지 셋은 NP 의 정의가 아니거나 증명되지 않은 말입니다(§9~§10).');
+  rd('s7','표 채우기의 칸 수 상한은 20 × (10^9 + 1) = '+comma(20*(1e9+1))+', 전수 탐색은 2^20 = <b>'+comma(n20)+'</b> 이라 전수 탐색이 훨씬 적습니다(§11).');
+  var NOTE=['정답입니다.','다시 생각해 보세요.'];
+  Array.prototype.forEach.call(document.querySelectorAll('.ex'),function(ex){var an=+ex.getAttribute('data-a');
+    ex.querySelector('.chk').addEventListener('click',function(){var sl=ex.querySelector('input[type=radio]:checked'),f=ex.querySelector('.fdb');
+      if(!sl){f.innerHTML='보기를 하나 고르세요.';return;}var good=(+sl.value===an);f.innerHTML=good?'<span class="ok">✓</span> '+NOTE[0]:'<span class="no">✗</span> '+NOTE[1];});});}
+/* ── 새 용어 개수 ── */
+(function(){function cnt(id){var seen={},c=0,root=$(id);if(!root)return 0;Array.prototype.forEach.call(root.querySelectorAll('b.term'),function(e){var t=e.textContent.trim();if(!seen[t]){seen[t]=1;c++;}});return c;}out('nTerm1',String(cnt('part1')));out('nTerm2',String(cnt('part2')));})();
+
+/* ── 시작 ── */
+mkBtns('s1b',SYS.map(function(c){return '{'+c.join(', ')+'}';}),function(){return S1;},function(i){S1=i;L1draw();});
+mkBtns('a2in',ACT_PRE.map(function(p){return p.t;}),function(){return I2;},function(i){I2=i;L2draw();});
+mkBtns('a2rule',['끝이 이른 순','짧은 순','시작이 이른 순'],function(){return R2;},function(i){R2=i;L2draw();});
+mkBtns('a3in',ACT_PRE.map(function(p){return p.t;}),function(){return I3;},function(i){I3=i;reloadBox('sAct',actInput());});
+mkBtns('a4in',ACT_PRE.map(function(p){return p.t;}),function(){return I4;},function(i){I4=i;setOpts4();L4draw();});
+setOpts4();
+mkBtns('a8in',['만들 수 있는 목표','만들 수 없는 목표'],function(){return SUBT;},function(i){SUBT=i;reloadBox('sSub',subInput());});
+mkBtns('a9t',['만들 수 있는 목표','만들 수 없는 목표'],function(){return T9;},function(i){T9=i;L9draw();});
+['e1a'].forEach(function(i){$(i).addEventListener('input',L1draw);});['e6n'].forEach(function(i){$(i).addEventListener('input',L6draw);});
+['e7a','e7c','e7k'].forEach(function(i){$(i).addEventListener('input',L7draw);});$('e9n').addEventListener('input',L9draw);
+['e10n','e10d'].forEach(function(i){$(i).addEventListener('input',L10draw);});$('eAt').addEventListener('input',LAdraw);
+startBoxes();
+function drawAll(){L1draw();L2draw();L4draw();L6draw();L7draw();t7all();L9draw();t8build();L10draw();LAdraw();t4kBuild();t5Build();fillText();fillEx0();fillBoxes();}
+var exBound=false;function fillEx0(){if(!exBound){fillEx();exBound=true;}}
+window.addEventListener('resize',drawAll);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+drawAll();
+window.ALGOTRACE={ruleScan:ruleScan,exchangeScan:exchangeScan,coinWrong:coinWrong,addsTotal:addsTotal,bestSplit:bestSplit,Trec:Trec,layers:layers,solveSub:solveSub,tableSolve:tableSolve,reduceScan:reduceScan,actFrames:actFrames,maxFrames:maxFrames,subFrames:subFrames};
+})();
+</script>
+
+<script src="../stepper.js"></script>
+<script>(function(){if(window.EduStepper&&window.ALGO_DOC_SCENES){Object.keys(window.ALGO_DOC_SCENES).forEach(function(k){window.EduStepper.registry[k]=[window.ALGO_DOC_SCENES[k]];});}})();</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>
