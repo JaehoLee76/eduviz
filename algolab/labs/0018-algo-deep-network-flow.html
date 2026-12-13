@@ -1,0 +1,2732 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>알고리즘 — 네트워크 플로우 심화: 최대 유량·최소 컷·비용과 하한·폐포·전역 최소 컷 · 심화 · 알고리즘 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="잔여 그래프와 최대 유량 최소 컷 정리, 에드몬즈-카프와 디닉의 횟수 상한, 최소 비용 최대 유량과 하한 있는 유량, 음수 사이클 소거, 최대 가중 폐포, 슈토어-바그너·카거·고모리-후 트리를 코드와 단계 상자로 짜며 증대와 국면의 횟수를 직접 세어 보는 알고리즘 심화 편.">
+<meta name="theme-color" content="#1d5a9a">
+<style>
+
+:root{
+  color-scheme:light;
+  --accent:#1d5a9a; --accent2:#2f6fb3; --accent-ink:#ffffff;
+  --ink:#14212e; --soft:#4f6578; --paper:#f5f8fc; --card:#ffffff;
+  --rule:#d6e3ee; --code:#eaf1f8; --tint:#e3eef8;
+  --good:#17855e; --warn:#a8641a; --bad:#c4415a;
+  --ca:#c25b1d; --cb:#2f6fd0; --cg:#17855e; --ax:#7d8fa1; --gr:#d9e5f0;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#7ab8ff; --accent2:#4f93d6; --accent-ink:#06182b;
+  --ink:#e6eef5; --soft:#9db2c4; --paper:#0e131a; --card:#161d25;
+  --rule:#26384a; --code:#0b1016; --tint:#14212e;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --ca:#ffb27a; --cb:#7ab8ff; --cg:#8fe3b5; --ax:#8aa0b4; --gr:#1c2d3d;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#7ab8ff; --accent2:#4f93d6; --accent-ink:#06182b;
+  --ink:#e6eef5; --soft:#9db2c4; --paper:#0e131a; --card:#161d25;
+  --rule:#26384a; --code:#0b1016; --tint:#14212e;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --ca:#ffb27a; --cb:#7ab8ff; --cg:#8fe3b5; --ax:#8aa0b4; --gr:#1c2d3d;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,#123f6b,#1d5a9a);color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+:root[data-theme="dark"] .hero{background:linear-gradient(135deg,#7ab8ff,#4f93d6)}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.14);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+h4.sub{font-size:1rem;margin:1.2rem 0 .3rem;color:var(--accent)}
+p{margin:.55rem 0}
+h2.part{font-size:1.5rem;margin-top:2.8rem;border-bottom:3px solid var(--accent)}
+.partlead{color:var(--soft);margin:.3rem 0 1rem}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+b.term{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.wrap a{color:var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+.ctrl{display:grid;grid-template-columns:190px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.btns button.on{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 코드 블록 */
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.7rem .85rem;margin:.7rem 0;overflow-x:auto;font-size:.84rem;line-height:1.55}
+code{overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+pre code{font-size:inherit}
+pre.out{border-left:4px solid var(--good);margin-top:-.3rem}
+.cap{font-size:.84rem;font-weight:800;color:var(--accent);margin:.7rem 0 .1rem}
+.chip{display:inline-block;font-size:.76rem;font-weight:800;padding:.05rem .5rem;border-radius:999px;border:1px solid var(--accent);color:var(--accent);margin:0 .2rem 0 0;vertical-align:.05em;white-space:nowrap}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}.lab{padding:.75rem}}
+
+/* 수식(MathML) */
+math{font-size:1.25rem;color:var(--ink)}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.8rem 0;
+  overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:.3rem;text-wrap:balance;word-break:keep-all;line-height:1.45}
+.eq .note{display:block;font-size:.86rem;color:var(--soft);margin-top:.35rem;word-break:keep-all;overflow-wrap:break-word;text-align:left}
+.eq math[display="block"]{margin:.6rem 0}
+.eq math~.eqlab{margin-top:.9rem}
+.note math{font-size:1.3em}
+.read math,.look math,.bridge math,.key math,.ex math{font-size:1.3em}
+p math,li math,td math,th math,.where math,.fdb math,.sol math,.opts math,.qna math{font-size:1.12em}
+@media(max-width:520px){math{font-size:1.12rem}}
+.read sup,td sup,p sup{font-size:.75em;line-height:0}
+
+/* 인접 행렬 표 */
+table.mx{width:auto;margin:.5rem auto}
+table.mx th,table.mx td{min-width:0;padding:.3rem .5rem;word-break:normal}
+table.mx td.ru,table.mx th.ru{background:color-mix(in srgb,var(--ca) 22%,transparent)}
+table.mx td.cv,table.mx th.cv{background:color-mix(in srgb,var(--cb) 22%,transparent)}
+table.mx td.at{outline:3px solid var(--ink);outline-offset:-3px;font-weight:800}
+
+/* DP 표 */
+table.mx td.cg{background:color-mix(in srgb,var(--cg) 28%,transparent)}
+table.mx td.cp{background:color-mix(in srgb,var(--bad) 24%,transparent)}
+table.mx td.cn{color:var(--soft)}
+table.mx td.l,table.mx th.l{white-space:nowrap}
+table.dpt{width:auto;margin:.5rem auto;font-size:.88rem}
+table.dpt th,table.dpt td{min-width:0;padding:.28rem .5rem;word-break:normal;white-space:nowrap}
+.ordbox{display:flex;flex-wrap:wrap;gap:.3rem .5rem;font-size:.9rem;margin:.3rem 0}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+
+/* 심화 편 */
+h3.st{font-size:1.14rem;margin:2.2rem 0 .5rem;padding-bottom:.3rem;border-bottom:1px solid var(--rule);color:var(--ink);line-height:1.45;scroll-margin-top:70px}
+h3.st .no3{display:inline-block;min-width:2.3em;padding:0 .5em;height:1.7em;line-height:1.7em;text-align:center;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:.78rem;margin-right:.5rem;vertical-align:.1em}
+h2.grp{font-size:1.4rem;margin-top:3rem;border-bottom:3px solid var(--accent)}
+.grplead{color:var(--soft);margin:.3rem 0 1rem}
+.ordbox b{color:var(--accent)}
+table.mx td.cc{background:color-mix(in srgb,var(--cb) 24%,transparent)}
+table.mx td.c2{background:color-mix(in srgb,var(--ca) 34%,transparent)}
+table.mx td.c3{background:color-mix(in srgb,var(--bad) 30%,transparent)}
+table.mx td.cp2{background:color-mix(in srgb,var(--cg) 34%,transparent)}
+.stat{white-space:nowrap}
+
+/* 계산기하 편 */
+canvas.drag{touch-action:none;cursor:grab}
+.chip.k{border-color:var(--good);color:var(--good)}
+.chip.e{border-color:var(--warn);color:var(--warn)}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.dg{background:color-mix(in srgb,var(--warn) 9%,transparent);border-left:4px solid var(--warn);border-radius:0 10px 10px 0;padding:.5rem .85rem;margin:.7rem 0;font-size:.93rem}
+.dg b.h{color:var(--warn)}
+
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+<style>.fold{margin:.2rem 0 .8rem}.foldbtn{cursor:pointer;color:var(--accent);font:inherit;font-weight:800;font-size:.92rem;min-height:34px;background:none;border:0;padding:.2rem 0;text-align:left}.foldbody[hidden]{display:none}</style></head><body>
+
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">알고리즘 심화 9 · 네트워크 플로우</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">ALGORITHM LAB · 심화 9 · 6장에 붙는 편</p>
+  <h1>네트워크 플로우 심화 — 흘리고 되돌리기, 컷으로 바꾸기, 가장 약한 곳 찾기</h1>
+  <p class="goal">6장은 간선에 길이가 붙은 그래프에서 가장 짧은 길을 찾았습니다. 이 편은 간선에 <b>흘릴 수 있는 양의 한도</b>가 붙은 그래프를 다룹니다. 편 전체를 묶는 물음은 여섯 가지입니다. <b>1) 출발점에서 도착점으로 최대한 흘리는 방법은 무엇이고, 왜 이미 흘린 것을 되돌릴 길이 필요하며, 끝났다는 것은 어떻게 아는가. 2) 흘릴 길을 아무렇게나 고르면 얼마나 느려질 수 있고, 어떻게 고르면 횟수가 묶이는가. 3) 간선마다 비용이 있거나 반드시 흘려야 할 최소량이 있으면 무엇을 더하는가. 4) 「고르면 선행 작업도 함께 골라야 한다」 같은 선택 문제를 어떻게 컷으로 바꾸는가. 5) 출발점과 도착점이 정해져 있지 않을 때 가장 약한 절단은 어떻게 찾는가. 6) 모든 정점 쌍의 최소 컷은 최대 유량을 몇 번 계산하면 되는가.</b> (물음 5 와 6 은 선택 절 §9 ~ §11 의 물음입니다.) 절마다 단계 실행 상자에서 한 걸음씩 보고, 큰 입력의 횟수와 상한은 실험과 파이썬이 셉니다.</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="card">
+  <b>먼저 읽을 장.</b> 이 편은 <a href="0007-algo06-graphs.html">6장 그래프</a>(이 편이 붙는 장)를 전제하고, 특히 <a href="0007-algo06-graphs.html#sec2">6장 §2</a>(방향 그래프·경로·사이클), <a href="0007-algo06-graphs.html#sec4">6장 §4</a>(BFS 의 층과 큐, 이 편 §1·§3·§4 가 씁니다), <a href="0007-algo06-graphs.html#sec8">6장 §8</a>(완화와 힙, §5 가 씁니다), <a href="0007-algo06-graphs.html#sec9">6장 §9</a>(음수 간선에서 다익스트라가 틀리는 반례, §5 가 씁니다)를 앞에서 배운 것으로 씁니다. 가중 그래프 편에서는 <a href="0017-algo-deep-weighted-graphs.html#sec1">§1</a>(벨만-포드), <a href="0017-algo-deep-weighted-graphs.html#sec2">§2</a>(음수 사이클), <a href="0017-algo-deep-weighted-graphs.html#sec4">§4</a>(점수를 붙여 음수를 없애는 재가중), <a href="0017-algo-deep-weighted-graphs.html#sec10">§10</a>(최소 평균 사이클, §7 곁말), <a href="0017-algo-deep-weighted-graphs.html#sec14">§14</a>(절단, §2 가 방향 있는 경우로 넓힙니다)를 가리킵니다. §10 의 확률은 <a href="../../mathlab/labs/0017-math16-probability.html#sec5">수학 16장 §5</a>(곱셈정리와 독립)를 씁니다.<br>
+  <b>공통 안내.</b> 읽는 법과 <b>단계 실행 상자</b> 쓰는 법은 0장의 <a href="0001-algo00-intro.html#howto">「이 실험실 읽는 법」</a>에 있습니다. 상자 안 코드는 0장에서 정한 의사코드(pseudocode)이고, 본문의 파이썬 코드는 파일 하나로 저장해 그대로 실행하는 것이며 아래의 출력은 실제로 돌려 얻은 결과입니다. 코드는 접어 두었으니 버튼을 눌러 펼칩니다. 상자 코드의 줄 번호는 맨 윗줄이 0번이고, 이 편에서 「N번 줄」이라고 쓴 곳은 모두 상자에 보이는 그 번호입니다. 상자 그림은 정점이 네 개에서 여섯 개인 작은 그래프라서, 큰 입력의 횟수는 본문의 실험과 파이썬이 셉니다.<br>
+  <b>세는 법.</b> 큰 입력은 6장 §10 과 <b>같은 곱셈 수열</b>(48271 을 곱해 2<sup>31</sup> − 1 로 나눈 나머지)로 만들지만, 간선을 거르는 규칙이 달라 6장 표의 숫자와 이어지지는 않습니다. 이 편의 방향 네트워크(<b>make_net</b>)는 정점 0 이 출발점이고 V − 1 이 도착점이며, 정점 i 에서 i + 1 로 가는 뼈대 간선을 먼저 깔고(그래서 출발점에서 도착점에 닿습니다) 나머지는 수열에서 고릅니다. 출발점으로 들어오는 간선, 도착점에서 나가는 간선, 같은 두 정점을 반대 방향으로 잇는 간선은 만들지 않고, 용량은 1 ~ 9(단위 용량 입력은 모두 1)입니다. 무방향 그래프(§9 ~ §11)는 가중치가 0 ~ 4 인 행렬로 만들고, 이웃한 번호의 쌍에는 1 을 더해 이어지게 합니다. 모든 무작위는 이 고정 수열이라 몇 번을 다시 돌려도 같은 값이 나옵니다. 횟수는 <b>증대(§1) · 국면(§4) · 검사 · 힙 연산 · 읽기와 갱신(§9) · 시행(§10)</b> 중 절마다 밝힌 것으로 세고, 낱말의 뜻은 괄호의 절에서 처음 나오는 자리에 적었으며, 시간(초)은 재지 않았습니다. 새 용어는 모두 <b id="nTerm">0</b> 개이고 처음 나오는 자리에 굵게 표시하고 뜻을 적었습니다. 완화(relaxation)·힙(heap)·방향 그래프·경로·사이클·BFS 는 6장에서, 음수 사이클·포텐셜·재가중은 가중 그래프 편에서 배운 낱말이라 다시 정의하지 않습니다.<br>
+  <b>같은 식, 다른 단위.</b> 숫자가 같거나 식이 비슷해도 절마다 세는 대상이 다릅니다. 아래 표가 정해 둡니다.
+  <div class="tbwrap"><table class="route">
+  <tr><th>식</th><th>절</th><th class="l">세는 것</th><th>단위</th></tr>
+  <tr><td>2E·⌊V/2⌋</td><td>§3</td><td class="l">에드몬즈-카프가 길을 찾아 흘리는 횟수의 상한(E 는 간선 수). 한 번의 증대마다 간선 하나가 가득 차는 횟수를 세어 얻고, 단계 상자 장면 캡션의 「약 V·E 번」과 같은 크기입니다(2E·⌊V/2⌋ ≤ V·E)</td><td>증대</td></tr>
+  <tr><td>V − 1</td><td>§4</td><td class="l">디닉의 국면(§4 에서 뜻을 적습니다) 수의 상한. §3 의 상한과 달리 한 국면은 증대 여러 번을 묶은 것입니다</td><td>국면</td></tr>
+  <tr><td>√E</td><td>§4</td><td class="l">단위 용량 입력에서 국면 수를 어림해 보는 눈금. 상한이 아니라 견주는 값입니다</td><td>눈금</td></tr>
+  <tr><td>n − 1</td><td>§9 · §11</td><td class="l">§9 는 슈토어-바그너의 단계 수, §11 은 고모리-후 트리를 만드는 최대 유량 계산 횟수입니다. 같은 식이지만 세는 것이 다릅니다</td><td>단계 / 호출</td></tr>
+  <tr><td>n³</td><td>§9</td><td class="l">슈토어-바그너가 가장 큰 연결 합을 찾으려고 값을 읽고 고치는 횟수의 상한</td><td>읽기와 갱신</td></tr>
+  <tr><td>2 / (n(n − 1))</td><td>§10</td><td class="l">카거의 시행 한 번이 정해진 최소 컷을 지킬 확률의 하한</td><td>확률</td></tr>
+  <tr><td>검사 · 힙 연산</td><td>§5</td><td class="l">최소 비용 최대 유량의 두 방식이 센 일. 「검사」(잔여 용량이 남은 칸 하나로 더 짧게 갈 수 있나 따져 보는 일)는 벨만-포드와 다익스트라가 같은 단위로 세어 견주고, 「힙 연산」은 다익스트라만 하는 일이라 참고로만 적습니다</td><td>검사 / 힙 연산</td></tr>
+  </table></div>
+  <b>기호.</b> V 는 방향 네트워크의 정점 수, E 는 간선 수, s 는 출발점, t 는 도착점이고 c(u, v) 는 간선의 용량, f(u, v) 는 흘린 양입니다. 대문자 S 와 T 는 컷의 두 쪽입니다. 글자 n 은 §8 ~ §11 에서 정점(§8 에서는 프로젝트)의 수입니다. s 와 t 는 §8 의 망에서는 출발점과 도착점이지만, §9 에서는 한 단계의 마지막 두 정점일 뿐 출발점도 도착점도 아닙니다. 글자 h 는 §5 에서 정점에 붙인 점수(포텐셜)입니다. 한 절 안에서는 한 가지 뜻으로만 씁니다.<br>
+  <b>학습 동선.</b> A·B(§1 ~ §4)가 편의 줄기이고, C(§5 ~ §7)는 비용과 제약을 더하는 갈래로 §6·§7 은 선택입니다. D(§8)는 컷으로 바꾸는 응용이고, E(§9 ~ §11)는 출발점과 도착점이 없는 컷으로 선택입니다. 선택 절은 머리말 표·소단원 머리·절 제목·연습·매듭 표에 「(선택)」으로 표시했습니다. 「증명」·「확인한 범위」·「알려진 결과」 칩은 그 문장이 어떤 지위인지 알려 줍니다. 「증명」은 칩 앞에 논거를 모두 적은 것이고, 「알려진 결과」는 이 편이 증명하지 않은 것이며, 「측정값」은 입력을 직접 돌려 센 값입니다. 이 편의 용량은 모두 정수입니다.
+</div>
+
+<h3>앞 장·앞 편과 이 편이 나누는 것</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>주제</th><th class="l">앞에서 본 것</th><th class="l">이 편이 더하는 것</th><th>절</th></tr>
+<tr><td>너비 우선 탐색</td><td class="l">6장 §4: BFS, 층(출발점에서의 간선 수), 큐와 방문 표시</td><td class="l">잔여 그래프에서 흘릴 길을 BFS 로 찾는 에드몬즈-카프(§3), BFS 로 매긴 레벨로 여러 길을 묶는 디닉(§4)</td><td>§3·§4</td></tr>
+<tr><td>다익스트라</td><td class="l">6장 §8~§10: 완화와 힙, 음수 간선에서 틀리는 반례</td><td class="l">되돌리는 간선의 음수 비용을 점수(포텐셜)로 없애 다익스트라로 가속(§5)</td><td>§5</td></tr>
+<tr><td>음수 간선과 사이클</td><td class="l">가중 그래프 편 §1·§2: 벨만-포드와 음수 사이클 판정 · §4: 재가중</td><td class="l">비용이 있는 흐름이 최소인 조건을 음수 사이클로 말하기(§7)</td><td>§5·§7</td></tr>
+<tr><td>최소 평균 사이클</td><td class="l">가중 그래프 편 §10: 사이클의 평균을 가장 작게 하는 것</td><td class="l">사이클 소거가 느려지는 까닭의 곁말로만 인용(§7)</td><td>§7</td></tr>
+<tr><td>절단</td><td class="l">가중 그래프 편 §14: 무방향 그래프를 두 쪽으로 가르는 절단과 경량 간선</td><td class="l">방향이 있는 s-t 컷의 용량과 최대 유량 정리(§2), 출발점·도착점이 없는 전역 컷(§9~§11)</td><td>§2·§9~§11</td></tr>
+<tr><td>확률</td><td class="l">수학 16장 §5: 곱셈정리와 독립</td><td class="l">무작위 수축이 최소 컷을 지킬 확률의 하한(§10)</td><td>§10</td></tr>
+</table></div>
+
+<h3>이 편의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><th colspan="3" class="l">A · 최대 유량과 최소 컷</th></tr>
+<tr><td>§1</td><td class="l">흘릴 길을 되풀이해 찾는 방법과, 되돌리는 간선이 없으면 막히는 반례</td><td class="l">정점 수, 입력, 단계 실행 상자</td></tr>
+<tr><td>§2</td><td class="l">컷의 용량과 「최대 유량 = 최소 컷」의 증명, 컷을 전부 늘어놓은 확인</td><td class="l">정점 수</td></tr>
+<tr><th colspan="3" class="l">B · 빠르게</th></tr>
+<tr><td>§3</td><td class="l">길을 나쁘게 고르면 느려지는 예와, BFS 로 고르는 에드몬즈-카프의 횟수 상한 증명</td><td class="l">정점 수, 입력, 단계 실행 상자</td></tr>
+<tr><td>§4</td><td class="l">레벨 그래프와 막는 흐름으로 길을 묶는 디닉과 국면 수 상한 증명</td><td class="l">정점 수, 입력, 단계 실행 상자</td></tr>
+<tr><th colspan="3" class="l">C · 비용과 제약</th></tr>
+<tr><td>§5</td><td class="l">가장 싼 길부터 흘리는 최소 비용 최대 유량과 점수로 다익스트라를 쓰는 방법</td><td class="l">정점 수, 입력, 단계 실행 상자</td></tr>
+<tr><td>§6 (선택)</td><td class="l">간선마다 최소량이 있을 때 실현 가능한지 최대 유량으로 판정</td><td class="l">단계 실행 상자</td></tr>
+<tr><td>§7 (선택)</td><td class="l">음수 사이클이 없는 것이 최소 비용이라는 정리와 사이클 소거</td><td class="l">단계 실행 상자</td></tr>
+<tr><th colspan="3" class="l">D · 컷으로 바꾸기</th></tr>
+<tr><td>§8</td><td class="l">선행 작업이 있는 선택 문제를 최소 컷으로 바꾸고 전수와 대조</td><td class="l">프로젝트 수, 단계 실행 상자</td></tr>
+<tr><th colspan="3" class="l">E · 전역 최소 컷 (선택)</th></tr>
+<tr><td>§9 (선택)</td><td class="l">슈토어-바그너: 가장 강하게 붙은 정점을 흡수하며 전역 최소 컷을 구함</td><td class="l">정점 수, 단계 실행 상자</td></tr>
+<tr><td>§10 (선택)</td><td class="l">카거: 무작위 수축과 성공 확률 하한의 증명, 고정 시드 반복 실측</td><td class="l">입력, 정점 수, 단계 실행 상자</td></tr>
+<tr><td>§11 (선택)</td><td class="l">모든 쌍의 최소 컷 값을 최대 유량 n − 1 번으로 담는 동치 흐름 트리(구스필드 방법)와 컷까지 담는 고모리-후 트리와의 차이</td><td class="l">정점 수, 단계 실행 상자</td></tr>
+<tr><th colspan="3" class="l">마무리 · 점검하고 매듭짓기</th></tr>
+<tr><td>§12</td><td class="l">연습 문제 아홉 개(7 번·9 번은 선택 절 문제)</td><td class="l">풀고 확인</td></tr>
+<tr><td>§13</td><td class="l">머리말의 여섯 물음으로 돌아와 한 표로 매듭을 짓습니다</td><td class="l">읽기</td></tr>
+</table></div>
+
+<h3>필수 순서 — 어느 절이 어느 절을 전제하는가</h3>
+<p>이 편은 어디서 읽기 시작해도 되지만, 아래 표의 「먼저 읽을 곳」은 그 절이 실제로 쓰는 앞 절·앞 장입니다. 「§N」만 쓴 것은 이 편의 절이고, 다른 문서의 절은 「6장 §8」·「가중 그래프 편 §4」처럼 문서 이름을 붙였습니다. 표에 없는 앞 절은 건너뛰어도 읽힙니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">먼저 읽을 곳</th><th class="l">그 절이 쓰는 것</th></tr>
+<tr><td>§1</td><td class="l">6장 §2 · 6장 §4</td><td class="l">방향 그래프와 경로(6장 §2), 증대 경로를 찾는 BFS(6장 §4)</td></tr>
+<tr><td>§2</td><td class="l">§1 · 가중 그래프 편 §14</td><td class="l">잔여 그래프와 증대(§1), 절단의 말(가중 그래프 편 §14)</td></tr>
+<tr><td>§3</td><td class="l">§1 · 6장 §4</td><td class="l">잔여 그래프(§1), BFS 가 거리 순으로 정점을 만나는 것(6장 §4)</td></tr>
+<tr><td>§4</td><td class="l">§3 · 6장 §4</td><td class="l">거리가 줄지 않는다는 증명(§3), BFS 의 층(6장 §4)</td></tr>
+<tr><td>§5</td><td class="l">§1 · 가중 그래프 편 §1 · 가중 그래프 편 §4 · 6장 §8 · 6장 §9</td><td class="l">잔여 그래프(§1), 벨만-포드(가중 그래프 편 §1), 재가중(가중 그래프 편 §4), 다익스트라(6장 §8)와 그 반례(6장 §9)</td></tr>
+<tr><td>§6 (선택)</td><td class="l">§1 · §2</td><td class="l">최대 유량을 구하는 일(§1)과 그 값의 뜻(§2)</td></tr>
+<tr><td>§7 (선택)</td><td class="l">§5 · 가중 그래프 편 §2 · 가중 그래프 편 §10</td><td class="l">비용 있는 잔여 그래프(§5), 음수 사이클(가중 그래프 편 §2), 평균 사이클(가중 그래프 편 §10, 곁말)</td></tr>
+<tr><td>§8</td><td class="l">§1 · §2</td><td class="l">최대 유량 구하기(§1)와 최소 컷의 뜻(§2)</td></tr>
+<tr><td>§9 (선택)</td><td class="l">§2 · 가중 그래프 편 §14</td><td class="l">컷의 용량(§2), 무방향 절단(가중 그래프 편 §14)</td></tr>
+<tr><td>§10 (선택)</td><td class="l">§9 · 수학 16장 §5</td><td class="l">전역 최소 컷(§9), 곱셈정리와 독립(수학 16장 §5)</td></tr>
+<tr><td>§11 (선택)</td><td class="l">§2 · §9</td><td class="l">최소 컷과 최대 유량(§2), 전역 최소 컷(§9)</td></tr>
+<tr><td>§12</td><td class="l">§1 ~ §8 (7 번은 §6, 9 번은 §10 — 선택 절)</td><td class="l">앞 절의 도구(풀이 끝의 §N 이 해당 절)</td></tr>
+<tr><td>§13</td><td class="l">§1 ~ §8 (선택 절 §6 · §7 · §9 ~ §11 은 해당 행에서 건너뛰어도 됩니다)</td><td class="l">머리말의 여섯 물음에 대한 앞 절 전체</td></tr>
+</table></div>
+
+<div id="main">
+
+<h2 class="grp" id="grpA"><span class="no">A</span>최대 유량과 최소 컷</h2>
+<p class="grplead">이 소단원의 물음: 출발점에서 도착점으로 흘리는 방법은 무엇이고 왜 되돌리는 칸이 필요한가(§1), 멈춘 값이 왜 최대인가(§2).</p>
+<section id="sec1">
+<h3 class="st"><span class="no3">§1</span>최대 유량 — 흘릴 길을 찾아 흘리고, 막히면 되돌릴 길을 남겨 두기</h3>
+
+<div class="bridge">6장의 최단 경로는 간선마다 길이가 있었고 묻는 것은 「가장 짧은 길」이었습니다. 이 절의 간선에는 길이가 아니라 <b>흘릴 수 있는 양의 한도</b>가 있고, 묻는 것은 「출발점에서 도착점으로 한꺼번에 얼마나 많이 흘릴 수 있는가」입니다.</div>
+<p>수도관을 떠올려 보십시오. 관마다 시간당 흘릴 수 있는 양이 정해져 있고, 한 지점에서 관 세 개가 만나면 들어온 물의 양과 나간 물의 양이 같아야 합니다. 이것을 그래프로 옮긴 것이 <b class="term">네트워크</b>(flow network)입니다. 방향 그래프에 출발점 s 와 도착점 t 가 있고, 간선 (u, v) 마다 <b class="term">용량</b>(capacity) c(u, v) 가 붙어 있습니다. 간선에 실제로 흘리는 양 f(u, v) 를 <b class="term">유량</b>(flow)이라 하며, 두 약속을 지켜야 합니다. 첫째, 0 ≤ f(u, v) ≤ c(u, v) 입니다. 둘째, 출발점과 도착점이 아닌 모든 정점 v 에서 들어오는 양과 나가는 양이 같습니다. 이것을 <b class="term">보존</b>(conservation)이라 합니다.</p>
+<div class="eq">
+  <span class="eqlab">정점 v 에서의 보존 (v 는 s 도 t 도 아닌 정점)</span>
+  <math display="block"><mrow><munder><mo>∑</mo><mi>u</mi></munder><mi>f</mi><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false">)</mo><mo>=</mo><munder><mo>∑</mo><mi>w</mi></munder><mi>f</mi><mo stretchy="false">(</mo><mi>v</mi><mo>,</mo><mi>w</mi><mo stretchy="false">)</mo></mrow></math>
+  <span class="note">왼쪽은 v 로 들어오는 양의 합, 오른쪽은 v 에서 나가는 양의 합입니다. 출발점에서 나가는 양에서 들어오는 양을 뺀 값을 <b>흐름의 크기</b>라 하고 |f| 로 씁니다. 보존 때문에 이 값은 도착점으로 들어오는 양에서 나가는 양을 뺀 값과 같습니다.</span>
+</div>
+<p>가장 쉬운 방법부터 해 보겠습니다. 출발점에서 도착점까지 아직 여유가 남은 길을 하나 찾아, 그 길 위에서 가장 여유가 적은 간선만큼 흘립니다. 이 길을 <b class="term">증대 경로</b>(augmenting path)라 하고 그 가장 적은 여유를 <b class="term">병목</b>(bottleneck)이라 하며, 길 하나를 찾아 병목만큼 흘리는 일 한 번을 <b class="term">증대</b>(augmentation)라 부릅니다. 더 흘릴 길이 없을 때까지 증대를 되풀이하면 됩니다. 이 방법은 정말 최대까지 흘릴까요?</p>
+<p>작은 망으로 시험해 봅니다. 정점은 s, A, B, t 이고 용량은 s→A 2, s→B 2, A→B 1, A→t 2, B→t 2 입니다. 번호가 작은 이웃부터 깊이 들어가는 방식으로 첫 길을 고르면 s→A→B→t 이고 병목은 A→B 의 1 입니다. 이어서 s→A→t 에 1, s→B→t 에 1 을 흘리고 나면 더 흘릴 길이 없습니다. 모두 <b data-v="v1_fwd"></b> 입니다. 그런데 A→B 에 아무것도 흘리지 않고 s→A→t 에 2, s→B→t 에 2 를 흘리면 <b data-v="v1_rev"></b> 가 됩니다. 처음에 A→B 로 보낸 1 이 잘못된 배분이었던 셈이고, 이 방법에는 그것을 무를 길이 없습니다.</p>
+<p>이것은 길을 서툴게 고른 탓은 아닐까요? 번호순 깊이 우선은 돌아가는 길을 일부러 먼저 고르는 규칙이니, 간선 수가 가장 적은 길을 고르는 BFS(6장 §4)라면 막히지 않을 것 같습니다. 실제로 위의 작은 망을 BFS 로 고르면 s→A→t, s→B→t 두 번에 4 가 나옵니다. 그래서 정점이 적은 망을 가능한 한 모두 늘어놓고 BFS 로 흘려 보았습니다. 정점 5 개 이하이고 간선마다 용량이 0 ~ 3 인 모든 망(약 6,700 만 개)에서는 BFS 로 골라도 막히는 망이 없었습니다 <span class="chip">측정값</span> (이 탐색은 이 편의 파이썬 코드가 아니라 따로 짠 프로그램으로 돌렸습니다). 그러나 정점이 6 개가 되면 있었습니다. 정점 6 개, 용량 0 또는 1 인 모든 망 2,097,152 개 가운데 흐름이 있는 1,936,896 개에서 BFS 로 골라도 막힌 망이 384 개였고, 간선이 가장 적은 것은 7 개였습니다 <span class="chip">측정값</span> (같은 별도 탐색입니다). 그 가운데 하나가 아래 망입니다. 정점은 s, A, B, C, D, t 이고 간선은 s→A, s→B, A→C, A→D, B→C, C→t, D→t 로 용량은 모두 1 입니다.</p>
+<p>s 에서 t 까지 가장 적은 간선의 길은 모두 세 칸입니다. 번호가 작은 이웃부터 큐에 넣는 BFS 는 첫 길로 <b data-v="v1_q1p"></b> 를 고르고 C→t 를 채웁니다. 그러면 s→B→C 까지는 갈 수 있어도 C→t 가 가득 차 더 흘릴 길이 없고, 흐름은 <b data-v="v1_q1f"></b> 에서 멈춥니다. 그런데 s→A→D→t 와 s→B→C→t 를 쓰면 흐름이 <b data-v="v1_q1m"></b> 입니다. 길 고르는 솜씨의 문제가 아니라, 첫 길이 C→t 를 차지해 버리고 나면 그것을 물릴 수단이 없는 것이 문제입니다. 멈춘 자리에서 s 가 아직 갈 수 있는 정점은 {<span data-v="v1_q1S"></span>}, 갈 수 없는 정점은 {<span data-v="v1_q1T"></span>} 입니다. 갈 수 있는 쪽에서 나가는 간선(s→A 와 C→t)의 용량 합은 <b data-v="v1_q1cut"></b> 로 흐름 <b data-v="v1_q1f"></b> 보다 큰데, 그 까닭은 갈 수 없는 쪽의 A 에서 갈 수 있는 쪽의 C 로 들어오는 간선 A→C 에 흐름 <b data-v="v1_q1ts"></b> 이 이미 흐르고 있다는 것입니다. 다음 절은 「이 방향의 간선에 흐름이 없어야 흐름이 그 합과 같아진다」는 것을 증명에 쓰고, 그 보장은 아래에서 만들 되돌리는 칸이 줍니다.</p>
+<p>정리하면, 되돌리는 칸이 필요한 이유는 길 고르는 규칙이 서툴러서가 아니라 구조에 있습니다. 한 번 흘린 양을 줄일 수단이 없으면, 첫 길이 최대 흐름과 어긋나는 망에서는 어떤 규칙도 그것을 되돌릴 수 없고, 어긋남을 미리 피하려면 최대 흐름을 이미 알고 있어야 합니다. 이 편은 규칙마다 막히는 망이 있다고 증명하지는 않습니다. 증명하는 것은 반대쪽, 곧 되돌리는 칸이 있으면 길을 어떤 규칙으로 고르든 멈춘 값이 최대라는 것입니다(§2).</p>
+<p>그러면 되돌리는 칸을 어떻게 만들까요? 이름을 하나 붙입니다. 간선 (u, v) 에 f 를 흘렸다면 두 가지를 알 수 있습니다. 앞으로 더 흘릴 수 있는 양은 c − f 이고, 이미 흘린 f 는 도로 물릴 수 있습니다. 이 둘을 칸으로 만든 것이 <b class="term">잔여 용량</b>(residual capacity)입니다. u→v 칸의 잔여 용량은 c(u, v) − f(u, v), 되돌리는 v→u 칸의 잔여 용량은 f(u, v) 입니다. 잔여 용량이 0 보다 큰 칸만 모은 그래프가 <b class="term">잔여 그래프</b>(residual graph)이고, 증대 경로는 잔여 그래프 위의 s→t 경로입니다. 증대가 되돌리는 칸을 지나면 그 칸에 해당하는 원래 간선의 유량이 줄어듭니다. 이렇게 하면 처음의 잘못된 배분도 나중에 물릴 수 있습니다.</p>
+<p>위 6 정점 망에서 되돌리는 칸이 있으면 BFS 로도 흐름이 <b data-v="v1_q1m"></b> 입니다(파이썬 출력). 증대 하나를 코드로 쓰면 줄 단위로 네 가지 일입니다. 잔여 그래프에서 길을 찾고, 병목을 구하고, 길 위의 정방향 칸에서 병목을 빼고, 되돌리는 칸에 병목을 더합니다. 아래 상자는 위의 작은 망에서 이 일을 증대 단위로 보여 줍니다.</p>
+<div class="stepper" id="sS1" data-scene="algo_br_maxflow" data-title="최대 유량 — 작은 망에서 증대를 되풀이하기"></div>
+<div class="read" id="rS1"></div>
+<p><b>상자가 멈추는 줄.</b> 이 상자는 <span data-stops="sS1"></span>에서 멈춥니다. 길을 찾는 <span data-ln="sS1" data-m="^while"></span>번 줄, 병목을 구하는 <span data-ln="sS1" data-m="bn = P"></span>번 줄, 되돌리는 칸을 늘리는 <span data-ln="sS1" data-m="res\[v\]\[u\] \+="></span>번 줄, 흐름을 더하는 <span data-ln="sS1" data-m="^  flow \+= bn"></span>번 줄에서 멈추고, 정방향을 줄이는 <span data-ln="sS1" data-m="res\[u\]\[v\] -="></span>번 줄은 지나가며 멈추지 않습니다. 상자가 길을 고르는 규칙은 번호가 작은 이웃부터 깊이 들어가기이고, 그래서 증대는 <b data-v="v1_aug"></b> 번입니다. 세 번째 증대에서 B→A 는 원래 간선이 아니라 되돌리는 칸입니다.</p>
+<p>길을 고르는 규칙이 바뀌어도 끝나는 값이 같을까요? 아래 실험은 무작위 망 <b data-v="v1_N"></b> 개에서 길을 고르는 규칙을 바꿔 가며 두 가지를 견줍니다. 하나는 되돌리는 칸이 <b>없는</b> 방법(정방향 칸만 쓰는 그리디)이고, 하나는 있는 방법입니다. 규칙은 세 가지입니다. BFS 는 간선 수가 가장 적은 길, dfs 는 번호가 작은 이웃부터 깊이 들어가는 길, dfsLast 는 번호가 큰 이웃부터 깊이 들어가는 길입니다.</p>
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 되돌리는 칸이 없으면 막히는 망을 센다</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>되돌리는 칸 없이 길을 고르는 규칙 둘(BFS, dfs)이 최대 유량에 못 미치는 망이 몇 개인지 봅니다. 규칙에 따라 개수가 크게 갈립니다.</li>
+      <li>되돌리는 칸이 있는 세 규칙의 값이 서로 다른 망이 항상 0 개인지 봅니다.</li>
+    </ol></div>
+  <div class="ctrl"><label for="e1n">정점 수 V</label><input type="range" id="e1n" min="10" max="60" step="10" value="40"><output id="e1no"></output></div>
+  <div class="btns" id="e1m" role="group" aria-label="입력 고르기"></div>
+  <canvas id="c1" aria-label="정점 수 V 와 간선 수를 고른 무작위 망 200 개에서, 되돌리는 칸이 없는 두 규칙이 최대 유량에 못 미친 망의 수와 되돌리는 칸이 있는 세 규칙의 값이 서로 다른 망의 수를 견준 가로 막대 그림."></canvas>
+  <div class="read" id="r1"></div>
+</div>
+<p>읽는 법입니다. 되돌리는 칸이 없으면 규칙에 따라 막히는 망의 수가 달라집니다. BFS 규칙은 망 200 개 가운데 <b data-v="v1_bmax"></b> 개 이하만 막혔고(앞에서 본 6 정점 망 같은 경우입니다) dfs 규칙은 <b data-v="v1_dmin"></b> ~ <b data-v="v1_dmax"></b> 개에서 최대 유량에 못 미쳤습니다(측정값, 표의 「규칙 bfs」·「규칙 dfs」 열). 두 규칙을 통틀어 가장 나쁜 망에서는 최대 유량의 <b data-v="v1_wmin"></b> ~ <b data-v="v1_wmax"></b> 배까지 내려갔습니다. 반대로 되돌리는 칸이 있으면 세 규칙의 값이 서로 다른 망은 한 번도 나오지 않았습니다. 이것은 확인한 범위(망 <b data-v="v1_N"></b> 개)이고, 왜 규칙에 상관없이 같은 값이 되는지는 §2 가 증명합니다.</p>
+<p class="cap">파이썬 · 되돌리는 칸이 있을 때와 없을 때의 증대, BFS 로도 막히는 6 정점 망 (한 파일로 저장해 그대로 실행)</p>
+<div class="fold"><button type="button" class="foldbtn" aria-expanded="false" data-t="파이썬 전체 코드 (137 줄) 펼치기">▸ 파이썬 전체 코드 (137 줄) 펼치기</button><div class="foldbody" hidden><pre><code>INF = float("inf")
+
+def lcg(seed):
+    s = seed
+    def nxt():
+        nonlocal s
+        s = s * 48271 % 2147483647
+        return s
+    return nxt
+
+def make_net(V, E, seed, cmax):           # 간선 (u, v, 용량). 출발점 0, 도착점 V-1
+    nxt, seen, arcs = lcg(seed), set(), []
+    for i in range(V - 1):                # 뼈대 i → i+1 을 먼저 깐다
+        seen.add((i, i + 1))
+        arcs.append((i, i + 1, nxt() % cmax + 1))
+    while len(arcs) &lt; E:
+        a, b = nxt() % V, nxt() % V
+        if a == b or b == 0 or a == V - 1 or (a, b) in seen or (b, a) in seen:
+            continue
+        seen.add((a, b))
+        arcs.append((a, b, nxt() % cmax + 1))
+    return arcs
+
+def build(V, arcs, und=False):            # 간선 i 는 칸 2i(정방향)와 2i+1(되돌리는 쪽)의 한 쌍
+    to, cap, adj = [], [], [[] for _ in range(V)]
+    for u, v, c in arcs:
+        adj[u].append(len(to)); to.append(v); cap.append(c)
+        adj[v].append(len(to)); to.append(u); cap.append(c if und else 0)
+    for row in adj:
+        row.sort(key=lambda a: (to[a], a))   # 이웃은 정점 번호 순
+    return to, cap, adj
+
+def find_path(R, s, t, rule):             # 잔여 용량이 남은 칸만 따라 s 에서 t 까지
+    to, cap, adj = R
+    prev, seen = [-1] * len(adj), [False] * len(adj)
+    seen[s] = True
+    if rule == "bfs":
+        q = [s]
+        for u in q:
+            for a in adj[u]:
+                if cap[a] &gt; 0 and not seen[to[a]]:
+                    seen[to[a]] = True; prev[to[a]] = a; q.append(to[a])
+    else:                                 # "dfs": 번호 작은 이웃부터 · "dfsLast": 번호 큰 이웃부터
+        def go(u):
+            for a in (adj[u] if rule == "dfs" else adj[u][::-1]):
+                if seen[t]:
+                    return
+                if cap[a] &gt; 0 and not seen[to[a]]:
+                    seen[to[a]] = True; prev[to[a]] = a; go(to[a])
+        go(s)
+    if not seen[t]:
+        return None
+    path, v = [], t
+    while v != s:
+        path.append(prev[v]); v = to[prev[v] ^ 1]
+    return path[::-1]
+
+def max_flow(V, arcs, s, t, rule, rev=True, und=False):
+    R = build(V, arcs, und)
+    to, cap, adj = R
+    flow = aug = 0
+    while True:
+        p = find_path(R, s, t, rule)
+        if p is None:
+            break
+        b = min(cap[a] for a in p)
+        for a in p:
+            cap[a] -= b
+            if rev:
+                cap[a ^ 1] += b           # 되돌리는 간선: 지나간 만큼 늘어난다
+        flow += b; aug += 1
+    return flow, aug, R
+
+def reach_set(R, s):                      # 잔여 그래프에서 s 가 닿는 정점
+    to, cap, adj = R
+    seen = [False] * len(adj); seen[s] = True
+    q = [s]
+    for u in q:
+        for a in adj[u]:
+            if cap[a] &gt; 0 and not seen[to[a]]:
+                seen[to[a]] = True; q.append(to[a])
+    return seen
+
+def cut_cap(arcs, in_s):                  # S 쪽에서 T 쪽으로 나가는 간선의 용량 합
+    return sum(c for u, v, c in arcs if in_s[u] and not in_s[v])
+
+def all_cuts(V, arcs):                    # 출발점은 S, 도착점은 T, 나머지를 모든 방법으로 나눈다
+    out = []
+    for m in range(2 ** (V - 2)):
+        in_s = [True] + [(m &gt;&gt; (i - 1)) &amp; 1 == 1 for i in range(1, V - 1)] + [False]
+        out.append(cut_cap(arcs, in_s))
+    return out
+
+EX = [(0, 1, 2), (0, 2, 2), (1, 2, 1), (1, 3, 2), (2, 3, 2)]    # s=0, A=1, B=2, t=3
+print("작은 망 s·A·B·t · 길 고르기: 번호가 작은 이웃부터 깊이 들어가기")
+for rev in (False, True):
+    flow, aug, R = max_flow(4, EX, 0, 3, "dfs", rev)
+    per_edge = [EX[i][2] - R[1][2 * i] for i in range(len(EX))]
+    print(f"되돌리는 간선 {'있음' if rev else '없음'}: 흐름 {flow} · 증대 {aug} 번 · 간선별 흐름 {per_edge}")
+
+print()
+print("무작위 망 200 개 · 용량 1~9")
+print(f"{'V':&gt;3}{'E':&gt;5}{'규칙 bfs':&gt;9}{'규칙 dfs':&gt;9}{'되돌림 있는 세 규칙이 다른 망':&gt;22}{'가장 나쁜 비율':&gt;14}")
+for V in (10, 20, 40, 60):
+    for E in (2 * V, 3 * V):
+        short = [0, 0]; diff = 0; worst = 1.0
+        for seed in range(1, 201):
+            arcs = make_net(V, E, seed, 9)
+            ref = max_flow(V, arcs, 0, V - 1, "bfs")[0]
+            if any(max_flow(V, arcs, 0, V - 1, r)[0] != ref for r in ("dfs", "dfsLast")):
+                diff += 1
+            for k, r in enumerate(("bfs", "dfs")):
+                g = max_flow(V, arcs, 0, V - 1, r, rev=False)[0]
+                short[k] += g &lt; ref
+                worst = min(worst, g / ref)
+        print(f"{V:&gt;3}{E:&gt;5}{short[0]:&gt;9}{short[1]:&gt;9}{diff:&gt;22}{worst:&gt;14.3f}")
+
+print()
+print("BFS 로 골라도 막히는 가장 작은 망 · 정점 s A B C D t = 0 1 2 3 4 5 · 용량은 모두 1")
+Q1 = [(0, 1, 1), (0, 2, 1), (1, 3, 1), (1, 4, 1), (2, 3, 1), (3, 5, 1), (4, 5, 1)]
+for rev in (False, True):
+    flow, aug, R = max_flow(6, Q1, 0, 5, "bfs", rev)
+    print(f"되돌리는 간선 {'있음' if rev else '없음'}: 흐름 {flow} · 증대 {aug} 번")
+flow, aug, R = max_flow(6, Q1, 0, 5, "bfs", False)
+S = reach_set(R, 0)                       # 되돌림 없이 멈춘 자리에서 s 가 닿는 정점
+back = sum(Q1[i][2] - R[1][2 * i] for i in range(7) if not S[Q1[i][0]] and S[Q1[i][1]])
+print("멈춘 자리에서 s 가 닿는 정점", [("sABCDt")[i] for i in range(6) if S[i]], "· 그 컷의 용량", cut_cap(Q1, S), "· 흐름", flow, "· T 에서 S 로 들어오는 간선의 흐름", back)
+
+edges = [(u, v) for u in range(4) for v in range(1, 5) if u != v]      # 정점 5 개의 간선 후보 13 개
+nets = stuck = 0
+for m in range(2 ** len(edges)):          # 후보마다 용량 0 또는 1 을 붙인 모든 망
+    arcs = [(u, v, 1) for k, (u, v) in enumerate(edges) if m &gt;&gt; k &amp; 1]
+    full = max_flow(5, arcs, 0, 4, "bfs")[0]
+    if full:
+        nets += 1
+        stuck += max_flow(5, arcs, 0, 4, "bfs", False)[0] &lt; full
+print(f"정점 5 개 · 용량 0 또는 1 인 모든 망 {2 ** len(edges)} 개 중 흐르는 망 {nets} 개: 되돌림 없이 BFS 가 막힌 망 {stuck} 개")</code></pre></div></div>
+<pre class="out"><code>작은 망 s·A·B·t · 길 고르기: 번호가 작은 이웃부터 깊이 들어가기
+되돌리는 간선 없음: 흐름 3 · 증대 3 번 · 간선별 흐름 [2, 1, 1, 1, 2]
+되돌리는 간선 있음: 흐름 4 · 증대 4 번 · 간선별 흐름 [2, 2, 0, 2, 2]
+
+무작위 망 200 개 · 용량 1~9
+  V    E   규칙 bfs   규칙 dfs     되돌림 있는 세 규칙이 다른 망      가장 나쁜 비율
+ 10   20        2       80                     0         0.500
+ 10   30        1      122                     0         0.474
+ 20   40        0       88                     0         0.455
+ 20   60        1      100                     0         0.476
+ 40   80        0       71                     0         0.286
+ 40  120        0       66                     0         0.389
+ 60  120        0       76                     0         0.333
+ 60  180        0       85                     0         0.500
+
+BFS 로 골라도 막히는 가장 작은 망 · 정점 s A B C D t = 0 1 2 3 4 5 · 용량은 모두 1
+되돌리는 간선 없음: 흐름 1 · 증대 1 번
+되돌리는 간선 있음: 흐름 2 · 증대 2 번
+멈춘 자리에서 s 가 닿는 정점 ['s', 'B', 'C'] · 그 컷의 용량 2 · 흐름 1 · T 에서 S 로 들어오는 간선의 흐름 1
+정점 5 개 · 용량 0 또는 1 인 모든 망 8192 개 중 흐르는 망 6992 개: 되돌림 없이 BFS 가 막힌 망 0 개</code></pre>
+<div class="key"><b class="h">이 절에서 얻은 것.</b> 증대 경로를 되풀이해 흘리는 방법은 잔여 그래프에 <b>되돌리는 칸</b>을 두어야 하고, 없으면 처음의 잘못된 배분을 물릴 수 없어 최대에 못 미칠 수 있습니다. BFS 로 골라도 6 정점 망에서 막히니 서툰 규칙만의 문제가 아닙니다. 되돌리는 칸이 있으면 길을 고르는 규칙을 바꿔도 값이 같았습니다. 멈췄을 때의 값이 정말 최대인 이유는 다음 절이 증명합니다.</div>
+</section>
+<section id="sec2">
+<h3 class="st"><span class="no3">§2</span>최대 유량 = 최소 컷 — 더 흘릴 수 없다는 것을 어떻게 아는가</h3>
+
+<div class="bridge">§1 의 방법은 「더 흘릴 길이 없을 때」 멈춥니다. 그때의 값이 정말 최대라는 것은 아직 말하지 못했습니다. 이 절은 흐름의 크기에 위에서 천장을 씌우는 방법을 만들고, 멈춘 자리에서 그 천장에 닿는다는 것을 보입니다.</div>
+<p>가중 그래프 편 <a href="0017-algo-deep-weighted-graphs.html#sec14">§14</a>는 무방향 그래프를 두 쪽으로 가르는 절단을 썼습니다. 여기서는 방향이 있는 그래프를 가릅니다. 정점을 둘로 나누어 s 가 든 쪽을 S, t 가 든 쪽을 T 라 할 때 이 나눔을 <b class="term">컷</b>(s-t cut)이라 하고, S 에서 T 로 <b>나가는</b> 간선의 용량을 모두 더한 값을 <b class="term">컷 용량</b>(cut capacity)이라 합니다. T 에서 S 로 들어오는 간선은 더하지 않습니다. 컷은 s 에서 t 로 가는 모든 길을 한 번은 끊는 선이어서, 어떤 흐름도 이 선 너머로 컷 용량보다 많이 보낼 수 없을 것 같습니다. 정말 그런지 따져 보겠습니다.</p>
+<div class="eq">
+  <span class="eqlab">컷을 가로지르는 순수한 흐름</span>
+  <math display="block"><mrow><mo>|</mo><mi>f</mi><mo>|</mo><mo>=</mo><munder><mo>∑</mo><mrow><mi>u</mi><mo>∈</mo><mi>S</mi><mo>,</mo><mi>v</mi><mo>∈</mo><mi>T</mi></mrow></munder><mi>f</mi><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false">)</mo><mo>−</mo><munder><mo>∑</mo><mrow><mi>u</mi><mo>∈</mo><mi>T</mi><mo>,</mo><mi>v</mi><mo>∈</mo><mi>S</mi></mrow></munder><mi>f</mi><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false">)</mo></mrow></math>
+  <span class="note">S 안 정점마다 보존(§1)을 더하면 S 안쪽 간선의 유량은 들어오는 몫과 나가는 몫에서 서로 지워지고, s 에서 나가는 순수한 양 |f| 만 남습니다. 왼쪽 합은 컷 용량 이하, 오른쪽 합은 0 이상이라 |f| 는 컷 용량 이하입니다.</span>
+</div>
+<p><span class="chip">증명</span> 위 식의 논거를 한 줄씩 적으면 이렇습니다. 1) S 안의 정점 v ≠ s 마다 「들어온 양 − 나간 양 = 0」이고, s 는 「나간 양 − 들어온 양 = |f|」입니다. 2) 이 식들을 S 의 모든 정점에 대해 더하면, 양 끝이 모두 S 안인 간선은 한 번은 들어온 양에, 한 번은 나간 양에 들어가 지워집니다. 3) 남는 것은 S 와 T 를 건너는 간선뿐이고, S 에서 T 로 가는 것은 나간 양, T 에서 S 로 오는 것은 들어온 양이므로 위 식이 됩니다. 4) 첫 합의 각 항은 0 ≤ f ≤ c 이므로 컷 용량 이하이고, 둘째 합은 음수가 아니라 빼면 줄기만 합니다. 따라서 <b>어떤 흐름의 크기도 어떤 컷의 용량 이하</b>입니다. 이것을 <b class="term">약한 쌍대성</b>(weak duality)이라 부릅니다. 흐름은 컷보다 클 수 없으니, 흐름 하나와 컷 하나가 같은 값을 가지면 그 흐름은 최대이고 그 컷은 가장 작은 컷(<b class="term">최소 컷</b>, minimum cut)입니다.</p>
+<p>이제 §1 의 방법이 멈춘 자리에서 두 값이 만나는지 봅니다. 더 흘릴 길이 없다는 것은 잔여 그래프에서 s 가 닿는 정점의 집합 S 에 t 가 없다는 뜻이고, T 는 나머지입니다.</p>
+<p><span class="chip">증명</span> 이 컷에서 1) S 에서 T 로 나가는 간선 (u, v)가 가득 차지 않았다면 잔여 용량이 남아 u 에서 v 로 갈 수 있고, v 가 닿는 정점이 되어 v 는 S 에 속해야 합니다. 모순이므로 이 간선들은 모두 가득 찼습니다(f = c). 2) T 에서 S 로 들어오는 간선 (u, v)에 흐름이 조금이라도 있으면 §1 의 되돌리는 칸으로 v 에서 u 로 갈 수 있고, u 가 S 에 속해야 합니다. 모순이므로 이 간선들의 흐름은 0 입니다(이 2) 가 되돌리는 칸이 쓰이는 단 한 곳이고, §1 끝의 6 정점 망에서는 이 칸이 없어 T 쪽 A 에서 S 쪽 C 로 들어오는 간선 A→C 에 흐름이 남았습니다). 3) 위 식에 넣으면 |f| = (S 에서 T 로 나가는 간선 용량의 합) − 0 = 컷 용량입니다. 흐름과 컷이 같은 값이므로 약한 쌍대성에 따라 이 흐름은 최대이고 이 컷은 최소입니다. 이것이 <b>최대 유량 = 최소 컷</b>입니다. 정수 용량에서는 증대마다 흐름이 1 이상 늘고 최대 값을 넘을 수 없어 방법이 반드시 끝나며, 증대 횟수는 최대 유량 이하입니다. 용량이 정수가 아닐 때도 끝나는지는 §3 에서 따로 봅니다.</p>
+<p>§1 의 상자 마지막 단계가 바로 이 모습이었습니다. 닿는 정점이 {s} 하나뿐이고, 그 컷의 용량 s→A(<b data-v="v2_sa"></b>) + s→B(<b data-v="v2_sb"></b>) = <b data-v="v2_cut"></b> 가 흐름 <b data-v="v1_rev"></b> 와 같았습니다. 작은 망의 컷을 전부 늘어놓은 아래 표에서도 확인합니다. 정점 A, B 가 S 에 드는지 여부로 컷은 네 가지이고, 컷 용량의 가장 작은 값이 최대 유량입니다.</p>
+<p class="cap">파이썬 · 컷을 전부 늘어놓고 최대 유량과 비교하기 (한 파일로 저장해 그대로 실행)</p>
+<div class="fold"><button type="button" class="foldbtn" aria-expanded="false" data-t="파이썬 전체 코드 (120 줄) 펼치기">▸ 파이썬 전체 코드 (120 줄) 펼치기</button><div class="foldbody" hidden><pre><code>INF = float("inf")
+
+def lcg(seed):
+    s = seed
+    def nxt():
+        nonlocal s
+        s = s * 48271 % 2147483647
+        return s
+    return nxt
+
+def make_net(V, E, seed, cmax):           # 간선 (u, v, 용량). 출발점 0, 도착점 V-1
+    nxt, seen, arcs = lcg(seed), set(), []
+    for i in range(V - 1):                # 뼈대 i → i+1 을 먼저 깐다
+        seen.add((i, i + 1))
+        arcs.append((i, i + 1, nxt() % cmax + 1))
+    while len(arcs) &lt; E:
+        a, b = nxt() % V, nxt() % V
+        if a == b or b == 0 or a == V - 1 or (a, b) in seen or (b, a) in seen:
+            continue
+        seen.add((a, b))
+        arcs.append((a, b, nxt() % cmax + 1))
+    return arcs
+
+def build(V, arcs, und=False):            # 간선 i 는 칸 2i(정방향)와 2i+1(되돌리는 쪽)의 한 쌍
+    to, cap, adj = [], [], [[] for _ in range(V)]
+    for u, v, c in arcs:
+        adj[u].append(len(to)); to.append(v); cap.append(c)
+        adj[v].append(len(to)); to.append(u); cap.append(c if und else 0)
+    for row in adj:
+        row.sort(key=lambda a: (to[a], a))   # 이웃은 정점 번호 순
+    return to, cap, adj
+
+def find_path(R, s, t, rule):             # 잔여 용량이 남은 칸만 따라 s 에서 t 까지
+    to, cap, adj = R
+    prev, seen = [-1] * len(adj), [False] * len(adj)
+    seen[s] = True
+    if rule == "bfs":
+        q = [s]
+        for u in q:
+            for a in adj[u]:
+                if cap[a] &gt; 0 and not seen[to[a]]:
+                    seen[to[a]] = True; prev[to[a]] = a; q.append(to[a])
+    else:                                 # "dfs": 번호 작은 이웃부터 · "dfsLast": 번호 큰 이웃부터
+        def go(u):
+            for a in (adj[u] if rule == "dfs" else adj[u][::-1]):
+                if seen[t]:
+                    return
+                if cap[a] &gt; 0 and not seen[to[a]]:
+                    seen[to[a]] = True; prev[to[a]] = a; go(to[a])
+        go(s)
+    if not seen[t]:
+        return None
+    path, v = [], t
+    while v != s:
+        path.append(prev[v]); v = to[prev[v] ^ 1]
+    return path[::-1]
+
+def max_flow(V, arcs, s, t, rule, rev=True, und=False):
+    R = build(V, arcs, und)
+    to, cap, adj = R
+    flow = aug = 0
+    while True:
+        p = find_path(R, s, t, rule)
+        if p is None:
+            break
+        b = min(cap[a] for a in p)
+        for a in p:
+            cap[a] -= b
+            if rev:
+                cap[a ^ 1] += b           # 되돌리는 간선: 지나간 만큼 늘어난다
+        flow += b; aug += 1
+    return flow, aug, R
+
+def reach_set(R, s):                      # 잔여 그래프에서 s 가 닿는 정점
+    to, cap, adj = R
+    seen = [False] * len(adj); seen[s] = True
+    q = [s]
+    for u in q:
+        for a in adj[u]:
+            if cap[a] &gt; 0 and not seen[to[a]]:
+                seen[to[a]] = True; q.append(to[a])
+    return seen
+
+def cut_cap(arcs, in_s):                  # S 쪽에서 T 쪽으로 나가는 간선의 용량 합
+    return sum(c for u, v, c in arcs if in_s[u] and not in_s[v])
+
+def all_cuts(V, arcs):                    # 출발점은 S, 도착점은 T, 나머지를 모든 방법으로 나눈다
+    out = []
+    for m in range(2 ** (V - 2)):
+        in_s = [True] + [(m &gt;&gt; (i - 1)) &amp; 1 == 1 for i in range(1, V - 1)] + [False]
+        out.append(cut_cap(arcs, in_s))
+    return out
+
+EX = [(0, 1, 2), (0, 2, 2), (1, 2, 1), (1, 3, 2), (2, 3, 2)]    # §1 의 작은 망 (s=0, A=1, B=2, t=3)
+print("작은 망의 컷 전부 (S 에 든 안쪽 정점 → 컷 용량)")
+for m in range(4):
+    in_s = [True, bool(m &amp; 1), bool(m &amp; 2), False]
+    inner = "".join(n for n, f in zip("AB", in_s[1:3]) if f)
+    print(f"  S = {{s{',' if inner else ''}{','.join(inner)}}}: {cut_cap(EX, in_s)}")
+flow, aug, R = max_flow(4, EX, 0, 3, "bfs")
+seen = reach_set(R, 0)
+print("최대 흐름", flow, "· 끝난 뒤 s 가 닿는 정점", [n for n, f in zip("sABt", seen) if f],
+      "· 그 컷의 용량", cut_cap(EX, seen))
+
+print()
+print("무작위 망 300 개: 컷을 전부 늘어놓고 최대 흐름과 견준다 (E = 1.8 V 의 몫)")
+print(f"{'V':&gt;3}{'E':&gt;4}{'망 하나의 컷 수':&gt;13}{'최소 컷 = 최대 흐름인 망':&gt;22}{'닿는 정점으로 만든 컷도 최소':&gt;24}{'흐름이 어떤 컷보다 큼':&gt;20}")
+for V in (6, 8, 10):
+    E = int(V * 1.8)
+    eq = reach_ok = viol = 0
+    for seed in range(1, 301):
+        arcs = make_net(V, E, seed, 9)
+        flow, aug, R = max_flow(V, arcs, 0, V - 1, "bfs")
+        mn = min(all_cuts(V, arcs))
+        eq += mn == flow
+        S = reach_set(R, 0)
+        reach_ok += (not S[V - 1]) and cut_cap(arcs, S) == flow
+        for rule in ("bfs", "dfs"):                       # 되돌리는 간선 없는 흐름도 컷을 못 넘는다
+            viol += max_flow(V, arcs, 0, V - 1, rule, rev=False)[0] &gt; mn
+    print(f"{V:&gt;3}{E:&gt;4}{2 ** (V - 2):&gt;13}{eq:&gt;22}{reach_ok:&gt;24}{viol:&gt;20}")</code></pre></div></div>
+<pre class="out"><code>작은 망의 컷 전부 (S 에 든 안쪽 정점 → 컷 용량)
+  S = {s}: 4
+  S = {s,A}: 5
+  S = {s,B}: 4
+  S = {s,A,B}: 4
+최대 흐름 4 · 끝난 뒤 s 가 닿는 정점 ['s'] · 그 컷의 용량 4
+
+무작위 망 300 개: 컷을 전부 늘어놓고 최대 흐름과 견준다 (E = 1.8 V 의 몫)
+  V   E    망 하나의 컷 수       최소 컷 = 최대 흐름인 망        닿는 정점으로 만든 컷도 최소        흐름이 어떤 컷보다 큼
+  6  10           16                   300                     300                   0
+  8  14           64                   300                     300                   0
+ 10  18          256                   300                     300                   0</code></pre>
+<p>실험 2 는 같은 일을 무작위 망 <b data-v="v2_N"></b> 개에서 합니다. 정점이 V 개이면 s 와 t 를 뺀 V − 2 개가 어느 쪽에 드는지로 컷이 2<sup>V−2</sup> 가지이고, 그 전부를 늘어놓아 가장 작은 컷 용량을 구한 뒤 §1 의 방법이 낸 최대 유량과 견줍니다. 또 방법이 멈춘 뒤 s 가 닿는 정점으로 만든 컷이 정말 최소인지 셉니다.</p>
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 컷을 모두 세어 최대 유량과 비교하기</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>V 를 6 에서 10 으로 바꿔 가며 컷의 수가 얼마나 빨리 늘어나는지 봅니다.</li>
+      <li>모든 망에서 최소 컷의 용량이 최대 유량과 같고, 흐름이 어떤 컷보다 큰 망이 한 번도 없는지 봅니다.</li>
+    </ol></div>
+  <div class="ctrl"><label for="e2n">정점 수 V</label><input type="range" id="e2n" min="6" max="10" step="2" value="8"><output id="e2no"></output></div>
+  <canvas id="c2" aria-label="정점 수 V 를 고른 무작위 망에서 컷의 수, 최소 컷과 최대 유량이 같은 망의 수, 닿는 정점으로 만든 컷이 최소인 망의 수를 견준 가로 막대 그림."></canvas>
+  <div class="read" id="r2"></div>
+</div>
+<p>읽는 법입니다. 컷의 수는 V 가 둘 커질 때마다 4 배가 되지만 최대 유량은 §1 의 방법으로 몇 번의 증대만에 구합니다. 컷을 늘어놓는 것은 확인용일 뿐이고 구하는 방법이 아닙니다. 이 표는 확인한 범위(V = 6, 8, 10 의 무작위 망 각 <b data-v="v2_N"></b> 개)이고 모든 망에서 두 값이 같았지만, 모든 망에서 같다는 것은 위 증명이 보장합니다.</p>
+<div class="key"><b class="h">이 절에서 얻은 것.</b> 흐름의 크기는 어떤 컷의 용량도 넘을 수 없고(약한 쌍대성), §1 의 방법이 멈춘 자리에서 s 가 닿는 정점으로 가르면 그 컷의 용량이 흐름과 같아 이 흐름은 최대입니다. 그래서 최대 유량 = 최소 컷이고, 증대 방법이 멈추면 컷까지 덤으로 얻습니다.</div>
+</section>
+<h2 class="grp" id="grpB"><span class="no">B</span>빠르게</h2>
+<p class="grplead">이 소단원의 물음: 길을 고르는 법이 증대 횟수를 어떻게 바꾸고(§3), 같은 길이의 길을 묶으면 횟수가 어떻게 줄어드는가(§4).</p>
+<section id="sec3">
+<h3 class="st"><span class="no3">§3</span>에드몬즈-카프 — 길을 고르는 법이 증대 횟수를 정한다</h3>
+
+<div class="bridge">§2 는 증대를 되풀이하면 반드시 최대 유량에 닿는다고 했습니다. 하지만 몇 번 만에 닿는지는 말하지 않았고, 그 횟수는 길을 어떻게 고르느냐에 달려 있습니다.</div>
+<p>§1 의 작은 망에서 길을 고르는 규칙이 증대 횟수를 바꾸었습니다. 번호가 작은 이웃부터 깊이 들어가는 방식은 <b data-v="v3_dfs"></b> 번, 간선 수가 가장 적은 길을 고르는 방식은 <b data-v="v3_bfs"></b> 번이었습니다. 그 차이가 얼마나 벌어질 수 있는지 보려고 일부러 나쁜 망을 만듭니다. 정점 s, A, B, t 에서 s→A, s→B, A→t, B→t 의 용량은 M 이고 가운데 A→B 만 용량 1 입니다. 길을 가장 길게 고르면 s→A→B→t 에 1 을 흘리고, 다음에는 되돌리는 칸 B→A 를 써서 s→B→A→t 에 1 을 흘립니다. 이렇게 한 번에 1 씩만 흘려 가운데 칸을 앞뒤로 오가면 증대가 2M 번 필요합니다. 간선 수가 가장 적은 길(s→A→t 와 s→B→t)은 두 번이면 끝납니다.</p>
+<div class="tbwrap"><table class="route" id="t3z"><tr><th>M</th><th>최대 유량</th><th class="l">가장 긴 길 고르기: 증대</th><th>BFS: 증대</th></tr></table></div>
+<p>같은 정점 네 개, 간선 다섯 개인데 용량 M 이 커질수록 길을 아무렇게나 고르는 방식은 한없이 느려집니다. 정점과 간선의 수만으로는 횟수를 묶을 수 없다는 뜻입니다. 용량이 정수가 아닐 때는 더 나빠집니다. <span class="chip">알려진 결과</span> 용량에 무리수가 섞인 어떤 작은 망에서는 길을 나쁘게 고르면 증대를 끝없이 해도 멈추지 않고, 흐름이 최대 유량이 아닌 값으로 모이기까지 한다는 것이 알려져 있습니다. 이 편은 그 예를 만들지 않고, 용량이 정수라는 가정 아래에서만 말합니다.</p>
+<p>해결은 단순합니다. <b>길이 가장 짧은 길, 곧 간선 수가 가장 적은 증대 경로를 고르면</b> 용량의 크기와 상관없이 횟수가 묶입니다. 6장 <a href="0007-algo06-graphs.html#sec4">§4</a>의 BFS 가 정확히 그 길을 줍니다. 이 방법을 <b class="term">에드몬즈-카프</b>(Edmonds-Karp)라고 부릅니다. 아래 상자는 §1 과 같은 망에서 이 방법을 단계로 보여 줍니다.</p>
+<div class="stepper" id="sS3" data-scene="algo_br_edmondskarp" data-title="에드몬즈-카프 — 같은 망에서 BFS 로 길 고르기"></div>
+<div class="read" id="rS3"></div>
+<p><b>상자가 멈추는 줄.</b> 이 상자는 <span data-stops="sS3"></span>에서 멈춥니다. 길을 BFS 로 찾는 <span data-ln="sS3" data-m="^while"></span>번 줄, 역간선을 늘리는 <span data-ln="sS3" data-m="res\[v\]\[parent\[v\]\] \+="></span>번 줄, 흐름을 더하는 <span data-ln="sS3" data-m="^  flow \+= bn"></span>번 줄입니다. 증대는 두 번이고, §1 의 상자(<b data-v="v3_dfs"></b> 번)와 같은 망·같은 최대 유량 4 인데 길을 BFS 로 고르니 되돌리는 칸을 한 번도 쓰지 않았습니다.</p>
+<p>횟수를 묶는 논거는 세 걸음입니다. 먼저 <b class="term">포화</b>(saturated)를 정의합니다. 잔여 용량이 0 이 되어 더는 흘릴 수 없는 칸을 포화되었다고 하고, 증대에서 병목과 같은 잔여 용량을 가졌다가 0 이 되는 칸을 그 증대의 <b class="term">병목 간선</b>(critical arc)이라 부릅니다. 증대마다 병목 간선이 적어도 하나 있습니다. 둘째, 잔여 그래프에서 s 로부터의 간선 수 거리를 d(v) 라 하겠습니다. 가장 짧은 길로 증대를 거듭해도 어떤 정점의 d(v) 도 줄어들지 않는다는 것을 보입니다.</p>
+<p><span class="chip">증명</span> 가장 짧은 길(간선 수가 가장 적은 증대 경로)로 증대하기 전의 거리를 d(v), 증대한 직후의 거리를 d′(v) 라 하고, 줄어든 정점이 있다고 가정해 모순을 끌어냅니다. 줄어든 정점(d′(v) &lt; d(v)) 가운데 d′ 가 가장 작은 것을 v 라 하고, 증대 뒤의 잔여 그래프에서 s 로부터 v 까지 가장 짧은 길의 v 바로 앞 정점을 u 라 합니다. 그러면 d′(u) = d′(v) − 1 이고, v 가 줄어든 정점 가운데 d′ 가 가장 작으므로 u 는 줄어들지 않았습니다(d′(u) ≥ d(u)). 칸 (u, v) 가 증대 전에도 있었는지에 따라 둘로 가릅니다. 1) 있었다면 d(v) ≤ d(u) + 1 ≤ d′(u) + 1 = d′(v) 이므로 d′(v) &lt; d(v) 에 어긋납니다. 2) 없었다면 이 칸은 증대가 새로 만든 칸이고, 증대는 그 반대 방향 칸 (v, u) 를 지나는 가장 짧은 길로 했으므로 d(u) = d(v) + 1 입니다. 그러면 d(v) = d(u) − 1 ≤ d′(u) − 1 = d′(v) − 2 &lt; d′(v) 라 이것도 어긋납니다. 두 경우 모두 모순이니 줄어드는 정점은 없고, 증대를 거듭해도 d(v) 는 줄어들지 않습니다.</p>
+<p>셋째, 같은 칸 (u, v) 가 병목 간선이 되는 횟수를 셉니다. 칸 (u, v) 가 병목 간선이 된 증대는 가장 짧은 길로 한 것이라, 그 증대 직전의 거리는 d(v) = d(u) + 1 입니다. 이 칸이 병목 간선이 되는 서로 이어진 두 번을 <b>시점 1</b> 과 <b>시점 3</b> 이라 하고, 각 증대 직전의 거리를 d₁, d₃ 로 씁니다. 시점 1 에서 칸 (u, v) 는 포화되어 잔여 그래프에서 사라집니다. 그러니 시점 3 에서 다시 병목이 되려면 그 사이에 칸이 되살아나야 하고, 그것은 되돌리는 칸 (v, u) 를 지나는 증대가 있을 때뿐입니다. 그 증대를 <b>시점 2</b> 라 하면 이것도 가장 짧은 길로 한 것이라 시점 2 직전의 거리는 d₂(u) = d₂(v) + 1 입니다. 부등식 사슬로 쓰면 이렇습니다.</p>
+<div class="eq">
+  <span class="eqlab">한 칸이 두 번 병목이 되는 사이에 u 의 거리가 늘어나는 양</span>
+  <math display="block"><mrow><msub><mi>d</mi><mn>3</mn></msub><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo><mo>≥</mo><msub><mi>d</mi><mn>2</mn></msub><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>d</mi><mn>2</mn></msub><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo><mo>+</mo><mn>1</mn><mo>≥</mo><msub><mi>d</mi><mn>1</mn></msub><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo><mo>+</mo><mn>1</mn><mo>=</mo><msub><mi>d</mi><mn>1</mn></msub><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo><mo>+</mo><mn>2</mn></mrow></math>
+  <span class="note">첫 ≥ 와 둘째 ≥ 는 거리가 줄지 않는다는 위의 증명을 시점 2 → 3, 시점 1 → 2 사이에 되풀이해 쓴 것입니다. 가운데의 두 등호는 시점 2 와 시점 1 의 증대가 각각 가장 짧은 길로 했다는 데서 나옵니다.</span>
+</div>
+<p>곧 같은 칸이 병목이 될 때마다 u 의 거리가 적어도 2 씩 커집니다. 병목이 된 칸의 u 는 t 가 아니면서 t 로 가는 가장 짧은 길 위에 있으니 d(u) 는 0 이상 V − 2 이하이고, 2 씩 커지니 한 칸이 병목이 되는 횟수는 많아야 ⌊V/2⌋ 번입니다. 잔여 그래프의 칸은 원래 간선 하나마다 정방향 칸과 되돌리는 칸 둘이고 이 둘이 따로 병목이 될 수 있으므로 모두 2E 칸입니다. 증대마다 병목 간선이 적어도 하나 있으니 증대 횟수는 <b>2E·⌊V/2⌋ 이하</b>이고, 이것은 V·E 이하여서 단계 상자를 포함한 장면의 「약 V·E 번(O(VE))」과 같은 크기입니다. 이 상한은 용량의 크기와 무관합니다.</p>
+<div class="eq">
+  <span class="eqlab">에드몬즈-카프의 증대 횟수 상한 (V 는 정점 수, E 는 간선 수, 용량은 정수)</span>
+  <math display="block"><mrow><mi>증대</mi><mo>≤</mo><mn>2</mn><mi>E</mi><mo>·</mo><mo stretchy="true">⌊</mo><mfrac><mi>V</mi><mn>2</mn></mfrac><mo stretchy="true">⌋</mo></mrow></math>
+  <span class="note">증대 한 번의 비용은 BFS 한 번, 곧 O(E) 이므로 전체 시간은 O(V·E²) 입니다. 이것은 최악을 묶는 상한이고, 실제 입력의 횟수는 아래에서 보듯 훨씬 적었습니다.</span>
+</div>
+<p>실험 3 은 무작위 망 60 개씩에서 두 방법의 증대 횟수를 세어 이 상한과 견줍니다. 「DFS 증대 평균」은 번호가 작은 이웃부터 깊이 들어가는 방식의 증대 횟수 평균이고, 「V·E/2」는 문헌에서 흔히 보이는 다른 상수와 견주려고 함께 적은 참고 열입니다(증명한 상한이 아닙니다). 증대 횟수에는 최대 유량 검산을 위한 호출을 섞지 않았습니다.</p>
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · 증대 횟수와 상한 비교하기</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>BFS 로 고른 증대 횟수(평균·최대)가 상한 2E·⌊V/2⌋ 에 얼마나 못 미치는지 봅니다.</li>
+      <li>단위 용량(모든 용량이 1)에서는 두 방법의 평균이 같아지는지 봅니다.</li>
+    </ol></div>
+  <div class="ctrl"><label for="e3n">정점 수 V</label><input type="range" id="e3n" min="20" max="100" step="10" value="50"><output id="e3no"></output></div>
+  <div class="btns" id="e3m" role="group" aria-label="입력 고르기"></div>
+  <canvas id="c3" aria-label="정점 수 V 와 입력을 고른 무작위 망 60 개에서 에드몬즈-카프의 증대 횟수 최대와 평균, 깊이 우선으로 고른 평균, 증명한 상한을 로그 눈금으로 견준 가로 막대 그림."></canvas>
+  <div class="read" id="r3"></div>
+</div>
+<p>읽는 법입니다. 가장 큰 증대 횟수도 상한의 1 % 이하에 머물렀습니다(측정값). 상한은 최악의 입력을 위한 보장이고 무작위 입력은 그 근처에 가지 않습니다. 단위 용량에서는 증대 한 번이 정확히 1 씩만 흘리므로 증대 횟수가 최대 유량과 같아져 두 방법의 평균이 같았습니다. 상한 넘은 망이 0 인 것은 증명이 보장하는 것의 확인입니다.</p>
+<p class="cap">파이썬 · 길 고르기와 증대 횟수 (한 파일로 저장해 그대로 실행)</p>
+<div class="fold"><button type="button" class="foldbtn" aria-expanded="false" data-t="파이썬 전체 코드 (124 줄) 펼치기">▸ 파이썬 전체 코드 (124 줄) 펼치기</button><div class="foldbody" hidden><pre><code>INF = float("inf")
+
+def lcg(seed):
+    s = seed
+    def nxt():
+        nonlocal s
+        s = s * 48271 % 2147483647
+        return s
+    return nxt
+
+def make_net(V, E, seed, cmax):           # 간선 (u, v, 용량). 출발점 0, 도착점 V-1
+    nxt, seen, arcs = lcg(seed), set(), []
+    for i in range(V - 1):                # 뼈대 i → i+1 을 먼저 깐다
+        seen.add((i, i + 1))
+        arcs.append((i, i + 1, nxt() % cmax + 1))
+    while len(arcs) &lt; E:
+        a, b = nxt() % V, nxt() % V
+        if a == b or b == 0 or a == V - 1 or (a, b) in seen or (b, a) in seen:
+            continue
+        seen.add((a, b))
+        arcs.append((a, b, nxt() % cmax + 1))
+    return arcs
+
+def build(V, arcs, und=False):            # 간선 i 는 칸 2i(정방향)와 2i+1(되돌리는 쪽)의 한 쌍
+    to, cap, adj = [], [], [[] for _ in range(V)]
+    for u, v, c in arcs:
+        adj[u].append(len(to)); to.append(v); cap.append(c)
+        adj[v].append(len(to)); to.append(u); cap.append(c if und else 0)
+    for row in adj:
+        row.sort(key=lambda a: (to[a], a))   # 이웃은 정점 번호 순
+    return to, cap, adj
+
+def find_path(R, s, t, rule):             # 잔여 용량이 남은 칸만 따라 s 에서 t 까지
+    to, cap, adj = R
+    prev, seen = [-1] * len(adj), [False] * len(adj)
+    seen[s] = True
+    if rule == "bfs":
+        q = [s]
+        for u in q:
+            for a in adj[u]:
+                if cap[a] &gt; 0 and not seen[to[a]]:
+                    seen[to[a]] = True; prev[to[a]] = a; q.append(to[a])
+    else:                                 # "dfs": 번호 작은 이웃부터 · "dfsLast": 번호 큰 이웃부터
+        def go(u):
+            for a in (adj[u] if rule == "dfs" else adj[u][::-1]):
+                if seen[t]:
+                    return
+                if cap[a] &gt; 0 and not seen[to[a]]:
+                    seen[to[a]] = True; prev[to[a]] = a; go(to[a])
+        go(s)
+    if not seen[t]:
+        return None
+    path, v = [], t
+    while v != s:
+        path.append(prev[v]); v = to[prev[v] ^ 1]
+    return path[::-1]
+
+def max_flow(V, arcs, s, t, rule, rev=True, und=False):
+    R = build(V, arcs, und)
+    to, cap, adj = R
+    flow = aug = 0
+    while True:
+        p = find_path(R, s, t, rule)
+        if p is None:
+            break
+        b = min(cap[a] for a in p)
+        for a in p:
+            cap[a] -= b
+            if rev:
+                cap[a ^ 1] += b           # 되돌리는 간선: 지나간 만큼 늘어난다
+        flow += b; aug += 1
+    return flow, aug, R
+
+def longest_path(R, s, t):                # 일부러 나쁘게 고르는 규칙: 간선 수가 가장 많은 길
+    to, cap, adj = R
+    best, seen = None, set()
+    def go(u, path):
+        nonlocal best
+        if u == t:
+            if best is None or len(path) &gt; len(best):
+                best = path[:]
+            return
+        seen.add(u)
+        for a in adj[u]:
+            if cap[a] &gt; 0 and to[a] not in seen:
+                path.append(a); go(to[a], path); path.pop()
+        seen.discard(u)
+    go(s, [])
+    return best
+
+def flow_longest(V, arcs, s, t):          # 위 규칙으로 증대를 되풀이
+    R = build(V, arcs)
+    to, cap, adj = R
+    flow = aug = 0
+    while True:
+        p = longest_path(R, s, t)
+        if p is None:
+            return flow, aug
+        b = min(cap[a] for a in p)
+        for a in p:
+            cap[a] -= b; cap[a ^ 1] += b
+        flow += b; aug += 1
+
+print("중간 간선 하나(용량 1)가 있는 망 · 나머지 간선 용량 M")
+print(f"{'M':&gt;6}{'최대 흐름':&gt;10}{'가장 긴 길 고르기: 증대':&gt;22}{'BFS: 증대':&gt;12}")
+for M in (1, 10, 100, 1000, 5000):
+    net = [(0, 1, M), (0, 2, M), (1, 2, 1), (1, 3, M), (2, 3, M)]
+    fl, aug = flow_longest(4, net, 0, 3)
+    print(f"{M:&gt;6}{fl:&gt;10}{aug:&gt;22}{max_flow(4, net, 0, 3, 'bfs')[1]:&gt;12}")
+
+print()
+print("에드몬즈-카프(BFS) 증대 횟수 · 무작위 망 60 개씩")
+print(f"{'V':&gt;4}{'E':&gt;5}{'용량':&gt;6}{'증대 최대':&gt;9}{'증대 평균':&gt;9}{'DFS 증대 평균':&gt;13}{'상한 2E·⌊V/2⌋':&gt;16}{'V·E/2':&gt;9}{'상한 넘은 망':&gt;12}")
+for V in (20, 50, 100):
+    for E, cm in ((2 * V, 9), (4 * V, 9), (3 * V, 1)):
+        mx = tot = totd = over = 0
+        for seed in range(1, 61):
+            arcs = make_net(V, E, seed, cm)
+            e = max_flow(V, arcs, 0, V - 1, "bfs")
+            d = max_flow(V, arcs, 0, V - 1, "dfs")
+            assert e[0] == d[0]
+            mx = max(mx, e[1]); tot += e[1]; totd += d[1]
+            over += e[1] &gt; 2 * E * (V // 2)
+        print(f"{V:&gt;4}{E:&gt;5}{'1~' + str(cm):&gt;6}{mx:&gt;9}{tot / 60:&gt;9.1f}{totd / 60:&gt;13.1f}{2 * E * (V // 2):&gt;16}{V * E // 2:&gt;9}{over:&gt;12}")</code></pre></div></div>
+<pre class="out"><code>중간 간선 하나(용량 1)가 있는 망 · 나머지 간선 용량 M
+     M     최대 흐름        가장 긴 길 고르기: 증대     BFS: 증대
+     1         2                     2           2
+    10        20                    20           2
+   100       200                   200           2
+  1000      2000                  2000           2
+  5000     10000                 10000           2
+
+에드몬즈-카프(BFS) 증대 횟수 · 무작위 망 60 개씩
+   V    E    용량    증대 최대    증대 평균    DFS 증대 평균     상한 2E·⌊V/2⌋    V·E/2     상한 넘은 망
+  20   40   1~9        7      2.8          5.0             800      400           0
+  20   80   1~9       15      7.5         15.9            1600      800           0
+  20   60   1~1        5      2.8          2.8            1200      600           0
+  50  100   1~9        7      3.1          5.5            5000     2500           0
+  50  200   1~9       26      8.2         16.5           10000     5000           0
+  50  150   1~1        5      2.5          2.5            7500     3750           0
+ 100  200   1~9       13      3.5          6.0           20000    10000           0
+ 100  400   1~9       16      7.3         13.6           40000    20000           0
+ 100  300   1~1        6      2.4          2.4           30000    15000           0</code></pre>
+<div class="key"><b class="h">이 절에서 얻은 것.</b> 길을 아무렇게나 고르면 증대 횟수가 용량 M 에 따라 늘 수 있고, 간선 수가 가장 적은 길을 고르면(에드몬즈-카프) 용량과 무관하게 2E·⌊V/2⌋ 번 이하입니다. 그 논거는 거리가 줄지 않는다는 것과, 한 칸이 병목이 될 때마다 거리가 2 이상 커진다는 것입니다.</div>
+</section>
+<section id="sec4">
+<h3 class="st"><span class="no3">§4</span>디닉 — 같은 길이의 길을 한꺼번에 흘리기</h3>
+
+<div class="bridge">에드몬즈-카프는 증대마다 BFS 를 새로 합니다. 그런데 간선 수가 같은 가장 짧은 길이 여러 개 있다면, 그 길들은 같은 BFS 의 결과를 재활용해 한꺼번에 흘릴 수 있지 않을까요?</div>
+<p>출발점에서 각 정점까지 잔여 그래프에서의 간선 수 거리를 <b class="term">레벨</b>(level)이라 하고, 레벨이 한 칸씩 올라가는 칸 (u, v) (레벨(v) = 레벨(u) + 1)만 남긴 그래프를 <b class="term">레벨 그래프</b>(level graph)라 합니다. 도착점에 이르는 가장 짧은 길은 모두 이 그래프 안에 있습니다. 이 그래프 안에서 흘릴 수 있는 만큼 흘려, 레벨 그래프 안의 모든 s→t 길에 포화된 칸이 하나 이상 있게 만든 흐름을 <b class="term">막는 흐름</b>(blocking flow)이라 합니다. 곧 막는 흐름을 흘리고 나면 레벨 그래프의 칸만 따라 잔여 용량이 남은 채로 s 에서 t 까지 갈 수 있는 길이 없습니다. 최대 유량과는 다릅니다. 레벨 그래프 밖의 더 긴 길은 남아 있을 수 있기 때문입니다. 막는 흐름은 레벨 그래프에서 DFS 로 길을 찾아 흘리면 얻고, 막다른 길로 판명된 칸은 그 국면에서 다시 보지 않습니다. 레벨을 매기고(BFS 한 번) 막는 흐름을 얻는 한 묶음을 <b class="term">국면</b>(phase)이라 부릅니다. 디닉(Dinic)의 방법은 국면을 도착점에 닿을 수 없을 때까지 되풀이합니다.</p>
+<p>이 절의 상자는 국면이 둘 이상 도는 모습을 보이려고 §1·§3 과 용량이 다른 변형 망을 씁니다(용량은 s→A 2, s→B 1, A→B 1, A→t 1, B→t 2). 그래서 최대 유량이 앞 상자의 <b data-v="v1_rev"></b> 가 아니라 <b data-v="v4_mf"></b> 이고, 같은 4 개 정점 위에서 국면이 둘 도는 것이 보입니다.</p>
+<div class="stepper" id="sS4" data-scene="algo_br_dinic" data-title="디닉 — 레벨 그래프와 막는 흐름"></div>
+<div class="read" id="rS4"></div>
+<p><b>상자가 멈추는 줄.</b> 이 상자는 <span data-stops="sS4"></span>에서 멈춥니다. 레벨을 매기는 <span data-ln="sS4" data-m="^while BFS"></span>번 줄, 막는 흐름의 DFS 를 도는 <span data-ln="sS4" data-m="^  while f"></span>번 줄, 흐름을 더하는 <span data-ln="sS4" data-m="flow \+= f"></span>번 줄입니다. 첫 국면은 도착점의 레벨이 <b data-v="v4_l1"></b> 이고 두 길(s→A→t, s→B→t)을 막아 흐름 <b data-v="v4_f1"></b>, 둘째 국면은 레벨이 <b data-v="v4_l2"></b> 가 되어 s→A→B→t 한 길로 흐름 <b data-v="v4_f2"></b> 이 됩니다. 국면이 지날수록 도착점의 레벨이 커졌습니다.</p>
+<p>이 성질이 국면의 수를 묶습니다. 그런데 §3 이 증명한 「거리는 줄지 않는다」는 증대마다 BFS 로 가장 짧은 길을 새로 고르는 에드몬즈-카프에 대한 것이고, 디닉은 BFS 를 국면마다 한 번만 합니다. 그래서 먼저 디닉의 증대도 그때그때 잔여 그래프의 가장 짧은 길로 한 증대임을 확인합니다. <span class="chip">증명</span> 국면이 시작할 때 도착점의 레벨을 L 이라 합니다. 이 국면의 증대는 레벨이 한 칸씩 오르는 길로만 하니 길이가 L 이고, 증대 직전의 도착점 거리는 줄지 않으므로(§3, 이 국면의 앞선 증대가 모두 가장 짧은 길이었다면 성립합니다) L 이상이니 길이 L 인 길은 그때의 가장 짧은 길입니다. 국면의 첫 증대에서 시작해 순서대로 보면 모든 증대가 가장 짧은 길이므로, §3 의 증명이 디닉의 전체 실행에 그대로 쓰이고 거리는 줄지 않습니다.</p>
+<p>이제 한 국면이 끝나면 도착점의 레벨이 반드시 커집니다. <span class="chip">증명</span> 국면이 끝난 직후의 잔여 그래프에 길이 L 인 s→t 길이 있다고 가정합니다. 이 길의 칸 하나하나를 국면 시작 때의 레벨로 보면 1) 국면 시작 때 있던 칸은 레벨이 한 칸 오르거나 그대로이거나 내려가고(BFS 의 성질), 2) 국면 중에 새로 생긴 칸은 레벨이 한 칸 내려갑니다(되돌리는 칸이므로). 레벨 0 에서 L 까지 L 칸으로 오르려면 모든 칸이 정확히 한 칸 오르는 칸이어야 하니, 이 길은 레벨 그래프의 칸만 쓰고 모두 잔여 용량이 남은 길입니다. 막는 흐름은 그런 길을 하나도 남기지 않았으므로 모순입니다. 거리는 줄지 않으니 새 거리는 L 이상이고 길이 L 인 길이 없으니 L + 1 이상입니다. 도착점의 레벨은 1 이상 V − 1 이하이므로 국면은 많아야 V − 1 번입니다.</p>
+<p><span class="chip">알려진 결과</span> 국면 하나의 비용은 O(V·E) 이고, 전체는 O(V²·E) 입니다. 이유의 줄거리만 적습니다. 막는 흐름의 DFS 는 막다른 길로 판명된 칸을 이 국면에서 다시 보지 않도록 정점마다 어디까지 봤는지 표시해 둡니다(상자 코드의 「DFS막는흐름」 한 줄이 이것을 뭉뚱그리고, 아래 파이썬의 it 배열이 그 표시입니다). 이 표시 덕에 증대마다 병목 칸이 레벨 그래프에서 빠져 증대는 한 국면에 E 번 이하이고, 증대 한 번이 길이 V 이하의 길을 훑으니 합쳐 O(V·E) 입니다. 이 편이 확인한 것은 국면 수 V − 1 이하까지이고, 국면 하나의 O(V·E) 는 증명하지 않았습니다.</p>
+<p><span class="chip">알려진 결과</span> 모든 용량이 1 인 입력에서는 국면 수가 더 크게 줄어듭니다. 알려진 결과로 단위 용량 망에서 국면은 O(√E) 번(그리고 O(V<sup>2/3</sup>) 번) 이하이고, 이 편은 증명하지 않고 아래 실험의 눈금으로만 씁니다. 실험의 「√E」열은 상한이 아니라 국면 수를 어림해 보는 눈금입니다.</p>
+<p>실험 4 는 무작위 망 40 개씩에서 국면 수와 증대 횟수를 센 값입니다. 증대는 §3 과 같은 입력에서 에드몬즈-카프가 센 평균과 견줍니다(국면 하나에 증대 여러 번이 들어 있으므로 두 숫자의 단위가 다릅니다).</p>
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · 국면 수와 상한 V − 1</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>V 를 키워도 국면 수는 거의 늘지 않는지(상한 V − 1 은 같이 커집니다) 봅니다.</li>
+      <li>간선이 많은 입력(E = 8V)에서 한 국면에 묶이는 증대가 얼마나 늘어나는지 봅니다.</li>
+    </ol></div>
+  <div class="ctrl"><label for="e4n">정점 수 V</label><input type="range" id="e4n" min="20" max="200" step="10" value="100"><output id="e4no"></output></div>
+  <div class="btns" id="e4m" role="group" aria-label="입력 고르기"></div>
+  <canvas id="c4" aria-label="정점 수 V 와 입력을 고른 무작위 망 40 개에서 디닉의 국면 수 최대와 평균, 증명한 상한 V 빼기 1, 한 국면에 든 증대 최대와 에드몬즈-카프의 증대 평균을 로그 눈금으로 견준 가로 막대 그림."></canvas>
+  <div class="read" id="r4"></div>
+</div>
+<p>읽는 법입니다. 이 편이 센 열두 입력(V = 20 ~ 200 의 세 가지 입력)에서 국면의 최대는 <b data-v="v4_max"></b> 이하였고 상한 V − 1 은 수백까지 커졌습니다(측정값). 디닉과 에드몬즈-카프의 최대 유량은 모든 망에서 같았고, 도착점의 레벨이 늘지 않은 국면은 하나도 없었습니다. 입력이 달라지면 숫자가 달라지는 것은 당연하고, 이 값들이 상한에 얼마나 못 미치는지가 이 표의 요점입니다.</p>
+<p class="cap">파이썬 · 디닉의 국면 수와 도착점의 레벨 (한 파일로 저장해 그대로 실행)</p>
+<div class="fold"><button type="button" class="foldbtn" aria-expanded="false" data-t="파이썬 전체 코드 (121 줄) 펼치기">▸ 파이썬 전체 코드 (121 줄) 펼치기</button><div class="foldbody" hidden><pre><code>INF = float("inf")
+
+def lcg(seed):
+    s = seed
+    def nxt():
+        nonlocal s
+        s = s * 48271 % 2147483647
+        return s
+    return nxt
+
+def make_net(V, E, seed, cmax):           # 간선 (u, v, 용량). 출발점 0, 도착점 V-1
+    nxt, seen, arcs = lcg(seed), set(), []
+    for i in range(V - 1):                # 뼈대 i → i+1 을 먼저 깐다
+        seen.add((i, i + 1))
+        arcs.append((i, i + 1, nxt() % cmax + 1))
+    while len(arcs) &lt; E:
+        a, b = nxt() % V, nxt() % V
+        if a == b or b == 0 or a == V - 1 or (a, b) in seen or (b, a) in seen:
+            continue
+        seen.add((a, b))
+        arcs.append((a, b, nxt() % cmax + 1))
+    return arcs
+
+def build(V, arcs, und=False):            # 간선 i 는 칸 2i(정방향)와 2i+1(되돌리는 쪽)의 한 쌍
+    to, cap, adj = [], [], [[] for _ in range(V)]
+    for u, v, c in arcs:
+        adj[u].append(len(to)); to.append(v); cap.append(c)
+        adj[v].append(len(to)); to.append(u); cap.append(c if und else 0)
+    for row in adj:
+        row.sort(key=lambda a: (to[a], a))   # 이웃은 정점 번호 순
+    return to, cap, adj
+
+def find_path(R, s, t, rule):             # 잔여 용량이 남은 칸만 따라 s 에서 t 까지
+    to, cap, adj = R
+    prev, seen = [-1] * len(adj), [False] * len(adj)
+    seen[s] = True
+    if rule == "bfs":
+        q = [s]
+        for u in q:
+            for a in adj[u]:
+                if cap[a] &gt; 0 and not seen[to[a]]:
+                    seen[to[a]] = True; prev[to[a]] = a; q.append(to[a])
+    else:                                 # "dfs": 번호 작은 이웃부터 · "dfsLast": 번호 큰 이웃부터
+        def go(u):
+            for a in (adj[u] if rule == "dfs" else adj[u][::-1]):
+                if seen[t]:
+                    return
+                if cap[a] &gt; 0 and not seen[to[a]]:
+                    seen[to[a]] = True; prev[to[a]] = a; go(to[a])
+        go(s)
+    if not seen[t]:
+        return None
+    path, v = [], t
+    while v != s:
+        path.append(prev[v]); v = to[prev[v] ^ 1]
+    return path[::-1]
+
+def max_flow(V, arcs, s, t, rule, rev=True, und=False):
+    R = build(V, arcs, und)
+    to, cap, adj = R
+    flow = aug = 0
+    while True:
+        p = find_path(R, s, t, rule)
+        if p is None:
+            break
+        b = min(cap[a] for a in p)
+        for a in p:
+            cap[a] -= b
+            if rev:
+                cap[a ^ 1] += b           # 되돌리는 간선: 지나간 만큼 늘어난다
+        flow += b; aug += 1
+    return flow, aug, R
+
+def dinic(V, arcs, s, t):
+    to, cap, adj = build(V, arcs)
+    flow = phases = paths = 0
+    levels_of_t = []
+    def dfs(u, push):                     # 레벨이 정확히 1 오르는 칸만 따라 한 길을 흘린다
+        if u == t:
+            return push
+        while it[u] &lt; len(adj[u]):
+            a = adj[u][it[u]]
+            if cap[a] &gt; 0 and level[to[a]] == level[u] + 1:
+                d = dfs(to[a], min(push, cap[a]))
+                if d &gt; 0:
+                    cap[a] -= d; cap[a ^ 1] += d
+                    return d
+            it[u] += 1                    # 막힌 칸은 이 국면에서 다시 보지 않는다
+        return 0
+    while True:
+        level, q = [-1] * V, [s]
+        level[s] = 0
+        for u in q:                       # 잔여 그래프를 BFS 로 훑어 레벨을 매긴다
+            for a in adj[u]:
+                if cap[a] &gt; 0 and level[to[a]] &lt; 0:
+                    level[to[a]] = level[u] + 1; q.append(to[a])
+        if level[t] &lt; 0:
+            break
+        phases += 1; levels_of_t.append(level[t])
+        it = [0] * V
+        while True:
+            f = dfs(s, INF)
+            if f &lt;= 0:
+                break
+            flow += f; paths += 1
+    return flow, phases, paths, levels_of_t
+
+print("디닉 · 무작위 망 40 개씩 (용량 1~9, 단위 용량은 모두 1)")
+print(f"{'입력':&lt;14}{'V':&gt;4}{'E':&gt;6}{'국면 최대':&gt;9}{'국면 평균':&gt;9}{'상한 V-1':&gt;9}{'t 의 레벨이 안 늘어난 곳':&gt;20}{'증대 최대':&gt;9}{'EK 증대 평균':&gt;12}{'√E':&gt;6}")
+for name, cm, mult in (("무작위 E=3V", 9, 3), ("단위 용량 E=3V", 1, 3), ("무작위 E=8V", 9, 8)):
+    for V in (20, 50, 100, 200):
+        E = mult * V
+        mxp = totp = mxq = tote = inc = 0
+        for seed in range(1, 41):
+            arcs = make_net(V, E, seed, cm)
+            fl, ph, pa, lv = dinic(V, arcs, 0, V - 1)
+            ek = max_flow(V, arcs, 0, V - 1, "bfs")
+            assert fl == ek[0]
+            mxp = max(mxp, ph); totp += ph; mxq = max(mxq, pa); tote += ek[1]
+            inc += sum(1 for k in range(1, len(lv)) if lv[k] &lt;= lv[k - 1])
+        print(f"{name:&lt;14}{V:&gt;4}{E:&gt;6}{mxp:&gt;9}{totp / 40:&gt;9.2f}{V - 1:&gt;9}{inc:&gt;20}{mxq:&gt;9}{tote / 40:&gt;12.2f}{E ** 0.5:&gt;6.1f}")</code></pre></div></div>
+<pre class="out"><code>디닉 · 무작위 망 40 개씩 (용량 1~9, 단위 용량은 모두 1)
+입력               V     E    국면 최대    국면 평균   상한 V-1     t 의 레벨이 안 늘어난 곳    증대 최대    EK 증대 평균    √E
+무작위 E=3V        20    60        7     3.05       19                   0       11        4.97   7.7
+무작위 E=3V        50   150        6     3.15       49                   0       13        5.67  12.2
+무작위 E=3V       100   300        6     3.27       99                   0       16        6.03  17.3
+무작위 E=3V       200   600        7     3.35      199                   0       13        5.80  24.5
+단위 용량 E=3V      20    60        5     2.20       19                   0        5        2.83   7.7
+단위 용량 E=3V      50   150        3     2.08       49                   0        4        2.45  12.2
+단위 용량 E=3V     100   300        4     2.05       99                   0        6        2.42  17.3
+단위 용량 E=3V     200   600        4     1.95      199                   0        4        2.20  24.5
+무작위 E=8V        20   160        6     3.23       19                   0       30       20.15  12.6
+무작위 E=8V        50   400        6     3.27       49                   0       35       16.80  20.0
+무작위 E=8V       100   800        5     3.25       99                   0       24       14.70  28.3
+무작위 E=8V       200  1600        5     3.33      199                   0       31       16.10  40.0</code></pre>
+<div class="key"><b class="h">이 절에서 얻은 것.</b> 디닉은 BFS 한 번으로 레벨 그래프를 만들고 그 안에서 같은 길이의 길을 막힐 때까지 흘려, 국면마다 도착점의 레벨이 늘어난다는 것을 이용해 국면을 V − 1 번 이하로 묶습니다. 단위 용량에서는 알려진 결과로 국면이 O(√E) 번이고, 실험에서는 모두 몇 번에 그쳤습니다.</div>
+</section>
+<h2 class="grp" id="grpC"><span class="no">C</span>비용과 제약</h2>
+<p class="grplead">이 소단원의 물음: 간선마다 비용이 있으면(§5), 반드시 흘려야 할 최소량이 있으면(§6), 이미 있는 흐름의 비용을 줄이려면(§7) 무엇을 더하는가. §6·§7 은 선택입니다.</p>
+<section id="sec5">
+<h3 class="st"><span class="no3">§5</span>최소 비용 최대 유량 — 가장 싼 길부터 흘리기</h3>
+
+<div class="bridge">지금까지는 얼마나 흘릴 수 있느냐만 물었습니다. 현실에서는 관마다 흘리는 데 드는 값이 다르고, 같은 양을 흘리는 방법이 여럿이면 가장 싼 방법을 쓰고 싶습니다.</div>
+<p>간선마다 한 단위를 흘릴 때 드는 값 <b class="term">단위 비용</b>(cost per unit) w(u, v) 를 더하고, 흐름의 비용을 「간선마다 흘린 양 × 단위 비용」의 합으로 정합니다. 최대 유량을 이루는 흐름은 여럿일 수 있고, 그 가운데 비용이 가장 작은 것을 구하는 문제가 <b class="term">최소 비용 최대 유량</b>(minimum cost maximum flow)입니다. 이 절에서는 단위 비용이 모두 0 이상이라고 합니다(음수는 §7).</p>
+<p>생각해 볼 만한 방법은 §1 과 같은 증대를 되풀이하되, 길을 <b>비용이 가장 싼 길</b>로 고르는 것입니다. 되돌리는 칸의 단위 비용은 −w(u, v) 입니다. 흘렸던 것을 물리면 그 비용을 돌려받기 때문입니다. 이 되돌리는 칸의 음수 때문에 최단 경로에는 6장의 다익스트라가 아니라 벨만-포드(가중 그래프 편 <a href="0017-algo-deep-weighted-graphs.html#sec1">§1</a>)를 씁니다. 이 방법을 <b class="term">연속 최단 경로</b>(successive shortest path)라 합니다. 아래 상자에서 단위 비용이 <b data-v="v5_units"></b> 인 길 네 개가 차례로 채워집니다.</p>
+<div class="stepper" id="sS5" data-scene="algo_br_mcmf" data-title="최소 비용 최대 유량 — 가장 싼 길부터"></div>
+<div class="read" id="rS5"></div>
+<p><b>상자가 멈추는 줄.</b> 이 상자는 <span data-stops="sS5"></span>에서 멈춥니다. 비용 최단 길을 찾는 <span data-ln="sS5" data-m="^while"></span>번 줄, 비용을 더하는 <span data-ln="sS5" data-m="cost \+= bn"></span>번 줄에서 멈추고, 병목을 구하는 <span data-ln="sS5" data-m="^  bn ="></span>번 줄과 칸을 고치는 <span data-ln="sS5" data-m="res\[u\]\[v\] -= bn"></span>번 줄에서도 멈춥니다. 네 번의 증대에서 길의 단위 비용은 <b data-v="v5_units"></b> 로 줄지 않았고, 총비용은 <b data-v="v5_cost"></b> 입니다. 마지막 증대(s→B→A→t)는 되돌리는 칸 B→A 를 써서 A→B 에 흘렸던 1 을 물렸습니다. 이 상자는 벨만-포드로 도는 쪽만 보여 주고, 포텐셜을 쓰는 쪽은 아래의 실험과 파이썬이 같은 값을 내는지 확인합니다.</p>
+<p>이 방법은 왜 틀리지 않을까요? 가장 싼 길부터 쓴다고 해서 나중에 더 싼 조합이 있었을 수도 있습니다. <span class="chip">증명</span> 모든 증대 뒤에 「잔여 그래프에 총비용을 줄이는 순환, 곧 비용 합이 음수인 사이클(가중 그래프 편 <a href="0017-algo-deep-weighted-graphs.html#sec2">§2</a>의 음수 사이클)이 없다」가 유지된다는 것을 보입니다. 1) 처음에는 흐름이 0 이고 모든 단위 비용이 0 이상이라 음수 사이클이 없습니다. 2) 음수 사이클이 없으면 s 에서 닿는 모든 정점까지의 최단 거리 d 가 있고, 잔여 그래프의 칸 (u, v)마다 w + d(u) − d(v) ≥ 0 입니다(최단 거리의 성질입니다). 3) 이번 증대가 쓴 가장 싼 길 위의 칸은 이 값이 정확히 0 입니다(거리가 정확히 그만큼 늘어나는 칸입니다). 4) 증대가 새로 만드는 칸은 그 길 위 칸의 되돌리는 칸이고 그 값도 0 입니다. 5) 따라서 증대 뒤의 잔여 그래프(s 에서 닿는 정점만 봅니다)의 모든 칸이 같은 d 에 대해 w + d(u) − d(v) ≥ 0 이고, 사이클을 한 바퀴 돌면 d 항이 지워져 비용 합은 0 이상입니다. 그러니 음수 사이클이 생기지 않습니다. 「음수 사이클이 없는 흐름이 그 크기에서 비용이 최소」인 이유는 §7 에서 증명 없이 알려진 결과로 쓰고, 이 방법이 그 조건을 끝까지 지킨다는 것까지가 이 절의 주장입니다.</p>
+<p>벨만-포드는 증대마다 칸을 여러 바퀴 훑어서 느립니다. 증대마다 다익스트라를 쓰고 싶지만 되돌리는 칸의 음수 단위 비용이 걸림돌입니다. 가중 그래프 편 <a href="0017-algo-deep-weighted-graphs.html#sec4">§4</a>의 재가중이 이것을 풉니다. 각 정점에 <b class="term">포텐셜</b>(potential) h(v)를 붙이고 칸의 비용을 w + h(u) − h(v) 로 바꾸면, h 가 s 로부터의 최단 거리일 때 모든 칸의 값이 0 이상이라(위 증명의 2) 와 같은 성질입니다) 다익스트라를 쓸 수 있습니다. 세 곳을 짚습니다.</p>
+<p>1) <b>처음 h 는 어떻게 두는가.</b> 처음에는 흐름이 없어 되돌리는 칸의 잔여 용량이 0 이므로 쓸 수 있는 칸은 원래 간선뿐입니다. 이 절은 단위 비용이 모두 0 이상이라고 했으니 h = 0 으로 시작해도 바꾼 비용 w + 0 − 0 이 이미 0 이상입니다. 단위 비용에 음수가 있는 망이라면 가중 그래프 편 §4 의 존슨과 같은 이유로 — 재가중이 되려면 h 가 실제 최단 거리여야 하므로 — 처음 한 번만 벨만-포드로 h 를 구해 시작합니다(음수 사이클이 없다고 가정합니다). 2) <b>닿지 않게 된 정점은 어떻게 하는가.</b> 증대 뒤 s 에서 닿지 않는 정점의 거리 d 는 무한대라 h 에 더할 수 없으므로 그 정점의 h 는 그대로 둡니다. 그래도 되는 까닭은, 증대가 새로 만드는 칸이 길 위의 정점들 사이의 칸뿐이라 s 에서 닿는 정점의 집합이 줄기만 하고, 한 번 닿지 않게 된 정점은 다시 닿지 않아 그 h 를 이후에 쓸 일이 없기 때문입니다. 3) <b>갱신.</b> 증대마다 재가중한 비용으로 새 거리 d 를 구해 닿는 정점의 h 에 더합니다. 재가중한 비용으로 구한 거리에 h 를 되돌려 더하면 진짜 비용이 나오므로 답은 같습니다.</p>
+<p>그러면 이 방식이 정말 낫다는 근거는 무엇일까요? 아래 실험은 두 방식이 같은 값을 내는지와, 같은 단위로 센 일의 양을 견줍니다. 단위는 <b>검사</b>입니다. 잔여 용량이 남은 칸 하나로 더 짧게 갈 수 있는지 따져 보는 일로, 벨만-포드는 매 바퀴 훑는 칸마다, 다익스트라는 꺼낸 정점에서 나가는 칸마다 한 번씩 셉니다. 다익스트라의 힙 연산(넣기와 꺼내기)은 벨만-포드에 없는 일이라 이 단위에 더하지 않고 참고로 따로 적습니다.</p>
+<div class="lab" id="L5">
+  <p class="labtitle">실험 5 · 두 방식이 같은 답을 내는지와 각자의 일</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>두 방식의 최소 비용과 흐름이 모든 망에서 같은지, 증대마다 단위 비용이 늘기만 하는지 봅니다.</li>
+      <li>간선을 두 배로 늘리면 증대 횟수와 각 방식의 검사가 어떻게 달라지는지, 같은 단위인 두 검사의 비가 V 와 함께 어떻게 변하는지 봅니다.</li>
+    </ol></div>
+  <div class="ctrl"><label for="e5n">정점 수 V</label><input type="range" id="e5n" min="20" max="120" step="20" value="60"><output id="e5no"></output></div>
+  <div class="btns" id="e5m" role="group" aria-label="입력 고르기"></div>
+  <canvas id="c5" aria-label="정점 수 V 와 입력을 고른 무작위 망 40 개에서 증대 횟수 평균, 벨만-포드가 센 검사 평균, 포텐셜을 쓴 다익스트라의 힙 연산 평균을 로그 눈금으로 나란히 놓은 가로 막대 그림."></canvas>
+  <div class="read" id="r5"></div>
+</div>
+<p>읽는 법입니다. 두 방식은 모든 망에서 같은 흐름과 같은 최소 비용을 냈고, 길의 단위 비용은 모두 줄지 않았으며, 끝난 뒤 음수 사이클은 없었습니다. 위 증명이 보장하는 것의 확인입니다. 같은 단위(검사)로 세면 벨만-포드가 다익스트라의 <b data-v="v5_rmin"></b> ~ <b data-v="v5_rmax"></b> 배였고, V = 20, 60, 120 으로 갈수록 <span data-v="v5_trend"></span>(측정값, 파이썬의 표). 포텐셜 방식이 낫다는 근거는 이것입니다. 다만 검사 한 번이 같은 시간이 드는 것은 아니고 힙 연산이 따로 있으니, 이 편은 시간(초)을 재지 않았고 낫다는 말도 검사 횟수에 대해서만 합니다. 또 전수 대조는 작은 망 <b data-v="v5_brN"></b> 개에서 최대 유량을 이루는 흐름을 모두 늘어놓고 가장 작은 비용을 구해, 두 방식의 값과 모두 같다는 것을 보입니다(확인한 범위).</p>
+<p class="cap">파이썬 · 연속 최단 경로와 포텐셜을 쓴 다익스트라 (한 파일로 저장해 그대로 실행)</p>
+<div class="fold"><button type="button" class="foldbtn" aria-expanded="false" data-t="파이썬 전체 코드 (211 줄) 펼치기">▸ 파이썬 전체 코드 (211 줄) 펼치기</button><div class="foldbody" hidden><pre><code>INF = float("inf")
+
+def lcg(seed):
+    s = seed
+    def nxt():
+        nonlocal s
+        s = s * 48271 % 2147483647
+        return s
+    return nxt
+
+def make_net(V, E, seed, cmax):           # 간선 (u, v, 용량). 출발점 0, 도착점 V-1
+    nxt, seen, arcs = lcg(seed), set(), []
+    for i in range(V - 1):                # 뼈대 i → i+1 을 먼저 깐다
+        seen.add((i, i + 1))
+        arcs.append((i, i + 1, nxt() % cmax + 1))
+    while len(arcs) &lt; E:
+        a, b = nxt() % V, nxt() % V
+        if a == b or b == 0 or a == V - 1 or (a, b) in seen or (b, a) in seen:
+            continue
+        seen.add((a, b))
+        arcs.append((a, b, nxt() % cmax + 1))
+    return arcs
+
+def build(V, arcs, und=False):            # 간선 i 는 칸 2i(정방향)와 2i+1(되돌리는 쪽)의 한 쌍
+    to, cap, adj = [], [], [[] for _ in range(V)]
+    for u, v, c in arcs:
+        adj[u].append(len(to)); to.append(v); cap.append(c)
+        adj[v].append(len(to)); to.append(u); cap.append(c if und else 0)
+    for row in adj:
+        row.sort(key=lambda a: (to[a], a))   # 이웃은 정점 번호 순
+    return to, cap, adj
+
+def find_path(R, s, t, rule):             # 잔여 용량이 남은 칸만 따라 s 에서 t 까지
+    to, cap, adj = R
+    prev, seen = [-1] * len(adj), [False] * len(adj)
+    seen[s] = True
+    if rule == "bfs":
+        q = [s]
+        for u in q:
+            for a in adj[u]:
+                if cap[a] &gt; 0 and not seen[to[a]]:
+                    seen[to[a]] = True; prev[to[a]] = a; q.append(to[a])
+    else:                                 # "dfs": 번호 작은 이웃부터 · "dfsLast": 번호 큰 이웃부터
+        def go(u):
+            for a in (adj[u] if rule == "dfs" else adj[u][::-1]):
+                if seen[t]:
+                    return
+                if cap[a] &gt; 0 and not seen[to[a]]:
+                    seen[to[a]] = True; prev[to[a]] = a; go(to[a])
+        go(s)
+    if not seen[t]:
+        return None
+    path, v = [], t
+    while v != s:
+        path.append(prev[v]); v = to[prev[v] ^ 1]
+    return path[::-1]
+
+def max_flow(V, arcs, s, t, rule, rev=True, und=False):
+    R = build(V, arcs, und)
+    to, cap, adj = R
+    flow = aug = 0
+    while True:
+        p = find_path(R, s, t, rule)
+        if p is None:
+            break
+        b = min(cap[a] for a in p)
+        for a in p:
+            cap[a] -= b
+            if rev:
+                cap[a ^ 1] += b           # 되돌리는 간선: 지나간 만큼 늘어난다
+        flow += b; aug += 1
+    return flow, aug, R
+import heapq
+
+def make_cnet(V, E, seed, cmax, wmax):    # 간선 (u, v, 용량, 단위 비용)
+    nxt, seen, arcs = lcg(seed), set(), []
+    for i in range(V - 1):
+        seen.add((i, i + 1))
+        c = nxt() % cmax + 1
+        arcs.append((i, i + 1, c, nxt() % wmax + 1))
+    while len(arcs) &lt; E:
+        a, b = nxt() % V, nxt() % V
+        if a == b or b == 0 or a == V - 1 or (a, b) in seen or (b, a) in seen:
+            continue
+        seen.add((a, b))
+        c = nxt() % cmax + 1
+        arcs.append((a, b, c, nxt() % wmax + 1))
+    return arcs
+
+def cbuild(V, arcs):                      # 되돌리는 칸의 비용은 부호가 반대
+    R = build(V, [(u, v, c) for u, v, c, w in arcs])
+    cost = []
+    for u, v, c, w in arcs:
+        cost += [w, -w]
+    return R, cost
+
+def path_of(prev, to, s, t):
+    p, v = [], t
+    while v != s:
+        p.append(prev[v]); v = to[prev[v] ^ 1]
+    return p
+
+def mcmf_bf(V, arcs, s, t):               # 매번 벨만-포드로 비용 최단 경로
+    (to, cap, adj), cost = cbuild(V, arcs)
+    flow = tot = aug = checks = 0
+    units = []
+    while True:
+        d, prev = [INF] * V, [-1] * V
+        d[s] = 0
+        for _ in range(V):
+            changed = False
+            for a in range(len(to)):
+                if cap[a] &gt; 0:
+                    u, v = to[a ^ 1], to[a]
+                    checks += 1
+                    if d[u] != INF and d[u] + cost[a] &lt; d[v]:
+                        d[v] = d[u] + cost[a]; prev[v] = a; changed = True
+            if not changed:
+                break
+        if d[t] == INF:
+            break
+        p = path_of(prev, to, s, t)
+        b = min(cap[a] for a in p)
+        for a in p:
+            cap[a] -= b; cap[a ^ 1] += b
+        flow += b; tot += b * d[t]; aug += 1; units.append(d[t])
+    return flow, tot, aug, checks, units, (to, cap, cost)
+
+def mcmf_pot(V, arcs, s, t):              # 재가중한 비용으로 다익스트라 (처음 비용이 모두 0 이상이라 h = 0 에서 시작. 음수가 있으면 처음 한 번만 벨만-포드로 h 를 구한다)
+    (to, cap, adj), cost = cbuild(V, arcs)
+    h = [0] * V
+    flow = tot = aug = ops = scans = 0
+    units = []
+    while True:
+        d, prev = [INF] * V, [-1] * V
+        d[s] = 0
+        hp = [(0, s)]; ops += 1
+        while hp:
+            x, u = heapq.heappop(hp); ops += 1
+            if x &gt; d[u]:
+                continue
+            for a in adj[u]:
+                v = to[a]
+                if cap[a] &gt; 0:
+                    scans += 1            # 벨만-포드의 「검사」와 같은 단위: 잔여 용량이 남은 칸 하나로 더 짧게 갈 수 있나 따져 보는 일
+                    if d[u] + cost[a] + h[u] - h[v] &lt; d[v]:
+                        d[v] = d[u] + cost[a] + h[u] - h[v]; prev[v] = a
+                        heapq.heappush(hp, (d[v], v)); ops += 1
+        if d[t] == INF:
+            break
+        for v in range(V):
+            if d[v] != INF:
+                h[v] += d[v]
+        p = path_of(prev, to, s, t)
+        b = min(cap[a] for a in p)
+        for a in p:
+            cap[a] -= b; cap[a ^ 1] += b
+        flow += b; tot += b * (h[t] - h[s]); aug += 1; units.append(h[t] - h[s])
+    return flow, tot, aug, ops, units, scans
+
+def has_neg_cycle(V, st):                 # 잔여 그래프에 음수 사이클이 남았나 (모든 정점에서 거리 0 으로 시작)
+    to, cap, cost = st
+    d = [0] * V
+    for _ in range(V):
+        changed = False
+        for a in range(len(to)):
+            if cap[a] &gt; 0 and d[to[a ^ 1]] + cost[a] &lt; d[to[a]]:
+                d[to[a]] = d[to[a ^ 1]] + cost[a]; changed = True
+        if not changed:
+            return False
+    return True
+
+def brute_min_cost(V, arcs, s, t, want):  # 간선마다 0..용량 을 전부 늘어놓고, 보존이 맞고 흐름이 want 인 것 중 최소 비용
+    best, count = INF, 0
+    def go(i, f):
+        nonlocal best, count
+        if i == len(arcs):
+            bal = [0] * V
+            for (u, v, c, w), x in zip(arcs, f):
+                bal[u] -= x; bal[v] += x
+            if all(bal[k] == 0 for k in range(V) if k not in (s, t)) and bal[t] == want == -bal[s]:
+                count += 1
+                best = min(best, sum(x * a[3] for a, x in zip(arcs, f)))
+            return
+        for x in range(arcs[i][2] + 1):
+            go(i + 1, f + [x])
+    go(0, [])
+    return best, count
+
+print("최소 비용 최대 유량 · 무작위 망 40 개씩 (용량 1~9, 비용 1~9) · 검사 = 잔여 용량이 남은 칸 하나로 더 짧게 갈 수 있나 따져 보는 일")
+print(f"{'V':&gt;4}{'E':&gt;5}{'비용·흐름 같은 망':&gt;16}{'단위 비용이 늘기만 한 망':&gt;20}{'끝에 음수 사이클 없는 망':&gt;20}{'증대 평균':&gt;9}{'벨만-포드 검사':&gt;14}{'다익스트라 검사':&gt;14}{'검사 배율':&gt;9}{'힙 연산':&gt;9}")
+for V in (20, 60, 120):
+    for E in (3 * V, 6 * V):
+        same = mono = clean = 0
+        aug = chk = ops = scn = 0
+        for seed in range(1, 41):
+            arcs = make_cnet(V, E, seed, 9, 9)
+            a = mcmf_bf(V, arcs, 0, V - 1); b = mcmf_pot(V, arcs, 0, V - 1)
+            same += a[:2] == b[:2]
+            mono += all(x &lt;= y for x, y in zip(a[4], a[4][1:])) and all(x &lt;= y for x, y in zip(b[4], b[4][1:]))
+            clean += not has_neg_cycle(V, a[5])
+            aug += a[2]; chk += a[3]; ops += b[3]; scn += b[5]
+        print(f"{V:&gt;4}{E:&gt;5}{same:&gt;16}{mono:&gt;20}{clean:&gt;20}{aug / 40:&gt;9.2f}{chk / 40:&gt;14.1f}{scn / 40:&gt;14.1f}{chk / scn:&gt;9.1f}{ops / 40:&gt;9.1f}")
+
+ok = count = pot = 0
+for seed in range(1, 151):                # 정점 5 개 · 간선 7 개 · 용량 1~2: 가능한 흐름을 전부 늘어놓는다
+    arcs = make_cnet(5, 7, seed, 2, 9)
+    flow, tot = mcmf_bf(5, arcs, 0, 4)[:2]
+    best, cnt = brute_min_cost(5, arcs, 0, 4, flow)
+    ok += best == tot; count += cnt; pot += mcmf_pot(5, arcs, 0, 4)[1] == tot
+print(f"전수 대조 150 개 망: 최소 비용이 같은 망 {ok} · 다익스트라 판도 같은 망 {pot} · 최대 흐름을 이루는 흐름 평균 {count / 150:.2f} 개")</code></pre></div></div>
+<pre class="out"><code>최소 비용 최대 유량 · 무작위 망 40 개씩 (용량 1~9, 비용 1~9) · 검사 = 잔여 용량이 남은 칸 하나로 더 짧게 갈 수 있나 따져 보는 일
+   V    E      비용·흐름 같은 망      단위 비용이 늘기만 한 망      끝에 음수 사이클 없는 망    증대 평균      벨만-포드 검사      다익스트라 검사    검사 배율     힙 연산
+  20   60              40                  40                  40     5.28        1747.3         368.1      4.7    312.9
+  20  120              40                  40                  40    14.85        9091.9        1947.8      4.7   1071.5
+  60  180              40                  40                  40     5.70        7885.6        1169.0      6.7   1081.2
+  60  360              40                  40                  40    12.78       31703.8        5028.6      6.3   3085.5
+ 120  360              40                  40                  40     6.33       20733.3        2547.8      8.1   2455.1
+ 120  720              40                  40                  40    13.57       79042.4       10468.4      7.6   6745.1
+전수 대조 150 개 망: 최소 비용이 같은 망 150 · 다익스트라 판도 같은 망 150 · 최대 흐름을 이루는 흐름 평균 2.67 개</code></pre>
+<div class="key"><b class="h">이 절에서 얻은 것.</b> 증대를 가장 싼 길로 고르면 최대 유량 중 최소 비용이 나옵니다. 되돌리는 칸의 음수는 벨만-포드로 다루고, 거리를 포텐셜로 쓰면 증대마다 다익스트라로 바꿀 수 있습니다. 어느 쪽이든 증대 뒤에 잔여 그래프에 음수 사이클이 없다는 것이 정확성의 뼈대입니다. 포텐셜은 처음에 비용이 모두 0 이상이면 0 에서, 음수가 있으면 벨만-포드 한 번으로 시작하고 같은 단위로 세면 검사가 적었습니다.</div>
+</section>
+<section id="sec6">
+<h3 class="st"><span class="no3">§6</span>하한이 있는 유량 (선택) — 반드시 흘려야 하는 양이 있을 때</h3>
+
+<div class="bridge">지금까지 간선의 용량은 「많아야 이만큼」이라는 위쪽 한도였습니다. 어떤 관은 「적어도 이만큼은 흘려야 한다」는 아래쪽 한도도 있을 수 있습니다. 이 절은 선택이라 건너뛰어도 §7 이후가 읽힙니다.</div>
+<p>간선마다 <b class="term">하한</b>(lower bound) low 와 용량 cap 을 두고, 흘리는 양 f 가 low ≤ f ≤ cap 을 지키게 합니다. 질문은 최대가 얼마냐가 아니라 먼저 <b class="term">실현 가능</b>(feasible)한 흐름, 곧 모든 하한과 용량과 보존을 동시에 지키는 흐름이 있기는 하냐입니다. 출발점에서 도착점으로의 흐름은 도착점에서 출발점으로 가는 간선(용량을 넉넉하게)을 하나 더 두어 <b>고리 모양의 흐름</b>으로 닫으면 모든 정점에서 보존만 지키면 되는 문제가 됩니다.</p>
+<p>풀이는 하한을 먼저 강제로 흘려 놓고 남는 자유 몫만 따로 푸는 것입니다. 1) 모든 간선에 하한 low 를 미리 흘립니다. 그러면 정점 v 에는 들어온 하한의 합이 나간 하한의 합보다 많거나 적을 수 있고, 그 차 (들어온 − 나간)을 v 의 <b class="term">초과량</b>(excess)이라 부릅니다. 2) 간선의 용량을 cap − low 로 줄입니다. 3) 새 정점 <b class="term">보조 출발점</b> S′ 과 <b class="term">보조 도착점</b> T′ 을 두고, 초과량이 양수인 정점에는 S′ 에서 그 양만큼의 용량으로, 음수인 정점에서는 T′ 로 그 크기만큼의 용량으로 간선을 답니다. 4) S′ 에서 T′ 로 최대 유량을 구하고, S′ 에서 나가는 간선이 모두 포화되면 실현 가능입니다. 그때의 실제 흐름은 하한 + 보조 흐름입니다.</p>
+<div class="stepper" id="sS6" data-scene="algo_br_lowerboundflow" data-title="하한 있는 유량 — 초과량과 보조 출발점"></div>
+<div class="read" id="rS6"></div>
+<p><b>상자가 멈추는 줄.</b> 이 상자는 <span data-stops="sS6"></span>에서 멈춥니다. 하한을 강제로 흘려 초과량을 쌓는 <span data-ln="sS6" data-m="excess\[v\] \+= low"></span>번 줄, 보조 간선을 다는 <span data-ln="sS6" data-m="addEdge\(S′, v"></span>번 줄과 <span data-ln="sS6" data-m="addEdge\(v, T′"></span>번 줄, 보조 최대 유량을 구하는 <span data-ln="sS6" data-m="^maxflow"></span>번 줄입니다. 상자의 망은 s→A, s→B, A→t, B→t 가 모두 하한 1 이라서 s 의 초과량은 <b data-v="v6_exs"></b>, t 의 초과량은 <b data-v="v6_ext"></b> 이고, 채워야 할 양 <b data-v="v6_need"></b> 에 대해 보조 최대 유량이 <b data-v="v6_flow"></b> 로 같아 실현 가능입니다. 상자는 도착점에서 출발점으로 가는 간선의 용량을 「무한」 대신 <b data-v="v6_big"></b> 로 둡니다. 얼마면 충분한지는 이렇게 정합니다. 실현 가능한 흐름이 도착점에서 출발점으로 되돌려 보내는 양은 출발점에서 내보내는 양을 넘을 수 없으므로(보존), 출발점에서 나가는 간선의 상한 합 이상이면 이 간선이 흐름을 막지 않습니다. 상자의 망은 그 합이 <b data-v="v6_outs"></b> 이라 <b data-v="v6_big"></b> 로 충분하고, 다른 망에서는 자기 합 이상으로 두면 됩니다.</p>
+<p>이 방법이 맞는 이유를 보입니다. <span class="chip">증명</span> 실현 가능한 흐름 f 를 f = low + g 로 쓰면 0 ≤ g ≤ cap − low 입니다. 정점 v 의 보존 「들어온 양 = 나간 양」에 f = low + g 를 넣으면 (g 가 나간 양 − g 가 들어온 양) = (들어온 하한 − 나간 하한) = 초과량이 됩니다. 곧 g 는 초과량이 양수인 정점에서 그 양만큼 <b>밖으로 내보내고</b>, 음수인 정점에서는 그 크기만큼 <b>받아들이는</b> 흐름입니다. 이것은 S′ 에서 양수 정점으로 들어와 g 를 거쳐 음수 정점에서 T′ 로 빠져 나가는 S′→T′ 흐름이 S′ 의 모든 간선을 포화시키는 것과 정확히 같은 말입니다. 거꾸로 포화시키는 보조 흐름이 있으면 거기서 g 를 읽어 f = low + g 를 만들 수 있습니다. 그러므로 실현 가능 ⇔ 보조 최대 유량 = 초과량이 양수인 정점의 합입니다.</p>
+<p>이 판정을 하나하나 흐름을 모두 늘어놓은 전수와 견줍니다. 먼저 무작위로 만든 망 <b data-v="v6_N"></b> 개(정점 5 개, 간선 7 개, 출발점에서 도착점까지 고리 하나를 심은 것)에서는 실현 가능한 망이 <b data-v="v6_feas"></b> 개뿐이고 불가능한 망이 <b data-v="v6_inf"></b> 개입니다. 하한을 무작위로 주면 대부분의 망에서 하한이 서로 맞지 않기 때문입니다. 변환의 판정이 전수와 같은 망은 <b data-v="v6_agree"></b> 개로 모두였지만, 불가능이 이렇게 많으면 「언제나 불가능이라고 답하는 코드」와 구별되지 않으니 이 숫자만으로는 변환을 믿기 부족합니다. 그래서 <b>만들 때부터 실현 가능한 망</b>을 따로 만듭니다. 고리를 도는 흐름과 간선마다 한 바퀴 도는 흐름을 먼저 깔고, 하한은 그 흐름 이하로 상한은 이상으로 둡니다. 이런 망 <b data-v="v6_N"></b> 개에서 전수가 가능이라 답한 망이 <b data-v="v6_bBr"></b> 개, 변환이 가능이라 답한 망이 <b data-v="v6_bTr"></b> 개였습니다. 또 거기서 간선 하나의 하한을 깔아 둔 흐름보다 1 크게 올려 불가능에 가깝게 만든 망 <b data-v="v6_N"></b> 개에서는 전수 기준 가능 <b data-v="v6_tFe"></b> 개, 불가능 <b data-v="v6_tInf"></b> 개로 가능과 불가능이 비슷하게 섞였고, 변환의 판정이 전수와 같은 망이 <b data-v="v6_tAg"></b> 개였습니다(확인한 범위).</p>
+<p class="cap">파이썬 · 하한 있는 유량을 최대 유량으로 판정하기 (한 파일로 저장해 그대로 실행)</p>
+<div class="fold"><button type="button" class="foldbtn" aria-expanded="false" data-t="파이썬 전체 코드 (163 줄) 펼치기">▸ 파이썬 전체 코드 (163 줄) 펼치기</button><div class="foldbody" hidden><pre><code>INF = float("inf")
+
+def lcg(seed):
+    s = seed
+    def nxt():
+        nonlocal s
+        s = s * 48271 % 2147483647
+        return s
+    return nxt
+
+def make_net(V, E, seed, cmax):           # 간선 (u, v, 용량). 출발점 0, 도착점 V-1
+    nxt, seen, arcs = lcg(seed), set(), []
+    for i in range(V - 1):                # 뼈대 i → i+1 을 먼저 깐다
+        seen.add((i, i + 1))
+        arcs.append((i, i + 1, nxt() % cmax + 1))
+    while len(arcs) &lt; E:
+        a, b = nxt() % V, nxt() % V
+        if a == b or b == 0 or a == V - 1 or (a, b) in seen or (b, a) in seen:
+            continue
+        seen.add((a, b))
+        arcs.append((a, b, nxt() % cmax + 1))
+    return arcs
+
+def build(V, arcs, und=False):            # 간선 i 는 칸 2i(정방향)와 2i+1(되돌리는 쪽)의 한 쌍
+    to, cap, adj = [], [], [[] for _ in range(V)]
+    for u, v, c in arcs:
+        adj[u].append(len(to)); to.append(v); cap.append(c)
+        adj[v].append(len(to)); to.append(u); cap.append(c if und else 0)
+    for row in adj:
+        row.sort(key=lambda a: (to[a], a))   # 이웃은 정점 번호 순
+    return to, cap, adj
+
+def find_path(R, s, t, rule):             # 잔여 용량이 남은 칸만 따라 s 에서 t 까지
+    to, cap, adj = R
+    prev, seen = [-1] * len(adj), [False] * len(adj)
+    seen[s] = True
+    if rule == "bfs":
+        q = [s]
+        for u in q:
+            for a in adj[u]:
+                if cap[a] &gt; 0 and not seen[to[a]]:
+                    seen[to[a]] = True; prev[to[a]] = a; q.append(to[a])
+    else:                                 # "dfs": 번호 작은 이웃부터 · "dfsLast": 번호 큰 이웃부터
+        def go(u):
+            for a in (adj[u] if rule == "dfs" else adj[u][::-1]):
+                if seen[t]:
+                    return
+                if cap[a] &gt; 0 and not seen[to[a]]:
+                    seen[to[a]] = True; prev[to[a]] = a; go(to[a])
+        go(s)
+    if not seen[t]:
+        return None
+    path, v = [], t
+    while v != s:
+        path.append(prev[v]); v = to[prev[v] ^ 1]
+    return path[::-1]
+
+def max_flow(V, arcs, s, t, rule, rev=True, und=False):
+    R = build(V, arcs, und)
+    to, cap, adj = R
+    flow = aug = 0
+    while True:
+        p = find_path(R, s, t, rule)
+        if p is None:
+            break
+        b = min(cap[a] for a in p)
+        for a in p:
+            cap[a] -= b
+            if rev:
+                cap[a ^ 1] += b           # 되돌리는 간선: 지나간 만큼 늘어난다
+        flow += b; aug += 1
+    return flow, aug, R
+
+def make_lb(V, E, seed):                  # 간선 (u, v, 하한, 상한). 고리 0→1→…→V-1→0 을 먼저 깔고 나머지는 무작위로
+    nxt, seen, arcs = lcg(seed), set(), []
+    for i in range(V):
+        seen.add((i, (i + 1) % V))
+        lo = nxt() % 3
+        arcs.append((i, (i + 1) % V, lo, lo + nxt() % 3))
+    while len(arcs) &lt; E:
+        a, b = nxt() % V, nxt() % V
+        if a == b or (a, b) in seen:
+            continue
+        seen.add((a, b))
+        lo = nxt() % 3
+        arcs.append((a, b, lo, lo + nxt() % 3))
+    return arcs
+
+def make_lb_feas(V, E, seed):             # 만들 때부터 실현 가능한 망: 고리 흐름과 간선마다의 순환을 먼저 깔고, 하한은 그 이하로 상한은 그 이상으로 둔다
+    nxt, seen, edges = lcg(seed), set(), []
+    for i in range(V):
+        seen.add((i, (i + 1) % V)); edges.append((i, (i + 1) % V))
+    while len(edges) &lt; E:
+        a, b = nxt() % V, nxt() % V
+        if a == b or (a, b) in seen:
+            continue
+        seen.add((a, b)); edges.append((a, b))
+    f = {e: 0 for e in edges}
+    k0 = nxt() % 3
+    for i in range(V):
+        f[(i, (i + 1) % V)] += k0
+    for a, b in edges[V:]:                # 간선 (a, b) 와 고리 위 b → … → a 를 한 바퀴 도는 순환
+        k = nxt() % 2
+        f[(a, b)] += k
+        x = b
+        while x != a:
+            f[(x, (x + 1) % V)] += k; x = (x + 1) % V
+    arcs = []
+    for a, b in edges:
+        lo = max(0, f[(a, b)] - nxt() % 2)
+        arcs.append((a, b, lo, f[(a, b)] + nxt() % 3))
+    return arcs, [f[e] for e in edges], nxt
+
+def feasible_brute(V, arcs):              # 간선마다 [하한, 상한] 의 값을 전부 늘어놓고 보존이 맞는 것이 있나
+    def go(i, bal):
+        if i == len(arcs):
+            return all(x == 0 for x in bal)
+        u, v, lo, hi = arcs[i]
+        for x in range(lo, hi + 1):
+            nb = bal[:]; nb[u] -= x; nb[v] += x
+            if go(i + 1, nb):
+                return True
+        return False
+    return go(0, [0] * V)
+
+def feasible_flow(V, arcs):               # 하한을 먼저 흘린 것으로 보고 보조 출발점·도착점으로 메운다
+    ex = [0] * V
+    aux = []
+    for u, v, lo, hi in arcs:
+        ex[v] += lo; ex[u] -= lo
+        aux.append((u, v, hi - lo))       # 자유 용량 = 상한 - 하한
+    S, T, need = V, V + 1, 0
+    for v in range(V):
+        if ex[v] &gt; 0:
+            aux.append((S, v, ex[v])); need += ex[v]
+        elif ex[v] &lt; 0:
+            aux.append((v, T, -ex[v]))
+    return max_flow(V + 2, aux, S, T, "bfs")[0] == need, ex, need
+
+arcs0 = [(0, 1, 1, 3), (0, 2, 1, 2), (1, 3, 1, 3), (2, 3, 1, 2), (3, 0, 0, 9)]   # 단계 상자의 망 (s=0, A=1, B=2, t=3)
+ok, ex, need = feasible_flow(4, arcs0)
+print("상자의 망: 초과량", ex, "· 채워야 할 양", need, "· 실현 가능", ok, "· 전수", feasible_brute(4, arcs0))
+
+agree = feas = 0
+for seed in range(1, 301):                # 정점 5 개 · 간선 7 개 · 하한 0~2
+    arcs = make_lb(5, 7, seed)
+    a, b = feasible_flow(5, arcs)[0], feasible_brute(5, arcs)
+    agree += a == b; feas += b
+print(f"무작위 300 개: 실현 가능 {feas} · 불가능 {300 - feas} · 변환의 판정이 전수와 같은 망 {agree}")
+
+print("상자의 망: s 에서 나가는 간선의 상한 합", sum(hi for u, v, lo, hi in arcs0 if u == 0), "≤ 도착점에서 출발점으로 가는 간선의 상한", arcs0[4][3])
+
+built = trans = tight_feas = tight_agree = 0
+for seed in range(1, 301):                # 만들 때부터 실현 가능한 망 300 개
+    arcs, f, nxt = make_lb_feas(5, 7, seed)
+    built += feasible_brute(5, arcs); trans += feasible_flow(5, arcs)[0]
+    j = nxt() % 7                         # 간선 하나의 하한을 흐름보다 1 크게 올려 불가능에 가깝게 만든다
+    u, v, lo, hi = arcs[j]
+    arcs[j] = (u, v, f[j] + 1, f[j] + 1 + nxt() % 2)
+    a, b = feasible_flow(5, arcs)[0], feasible_brute(5, arcs)
+    tight_feas += b; tight_agree += a == b
+print(f"만들 때부터 실현 가능한 망 300 개: 전수가 가능 {built} · 변환이 가능 {trans}")
+print(f"거기서 한 간선의 하한을 올린 망 300 개: 전수 기준 가능 {tight_feas} · 불가능 {300 - tight_feas} · 변환의 판정이 전수와 같은 망 {tight_agree}")</code></pre></div></div>
+<pre class="out"><code>상자의 망: 초과량 [-2, 0, 0, 2] · 채워야 할 양 2 · 실현 가능 True · 전수 True
+무작위 300 개: 실현 가능 29 · 불가능 271 · 변환의 판정이 전수와 같은 망 300
+상자의 망: s 에서 나가는 간선의 상한 합 5 ≤ 도착점에서 출발점으로 가는 간선의 상한 9
+만들 때부터 실현 가능한 망 300 개: 전수가 가능 300 · 변환이 가능 300
+거기서 한 간선의 하한을 올린 망 300 개: 전수 기준 가능 149 · 불가능 151 · 변환의 판정이 전수와 같은 망 300</code></pre>
+<div class="key"><b class="h">이 절에서 얻은 것.</b> 쓰임은 「각 자리에 적어도 몇 명은 반드시 배치」 같은 조건이 붙은 근무 배정이 가능한지를 먼저 가려 볼 때입니다. 하한이 있는 유량의 실현 가능성은 하한을 미리 흘려 만든 초과량을 보조 출발점과 보조 도착점으로 잇고, 보조 최대 유량이 필요한 양을 채우는지로 판정합니다. 최대 유량 한 번이면 끝나는 도구입니다.</div>
+</section>
+<section id="sec7">
+<h3 class="st"><span class="no3">§7</span>최소 비용 순환 (선택) — 음수 사이클을 하나씩 지우기</h3>
+
+<div class="bridge">§5 는 흐름을 처음부터 쌓아 올렸습니다. 이 절은 거꾸로 이미 있는 흐름의 비용을 줄이는 쪽을 봅니다. 출발점과 도착점이 없고 모든 정점에서 보존만 지키는 <b class="term">순환</b>(circulation)에서, 비용이 음수인 간선까지 허용합니다. 이 절은 선택이며 §5 가 쓴 「음수 사이클이 없으면 최소」를 말로 닫는 절이기도 합니다.</div>
+<p>흐름 f 가 있을 때, 잔여 그래프(§1)에서 한 바퀴의 비용이 음수인 사이클이 있으면 그 사이클을 따라 흘려 총비용을 줄일 수 있습니다. 병목 bn 만큼 사이클을 돌리면 비용은 bn × (사이클 한 바퀴의 비용) 만큼 줄고 보존은 그대로입니다. 이것을 음수 사이클이 없어질 때까지 되풀이하는 것이 <b class="term">사이클 소거</b>(cycle cancelling)입니다. 음수 사이클은 벨만-포드(가중 그래프 편 <a href="0017-algo-deep-weighted-graphs.html#sec2">§2</a>)로 찾습니다.</p>
+<div class="stepper" id="sS7" data-scene="algo_br_mincostcirc" data-title="최소 비용 순환 — 음수 사이클 소거"></div>
+<div class="read" id="rS7"></div>
+<p><b>상자가 멈추는 줄.</b> 이 상자는 <span data-stops="sS7"></span>에서 멈춥니다. 음수 사이클을 찾는 <span data-ln="sS7" data-m="C = 잔여"></span>번 줄, 병목을 구하는 <span data-ln="sS7" data-m="bn = C"></span>번 줄, 사이클로 흘리는 <span data-ln="sS7" data-m="push f"></span>번 줄입니다. 처음 흐름은 한 바퀴 비용이 <b data-v="v7_cc"></b> 인 사이클에 <b data-v="v7_init"></b> 단위가 흐르는 것이고(총비용 <b data-v="v7_s"></b>), 사이클의 남은 용량 <b data-v="v7_rest"></b> 을 더 흘려 비용이 <b data-v="v7_drop"></b> 줄어 <b data-v="v7_e"></b> 이 됩니다. 그 뒤 잔여 그래프에 음수 사이클이 없어 끝납니다.</p>
+<p>끝났을 때의 흐름이 정말 최소 비용일까요? <span class="chip">알려진 결과</span> 음수 사이클이 없는 흐름은 최소 비용입니다. 논거의 줄거리는 이렇습니다. 다른 어떤 순환 f* 가 있다면 f* − f 는 f 의 잔여 그래프 위의 순환이고(§5 의 흐름이라면 같은 크기의 두 흐름의 차도 그렇습니다), 순환은 사이클 여러 개로 나눌 수 있으며(분해), 음수 사이클이 없으니 각 사이클의 비용이 0 이상이라 f* 의 비용은 f 의 비용 이상입니다. 이것이 §5 의 마지막에서 미뤄 둔 주장입니다. 방법이 끝난다는 것은 정수 용량에서 쉽게 압니다. 증대마다 비용이 1 이상 줄고 비용은 −(용량 × |단위 비용|)의 합보다 작아질 수 없습니다.</p>
+<p>다만 소거의 횟수는 사이클을 아무렇게나 고르면 용량에 따라 늘 수 있다는 점은 §3 과 같은 이야기입니다. 곁말로, 한 바퀴의 평균 비용이 가장 작은 사이클(가중 그래프 편 <a href="0017-algo-deep-weighted-graphs.html#sec10">§10</a>의 최소 평균 사이클)을 고르면 횟수가 다항식으로 묶인다는 것이 알려져 있습니다. 이 편은 그 증명을 다루지 않고, 무작위 망 <b data-v="v7_N"></b> 개(정점 5 개, 간선 8 개)를 돌려 센 값만 적습니다. 처음부터 소거가 필요 없던 망이 <b data-v="v7_zero"></b> 개였고, 소거 횟수의 평균은 <b data-v="v7_avg"></b>, 최대는 <b data-v="v7_max"></b> 였습니다. 모든 망에서 소거가 끝난 비용은 흐름을 모두 늘어놓은 전수의 최소 비용과 같았고(<b data-v="v7_agree"></b> 개), 끝난 뒤 음수 사이클이 남은 망은 없었습니다(확인한 범위).</p>
+<p class="cap">파이썬 · 사이클 소거와 전수의 최소 비용 비교하기 (한 파일로 저장해 그대로 실행)</p>
+<div class="fold"><button type="button" class="foldbtn" aria-expanded="false" data-t="파이썬 전체 코드 (140 줄) 펼치기">▸ 파이썬 전체 코드 (140 줄) 펼치기</button><div class="foldbody" hidden><pre><code>INF = float("inf")
+
+def lcg(seed):
+    s = seed
+    def nxt():
+        nonlocal s
+        s = s * 48271 % 2147483647
+        return s
+    return nxt
+
+def make_net(V, E, seed, cmax):           # 간선 (u, v, 용량). 출발점 0, 도착점 V-1
+    nxt, seen, arcs = lcg(seed), set(), []
+    for i in range(V - 1):                # 뼈대 i → i+1 을 먼저 깐다
+        seen.add((i, i + 1))
+        arcs.append((i, i + 1, nxt() % cmax + 1))
+    while len(arcs) &lt; E:
+        a, b = nxt() % V, nxt() % V
+        if a == b or b == 0 or a == V - 1 or (a, b) in seen or (b, a) in seen:
+            continue
+        seen.add((a, b))
+        arcs.append((a, b, nxt() % cmax + 1))
+    return arcs
+
+def build(V, arcs, und=False):            # 간선 i 는 칸 2i(정방향)와 2i+1(되돌리는 쪽)의 한 쌍
+    to, cap, adj = [], [], [[] for _ in range(V)]
+    for u, v, c in arcs:
+        adj[u].append(len(to)); to.append(v); cap.append(c)
+        adj[v].append(len(to)); to.append(u); cap.append(c if und else 0)
+    for row in adj:
+        row.sort(key=lambda a: (to[a], a))   # 이웃은 정점 번호 순
+    return to, cap, adj
+
+def find_path(R, s, t, rule):             # 잔여 용량이 남은 칸만 따라 s 에서 t 까지
+    to, cap, adj = R
+    prev, seen = [-1] * len(adj), [False] * len(adj)
+    seen[s] = True
+    if rule == "bfs":
+        q = [s]
+        for u in q:
+            for a in adj[u]:
+                if cap[a] &gt; 0 and not seen[to[a]]:
+                    seen[to[a]] = True; prev[to[a]] = a; q.append(to[a])
+    else:                                 # "dfs": 번호 작은 이웃부터 · "dfsLast": 번호 큰 이웃부터
+        def go(u):
+            for a in (adj[u] if rule == "dfs" else adj[u][::-1]):
+                if seen[t]:
+                    return
+                if cap[a] &gt; 0 and not seen[to[a]]:
+                    seen[to[a]] = True; prev[to[a]] = a; go(to[a])
+        go(s)
+    if not seen[t]:
+        return None
+    path, v = [], t
+    while v != s:
+        path.append(prev[v]); v = to[prev[v] ^ 1]
+    return path[::-1]
+
+def max_flow(V, arcs, s, t, rule, rev=True, und=False):
+    R = build(V, arcs, und)
+    to, cap, adj = R
+    flow = aug = 0
+    while True:
+        p = find_path(R, s, t, rule)
+        if p is None:
+            break
+        b = min(cap[a] for a in p)
+        for a in p:
+            cap[a] -= b
+            if rev:
+                cap[a ^ 1] += b           # 되돌리는 간선: 지나간 만큼 늘어난다
+        flow += b; aug += 1
+    return flow, aug, R
+
+def make_circ(V, E, seed):                # 간선 (u, v, 용량 1~3, 단위 비용 -5~3)
+    nxt, seen, arcs = lcg(seed), set(), []
+    while len(arcs) &lt; E:
+        a, b = nxt() % V, nxt() % V
+        if a == b or (a, b) in seen:
+            continue
+        seen.add((a, b))
+        c = nxt() % 3 + 1
+        arcs.append((a, b, c, nxt() % 9 - 5))
+    return arcs
+
+def find_neg_cycle(V, to, cap, cost):     # 벨만-포드: V 번째 훑기에서도 줄면 음수 사이클이 있다
+    d, prev, x = [0] * V, [-1] * V, -1
+    for _ in range(V):
+        x = -1
+        for a in range(len(to)):
+            if cap[a] &gt; 0 and d[to[a ^ 1]] + cost[a] &lt; d[to[a]]:
+                d[to[a]] = d[to[a ^ 1]] + cost[a]; prev[to[a]] = a; x = to[a]
+        if x == -1:
+            return None
+    for _ in range(V):                    # 거슬러 올라가면 사이클 안에 닿는다
+        x = to[prev[x] ^ 1]
+    cyc, v = [], x
+    while True:
+        cyc.append(prev[v]); v = to[prev[v] ^ 1]
+        if v == x:
+            return cyc
+
+def cancel_cycles(V, arcs):               # 흐름 0 에서 시작해 음수 사이클로 흘리기를 되풀이
+    to, cap, adj = build(V, [(u, v, c) for u, v, c, w in arcs])
+    cost = []
+    for u, v, c, w in arcs:
+        cost += [w, -w]
+    cancels = total = 0
+    while True:
+        cyc = find_neg_cycle(V, to, cap, cost)
+        if cyc is None:
+            return cancels, total, (to, cap, cost)
+        b = min(cap[a] for a in cyc)
+        for a in cyc:
+            cap[a] -= b; cap[a ^ 1] += b
+        cancels += 1; total += b * sum(cost[a] for a in cyc)
+
+def brute_circ(V, arcs):                  # 간선마다 0..용량 을 전부 늘어놓고 보존이 맞는 것 중 최소 비용
+    best = INF
+    def go(i, bal, c):
+        nonlocal best
+        if i == len(arcs):
+            if all(x == 0 for x in bal):
+                best = min(best, c)
+            return
+        u, v, cp, w = arcs[i]
+        for x in range(cp + 1):
+            nb = bal[:]; nb[u] -= x; nb[v] += x
+            go(i + 1, nb, c + x * w)
+    go(0, [0] * V, 0)
+    return best
+
+agree = clean = zero = mx = tot = 0
+for seed in range(1, 201):                # 정점 5 개 · 간선 8 개
+    arcs = make_circ(5, 8, seed)
+    cancels, cost, (to, cap, cst) = cancel_cycles(5, arcs)
+    agree += cost == brute_circ(5, arcs)
+    clean += find_neg_cycle(5, to, cap, cst) is None
+    zero += cancels == 0; mx = max(mx, cancels); tot += cancels
+print(f"무작위 200 개: 소거가 끝난 비용 = 전수의 최소 비용인 망 {agree} · 끝에 음수 사이클이 없는 망 {clean}")
+print(f"소거 횟수: 0 번 {zero} 개 · 최대 {mx} 번 · 평균 {tot / 200:.2f} 번")</code></pre></div></div>
+<pre class="out"><code>무작위 200 개: 소거가 끝난 비용 = 전수의 최소 비용인 망 200 · 끝에 음수 사이클이 없는 망 200
+소거 횟수: 0 번 38 개 · 최대 5 번 · 평균 1.50 번</code></pre>
+<div class="key"><b class="h">이 절에서 얻은 것.</b> 순환의 비용은 잔여 그래프의 음수 사이클을 하나씩 돌려 지우면 줄어들고, 더는 없을 때가 최소입니다. §5 의 방법이 증대 뒤에 음수 사이클이 없도록 유지했던 이유가 이것입니다.</div>
+</section>
+<h2 class="grp" id="grpD"><span class="no">D</span>컷으로 바꾸기</h2>
+<p class="grplead">이 소단원의 물음: 「고르려면 선행도 함께」 같은 선택 문제를 어떻게 최소 컷으로 바꾸는가.</p>
+<section id="sec8">
+<h3 class="st"><span class="no3">§8</span>최대 가중 폐포 — 「고르려면 선행도 함께」를 컷으로 바꾸기</h3>
+
+<div class="bridge">앞 절들은 흐름을 구하는 방법을 다듬었습니다. 이 절은 거꾸로 흐름과 아무 관계없어 보이는 문제를 최소 컷으로 바꿔 최대 유량 한 번으로 풉니다.</div>
+<p>프로젝트 n 개가 있고, 프로젝트마다 이익(양수) 또는 비용(음수) p 가 있습니다. 어떤 프로젝트를 하려면 먼저 해야 하는 선행 프로젝트가 정해져 있습니다(「u 를 하려면 v 도 해야 한다」를 간선 u→v 로 씁니다). 선행을 지키며 고른 집합, 곧 고른 프로젝트의 선행도 모두 고른 집합을 <b class="term">폐포</b>(closure)라 하고, 폐포 가운데 이익의 합이 가장 큰 것을 구하는 것이 <b class="term">최대 가중 폐포</b> 문제입니다. 아무것도 고르지 않아도 폐포이므로 답은 0 이상입니다. 이 절에서 n 은 프로젝트의 수입니다.</p>
+<p>모든 부분집합을 늘어놓으면 2<sup>n</sup> 가지라 n 이 조금만 커져도 불가능합니다. 대신 망을 이렇게 만듭니다. 1) 출발점 s 에서 이익이 양수인 프로젝트로 용량 p 의 간선을, 2) 비용이 음수인 프로젝트에서 도착점 t 로 용량 −p 의 간선을, 3) 선행 간선 u→v 에는 용량 ∞(끊어지지 않는 값)를 답니다. 이 망의 최소 컷을 구하고, s 쪽에 든 프로젝트가 고른 집합입니다. 아래 상자는 프로젝트 넷(<span data-v="v8_prof"></span>)에서 이것을 보입니다.</p>
+<div class="stepper" id="sS8" data-scene="algo_br_closure" data-title="최대 가중 폐포 — 최소 컷으로 바꾸기"></div>
+<div class="read" id="rS8"></div>
+<p><b>상자가 멈추는 줄.</b> 이 상자는 <span data-stops="sS8"></span>에서 멈춥니다. 이익 간선을 다는 <span data-ln="sS8" data-m="if profit\(v\)"></span>번 줄, 선행 간선을 다는 <span data-ln="sS8" data-m="for dep"></span>번 줄, 최소 컷을 구하는 <span data-ln="sS8" data-m="cut = minCut"></span>번 줄, 이익을 계산하는 <span data-ln="sS8" data-m="maxProfit"></span>번 줄, 고른 집합을 읽는 <span data-ln="sS8" data-m="selected"></span>번 줄입니다. 양수 이익의 합은 <b data-v="v8_P"></b> 이고 최소 컷은 <b data-v="v8_cut"></b> 라 최대 이익은 <b data-v="v8_P"></b> − <b data-v="v8_cut"></b> = <b data-v="v8_best"></b> 이며, 고른 집합은 첫째 이익 프로젝트(<b data-v="v8_p0"></b>)와 그 선행 비용 하나(<b data-v="v8_c0"></b>)입니다. 둘째 이익 프로젝트는 이익 <b data-v="v8_add"></b> 를 더하지만 선행 비용 하나(<b data-v="v8_extra"></b>)가 더 들어 <b data-v="v8_add"></b> − <b data-v="v8_extra"></b> = <b data-v="v8_marg"></b> 만큼 이익이 줄어 빠집니다.</p>
+<p><span class="chip">증명</span> 값이 맞는 이유는 컷 하나가 폐포 하나에 일대일로 맞는다는 데 있습니다. 용량이 유한한 컷 (S, T)만 봅니다(S 는 s 가 든 쪽입니다). 1) 선행 간선 u→v 의 용량이 ∞ 이므로 컷을 가로지르지 않습니다. 곧 u 가 S 에 있으면 v 도 S 에 있습니다. 그러므로 S 에서 s 를 뺀 것은 폐포입니다. 거꾸로 폐포를 S 로 하면 유한한 컷이 됩니다. 2) 컷 용량은 T 에 든 이익 프로젝트의 이익 합(s→v 가 끊깁니다) 더하기 S 에 든 비용 프로젝트의 비용 합(v→t 가 끊깁니다)입니다. 3) 앞의 합 = (양수 이익의 총합) − (S 에 든 이익 프로젝트의 이익 합) 이므로, 컷 용량 = (양수 이익의 총합) − (S 에 든 프로젝트의 이익 합) 입니다. 4) 그러므로 컷 용량이 가장 작은 것이 이익 합이 가장 큰 폐포입니다. 최대 이익 = 양수 이익의 총합 − 최소 컷 용량이고, 이것이 상자의 <b data-v="v8_P"></b> − <b data-v="v8_cut"></b> 입니다.</p>
+<p>실험 8 은 이 변환을 모든 부분집합을 늘어놓은 전수와 견줍니다. 무작위 입력 100 개마다 프로젝트 n 개의 2<sup>n</sup> 가지 부분집합을 모두 살펴 선행을 지키는 것 가운데 이익이 가장 큰 값을 구하고, 컷으로 얻은 값과 견주며, 컷의 s 쪽 집합이 실제로 폐포이고 그 이익이 답인지도 봅니다.</p>
+<div class="lab" id="L8">
+  <p class="labtitle">실험 8 · 컷으로 구한 답과 전수의 답 비교하기</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>n 을 6, 9, 12 로 바꿔 가며 부분집합의 수(2<sup>n</sup>)가 얼마나 커지는지, 그래도 컷의 답이 전수와 같은지 봅니다.</li>
+      <li>이익이 0 인 망(아무것도 고르지 않는 것이 최선)이 n 이 커지면 줄어드는지 봅니다.</li>
+    </ol></div>
+  <div class="ctrl"><label for="e8n">프로젝트 수 n</label><input type="range" id="e8n" min="6" max="12" step="3" value="9"><output id="e8no"></output></div>
+  <canvas id="c8" aria-label="프로젝트 수 n 을 고른 무작위 입력 100 개에서 모든 부분집합의 수, 컷의 답이 전수와 같은 입력의 수, 고른 집합이 폐포이면서 이익이 답인 입력의 수를 견준 가로 막대 그림."></canvas>
+  <div class="read" id="r8"></div>
+</div>
+<p>읽는 법입니다. 세 가지 n 에서 모든 입력이 같았고(확인한 범위), 이것은 위 증명이 보장하는 것의 확인입니다. 전수의 2<sup>n</sup> 이 n = 12 에서 4,096 인 데 비해 컷은 정점 n + 2 개의 망에서 최대 유량 한 번만 구하면 됩니다.</p>
+<p class="cap">파이썬 · 선행 제약이 있는 선택을 최소 컷으로 풀고 전수와 비교하기 (한 파일로 저장해 그대로 실행)</p>
+<div class="fold"><button type="button" class="foldbtn" aria-expanded="false" data-t="파이썬 전체 코드 (135 줄) 펼치기">▸ 파이썬 전체 코드 (135 줄) 펼치기</button><div class="foldbody" hidden><pre><code>INF = float("inf")
+
+def lcg(seed):
+    s = seed
+    def nxt():
+        nonlocal s
+        s = s * 48271 % 2147483647
+        return s
+    return nxt
+
+def make_net(V, E, seed, cmax):           # 간선 (u, v, 용량). 출발점 0, 도착점 V-1
+    nxt, seen, arcs = lcg(seed), set(), []
+    for i in range(V - 1):                # 뼈대 i → i+1 을 먼저 깐다
+        seen.add((i, i + 1))
+        arcs.append((i, i + 1, nxt() % cmax + 1))
+    while len(arcs) &lt; E:
+        a, b = nxt() % V, nxt() % V
+        if a == b or b == 0 or a == V - 1 or (a, b) in seen or (b, a) in seen:
+            continue
+        seen.add((a, b))
+        arcs.append((a, b, nxt() % cmax + 1))
+    return arcs
+
+def build(V, arcs, und=False):            # 간선 i 는 칸 2i(정방향)와 2i+1(되돌리는 쪽)의 한 쌍
+    to, cap, adj = [], [], [[] for _ in range(V)]
+    for u, v, c in arcs:
+        adj[u].append(len(to)); to.append(v); cap.append(c)
+        adj[v].append(len(to)); to.append(u); cap.append(c if und else 0)
+    for row in adj:
+        row.sort(key=lambda a: (to[a], a))   # 이웃은 정점 번호 순
+    return to, cap, adj
+
+def find_path(R, s, t, rule):             # 잔여 용량이 남은 칸만 따라 s 에서 t 까지
+    to, cap, adj = R
+    prev, seen = [-1] * len(adj), [False] * len(adj)
+    seen[s] = True
+    if rule == "bfs":
+        q = [s]
+        for u in q:
+            for a in adj[u]:
+                if cap[a] &gt; 0 and not seen[to[a]]:
+                    seen[to[a]] = True; prev[to[a]] = a; q.append(to[a])
+    else:                                 # "dfs": 번호 작은 이웃부터 · "dfsLast": 번호 큰 이웃부터
+        def go(u):
+            for a in (adj[u] if rule == "dfs" else adj[u][::-1]):
+                if seen[t]:
+                    return
+                if cap[a] &gt; 0 and not seen[to[a]]:
+                    seen[to[a]] = True; prev[to[a]] = a; go(to[a])
+        go(s)
+    if not seen[t]:
+        return None
+    path, v = [], t
+    while v != s:
+        path.append(prev[v]); v = to[prev[v] ^ 1]
+    return path[::-1]
+
+def max_flow(V, arcs, s, t, rule, rev=True, und=False):
+    R = build(V, arcs, und)
+    to, cap, adj = R
+    flow = aug = 0
+    while True:
+        p = find_path(R, s, t, rule)
+        if p is None:
+            break
+        b = min(cap[a] for a in p)
+        for a in p:
+            cap[a] -= b
+            if rev:
+                cap[a ^ 1] += b           # 되돌리는 간선: 지나간 만큼 늘어난다
+        flow += b; aug += 1
+    return flow, aug, R
+
+def reach_set(R, s):                      # 잔여 그래프에서 s 가 닿는 정점
+    to, cap, adj = R
+    seen = [False] * len(adj); seen[s] = True
+    q = [s]
+    for u in q:
+        for a in adj[u]:
+            if cap[a] &gt; 0 and not seen[to[a]]:
+                seen[to[a]] = True; q.append(to[a])
+    return seen
+
+def cut_cap(arcs, in_s):                  # S 쪽에서 T 쪽으로 나가는 간선의 용량 합
+    return sum(c for u, v, c in arcs if in_s[u] and not in_s[v])
+
+def all_cuts(V, arcs):                    # 출발점은 S, 도착점은 T, 나머지를 모든 방법으로 나눈다
+    out = []
+    for m in range(2 ** (V - 2)):
+        in_s = [True] + [(m &gt;&gt; (i - 1)) &amp; 1 == 1 for i in range(1, V - 1)] + [False]
+        out.append(cut_cap(arcs, in_s))
+    return out
+
+BIG = 10 ** 6                             # 「절대 안 잘리는」 의존 간선의 용량
+
+def make_closure(n, seed):                # 이익(음수는 비용) 과 의존 (a, b): a 를 고르면 b 도 골라야 한다
+    nxt = lcg(seed)
+    pr = [nxt() % 12 - 5 for _ in range(n)]
+    deps, seen = [], set()
+    for _ in range(n):
+        a, b = nxt() % n, nxt() % n
+        if a == b or (a, b) in seen:
+            continue
+        seen.add((a, b)); deps.append((a, b))
+    return pr, deps
+
+def closure_brute(n, pr, deps):           # 부분집합 2^n 개를 전부 늘어놓는다
+    best = 0
+    for m in range(2 ** n):
+        if all(not (m &gt;&gt; a) &amp; 1 or (m &gt;&gt; b) &amp; 1 for a, b in deps):
+            best = max(best, sum(pr[i] for i in range(n) if (m &gt;&gt; i) &amp; 1))
+    return best
+
+def closure_cut(n, pr, deps):             # 이익은 s→i, 비용은 i→t, 의존은 BIG 간선, 답 = 이익 합 - 최소 컷
+    s, t = n, n + 1
+    arcs = [(s, i, p) for i, p in enumerate(pr) if p &gt; 0] + [(i, t, -p) for i, p in enumerate(pr) if p &lt; 0]
+    arcs += [(a, b, BIG) for a, b in deps]
+    flow, aug, R = max_flow(n + 2, arcs, s, t, "bfs")
+    seen = reach_set(R, s)
+    return sum(p for p in pr if p &gt; 0) - flow, [i for i in range(n) if seen[i]]
+
+pr, deps = [6, 2, -3, -3], [(0, 2), (1, 2), (1, 3)]      # 단계 상자의 예: P0 +6 · P1 +2 · C2 -3 · C3 -3
+print("상자의 예: 컷으로 구한 최대 이익", closure_cut(4, pr, deps), "· 전부 늘어놓은 최대 이익", closure_brute(4, pr, deps))
+print()
+print(f"{'프로젝트 수 n':&gt;12}{'부분집합 2^n':&gt;12}{'망 수':&gt;6}{'컷의 답 = 전수의 답':&gt;20}{'고른 집합이 닫혀 있고 이익이 답':&gt;26}{'이익 0 인 망':&gt;12}")
+for n in (6, 9, 12):
+    agree = good = zero = 0
+    for seed in range(1, 101):
+        pr, deps = make_closure(n, seed)
+        best, sel = closure_cut(n, pr, deps)
+        agree += best == closure_brute(n, pr, deps)
+        closed = all(a not in sel or b in sel for a, b in deps)
+        good += closed and sum(pr[i] for i in sel) == best
+        zero += best == 0
+    print(f"{n:&gt;12}{2 ** n:&gt;12}{100:&gt;6}{agree:&gt;20}{good:&gt;26}{zero:&gt;12}")</code></pre></div></div>
+<pre class="out"><code>상자의 예: 컷으로 구한 최대 이익 (3, [0, 2]) · 전부 늘어놓은 최대 이익 3
+
+    프로젝트 수 n    부분집합 2^n   망 수        컷의 답 = 전수의 답        고른 집합이 닫혀 있고 이익이 답    이익 0 인 망
+           6          64   100                 100                       100           9
+           9         512   100                 100                       100           3
+          12        4096   100                 100                       100           0</code></pre>
+<div class="key"><b class="h">이 절에서 얻은 것.</b> 「고르면 선행도 함께 고른다」는 제약을 ∞ 용량 간선으로 쓰면 폐포가 유한한 컷과 일대일로 맞고, 컷 용량 = 양수 이익의 총합 − 폐포의 이익이라 최소 컷이 곧 최대 이익입니다. 최소 컷 한 번으로 2<sup>n</sup> 가지를 건너뜁니다.</div>
+</section>
+<h2 class="grp" id="grpE"><span class="no">E</span>전역 최소 컷 (선택)</h2>
+<p class="grplead">이 소단원의 물음: 출발점과 도착점이 정해져 있지 않을 때 가장 약한 절단을 어떻게 찾고(§9·§10), 모든 쌍의 최소 컷을 어떻게 한 번에 담는가(§11). 선택이라 건너뛰어도 됩니다.</p>
+<section id="sec9">
+<h3 class="st"><span class="no3">§9</span>슈토어-바그너 (선택) — 출발점과 도착점 없이 가장 약한 곳 찾기</h3>
+
+<div class="bridge">§2 의 최소 컷은 s 와 t 가 정해져 있었습니다. 이 절부터는 <b>정점이 어느 쪽이든 상관없이</b> 그래프를 두 덩어리로 가르는 가장 가벼운 컷, 곧 네트워크에서 가장 약한 연결을 찾습니다. 이 절부터 §11 까지는 선택입니다.</div>
+<p>무방향 가중 그래프(가중치 ≥ 0, 0 은 간선 없음)에서 정점을 둘로 나누어 두 쪽을 잇는 간선의 가중치 합이 가장 작게 되는 나눔을 <b class="term">전역 최소 컷</b>(global minimum cut)이라 합니다. 이 절에서 n 은 정점의 수입니다. 가장 쉬운 방법은 정점 0 을 고정하고 나머지 정점 v 마다 0 과 v 사이의 최소 컷(최대 유량)을 구해 가장 작은 값을 고르는 것입니다. 전역 최소 컷은 0 과 어떤 v 를 갈라놓으므로 틀리지 않고, 최대 유량 n − 1 번이 듭니다.</p>
+<p><b>슈토어-바그너</b>(Stoer-Wagner)는 최대 유량 없이 같은 답을 냅니다. 한 <b>단계</b>(phase)에서 집합 A 에 정점 하나로 시작해, A 와 가장 강하게 연결된 정점(A 에서 그 정점으로 가는 간선 가중치의 합이 가장 큰 정점)을 차례로 A 에 넣습니다. 이 순서를 <b class="term">최대 인접 순서</b>(maximum adjacency order)라 부릅니다. 마지막에 들어간 두 정점을 s, t 라 하고(이 절의 s, t 는 출발점·도착점이 아니라 한 단계의 마지막 두 정점일 뿐입니다), t 를 나머지 전부와 가르는 컷, 곧 t 에 닿는 간선의 가중치 합을 그 단계의 컷으로 기록합니다. 그다음 s 와 t 를 한 정점으로 합치는 것(<b class="term">정점 묶기</b>)을 정점이 하나 남을 때까지 되풀이해, 기록한 컷 가운데 가장 작은 것이 답입니다.</p>
+<div class="stepper" id="sS9" data-scene="algo_br_stoerwagner" data-title="슈토어-바그너 — 가장 강하게 붙은 정점부터 흡수"></div>
+<div class="read" id="rS9"></div>
+<p><b>상자가 멈추는 줄.</b> 이 상자는 <span data-stops="sS9"></span>에서 멈춥니다. 단계를 도는 <span data-ln="sS9" data-m="^while \|V\|"></span>번 줄, 가장 강하게 붙은 정점을 고르는 <span data-ln="sS9" data-m="z = argmax"></span>번 줄, 흡수하는 <span data-ln="sS9" data-m="A.add"></span>번 줄, 단계의 컷을 구하는 <span data-ln="sS9" data-m="cutPhase ="></span>번 줄, 묶는 <span data-ln="sS9" data-m="merge"></span>번 줄입니다. 정점 다섯 개인 상자는 <b data-v="v9_ph"></b> 단계를 돌며 컷 <span data-v="v9_cuts"></span> 를 기록했고 가장 작은 값 <b data-v="v9_best"></b> 이 답입니다.</p>
+<p>이것이 왜 맞을까요? 바깥 구조는 이렇습니다. <span class="chip">증명</span> (s, t 가 어떤 두 정점이라도) 전역 최소 컷은 s 와 t 를 가르거나 가르지 않습니다. 가르면 그 값은 s-t 최소 컷 이상이고, 가르지 않으면 s 와 t 를 합친 그래프의 컷으로 그대로 남아 합친 그래프의 전역 최소 컷이 됩니다. 곧 (전역 최소 컷) = min((s-t 최소 컷), (합친 그래프의 전역 최소 컷)) 입니다. 단계마다 구한 컷이 정말 마지막 두 정점 s, t 사이의 최소 컷이면 이 식을 되풀이해 답이 나옵니다. <span class="chip">알려진 결과</span> 최대 인접 순서의 마지막 정점 t 를 나머지와 가르는 컷은 s-t 최소 컷이라는 것이 알려져 있고, 이 편은 증명하지 않습니다. 대신 실험에서 매 단계의 컷을 §1 의 최대 유량으로 직접 구한 s-t 최소 컷과 견줍니다.</p>
+<p>횟수는 깔끔하게 셀 수 있습니다. 한 단계에서 정점이 m 개 남았을 때 가장 강한 정점을 고르려고 값을 읽는 횟수와 연결 합을 고치는 횟수는 합쳐 정확히 (m − 1)² 이고, 단계는 m = n, n − 1, …, 2 이므로 전체는 1² + 2² + … + (n − 1)² = (n − 1)·n·(2n − 1)/6 입니다. 이 값은 입력의 가중치와 상관없이 같고 n³ 의 약 3 분의 1 이라서 O(n³) 입니다. 여기서 「읽기와 갱신」은 이 두 가지 일을 합친 횟수입니다(힙을 쓰지 않은 배열 훑기 기준).</p>
+<div class="lab" id="L9">
+  <p class="labtitle">실험 9 · 단계마다의 컷과 읽기·갱신 횟수</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>모든 그래프에서 답이 전수(모든 나눔을 늘어놓은 것)와 같고, 단계의 컷이 s-t 최소 컷과 다른 단계가 0 인지 봅니다.</li>
+      <li>읽기와 갱신이 (n − 1)n(2n − 1)/6 과 같고 n³ 의 약 3 분의 1 인지 봅니다.</li>
+    </ol></div>
+  <div class="ctrl"><label for="e9n">정점 수 n</label><input type="range" id="e9n" min="6" max="12" step="3" value="9"><output id="e9no"></output></div>
+  <canvas id="c9" aria-label="정점 수 n 을 고른 무작위 가중 그래프 60 개에서 답이 전수와 같은 그래프의 수, 단계의 컷이 최대 유량으로 구한 컷과 다른 단계의 수, 읽기와 갱신 횟수 평균과 n 세제곱을 견준 가로 막대 그림."></canvas>
+  <div class="read" id="r9"></div>
+</div>
+<p>읽는 법입니다. 세 가지 n 에서 60 개씩, 모든 그래프에서 답이 전수와 같았고 단계의 컷과 최대 유량이 다른 경우는 한 번도 없었습니다(확인한 범위). n 이 커질수록 읽기와 갱신은 n³ 의 3 분의 1 에 가까워집니다(n = 80 에서 비율 <b data-v="v9_r80"></b>, 파이썬의 마지막 표).</p>
+<p class="cap">파이썬 · 슈토어-바그너와 전수, 단계마다 최대 유량 대조 (한 파일로 저장해 그대로 실행)</p>
+<div class="fold"><button type="button" class="foldbtn" aria-expanded="false" data-t="파이썬 전체 코드 (157 줄) 펼치기">▸ 파이썬 전체 코드 (157 줄) 펼치기</button><div class="foldbody" hidden><pre><code>INF = float("inf")
+
+def lcg(seed):
+    s = seed
+    def nxt():
+        nonlocal s
+        s = s * 48271 % 2147483647
+        return s
+    return nxt
+
+def make_net(V, E, seed, cmax):           # 간선 (u, v, 용량). 출발점 0, 도착점 V-1
+    nxt, seen, arcs = lcg(seed), set(), []
+    for i in range(V - 1):                # 뼈대 i → i+1 을 먼저 깐다
+        seen.add((i, i + 1))
+        arcs.append((i, i + 1, nxt() % cmax + 1))
+    while len(arcs) &lt; E:
+        a, b = nxt() % V, nxt() % V
+        if a == b or b == 0 or a == V - 1 or (a, b) in seen or (b, a) in seen:
+            continue
+        seen.add((a, b))
+        arcs.append((a, b, nxt() % cmax + 1))
+    return arcs
+
+def build(V, arcs, und=False):            # 간선 i 는 칸 2i(정방향)와 2i+1(되돌리는 쪽)의 한 쌍
+    to, cap, adj = [], [], [[] for _ in range(V)]
+    for u, v, c in arcs:
+        adj[u].append(len(to)); to.append(v); cap.append(c)
+        adj[v].append(len(to)); to.append(u); cap.append(c if und else 0)
+    for row in adj:
+        row.sort(key=lambda a: (to[a], a))   # 이웃은 정점 번호 순
+    return to, cap, adj
+
+def find_path(R, s, t, rule):             # 잔여 용량이 남은 칸만 따라 s 에서 t 까지
+    to, cap, adj = R
+    prev, seen = [-1] * len(adj), [False] * len(adj)
+    seen[s] = True
+    if rule == "bfs":
+        q = [s]
+        for u in q:
+            for a in adj[u]:
+                if cap[a] &gt; 0 and not seen[to[a]]:
+                    seen[to[a]] = True; prev[to[a]] = a; q.append(to[a])
+    else:                                 # "dfs": 번호 작은 이웃부터 · "dfsLast": 번호 큰 이웃부터
+        def go(u):
+            for a in (adj[u] if rule == "dfs" else adj[u][::-1]):
+                if seen[t]:
+                    return
+                if cap[a] &gt; 0 and not seen[to[a]]:
+                    seen[to[a]] = True; prev[to[a]] = a; go(to[a])
+        go(s)
+    if not seen[t]:
+        return None
+    path, v = [], t
+    while v != s:
+        path.append(prev[v]); v = to[prev[v] ^ 1]
+    return path[::-1]
+
+def max_flow(V, arcs, s, t, rule, rev=True, und=False):
+    R = build(V, arcs, und)
+    to, cap, adj = R
+    flow = aug = 0
+    while True:
+        p = find_path(R, s, t, rule)
+        if p is None:
+            break
+        b = min(cap[a] for a in p)
+        for a in p:
+            cap[a] -= b
+            if rev:
+                cap[a ^ 1] += b           # 되돌리는 간선: 지나간 만큼 늘어난다
+        flow += b; aug += 1
+    return flow, aug, R
+
+def reach_set(R, s):                      # 잔여 그래프에서 s 가 닿는 정점
+    to, cap, adj = R
+    seen = [False] * len(adj); seen[s] = True
+    q = [s]
+    for u in q:
+        for a in adj[u]:
+            if cap[a] &gt; 0 and not seen[to[a]]:
+                seen[to[a]] = True; q.append(to[a])
+    return seen
+
+def cut_cap(arcs, in_s):                  # S 쪽에서 T 쪽으로 나가는 간선의 용량 합
+    return sum(c for u, v, c in arcs if in_s[u] and not in_s[v])
+
+def all_cuts(V, arcs):                    # 출발점은 S, 도착점은 T, 나머지를 모든 방법으로 나눈다
+    out = []
+    for m in range(2 ** (V - 2)):
+        in_s = [True] + [(m &gt;&gt; (i - 1)) &amp; 1 == 1 for i in range(1, V - 1)] + [False]
+        out.append(cut_cap(arcs, in_s))
+    return out
+
+def make_wg(n, seed):                     # 가중 무방향 그래프의 가중치 행렬. 모든 쌍에 0~4, 이웃한 쌍(i, i+1)은 +1 해서 이어지게
+    nxt = lcg(seed)
+    w = [[0] * n for _ in range(n)]
+    for i in range(n):
+        for j in range(i + 1, n):
+            x = nxt() % 5 + (1 if j == i + 1 else 0)
+            w[i][j] = w[j][i] = x
+    return w
+
+def wg_arcs(w, alive):                    # alive 정점들 사이의 간선 목록 (번호는 alive 안의 순서)
+    return [(i, j, w[alive[i]][alive[j]]) for i in range(len(alive)) for j in range(i + 1, len(alive)) if w[alive[i]][alive[j]] &gt; 0]
+
+def stoer_wagner(n, w0, verify=False):
+    w = [row[:] for row in w0]
+    alive, best, phases, ops, mism = list(range(n)), INF, 0, 0, 0
+    while len(alive) &gt; 1:
+        phases += 1
+        in_a = {alive[0]}
+        key = {v: w[alive[0]][v] for v in alive}
+        s, t = -1, alive[0]
+        while len(in_a) &lt; len(alive):     # 이미 흡수한 집합과 가장 강하게 이어진 정점을 차례로 흡수
+            mx, z = -1, -1
+            for v in alive:
+                if v not in in_a:
+                    ops += 1
+                    if key[v] &gt; mx:
+                        mx, z = key[v], v
+            in_a.add(z); s, t, cut_phase = t, z, mx
+            for v in alive:
+                if v not in in_a:
+                    key[v] += w[z][v]; ops += 1
+        if verify:                        # 그 단계의 컷이 정말 s-t 최소 컷인지 최대 흐름으로 확인
+            flow = max_flow(len(alive), wg_arcs(w, alive), alive.index(s), alive.index(t), "bfs", True, True)[0]
+            mism += flow != cut_phase
+        best = min(best, cut_phase)
+        for j in range(n):                # 마지막 두 정점 s, t 를 한 정점으로 묶는다
+            if j != s and j != t:
+                w[s][j] += w[t][j]; w[j][s] = w[s][j]
+        alive.remove(t)
+    return best, phases, ops, mism
+
+def brute_global(n, w):                   # 정점 0 이 든 쪽을 고정하고 2^(n-1) - 1 가지로 가르는 모든 방법
+    best = INF
+    for m in range(1, 2 ** (n - 1)):
+        side = [0] + [(m &gt;&gt; (i - 1)) &amp; 1 for i in range(1, n)]
+        best = min(best, sum(w[i][j] for i in range(n) for j in range(i + 1, n) if side[i] != side[j]))
+    return best
+
+W0 = [[0, 3, 1, 0, 0], [3, 0, 3, 1, 0], [1, 3, 0, 0, 2], [0, 1, 0, 0, 4], [0, 0, 2, 4, 0]]   # 단계 상자의 그래프
+print("상자의 그래프: 슈토어-바그너", stoer_wagner(5, W0, True)[0], "· 전수", brute_global(5, W0))
+print()
+print(f"{'n':&gt;3}{'그래프 수':&gt;9}{'답이 전수와 같은 그래프':&gt;20}{'단계 컷 ≠ s-t 최소 컷':&gt;20}{'단계 수 평균':&gt;11}{'읽기+갱신 평균':&gt;14}{'n³':&gt;8}")
+for n in (6, 9, 12):
+    agree = mism = ph = ops = 0
+    for seed in range(1, 61):
+        w = make_wg(n, seed)
+        best, phases, o, m = stoer_wagner(n, w, True)
+        agree += best == brute_global(n, w); mism += m; ph += phases; ops += o
+    print(f"{n:&gt;3}{60:&gt;9}{agree:&gt;20}{mism:&gt;20}{ph / 60:&gt;11.1f}{ops / 60:&gt;14.1f}{n ** 3:&gt;8}")
+print()
+print("검증 없이 큰 n: 읽기+갱신 횟수 (그래프 하나)")
+for n in (10, 20, 40, 80):
+    r = stoer_wagner(n, make_wg(n, 1))
+    print(f"  n = {n:&gt;2}: 단계 {r[1]} · 횟수 {r[2]:&gt;7,} · n³ = {n ** 3:&gt;7,} · 비율 {r[2] / n ** 3:.3f}")</code></pre></div></div>
+<pre class="out"><code>상자의 그래프: 슈토어-바그너 3 · 전수 3
+
+  n    그래프 수       답이 전수와 같은 그래프     단계 컷 ≠ s-t 최소 컷    단계 수 평균      읽기+갱신 평균      n³
+  6       60                  60                   0        5.0          55.0     216
+  9       60                  60                   0        8.0         204.0     729
+ 12       60                  60                   0       11.0         506.0    1728
+
+검증 없이 큰 n: 읽기+갱신 횟수 (그래프 하나)
+  n = 10: 단계 9 · 횟수     285 · n³ =   1,000 · 비율 0.285
+  n = 20: 단계 19 · 횟수   2,470 · n³ =   8,000 · 비율 0.309
+  n = 40: 단계 39 · 횟수  20,540 · n³ =  64,000 · 비율 0.321
+  n = 80: 단계 79 · 횟수 167,480 · n³ = 512,000 · 비율 0.327</code></pre>
+<div class="key"><b class="h">이 절에서 얻은 것.</b> 전역 최소 컷은 최대 유량을 n − 1 번 부르는 방법 말고도, 가장 강하게 붙은 정점을 차례로 흡수한 마지막 정점의 컷을 단계마다 기록하고 마지막 두 정점을 묶는 방법으로 구합니다. 읽기와 갱신은 정확히 (n − 1)·n·(2n − 1)/6 번입니다.</div>
+</section>
+<section id="sec10">
+<h3 class="st"><span class="no3">§10</span>카거 (선택) — 무작위로 합치고 확률로 보장하기</h3>
+
+<div class="bridge">§9 는 정해진 순서대로 해서 항상 옳은 답을 냈습니다. 이 절은 정반대로, 간선을 무작위로 골라 합치기만 해도 전역 최소 컷이 <b>어느 정도 확률로</b> 남는다는 것을 보이고, 그 확률을 증명합니다.</div>
+<p>무방향 그래프(여기서는 가중치 없이 간선의 수만 셉니다)에서 간선 하나를 골라 두 끝점을 한 정점으로 합치는 것을 <b class="term">수축</b>(contraction)이라 합니다. 합친 뒤 두 정점 사이를 잇던 간선은 <b class="term">자기 루프</b>(self loop)가 되어 지우고, 다른 정점으로 가던 같은 쌍의 간선은 <b class="term">다중 간선</b>(parallel edges)으로 그대로 둡니다. 카거(Karger)는 정점이 2 개 남을 때까지 남은 간선 하나를 균등하게 무작위로 골라 수축하고, 남은 두 덩어리 사이의 간선 수를 컷으로 내놓습니다. 이 절에서 n 은 정점의 수입니다.</p>
+<div class="stepper" id="sS10" data-scene="algo_br_karger" data-title="카거 — 고정 시드로 두 번 돌려 보기"></div>
+<div class="read" id="rS10"></div>
+<p><b>상자가 멈추는 줄.</b> 이 상자는 <span data-stops="sS10"></span>에서 멈춥니다. 반복을 도는 <span data-ln="sS10" data-m="^while"></span>번 줄, 간선을 고르는 <span data-ln="sS10" data-m="randomEdge"></span>번 줄, 수축하는 <span data-ln="sS10" data-m="^  contract|contract\(u, v\)"></span>번 줄, 자기 루프를 지우는 <span data-ln="sS10" data-m="자기루프"></span>번 줄, 컷을 읽는 <span data-ln="sS10" data-m="^cut ="></span>번 줄입니다. 상자의 그래프는 삼각형 둘을 간선 둘로 이은 모양이고 진짜 최소 컷은 2 입니다. 고정된 두 번의 시행에서 첫째는 컷 2 로 최소 컷을 찾았고, 둘째는 컷 3 으로 놓쳤습니다. 답이 틀릴 수 있어도 틀릴 확률을 숫자로 묶어 둔 알고리즘을 <b class="term">몬테카를로 알고리즘</b>(Monte Carlo algorithm)이라 합니다.</p>
+<p>이 확률을 구합니다. <span class="chip">증명</span> 어떤 최소 컷 C 하나를 정하고 그 간선이 k 개라 하겠습니다. C 가 시행 끝까지 남는다는 것은 수축한 간선이 C 의 간선이 아니었다는 것과 같습니다(C 의 간선을 수축하면 양끝이 한 덩어리가 되어 그 컷이 사라집니다). 1) 정점이 i 개 남은 순간, 합쳐진 정점마다 이어진 간선이 k 개 이상입니다(그렇지 않으면 그 정점 하나를 가르는 컷이 k 보다 작아 최소가 아닙니다). 그러므로 남은 간선은 i·k/2 개 이상입니다. 2) 그때 C 의 간선을 고를 확률은 k / (남은 간선 수) ≤ k / (i·k/2) = 2/i 입니다. 3) 따라서 C 가 한 단계를 살아남을 확률은 1 − 2/i 이상입니다. 정점이 n 개에서 시작해 2 개가 될 때까지 수축은 n − 2 번이고, 수축하기 직전의 정점 수는 i = n, n − 1, …, 3 입니다(i = 3 인 단계는 3 개에서 2 개가 됩니다). 이 단계마다의 확률을 곱합니다. 앞 단계에서 살아남았다는 조건에서 다음 단계를 곱하는 것이 수학 16장 <a href="../../mathlab/labs/0017-math16-probability.html#sec5">§5</a>의 곱셈정리입니다.</p>
+<div class="eq">
+  <span class="eqlab">한 번의 시행이 정해진 최소 컷을 남길 확률의 하한 (n ≥ 3 은 정점 수)</span>
+  <math display="block"><mrow><mi>p</mi><mo>≥</mo><munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>3</mn></mrow><mi>n</mi></munderover><mfrac><mrow><mi>i</mi><mo>−</mo><mn>2</mn></mrow><mi>i</mi></mfrac><mo>=</mo><mfrac><mn>2</mn><mrow><mi>n</mi><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></mfrac></mrow></math>
+  <span class="note">곱은 (1/3)(2/4)(3/5)…((n−2)/n) 이고, 분자와 분모가 서로 지워져 1·2 와 (n−1)·n 만 남습니다.</span>
+</div>
+<p>이 확률은 작습니다. 정점이 6 개이면 2/30 ≈ 0.067 입니다. 그러나 시행을 독립으로 T 번 되풀이해 가장 작은 컷을 고르면 모두 실패할 확률은 (1 − p)<sup>T</sup> ≤ e<sup>−pT</sup> 이고, T = ⌈ln n / p⌉ 이면 이 값은 1/n 이하입니다(1 − p ≤ e<sup>−p</sup> 라는 부등식을 씁니다). n 이 커질수록 틀릴 확률이 줄어듭니다. 아래 실험은 고정된 한 줄의 난수열(시작값 13)로 시행을 3,000 번 이어서 돌려 성공한 횟수를 셉니다. 시행은 앞 시행이 쓰고 난 다음 수부터 이어서 쓰니 시행끼리 같은 수를 다시 쓰지는 않습니다. 다만 증명의 「독립」은 진짜 무작위에 대한 약속이고, 정해진 규칙으로 만든 수열인 <b class="term">의사난수</b>(pseudorandom numbers)는 독립을 흉내 낼 뿐입니다. 그래서 이 실험은 성공 비율이 하한을 넘는지 볼 뿐 독립 가정이 성립함을 증명하지는 않습니다(수열의 값을 간선 수로 나눈 나머지로 간선을 고르는 데서 생기는 치우침은 간선 수를 2<sup>31</sup> 으로 나눈 정도로 작습니다). 한 시행이 실제로 성공하는 비율이 증명한 하한보다 훨씬 높은 것이 보입니다(하한은 최악의 그래프를 위한 값입니다).</p>
+<div class="lab" id="L10">
+  <p class="labtitle">실험 10 · 시행 3,000 번의 성공 비율과 증명한 하한</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>세 입력에서 성공한 시행의 비율이 증명한 하한 2/(n(n − 1))보다 높은지, 얼마나 높은지 봅니다.</li>
+      <li>덩어리 둘 + 다리 입력(최소 컷의 값이 2 로 뚜렷한 입력)과 완전 그래프(값이 n − 1 인 최소 컷이 n 개나 되는 입력)의 성공 비율이 어떻게 다른지 봅니다.</li>
+    </ol></div>
+  <div class="ctrl"><label for="e10n">정점 수 n</label><input type="range" id="e10n" min="6" max="16" step="2" value="8"><output id="e10no"></output></div>
+  <div class="btns" id="e10m" role="group" aria-label="입력 고르기"></div>
+  <canvas id="c10" aria-label="정점 수 n 과 입력을 고른 그래프에서 시행 3000 번 중 성공한 횟수와 증명한 하한이 예고하는 최소 횟수를 견준 가로 막대 그림."></canvas>
+  <div class="read" id="r10"></div>
+</div>
+<p>읽는 법입니다. 세 입력과 모든 n 에서 성공 비율이 하한을 넘었습니다(확인한 범위, 파이썬 표의 아홉 줄). 고른 입력이 달라지면 성공 비율도 달라집니다. 완전 그래프에서는 한 정점을 나머지에서 가르는 컷이 n 개이고 모두 값이 n − 1 로 최소입니다(표의 「진짜 최소 컷」 열이 그 값입니다). 시행 하나는 두 덩어리 하나만 남기므로, 서로 다른 최소 컷 n 개 가운데 어느 것이 남아도 성공이라 성공 확률은 하한의 n 배인 2/(n − 1) 이상이고, 그래서 비율이 높았습니다. 시행을 되풀이한 횟수 T = ⌈ln n / p⌉ 는 표의 마지막 열입니다.</p>
+<p class="cap">파이썬 · 카거의 시행을 3,000 번 이어서 돌려 성공 비율 세기 (한 파일로 저장해 그대로 실행)</p>
+<div class="fold"><button type="button" class="foldbtn" aria-expanded="false" data-t="파이썬 전체 코드 (80 줄) 펼치기">▸ 파이썬 전체 코드 (80 줄) 펼치기</button><div class="foldbody" hidden><pre><code>INF = float("inf")
+
+def lcg(seed):
+    s = seed
+    def nxt():
+        nonlocal s
+        s = s * 48271 % 2147483647
+        return s
+    return nxt
+
+def make_net(V, E, seed, cmax):           # 간선 (u, v, 용량). 출발점 0, 도착점 V-1
+    nxt, seen, arcs = lcg(seed), set(), []
+    for i in range(V - 1):                # 뼈대 i → i+1 을 먼저 깐다
+        seen.add((i, i + 1))
+        arcs.append((i, i + 1, nxt() % cmax + 1))
+    while len(arcs) &lt; E:
+        a, b = nxt() % V, nxt() % V
+        if a == b or b == 0 or a == V - 1 or (a, b) in seen or (b, a) in seen:
+            continue
+        seen.add((a, b))
+        arcs.append((a, b, nxt() % cmax + 1))
+    return arcs
+
+def build(V, arcs, und=False):            # 간선 i 는 칸 2i(정방향)와 2i+1(되돌리는 쪽)의 한 쌍
+    to, cap, adj = [], [], [[] for _ in range(V)]
+    for u, v, c in arcs:
+        adj[u].append(len(to)); to.append(v); cap.append(c)
+        adj[v].append(len(to)); to.append(u); cap.append(c if und else 0)
+    for row in adj:
+        row.sort(key=lambda a: (to[a], a))   # 이웃은 정점 번호 순
+    return to, cap, adj
+import math
+
+def kg_edges(kind, n):                    # 0: 덩어리 둘(완전 그래프 n/2 개씩)을 간선 2 개로 이음 · 1: 완전 그래프 · 2: 무작위
+    e = []
+    if kind == 0:
+        m = n // 2
+        for i in range(m):
+            for j in range(i + 1, m):
+                e += [(i, j), (m + i, m + j)]
+        e += [(m - 1, m), (0, n - 1)]
+    elif kind == 1:
+        e = [(i, j) for i in range(n) for j in range(i + 1, n)]
+    else:
+        nxt = lcg(7)
+        e = [(i, j) for i in range(n) for j in range(i + 1, n) if j == i + 1 or nxt() % 100 &lt; 35]
+    return e
+
+def true_min_cut(n, e):                   # 정점을 둘로 가르는 모든 방법
+    best = INF
+    for m in range(1, 2 ** (n - 1)):
+        side = [0] + [(m &gt;&gt; (i - 1)) &amp; 1 for i in range(1, n)]
+        best = min(best, sum(side[a] != side[b] for a, b in e))
+    return best
+
+def karger_once(n, e, nxt):               # 남은 간선 중 하나를 균등하게 골라 양 끝을 하나로 수축
+    lab, live, comps = list(range(n)), list(e), n
+    while comps &gt; 2:
+        a, b = live[nxt() % len(live)]
+        la, lb = lab[a], lab[b]
+        lab = [la if x == lb else x for x in lab]
+        comps -= 1
+        live = [(x, y) for x, y in live if lab[x] != lab[y]]    # 자기 루프 제거, 다중 간선은 그대로
+    return len(live)
+
+print("카거 · 시행 3000 번 (시작값 13 한 줄로 이어 씀)")
+print(f"{'그래프':&lt;14}{'n':&gt;3}{'간선':&gt;5}{'진짜 최소 컷':&gt;10}{'성공':&gt;6}{'성공 비율':&gt;9}{'증명한 하한 2/(n(n-1))':&gt;22}{'처음 성공한 시행':&gt;14}{'반복 수 ln n/하한':&gt;16}")
+for kind, name in ((0, "덩어리 둘+다리"), (1, "완전 그래프"), (2, "무작위")):
+    for n in ((8, 12, 16) if kind != 1 else (6, 8, 12)):
+        e = kg_edges(kind, n)
+        mn = true_min_cut(n, e)
+        nxt = lcg(13)
+        hit, first = 0, -1
+        for t in range(1, 3001):
+            if karger_once(n, e, nxt) == mn:
+                hit += 1
+                if first &lt; 0:
+                    first = t
+        bound = 2 / (n * (n - 1))
+        print(f"{name:&lt;14}{n:&gt;3}{len(e):&gt;5}{mn:&gt;10}{hit:&gt;6}{hit / 3000:&gt;9.4f}{bound:&gt;22.4f}{first:&gt;14}{math.ceil(math.log(n) / bound):&gt;16}")</code></pre></div></div>
+<pre class="out"><code>카거 · 시행 3000 번 (시작값 13 한 줄로 이어 씀)
+그래프             n   간선   진짜 최소 컷    성공    성공 비율     증명한 하한 2/(n(n-1))     처음 성공한 시행    반복 수 ln n/하한
+덩어리 둘+다리        8   14         2   599   0.1997                0.0357             1              59
+덩어리 둘+다리       12   32         2   970   0.3233                0.0152             1             165
+덩어리 둘+다리       16   58         2  1214   0.4047                0.0083             2             333
+완전 그래프          6   15         5  2204   0.7347                0.0667             1              27
+완전 그래프          8   28         7  2159   0.7197                0.0357             1              59
+완전 그래프         12   66        11  2348   0.7827                0.0152             2             165
+무작위             8   17         2   936   0.3120                0.0357             6              59
+무작위            12   34         3   635   0.2117                0.0152             2             165
+무작위            16   53         4  1163   0.3877                0.0083             1             333</code></pre>
+<div class="key"><b class="h">이 절에서 얻은 것.</b> 무작위로 간선을 수축해 정점 둘을 남기면 정해진 최소 컷이 2/(n(n − 1)) 이상의 확률로 남고, 시행을 ⌈ln n / p⌉ 번 되풀이하면 틀릴 확률이 1/n 이하입니다. 상자의 두 번째 시행처럼 한 번은 틀릴 수 있는 방법입니다.</div>
+</section>
+<section id="sec11">
+<h3 class="st"><span class="no3">§11</span>고모리-후 트리 (선택) — 모든 쌍의 최소 컷을 트리 하나에</h3>
+
+<div class="bridge">§9 와 §10 은 가장 약한 컷 하나를 찾았습니다. 이 절은 <b>모든 정점 쌍</b>의 최소 컷 값을 한꺼번에 알고 싶을 때 쓰는 자료를 만듭니다. 쌍이 n(n − 1)/2 개이니 최대 유량을 그만큼 부르면 너무 많습니다.</div>
+<p>정점 u, v 를 가르는 최소 컷의 값을 λ(u, v) 라 하겠습니다(§2 의 최소 컷, 무방향 그래프). 아래 부등식이 길을 엽니다. <span class="chip">증명</span> 세 정점 u, v, w 에 대해 λ(u, w) ≥ min(λ(u, v), λ(v, w)) 입니다. u 와 w 를 가르는 어떤 컷도 v 를 u 쪽이나 w 쪽 중 한 곳에 두고, v 가 u 쪽이면 이 컷은 v 와 w 를, w 쪽이면 u 와 v 를 가르므로, 그 컷의 용량은 λ(v, w) 이상이거나 λ(u, v) 이상입니다. 모든 컷에 대해 그러니 가장 작은 컷의 용량 λ(u, w) 도 둘 중 작은 쪽 이상입니다.</p>
+<p>이 부등식에서 트리가 나옵니다. <span class="chip">증명</span> 정점 n 개를 모두 잇고 간선 (u, v) 의 무게를 λ(u, v) 로 둔 완전 그래프에서 무게 합이 가장 큰 신장 트리 T 를 하나 고릅니다. 1) 트리에서 u 와 w 를 잇는 길의 간선들을 보면, 위 부등식을 한 번 쓸 때마다 길을 한 칸씩 늘려 가므로 λ(u, w) 는 그 간선들 가운데 가장 가벼운 값 이상입니다. 2) λ(u, w) 가 그 값보다 크다고 하면, 길에서 가장 가벼운 간선을 트리에서 빼고 (u, w) 를 넣어도 여전히 신장 트리이고(그 간선을 빼면 u 와 w 가 서로 다른 쪽에 놓이기 때문입니다) 무게 합이 더 커지니, T 가 가장 크다는 데 어긋납니다. 그러므로 λ(u, w) 는 트리 길의 가장 가벼운 간선과 정확히 같고, 쌍 n(n − 1)/2 개의 값이 간선 n − 1 개의 트리 하나에 모두 담깁니다. 이렇게 모든 쌍의 값을 「길의 가장 가벼운 간선」으로 돌려주는 트리를 <b class="term">동치 흐름 트리</b>(equivalent flow tree)라 부르겠습니다.</p>
+<p>이름이 비슷한 <b class="term">고모리-후 트리</b>(Gomory-Hu tree)는 조건이 하나 더 있습니다. 트리 간선 하나를 끊어 얻은 두 정점 무리가 원래 그래프에서 실제로 그 간선 값의 최소 컷이 되어야 합니다(값뿐 아니라 컷 자체도 담습니다). 이 편이 만드는 것은 동치 흐름 트리이고 고모리-후 트리가 아닙니다. 다른 자료에서 「고모리-후 트리」라고 부르는 것과 값은 같되 컷까지 담지는 않는다는 뜻입니다. 위 증명은 그런 트리가 있다는 것까지 보였을 뿐 만드는 방법은 아직 말하지 않았습니다. <b class="term">구스필드 방법</b>(Gusfield's method)은 최대 유량을 n − 1 번만 불러 동치 흐름 트리를 만듭니다. 모든 정점의 부모를 0 으로 두고, i = 1, 2, …, n − 1 에 대해 i 와 부모 p 사이의 최소 컷을 최대 유량으로 구해 그 값을 트리 간선 (i, p) 의 무게로 삼고, 컷에서 i 와 같은 쪽에 든 정점 j &gt; i 의 부모가 p 였으면 i 로 바꿉니다. <span class="chip">알려진 결과</span> 고모리-후 트리는 이 방법에서 부모를 바꿀 때 자리를 맞바꾸는 단계를 하나 더 해야 얻어지고, 이 편은 그 단계를 쓰지 않습니다.</p>
+<div class="stepper" id="sS11" data-scene="algo_br_gomoryhu" data-title="고모리-후 트리 — 최대 유량 n − 1 번으로 트리 만들기"></div>
+<div class="read" id="rS11"></div>
+<p><b>상자가 멈추는 줄.</b> 이 상자는 <span data-stops="sS11"></span>에서 멈춥니다. 정점 하나를 처리하는 <span data-ln="sS11" data-m="^for i"></span>번 줄, 부모를 읽는 <span data-ln="sS11" data-m="p = parent"></span>번 줄, 최소 컷을 구하는 <span data-ln="sS11" data-m="minCut\(i, p\)"></span>번 줄, 값을 적는 <span data-ln="sS11" data-m="cutVal\[i\] = f"></span>번 줄, 부모를 바꾸는 <span data-ln="sS11" data-m="parent\[j\] = i"></span>번 줄, 질의하는 <span data-ln="sS11" data-m="^query"></span>번 줄입니다. 정점 다섯 개의 상자에서 최대 유량 <b data-v="v11_calls"></b> 번으로 부모 <span data-v="v11_par"></span>, 트리 간선의 값 <span data-v="v11_cut"></span> 이 나왔습니다. 두 정점의 최소 컷은 그 둘 사이 트리 경로의 가장 가벼운 간선입니다.</p>
+<p><span class="chip">알려진 결과</span> 구스필드 방법이 n − 1 번의 호출로 만든 트리가 모든 쌍에서 길의 가장 가벼운 간선 = λ(u, v) 를 지킨다는 것은 알려진 결과이고, 이 편은 증명하지 않습니다. 위 증명이 보장한 것은 그런 트리가 있다는 것까지이고, 이 방법이 그 트리를 만든다는 것은 아래 실험이 직접 확인하는 범위만큼입니다. 실험은 무작위 가중 그래프 60 개마다 모든 쌍 u &lt; v 에 대해 트리 길의 가장 가벼운 간선을 최대 유량으로 구한 λ(u, v) 와 견줍니다. 또 트리 간선을 끊어 얻은 분할의 컷 값이 그 간선의 값과 같은지도 셉니다. 고모리-후 트리라면 이것도 모두 같아야 합니다.</p>
+<div class="lab" id="L11">
+  <p class="labtitle">실험 11 · 트리의 값과 쌍마다의 최대 유량 비교하기</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>모든 쌍에서 트리 경로의 최솟값이 최대 유량과 같은지(다른 쌍이 0 개인지) 봅니다.</li>
+      <li>트리를 만드는 최대 유량 호출이 n − 1 번인 데 비해 쌍은 n(n − 1)/2 개라는 차이가 n 이 커질수록 벌어지는지 봅니다.</li>
+      <li>트리 간선을 끊어 얻은 분할의 컷 값이 그 간선의 값과 다른 그래프가 몇 개인지 봅니다. 0 이 아니면 이 트리는 동치 흐름 트리이지 고모리-후 트리가 아닙니다.</li>
+    </ol></div>
+  <div class="ctrl"><label for="e11n">정점 수 n</label><input type="range" id="e11n" min="6" max="10" step="2" value="8"><output id="e11no"></output></div>
+  <canvas id="c11" aria-label="정점 수 n 을 고른 무작위 가중 그래프 60 개에서 모든 쌍의 수, 트리 경로의 최솟값이 최대 유량과 다른 쌍의 수, 트리를 만드는 최대 유량 호출 수와 쌍마다 구할 때의 호출 수를 견준 가로 막대 그림."></canvas>
+  <div class="read" id="r11"></div>
+</div>
+<p>읽는 법입니다. 세 가지 n 에서 모든 쌍이 같았습니다(확인한 범위). 서로 다른 최소 컷 값은 평균 몇 개뿐이어서(파이썬 표의 「서로 다른 값 평균」 열) 트리의 간선 값이 여러 번 겹쳐 쓰입니다. 호출은 n − 1 번이라 n = 10 에서 9 번, 쌍마다 구하면 45 번입니다. 한편 트리 간선을 끊어 얻은 분할의 컷 값이 간선 값과 다른 그래프가 n = <span data-v="v11_cg"></span> 개(60 개 중)나 되어, 이 트리는 값만 담는 동치 흐름 트리이고 컷까지 담는 고모리-후 트리가 아님이 실제로 확인됩니다(측정값).</p>
+<p class="cap">파이썬 · 구스필드 방법과 모든 쌍의 대조 (한 파일로 저장해 그대로 실행)</p>
+<div class="fold"><button type="button" class="foldbtn" aria-expanded="false" data-t="파이썬 전체 코드 (166 줄) 펼치기">▸ 파이썬 전체 코드 (166 줄) 펼치기</button><div class="foldbody" hidden><pre><code>INF = float("inf")
+
+def lcg(seed):
+    s = seed
+    def nxt():
+        nonlocal s
+        s = s * 48271 % 2147483647
+        return s
+    return nxt
+
+def make_net(V, E, seed, cmax):           # 간선 (u, v, 용량). 출발점 0, 도착점 V-1
+    nxt, seen, arcs = lcg(seed), set(), []
+    for i in range(V - 1):                # 뼈대 i → i+1 을 먼저 깐다
+        seen.add((i, i + 1))
+        arcs.append((i, i + 1, nxt() % cmax + 1))
+    while len(arcs) &lt; E:
+        a, b = nxt() % V, nxt() % V
+        if a == b or b == 0 or a == V - 1 or (a, b) in seen or (b, a) in seen:
+            continue
+        seen.add((a, b))
+        arcs.append((a, b, nxt() % cmax + 1))
+    return arcs
+
+def build(V, arcs, und=False):            # 간선 i 는 칸 2i(정방향)와 2i+1(되돌리는 쪽)의 한 쌍
+    to, cap, adj = [], [], [[] for _ in range(V)]
+    for u, v, c in arcs:
+        adj[u].append(len(to)); to.append(v); cap.append(c)
+        adj[v].append(len(to)); to.append(u); cap.append(c if und else 0)
+    for row in adj:
+        row.sort(key=lambda a: (to[a], a))   # 이웃은 정점 번호 순
+    return to, cap, adj
+
+def find_path(R, s, t, rule):             # 잔여 용량이 남은 칸만 따라 s 에서 t 까지
+    to, cap, adj = R
+    prev, seen = [-1] * len(adj), [False] * len(adj)
+    seen[s] = True
+    if rule == "bfs":
+        q = [s]
+        for u in q:
+            for a in adj[u]:
+                if cap[a] &gt; 0 and not seen[to[a]]:
+                    seen[to[a]] = True; prev[to[a]] = a; q.append(to[a])
+    else:                                 # "dfs": 번호 작은 이웃부터 · "dfsLast": 번호 큰 이웃부터
+        def go(u):
+            for a in (adj[u] if rule == "dfs" else adj[u][::-1]):
+                if seen[t]:
+                    return
+                if cap[a] &gt; 0 and not seen[to[a]]:
+                    seen[to[a]] = True; prev[to[a]] = a; go(to[a])
+        go(s)
+    if not seen[t]:
+        return None
+    path, v = [], t
+    while v != s:
+        path.append(prev[v]); v = to[prev[v] ^ 1]
+    return path[::-1]
+
+def max_flow(V, arcs, s, t, rule, rev=True, und=False):
+    R = build(V, arcs, und)
+    to, cap, adj = R
+    flow = aug = 0
+    while True:
+        p = find_path(R, s, t, rule)
+        if p is None:
+            break
+        b = min(cap[a] for a in p)
+        for a in p:
+            cap[a] -= b
+            if rev:
+                cap[a ^ 1] += b           # 되돌리는 간선: 지나간 만큼 늘어난다
+        flow += b; aug += 1
+    return flow, aug, R
+
+def reach_set(R, s):                      # 잔여 그래프에서 s 가 닿는 정점
+    to, cap, adj = R
+    seen = [False] * len(adj); seen[s] = True
+    q = [s]
+    for u in q:
+        for a in adj[u]:
+            if cap[a] &gt; 0 and not seen[to[a]]:
+                seen[to[a]] = True; q.append(to[a])
+    return seen
+
+def cut_cap(arcs, in_s):                  # S 쪽에서 T 쪽으로 나가는 간선의 용량 합
+    return sum(c for u, v, c in arcs if in_s[u] and not in_s[v])
+
+def all_cuts(V, arcs):                    # 출발점은 S, 도착점은 T, 나머지를 모든 방법으로 나눈다
+    out = []
+    for m in range(2 ** (V - 2)):
+        in_s = [True] + [(m &gt;&gt; (i - 1)) &amp; 1 == 1 for i in range(1, V - 1)] + [False]
+        out.append(cut_cap(arcs, in_s))
+    return out
+
+def make_wg(n, seed):                     # 가중 무방향 그래프의 가중치 행렬 (§9 와 같은 규칙)
+    nxt = lcg(seed)
+    w = [[0] * n for _ in range(n)]
+    for i in range(n):
+        for j in range(i + 1, n):
+            x = nxt() % 5 + (1 if j == i + 1 else 0)
+            w[i][j] = w[j][i] = x
+    return w
+
+def arcs_of(w):
+    n = len(w)
+    return [(i, j, w[i][j]) for i in range(n) for j in range(i + 1, n) if w[i][j] &gt; 0]
+
+def gusfield(n, w):                       # n-1 번의 최소 컷으로 트리를 만든다
+    parent, cut, ar, calls = [0] * n, [0] * n, arcs_of(w), 0
+    for i in range(1, n):
+        p = parent[i]
+        flow, aug, R = max_flow(n, ar, i, p, "bfs", True, True)
+        calls += 1
+        cut[i] = flow
+        side = reach_set(R, i)            # i 쪽에 남은 정점
+        for j in range(i + 1, n):
+            if side[j] and parent[j] == p:
+                parent[j] = i
+    return parent, cut, calls
+
+def tree_min(n, parent, cut, u, v):       # 트리에서 u 에서 v 로 가는 길의 가장 가벼운 간선
+    adj = [[] for _ in range(n)]
+    for i in range(1, n):
+        adj[i].append((parent[i], cut[i])); adj[parent[i]].append((i, cut[i]))
+    prev, q = {u: None}, [u]
+    for x in q:
+        for y, c in adj[x]:
+            if y not in prev:
+                prev[y] = (x, c); q.append(y)
+    best, x = INF, v
+    while x != u:
+        best = min(best, prev[x][1]); x = prev[x][0]
+    return best
+
+def split_value(w, parent, e):            # 트리 간선 (e, parent[e]) 를 끊었을 때 e 쪽에 남는 정점들과 나머지 사이의, 원래 그래프의 컷 값
+    n = len(w)
+    adj = [[] for _ in range(n)]
+    for i in range(1, n):
+        if i != e:
+            adj[i].append(parent[i]); adj[parent[i]].append(i)
+    side, q = {e}, [e]
+    for x in q:
+        for y in adj[x]:
+            if y not in side:
+                side.add(y); q.append(y)
+    return sum(w[i][j] for i in range(n) for j in range(i + 1, n) if (i in side) != (j in side))
+
+W0 = [[0, 3, 0, 2, 0], [3, 0, 4, 1, 0], [0, 4, 0, 0, 5], [2, 1, 0, 0, 6], [0, 0, 5, 6, 0]]   # 단계 상자의 그래프
+par, cut, calls = gusfield(5, W0)
+print("상자의 그래프: 부모", par, "· 트리 간선의 값", cut[1:], "· 최대 흐름 호출", calls)
+print()
+print(f"{'n':&gt;3}{'그래프 수':&gt;9}{'쌍 수 합':&gt;8}{'트리 값 ≠ 최대 흐름인 쌍':&gt;20}{'흐름 호출(트리)':&gt;14}{'쌍 수 n(n-1)/2':&gt;14}{'서로 다른 값 평균':&gt;16}{'분할 ≠ 간선 값인 그래프':&gt;20}{'그 간선 수':&gt;9}")
+for n in (6, 8, 10):
+    pairs = bad = calls = dist = cg = ce = 0
+    for seed in range(1, 61):
+        w = make_wg(n, seed)
+        parent, cut, c = gusfield(n, w)
+        ar = arcs_of(w)
+        calls += c
+        for u in range(n):
+            for v in range(u + 1, n):
+                pairs += 1
+                bad += tree_min(n, parent, cut, u, v) != max_flow(n, ar, u, v, "bfs", True, True)[0]
+        dist += len(set(cut[1:]))
+        wrong = sum(split_value(w, parent, e) != cut[e] for e in range(1, n))
+        cg += wrong &gt; 0; ce += wrong
+    print(f"{n:&gt;3}{60:&gt;9}{pairs:&gt;8}{bad:&gt;20}{calls / 60:&gt;14.0f}{n * (n - 1) // 2:&gt;14}{dist / 60:&gt;16.2f}{cg:&gt;20}{ce:&gt;9}")</code></pre></div></div>
+<pre class="out"><code>상자의 그래프: 부모 [0, 0, 1, 2, 3] · 트리 간선의 값 [5, 7, 8, 9] · 최대 흐름 호출 4
+
+  n    그래프 수   쌍 수 합     트리 값 ≠ 최대 흐름인 쌍     흐름 호출(트리)  쌍 수 n(n-1)/2      서로 다른 값 평균      분할 ≠ 간선 값인 그래프   그 간선 수
+  6       60     900                   0             5            15            4.05                  38       52
+  8       60    1680                   0             7            28            5.22                  45       73
+ 10       60    2700                   0             9            45            6.70                  47       84</code></pre>
+<div class="key"><b class="h">이 절에서 얻은 것.</b> 모든 쌍의 최소 컷 값은 세 정점 사이의 부등식 덕에 간선 n − 1 개의 트리 하나(동치 흐름 트리)에 담기고, 쌍의 값은 트리 길의 가장 가벼운 간선입니다. 최대 유량 n − 1 번으로 그 트리를 만드는 것이 구스필드 방법이며, 컷 자체까지 담는 고모리-후 트리는 따로 이름이 있고 이 편이 만든 것과 다릅니다.</div>
+</section>
+<h2 class="grp" id="grpG"><span class="no">★</span>마무리</h2>
+<section id="sec12">
+<h3 class="st"><span class="no3">§12</span>연습 — 아홉 문제</h3>
+
+<p>풀이 보기를 누르면 계산이 보입니다. 보기의 숫자는 위 절들이 만든 값에서 가져옵니다. 7 번(§6)과 9 번(§10)은 선택 절을 읽은 분을 위한 문제여서 <b>[선택 절]</b> 로 표시했고, 나머지 일곱 문제는 선택 절 없이 풀립니다.</p>
+<div class="ex" id="ex1" data-a=""><p><b>1.</b> <span id="q1t"></span></p><div class="opts" id="o1"></div><div class="exin"><button type="button" class="chk">확인</button></div><div class="fdb"></div><details class="sol"><summary>풀이 보기</summary><div id="s1"></div></details></div>
+<div class="ex" id="ex2" data-a=""><p><b>2.</b> <span id="q2t"></span></p><div class="opts" id="o2"></div><div class="exin"><button type="button" class="chk">확인</button></div><div class="fdb"></div><details class="sol"><summary>풀이 보기</summary><div id="s2"></div></details></div>
+<div class="ex" id="ex3" data-a=""><p><b>3.</b> <span id="q3t"></span></p><div class="opts" id="o3"></div><div class="exin"><button type="button" class="chk">확인</button></div><div class="fdb"></div><details class="sol"><summary>풀이 보기</summary><div id="s3"></div></details></div>
+<div class="ex" id="ex4" data-a=""><p><b>4.</b> <span id="q4t"></span></p><div class="opts" id="o4"></div><div class="exin"><button type="button" class="chk">확인</button></div><div class="fdb"></div><details class="sol"><summary>풀이 보기</summary><div id="s4"></div></details></div>
+<div class="ex" id="ex5" data-a=""><p><b>5.</b> <span id="q5t"></span></p><div class="opts" id="o5"></div><div class="exin"><button type="button" class="chk">확인</button></div><div class="fdb"></div><details class="sol"><summary>풀이 보기</summary><div id="s5"></div></details></div>
+<div class="ex" id="ex6" data-a=""><p><b>6.</b> <span id="q6t"></span></p><div class="opts" id="o6"></div><div class="exin"><button type="button" class="chk">확인</button></div><div class="fdb"></div><details class="sol"><summary>풀이 보기</summary><div id="s6"></div></details></div>
+<div class="ex" id="ex7" data-a=""><p><b>7.</b> <span id="q7t"></span></p><div class="opts" id="o7"></div><div class="exin"><button type="button" class="chk">확인</button></div><div class="fdb"></div><details class="sol"><summary>풀이 보기</summary><div id="s7"></div></details></div>
+<div class="ex" id="ex8" data-a=""><p><b>8.</b> <span id="q8t"></span></p><div class="opts" id="o8"></div><div class="exin"><button type="button" class="chk">확인</button></div><div class="fdb"></div><details class="sol"><summary>풀이 보기</summary><div id="s8"></div></details></div>
+<div class="ex" id="ex9" data-a=""><p><b>9.</b> <span id="q9t"></span></p><div class="opts" id="o9"></div><div class="exin"><button type="button" class="chk">확인</button></div><div class="fdb"></div><details class="sol"><summary>풀이 보기</summary><div id="s9"></div></details></div>
+</section>
+
+<section id="sec13">
+<h3 class="st"><span class="no3">§13</span>머리말의 물음으로 돌아와</h3>
+
+<p>머리말은 여섯 가지를 물었습니다. 한 표로 답합니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th>물음</th><th class="l">답</th><th>절</th></tr>
+<tr><td>1) 출발점에서 도착점으로 최대한 흘리는 방법은 무엇이고, 왜 되돌릴 길이 필요하며, 끝났다는 것은 어떻게 아는가</td><td class="l">흘릴 여유가 남은 길을 찾아 병목만큼 흘리는 증대를 되풀이합니다. 처음 배분이 막다른 길이었을 때 물릴 수 있도록 되돌리는 칸을 잔여 그래프에 둡니다(없으면 작은 망에서 <b data-v="v1_fwd"></b> 과 <b data-v="v1_rev"></b> 로 갈렸고, BFS 로 골라도 6 정점 망에서 <b data-v="v1_q1f"></b> 과 <b data-v="v1_q1m"></b> 로 갈렸습니다). 멈춘 자리에서 s 가 닿는 정점으로 가른 컷의 용량이 흐름과 같으므로(약한 쌍대성과 합쳐) 최대 유량 = 최소 컷입니다.</td><td>§1·§2</td></tr>
+<tr><td>2) 길을 아무렇게나 고르면 얼마나 느려지고, 어떻게 고르면 횟수가 묶이는가</td><td class="l">아무렇게나 고르면 용량 M 에 비례해 2M 번까지 늘 수 있습니다. 간선 수가 가장 적은 길을 고르는 에드몬즈-카프는 2E·⌊V/2⌋ 번 이하이고, 같은 길이의 길을 묶는 디닉은 국면이 V − 1 번 이하입니다(두 상한 모두 거리가 줄지 않는다는 §3 의 증명에 기댑니다). 실제 입력은 두 상한 모두에 훨씬 못 미쳤습니다.</td><td>§3·§4</td></tr>
+<tr><td>3) 간선마다 비용이 있거나 반드시 흘려야 하는 최소량이 있으면 무엇을 더하는가</td><td class="l">가장 싼 길부터 흘리고(되돌리는 칸의 음수 비용은 벨만-포드나 포텐셜과 다익스트라로), 증대 뒤에도 잔여 그래프에 음수 사이클이 없음이 정확성을 받칩니다. 하한은 미리 흘려 만든 초과량을 보조 출발점·도착점으로 이어 최대 유량 한 번으로 판정합니다(§6, 선택). 이미 있는 순환의 비용은 음수 사이클을 지워 줄입니다(§7, 선택).</td><td>§5 · §6 (선택) · §7 (선택)</td></tr>
+<tr><td>4) 「고르려면 선행도 함께」 같은 선택 문제를 어떻게 컷으로 바꾸는가</td><td class="l">이익은 s 에서, 비용은 t 로, 선행은 ∞ 간선으로 달아 폐포가 유한한 컷과 일대일로 맞고, 컷 용량 = 양수 이익의 합 − 폐포의 이익이라 최소 컷이 최대 이익입니다.</td><td>§8</td></tr>
+<tr><td>5) (선택) 출발점과 도착점이 정해져 있지 않을 때 가장 약한 절단은</td><td class="l">최대 인접 순서의 마지막 정점을 기록하고 묶는 슈토어-바그너가 읽기와 갱신 정확히 (n − 1)n(2n − 1)/6 번에 구하고, 간선을 무작위로 수축하는 카거는 시행 하나가 2/(n(n − 1)) 이상의 확률로 정해진 최소 컷을 남깁니다.</td><td>§9 (선택) · §10 (선택)</td></tr>
+<tr><td>6) (선택) 모든 정점 쌍의 최소 컷은 최대 유량을 몇 번 부르면 되는가</td><td class="l">n − 1 번입니다. 쌍의 값은 구스필드 방법으로 만든 동치 흐름 트리(값만 담는 트리, 컷까지 담는 고모리-후 트리와 구별합니다)에서 두 정점 사이 길의 가장 가벼운 간선이며, 이 편의 모든 쌍 확인에서 최대 유량과 같았습니다.</td><td>§11 (선택)</td></tr>
+</table></div>
+<p>이 편이 하지 않은 것도 적어 둡니다. 용량이 정수가 아닐 때 증대가 끝나지 않을 수 있다는 예의 구성, 디닉 국면 하나의 비용 O(V·E) 계산, 슈토어-바그너·구스필드 방법의 증명, 컷까지 담는 고모리-후 트리, 단위 용량 국면 수의 증명, 순환 분해, 사이클 소거 횟수를 다항식으로 묶는 방법은 다루지 않았고 알려진 결과로 표시했습니다. 모든 실험은 고정된 시작값이고, 입력은 절마다 정한 종류뿐이어서 다른 입력에서의 행동은 이 편의 증명에만 기댈 수 있습니다. 시간(초)은 재지 않았습니다.</p>
+<div class="key"><b class="h">이 절에서 얻은 것.</b> 네트워크 플로우는 「흘릴 수 있는 양」이라는 한도 아래에서, 증대로 쌓고 컷으로 닫는 한 쌍이었습니다. 증대 방법은 길을 고르는 법으로 빨라지고, 비용과 하한은 같은 도구를 한 겹 더 두르며, 선택 문제는 컷으로 바뀌고, 출발점이 없는 약한 곳은 수축과 최대 인접 순서로, 모든 쌍은 트리 하나로 담깁니다(선택 절).</div>
+</section>
+</div>
+
+<h3>다음 편</h3>
+<p>네트워크 플로우 다음은 6장에 붙는 매칭 갈래입니다. <a href="../../algo.html#scene=algo6_08">매칭</a>은 장면형으로 볼 수 있습니다.</p>
+<nav class="labnav bot"><a class="ghost" href="0017-algo-deep-weighted-graphs.html">← 이전 (심화 · 가중 그래프)</a><a class="ghost" href="../index.html">홈으로</a><a class="ghost" href="../../algo.html#scene=algo6_08">다음 (심화 · 매칭) — 장면형으로 →</a></nav>
+</main>
+<script>
+/* 알고리즘 심화 9 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+/*ALGO-BEGIN*/
+/* ── 공통: 고정 난수·네트워크 만들기 (본문 파이썬의 lcg·make_net 과 같은 규칙) ── */
+var M31=2147483647,INF=Infinity,BIG=1000000;
+function LCG(seed){var s=seed;return function(){s=(s*48271)%M31;return s;};}
+function comma(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+function f1(v){return (Math.round(v*10)/10).toFixed(1);}
+function f2(v){return (Math.round(v*100)/100).toFixed(2);}
+function f3(v){return (Math.round(v*1000)/1000).toFixed(3);}
+function sum(a){return a.reduce(function(x,y){return x+y;},0);}
+function seqN(n){var a=[],i;for(i=0;i<n;i++)a.push(i);return a;}
+function ARR(a){return JSON.stringify(a);}
+var MEMO={};function memo(key,f){if(!(key in MEMO))MEMO[key]=f();return MEMO[key];}
+/* 방향 네트워크: 간선 [u, v, 용량]. 정점 0 이 출발점, V−1 이 도착점. 뼈대 i→i+1 을 먼저 깔고 나머지는 무작위로 */
+function makeNet(V,E,seed,cmax){var nxt=LCG(seed),seen={},arcs=[],i,a,b;
+  for(i=0;i<V-1;i++){seen[i+','+(i+1)]=1;arcs.push([i,i+1,nxt()%cmax+1]);}
+  while(arcs.length<E){a=nxt()%V;b=nxt()%V;if(a===b||b===0||a===V-1||seen[a+','+b]||seen[b+','+a])continue;seen[a+','+b]=1;arcs.push([a,b,nxt()%cmax+1]);}
+  return arcs;}
+/* 잔여 구조: 간선 i 는 칸 2i(정방향)와 2i+1(되돌리는 쪽)의 한 쌍. 이웃은 정점 번호 순 */
+function resBuild(V,arcs,und,costs){var to=[],cap=[],cost=[],adj=[],i;for(i=0;i<V;i++)adj.push([]);
+  arcs.forEach(function(e,k){adj[e[0]].push(to.length);to.push(e[1]);cap.push(e[2]);cost.push(costs?costs[k]:0);adj[e[1]].push(to.length);to.push(e[0]);cap.push(und?e[2]:0);cost.push(costs?-costs[k]:0);});
+  adj.forEach(function(l){l.sort(function(x,y){return to[x]-to[y]||x-y;});});
+  return {V:V,to:to,cap:cap,cost:cost,adj:adj,cap0:cap.slice()};}
+function findPath(R,s,t,rule){var V=R.V,prev=[],seen=[],i,q,h,u,k,a,v,L;for(i=0;i<V;i++){prev.push(-1);seen.push(false);}seen[s]=true;
+  if(rule==='bfs'){q=[s];for(h=0;h<q.length;h++){u=q[h];for(k=0;k<R.adj[u].length;k++){a=R.adj[u][k];v=R.to[a];if(R.cap[a]>0&&!seen[v]){seen[v]=true;prev[v]=a;q.push(v);}}}}
+  else{(function go(x){var j,A=R.adj[x],n=A.length,a2,v2;for(j=0;j<n&&!seen[t];j++){a2=A[rule==='dfs'?j:n-1-j];v2=R.to[a2];if(R.cap[a2]>0&&!seen[v2]){seen[v2]=true;prev[v2]=a2;go(v2);}}})(s);}
+  if(!seen[t])return null;L=[];v=t;while(v!==s){a=prev[v];L.push(a);v=R.to[a^1];}L.reverse();return L;}
+function allPaths(R,s,t){var res=[],seen={};(function go(u,path){if(u===t){res.push(path.slice());return;}seen[u]=1;R.adj[u].forEach(function(a){var v=R.to[a];if(R.cap[a]>0&&!seen[v]){path.push(a);go(v,path);path.pop();}});seen[u]=0;})(s,[]);return res;}
+function longestPath(R,s,t){var best=null;allPaths(R,s,t).forEach(function(p){if(!best||p.length>best.length)best=p;});return best;}
+/* 증대를 되풀이하는 최대 유량. rule: 'bfs' | 'dfs' | 'dfsLast' | 'longest',  rev=false 이면 되돌리는 간선을 만들지 않음 */
+function maxFlow(V,arcs,s,t,rule,rev,und){var R=resBuild(V,arcs,und),flow=0,aug=0,p,b,k,fl=[];
+  for(;;){p=rule==='longest'?longestPath(R,s,t):findPath(R,s,t,rule);if(!p)break;b=INF;for(k=0;k<p.length;k++)if(R.cap[p[k]]<b)b=R.cap[p[k]];
+    for(k=0;k<p.length;k++){R.cap[p[k]]-=b;if(rev)R.cap[p[k]^1]+=b;}flow+=b;aug++;}
+  arcs.forEach(function(e,i){fl.push(R.cap0[2*i]-R.cap[2*i]);});
+  return {flow:flow,aug:aug,R:R,fl:fl};}
+function reachSet(R,s){var seen=[],i,q=[s],h,u,k,a;for(i=0;i<R.V;i++)seen.push(false);seen[s]=true;
+  for(h=0;h<q.length;h++){u=q[h];for(k=0;k<R.adj[u].length;k++){a=R.adj[u][k];if(R.cap[a]>0&&!seen[R.to[a]]){seen[R.to[a]]=true;q.push(R.to[a]);}}}return seen;}
+function cutCap(arcs,inS){var c=0;arcs.forEach(function(e){if(inS[e[0]]&&!inS[e[1]])c+=e[2];});return c;}
+/* 컷 전부 늘어놓기: 출발점은 S, 도착점은 T, 나머지 V−2 개를 모든 방법으로 나눔 */
+function allCuts(V,arcs){var out=[],m,i,inS;for(m=0;m<Math.pow(2,V-2);m++){inS=[];for(i=0;i<V;i++)inS.push(false);inS[0]=true;for(i=1;i<V-1;i++)inS[i]=((m>>(i-1))&1)===1;out.push(cutCap(arcs,inS));}return out;}
+/* ── §1 되돌리는 간선이 없으면 ── */
+function s1stat(kind,V){return memo('s1_'+kind+'_'+V,function(){var E=kind===0?2*V:3*V,N=200,seed,arcs,ref,g1,g2,short1=0,short2=0,rr,diff=0,r1,r2,r3,sumRatio=0,worst=1,viol=0,mc;
+  for(seed=1;seed<=N;seed++){arcs=makeNet(V,E,seed,9);ref=maxFlow(V,arcs,0,V-1,'bfs',true);
+    r1=maxFlow(V,arcs,0,V-1,'dfs',true).flow;r2=maxFlow(V,arcs,0,V-1,'dfsLast',true).flow;if(r1!==ref.flow||r2!==ref.flow)diff++;
+    g1=maxFlow(V,arcs,0,V-1,'bfs',false).flow;g2=maxFlow(V,arcs,0,V-1,'dfs',false).flow;
+    if(g1<ref.flow)short1++;if(g2<ref.flow)short2++;if(g1/ref.flow<worst)worst=g1/ref.flow;if(g2/ref.flow<worst)worst=g2/ref.flow;sumRatio+=(g1+g2)/(2*ref.flow);
+    if(g1>ref.flow||g2>ref.flow)viol++;}
+  return {N:N,E:E,short1:short1,short2:short2,diff:diff,avg:sumRatio/N,worst:worst,viol:viol};});}
+var EX1=[[0,1,2],[0,2,2],[1,2,1],[1,3,2],[2,3,2]];
+function s1small(){return memo('s1small',function(){return {fwd:maxFlow(4,EX1,0,3,'dfs',false),rev:maxFlow(4,EX1,0,3,'dfs',true),bfs:maxFlow(4,EX1,0,3,'bfs',true)};});}
+/* BFS 로 골라도 되돌리는 칸 없이는 막히는 가장 작은 망: 정점 s A B C D t = 0 1 2 3 4 5, 용량은 모두 1 */
+var Q1NET=[[0,1,1],[0,2,1],[1,3,1],[1,4,1],[2,3,1],[3,5,1],[4,5,1]],Q1NM=['s','A','B','C','D','t'];
+function s1q1(){return memo('s1q1',function(){var f=maxFlow(6,Q1NET,0,5,'bfs',false),g=maxFlow(6,Q1NET,0,5,'bfs',true),R0=resBuild(6,Q1NET),p=findPath(R0,0,5,'bfs'),S=reachSet(f.R,0),i,tsf=0,sN=[],tN=[],pn=['s'];
+  p.forEach(function(a){pn.push(Q1NM[R0.to[a]]);});
+  for(i=0;i<6;i++)(S[i]?sN:tN).push(Q1NM[i]);Q1NET.forEach(function(e,k){if(!S[e[0]]&&S[e[1]])tsf+=f.fl[k];});
+  return {greedy:f.flow,max:g.flow,path:pn.join('→'),cut:cutCap(Q1NET,S),tsf:tsf,S:sN.join(', '),T:tN.join(', '),greedyAug:f.aug};});}
+/* 정점 5 개(출발점 0, 도착점 4), 간선 후보 13 개에 용량 0 또는 1 을 붙인 모든 망을 BFS 로 흘려 본 것 */
+function s1exh(){return memo('s1exh',function(){var ed=[],u,v,m,i,arcs,nets=0,stuck=0,a,b,tot;for(u=0;u<4;u++)for(v=1;v<5;v++)if(u!==v)ed.push([u,v]);tot=Math.pow(2,ed.length);
+  for(m=0;m<tot;m++){arcs=[];for(i=0;i<ed.length;i++)if((m>>i)&1)arcs.push([ed[i][0],ed[i][1],1]);a=maxFlow(5,arcs,0,4,'bfs',true).flow;if(a===0)continue;nets++;b=maxFlow(5,arcs,0,4,'bfs',false).flow;if(b<a)stuck++;}
+  return {E:ed.length,tot:tot,nets:nets,stuck:stuck};});}
+/* ── §2 최대 유량 = 최소 컷 ── */
+function s2stat(V,N){return memo('s2_'+V+'_'+N,function(){var seed,arcs,E=Math.floor(V*1.8),ref,cuts,mn,eq=0,reachOk=0,cnt=0,ties=0,low=0,viol=0,S,cap,fr;
+  for(seed=1;seed<=N;seed++){arcs=makeNet(V,E,seed,9);ref=maxFlow(V,arcs,0,V-1,'bfs',true);cuts=allCuts(V,arcs);mn=Math.min.apply(null,cuts);cnt+=cuts.length;
+    if(mn===ref.flow)eq++;S=reachSet(ref.R,0);if(!S[V-1]&&cutCap(arcs,S)===ref.flow)reachOk++;
+    ties+=cuts.filter(function(c){return c===mn;}).length;
+    fr=maxFlow(V,arcs,0,V-1,'bfs',false).flow;if(fr>mn)viol++;fr=maxFlow(V,arcs,0,V-1,'dfs',false).flow;if(fr>mn)viol++;}
+  return {N:N,E:E,cuts:cnt,per:Math.pow(2,V-2),eq:eq,reachOk:reachOk,ties:ties/N,viol:viol};});}
+/* ── §3 에드몬즈-카프 ── */
+function zigNet(M){return [[0,1,M],[0,2,M],[1,2,1],[1,3,M],[2,3,M]];}
+function s3zig(M){return memo('s3z_'+M,function(){return {worst:maxFlow(4,zigNet(M),0,3,'longest',true),ek:maxFlow(4,zigNet(M),0,3,'bfs',true)};});}
+function ekBound(V,E){return 2*E*Math.floor(V/2);}
+var S3N=['무작위 E = 2V','무작위 E = 4V','단위 용량 E = 3V'];
+function s3stat(m,V){return memo('s3_'+m+'_'+V,function(){var E=m===0?2*V:(m===1?4*V:3*V),cm=m===2?1:9,N=60,seed,arcs,e,d,mxAug=0,tot=0,eqv=0,mxLvl=0,fdfs=0,over=0,over2=0;
+  for(seed=1;seed<=N;seed++){arcs=makeNet(V,E,seed,cm);e=maxFlow(V,arcs,0,V-1,'bfs',true);d=maxFlow(V,arcs,0,V-1,'dfs',true);
+    if(e.aug>mxAug)mxAug=e.aug;tot+=e.aug;fdfs+=d.aug;if(e.flow===d.flow)eqv++;if(e.aug>ekBound(V,E))over++;if(e.aug>V*E/2)over2++;}
+  return {E:E,N:N,mx:mxAug,avg:tot/N,avgDfs:fdfs/N,eqv:eqv,bound:ekBound(V,E),half:V*E/2,over:over,over2:over2};});}
+/* ── §4 디닉 ── */
+function dinic(V,arcs,s,t){var R=resBuild(V,arcs),flow=0,phases=0,paths=0,level,it,q,h,u,k,a,v,f,lv=[],pf=[],pushes=0;
+  function dfs(x,push){var j,aa,vv,d;if(x===t)return push;for(;it[x]<R.adj[x].length;it[x]++){aa=R.adj[x][it[x]];vv=R.to[aa];if(R.cap[aa]>0&&level[vv]===level[x]+1){d=dfs(vv,Math.min(push,R.cap[aa]));if(d>0){R.cap[aa]-=d;R.cap[aa^1]+=d;return d;}}}return 0;}
+  for(;;){level=[];it=[];for(k=0;k<V;k++){level.push(-1);it.push(0);}level[s]=0;q=[s];
+    for(h=0;h<q.length;h++){u=q[h];for(k=0;k<R.adj[u].length;k++){a=R.adj[u][k];v=R.to[a];if(R.cap[a]>0&&level[v]<0){level[v]=level[u]+1;q.push(v);}}}
+    if(level[t]<0)break;phases++;lv.push(level[t]);
+    for(;;){f=dfs(s,INF);if(f<=0)break;flow+=f;paths++;}pf.push(flow);}
+  return {flow:flow,phases:phases,paths:paths,lv:lv,pf:pf,R:R};}
+var S4N=['무작위 E = 3V','단위 용량 E = 3V','무작위 E = 8V'];
+function s4stat(m,V){return memo('s4_'+m+'_'+V,function(){var E=m===2?8*V:3*V,cm=m===1?1:9,N=40,seed,arcs,d,e,mxPh=0,totPh=0,mxPath=0,totEk=0,same=0,inc=0,prev,k;
+  for(seed=1;seed<=N;seed++){arcs=makeNet(V,E,seed,cm);d=dinic(V,arcs,0,V-1);e=maxFlow(V,arcs,0,V-1,'bfs',true);if(d.phases>mxPh)mxPh=d.phases;totPh+=d.phases;if(d.paths>mxPath)mxPath=d.paths;totEk+=e.aug;if(d.flow===e.flow)same++;
+    for(k=1;k<d.lv.length;k++)if(d.lv[k]<=d.lv[k-1])inc++;}
+  return {E:E,N:N,mxPh:mxPh,avgPh:totPh/N,mxPath:mxPath,avgEk:totEk/N,same:same,inc:inc,sq:Math.sqrt(E)};});}
+/* ── §5 최소 비용 최대 유량 ── */
+function makeCNet(V,E,seed,cmax,wmax){var nxt=LCG(seed),seen={},arcs=[],i,a,b,c;
+  for(i=0;i<V-1;i++){seen[i+','+(i+1)]=1;c=nxt()%cmax+1;arcs.push([i,i+1,c,nxt()%wmax+1]);}
+  while(arcs.length<E){a=nxt()%V;b=nxt()%V;if(a===b||b===0||a===V-1||seen[a+','+b]||seen[b+','+a])continue;seen[a+','+b]=1;c=nxt()%cmax+1;arcs.push([a,b,c,nxt()%wmax+1]);}
+  return arcs;}
+function mcmfBF(V,arcs,s,t){var R=resBuild(V,arcs.map(function(e){return [e[0],e[1],e[2]];}),false,arcs.map(function(e){return e[3];})),flow=0,cost=0,aug=0,checks=0,units=[],d,prev,r,changed,a,u,v,k,p,b,N=R.to.length;
+  for(;;){d=[];prev=[];for(k=0;k<V;k++){d.push(INF);prev.push(-1);}d[s]=0;
+    for(r=0;r<V;r++){changed=false;for(a=0;a<N;a++){if(R.cap[a]>0){u=R.to[a^1];v=R.to[a];checks++;if(d[u]!==INF&&d[u]+R.cost[a]<d[v]){d[v]=d[u]+R.cost[a];prev[v]=a;changed=true;}}}if(!changed)break;}
+    if(d[t]===INF)break;p=[];v=t;while(v!==s){a=prev[v];p.push(a);v=R.to[a^1];}b=INF;p.forEach(function(x){if(R.cap[x]<b)b=R.cap[x];});
+    p.forEach(function(x){R.cap[x]-=b;R.cap[x^1]+=b;});flow+=b;cost+=b*d[t];aug++;units.push(d[t]);}
+  return {flow:flow,cost:cost,aug:aug,checks:checks,units:units,R:R};}
+function hPush(h,x){var i=h.length,p,t;h.push(x);while(i>0){p=(i-1)>>1;if(x[0]<h[p][0]||(x[0]===h[p][0]&&x[1]<h[p][1])){t=h[i];h[i]=h[p];h[p]=t;i=p;}else break;}}
+function hPop(h){var top=h[0],last=h.pop(),n=h.length,i=0,l,r,m,t;if(n){h[0]=last;for(;;){l=2*i+1;r=l+1;m=i;if(l<n&&(h[l][0]<h[m][0]||(h[l][0]===h[m][0]&&h[l][1]<h[m][1])))m=l;if(r<n&&(h[r][0]<h[m][0]||(h[r][0]===h[m][0]&&h[r][1]<h[m][1])))m=r;if(m===i)break;t=h[i];h[i]=h[m];h[m]=t;i=m;}}return top;}
+function mcmfPot(V,arcs,s,t){var R=resBuild(V,arcs.map(function(e){return [e[0],e[1],e[2]];}),false,arcs.map(function(e){return e[3];})),flow=0,cost=0,aug=0,ops=0,scans=0,h=[],d,prev,k,hp,x,u,v,a,w,p,b,units=[];
+  for(k=0;k<V;k++)h.push(0);
+  for(;;){d=[];prev=[];for(k=0;k<V;k++){d.push(INF);prev.push(-1);}d[s]=0;hp=[];hPush(hp,[0,s]);ops++;
+    while(hp.length){x=hPop(hp);ops++;u=x[1];if(x[0]>d[u])continue;for(k=0;k<R.adj[u].length;k++){a=R.adj[u][k];if(R.cap[a]>0){scans++;v=R.to[a];w=R.cost[a]+h[u]-h[v];if(d[u]+w<d[v]){d[v]=d[u]+w;prev[v]=a;hPush(hp,[d[v],v]);ops++;}}}}
+    if(d[t]===INF)break;for(k=0;k<V;k++)if(d[k]!==INF)h[k]+=d[k];
+    p=[];v=t;while(v!==s){a=prev[v];p.push(a);v=R.to[a^1];}b=INF;p.forEach(function(x2){if(R.cap[x2]<b)b=R.cap[x2];});
+    p.forEach(function(x2){R.cap[x2]-=b;R.cap[x2^1]+=b;});flow+=b;cost+=b*(h[t]-h[s]);aug++;units.push(h[t]-h[s]);}
+  return {flow:flow,cost:cost,aug:aug,ops:ops,scans:scans,units:units,R:R};}
+function hasNegCycle(R){var V=R.V,d=seqN(V).map(function(){return 0;}),it,a,changed;for(it=0;it<V;it++){changed=false;for(a=0;a<R.to.length;a++)if(R.cap[a]>0&&d[R.to[a^1]]+R.cost[a]<d[R.to[a]]){d[R.to[a]]=d[R.to[a^1]]+R.cost[a];changed=true;}if(!changed)return false;}return true;}
+function bruteMinCost(V,arcs,s,t,want){var E=arcs.length,f=[],best=INF,cnt=0;
+  (function go(i){var k,bal,ok,c;if(i===E){bal=seqN(V).map(function(){return 0;});c=0;for(k=0;k<E;k++){bal[arcs[k][0]]-=f[k];bal[arcs[k][1]]+=f[k];c+=f[k]*arcs[k][3];}
+    ok=true;for(k=0;k<V;k++){if(k===s){if(-bal[k]!==want)ok=false;}else if(k===t){if(bal[k]!==want)ok=false;}else if(bal[k]!==0)ok=false;}
+    if(ok){cnt++;if(c<best)best=c;}return;}
+    for(k=0;k<=arcs[i][2];k++){f[i]=k;go(i+1);}})(0);
+  return {best:best,cnt:cnt};}
+var S5N=['무작위 E = 3V','무작위 E = 6V'];
+function s5stat(m,V){return memo('s5_'+m+'_'+V,function(){var E=m===0?3*V:6*V,N=40,seed,arcs,a,b,same=0,mono=0,negc=0,totChk=0,totOps=0,totScn=0,totAug=0,fl=0,ccost=0;
+  for(seed=1;seed<=N;seed++){arcs=makeCNet(V,E,seed,9,9);a=mcmfBF(V,arcs,0,V-1);b=mcmfPot(V,arcs,0,V-1);if(a.cost===b.cost&&a.flow===b.flow)same++;
+    var ok=true,k;for(k=1;k<a.units.length;k++)if(a.units[k]<a.units[k-1])ok=false;for(k=1;k<b.units.length;k++)if(b.units[k]<b.units[k-1])ok=false;if(ok)mono++;
+    if(!hasNegCycle(a.R))negc++;totChk+=a.checks;totOps+=b.ops;totScn+=b.scans;totAug+=a.aug;fl+=a.flow;ccost+=a.cost;}
+  return {E:E,N:N,same:same,mono:mono,negc:negc,chk:totChk/N,ops:totOps/N,scn:totScn/N,aug:totAug/N,flow:fl/N,cost:ccost/N};});}
+function s5brute(){return memo('s5b',function(){var seed,arcs,m,r,ok=0,N=150,tot=0,flowSum=0,pot=0;
+  for(seed=1;seed<=N;seed++){arcs=makeCNet(5,7,seed,2,9);m=mcmfBF(5,arcs,0,4);r=bruteMinCost(5,arcs,0,4,m.flow);tot+=r.cnt;if(r.best===m.cost&&r.cnt>0)ok++;flowSum+=m.flow;pot+=(mcmfPot(5,arcs,0,4).cost===m.cost)?1:0;}
+  return {N:N,ok:ok,avgFlows:tot/N,pot:pot};});}
+/* ── §6 하한 있는 유량 ── */
+function makeLB(V,E,seed){var nxt=LCG(seed),seen={},arcs=[],a,b,lo,i;
+  for(i=0;i<V;i++){seen[i+','+((i+1)%V)]=1;lo=nxt()%3;arcs.push([i,(i+1)%V,lo,lo+nxt()%3]);}
+  while(arcs.length<E){a=nxt()%V;b=nxt()%V;if(a===b||seen[a+','+b])continue;seen[a+','+b]=1;lo=nxt()%3;arcs.push([a,b,lo,lo+nxt()%3]);}return arcs;}
+function lbBrute(V,arcs){var f=[],E=arcs.length,found=false;
+  (function go(i){var k,bal;if(found)return;if(i===E){bal=seqN(V).map(function(){return 0;});for(k=0;k<E;k++){bal[arcs[k][0]]-=f[k];bal[arcs[k][1]]+=f[k];}if(bal.every(function(x){return x===0;}))found=true;return;}
+    for(k=arcs[i][2];k<=arcs[i][3];k++){f[i]=k;go(i+1);}})(0);return found;}
+function lbTrans(V,arcs){var ex=seqN(V).map(function(){return 0;}),A=[],S=V,T=V+1,need=0,r;
+  arcs.forEach(function(e){ex[e[1]]+=e[2];ex[e[0]]-=e[2];A.push([e[0],e[1],e[3]-e[2]]);});
+  seqN(V).forEach(function(v){if(ex[v]>0){A.push([S,v,ex[v]]);need+=ex[v];}else if(ex[v]<0)A.push([v,T,-ex[v]]);});
+  r=maxFlow(V+2,A,S,T,'bfs',true);return {need:need,flow:r.flow,ok:r.flow===need,ex:ex};}
+/* 만들 때부터 실현 가능한 망: 고리 흐름과 간선마다의 순환을 먼저 깔고, 하한은 그 흐름 이하로 상한은 그 흐름 이상으로 둔다 */
+function makeLBF(V,E,seed){var nxt=LCG(seed),seen={},edges=[],f={},arcs=[],a,b,i,k0,k,x,fv,lo;
+  for(i=0;i<V;i++){seen[i+','+((i+1)%V)]=1;edges.push([i,(i+1)%V]);}
+  while(edges.length<E){a=nxt()%V;b=nxt()%V;if(a===b||seen[a+','+b])continue;seen[a+','+b]=1;edges.push([a,b]);}
+  edges.forEach(function(e){f[e[0]+','+e[1]]=0;});k0=nxt()%3;for(i=0;i<V;i++)f[i+','+((i+1)%V)]+=k0;
+  edges.slice(V).forEach(function(e){k=nxt()%2;f[e[0]+','+e[1]]+=k;x=e[1];while(x!==e[0]){f[x+','+((x+1)%V)]+=k;x=(x+1)%V;}});
+  edges.forEach(function(e){fv=f[e[0]+','+e[1]];lo=Math.max(0,fv-nxt()%2);arcs.push([e[0],e[1],lo,fv+nxt()%3]);});
+  return {arcs:arcs,f:edges.map(function(e){return f[e[0]+','+e[1]];}),nxt:nxt};}
+function s6stat(){return memo('s6',function(){var seed,N=300,arcs,br,tr,agree=0,feas=0,bBr=0,bTr=0,tFe=0,tAg=0,m,j,t2;
+  for(seed=1;seed<=N;seed++){arcs=makeLB(5,7,seed);br=lbBrute(5,arcs);tr=lbTrans(5,arcs);if(br===tr.ok)agree++;if(br)feas++;}
+  for(seed=1;seed<=N;seed++){m=makeLBF(5,7,seed);if(lbBrute(5,m.arcs))bBr++;if(lbTrans(5,m.arcs).ok)bTr++;
+    j=m.nxt()%7;t2=m.arcs.map(function(e){return e.slice();});t2[j][2]=m.f[j]+1;t2[j][3]=m.f[j]+1+m.nxt()%2;br=lbBrute(5,t2);tr=lbTrans(5,t2);if(br)tFe++;if(br===tr.ok)tAg++;}
+  return {N:N,agree:agree,feas:feas,bBr:bBr,bTr:bTr,tFe:tFe,tAg:tAg};});}
+/* ── §7 최소 비용 순환 ── */
+function makeCirc(V,E,seed){var nxt=LCG(seed),seen={},arcs=[],a,b,c;while(arcs.length<E){a=nxt()%V;b=nxt()%V;if(a===b||seen[a+','+b])continue;seen[a+','+b]=1;c=nxt()%3+1;arcs.push([a,b,c,nxt()%9-5]);}return arcs;}
+function findNegCycle(R){var V=R.V,d=seqN(V).map(function(){return 0;}),prev=seqN(V).map(function(){return -1;}),x=-1,it,a,u,v,cyc,k;
+  for(it=0;it<V;it++){x=-1;for(a=0;a<R.to.length;a++){if(R.cap[a]>0){u=R.to[a^1];v=R.to[a];if(d[u]+R.cost[a]<d[v]){d[v]=d[u]+R.cost[a];prev[v]=a;x=v;}}}if(x===-1)return null;}
+  for(k=0;k<V;k++)x=R.to[prev[x]^1];cyc=[];v=x;for(;;){cyc.push(prev[v]);v=R.to[prev[v]^1];if(v===x)break;}return cyc;}
+function cancelCycles(V,arcs){var R=resBuild(V,arcs.map(function(e){return [e[0],e[1],e[2]];}),false,arcs.map(function(e){return e[3];})),cancels=0,c,b,gain=0,tot=0,cc,first=null;
+  for(;;){c=findNegCycle(R);if(!c)break;b=INF;cc=0;c.forEach(function(a){if(R.cap[a]<b)b=R.cap[a];cc+=R.cost[a];});c.forEach(function(a){R.cap[a]-=b;R.cap[a^1]+=b;});if(!first)first={bn:b,cc:cc};cancels++;tot+=b*cc;}
+  return {cancels:cancels,cost:tot,first:first,R:R};}
+function bruteCirc(V,arcs){var f=[],E=arcs.length,best=INF;
+  (function go(i){var k,bal,c;if(i===E){bal=seqN(V).map(function(){return 0;});c=0;for(k=0;k<E;k++){bal[arcs[k][0]]-=f[k];bal[arcs[k][1]]+=f[k];c+=f[k]*arcs[k][3];}if(bal.every(function(x){return x===0;})&&c<best)best=c;return;}
+    for(k=0;k<=arcs[i][2];k++){f[i]=k;go(i+1);}})(0);return best;}
+function s7stat(){return memo('s7',function(){var seed,N=200,arcs,r,b,agree=0,noneg=0,mx=0,tot=0,zero=0,negE=0;
+  for(seed=1;seed<=N;seed++){arcs=makeCirc(5,8,seed);r=cancelCycles(5,arcs);b=bruteCirc(5,arcs);if(r.cost===b)agree++;if(!hasNegCycle(r.R))noneg++;if(r.cancels>mx)mx=r.cancels;tot+=r.cancels;if(r.cancels===0)zero++;}
+  return {N:N,agree:agree,noneg:noneg,mx:mx,avg:tot/N,zero:zero};});}
+/* ── §8 폐포 ── */
+function makeClosure(n,seed){var nxt=LCG(seed),pr=[],deps=[],seen={},i,a,b;for(i=0;i<n;i++)pr.push(nxt()%12-5);
+  for(i=0;i<n;i++){a=nxt()%n;b=nxt()%n;if(a===b||seen[a+','+b])continue;seen[a+','+b]=1;deps.push([a,b]);}return {pr:pr,deps:deps};}
+function closureBrute(n,pr,deps){var best=0,bestSet=0,m,i,ok,v,k;for(m=0;m<Math.pow(2,n);m++){ok=true;for(k=0;k<deps.length;k++)if(((m>>deps[k][0])&1)&&!((m>>deps[k][1])&1)){ok=false;break;}
+  if(!ok)continue;v=0;for(i=0;i<n;i++)if((m>>i)&1)v+=pr[i];if(v>best){best=v;bestSet=m;}}return {best:best,set:bestSet};}
+function closureCut(n,pr,deps){var arcs=[],s=n,t=n+1,P=0,r,S,sel=[],i;pr.forEach(function(p,i2){if(p>0){arcs.push([s,i2,p]);P+=p;}else if(p<0)arcs.push([i2,t,-p]);});deps.forEach(function(d){arcs.push([d[0],d[1],BIG]);});
+  r=maxFlow(n+2,arcs,s,t,'bfs',true);S=reachSet(r.R,s);for(i=0;i<n;i++)if(S[i])sel.push(i);return {P:P,cut:r.flow,best:P-r.flow,sel:sel};}
+function s8stat(n){return memo('s8_'+n,function(){var seed,N=100,c,b,agree=0,selOk=0,closedOk=0,zero=0,sumBest=0,k;
+  for(seed=1;seed<=N;seed++){c=makeClosure(n,seed);b=closureBrute(n,c.pr,c.deps);var r=closureCut(n,c.pr,c.deps);if(r.best===b.best)agree++;
+    var val=0,cl=true;r.sel.forEach(function(i){val+=c.pr[i];});for(k=0;k<c.deps.length;k++){if(r.sel.indexOf(c.deps[k][0])>=0&&r.sel.indexOf(c.deps[k][1])<0)cl=false;}
+    if(val===r.best)selOk++;if(cl)closedOk++;if(r.best===0)zero++;sumBest+=r.best;}
+  return {N:N,agree:agree,selOk:selOk,closedOk:closedOk,zero:zero,avg:sumBest/N,subsets:Math.pow(2,n)};});}
+/* ── §9 슈토어-바그너 ── */
+function makeWG(n,seed){var nxt=LCG(seed),w=[],i,j,x;for(i=0;i<n;i++){w.push([]);for(j=0;j<n;j++)w[i].push(0);}
+  for(i=0;i<n;i++)for(j=i+1;j<n;j++){x=nxt()%5;if(j===i+1)x+=1;w[i][j]=x;w[j][i]=x;}return w;}
+function wgArcs(w,alive){var arcs=[],i,j;for(i=0;i<alive.length;i++)for(j=i+1;j<alive.length;j++)if(w[alive[i]][alive[j]]>0)arcs.push([i,j,w[alive[i]][alive[j]]]);return arcs;}
+function swRun(n,w0,verify){var w=w0.map(function(r){return r.slice();}),alive=seqN(n),best=INF,phases=0,ops=0,mism=0,cuts=[],A,key,i,z,mx,s,t,cutP,j,v,idx;
+  while(alive.length>1){phases++;A={};key={};A[alive[0]]=1;alive.forEach(function(x){key[x]=w[alive[0]][x];});s=-1;t=alive[0];
+    while(Object.keys(A).length<alive.length){mx=-1;z=-1;for(i=0;i<alive.length;i++){v=alive[i];if(A[v])continue;ops++;if(key[v]>mx){mx=key[v];z=v;}}
+      A[z]=1;s=t;t=z;cutP=mx;for(i=0;i<alive.length;i++){v=alive[i];if(!A[v]){key[v]+=w[z][v];ops++;}}}
+    if(verify){var ar=wgArcs(w,alive),is=alive.indexOf(s),it=alive.indexOf(t),r=maxFlow(alive.length,ar,is,it,'bfs',true,true);if(r.flow!==cutP)mism++;}
+    cuts.push(cutP);if(cutP<best)best=cutP;
+    for(j=0;j<n;j++){if(j===s||j===t)continue;w[s][j]+=w[t][j];w[j][s]=w[s][j];}alive.splice(alive.indexOf(t),1);}
+  return {best:best,phases:phases,ops:ops,mism:mism,cuts:cuts};}
+function bruteGlobal(n,w){var best=INF,m,i,j,c;for(m=1;m<Math.pow(2,n-1);m++){c=0;for(i=0;i<n;i++)for(j=i+1;j<n;j++){var bi=i===0?0:((m>>(i-1))&1),bj=((m>>(j-1))&1);if(bi!==bj)c+=w[i][j];}if(c<best)best=c;}return best;}
+function s9stat(n){return memo('s9_'+n,function(){var seed,N=60,w,r,b,agree=0,mism=0,ph=0,opsT=0;
+  for(seed=1;seed<=N;seed++){w=makeWG(n,seed);r=swRun(n,w,true);b=bruteGlobal(n,w);if(r.best===b)agree++;mism+=r.mism;ph+=r.phases;opsT+=r.ops;}
+  return {N:N,agree:agree,mism:mism,phases:ph/N,ops:opsT/N,cube:n*n*n,per:Math.pow(2,n-1)-1};});}
+function s9ops(n){return memo('s9o_'+n,function(){return swRun(n,makeWG(n,1),false);});}
+/* ── §10 카거 ── */
+function kgEdges(kind,n){var e=[],i,j,m,nxt;
+  if(kind===0){m=n/2;for(i=0;i<m;i++)for(j=i+1;j<m;j++){e.push([i,j]);e.push([m+i,m+j]);}e.push([m-1,m]);e.push([0,n-1]);}
+  else if(kind===1){for(i=0;i<n;i++)for(j=i+1;j<n;j++)e.push([i,j]);}
+  else{nxt=LCG(7);for(i=0;i<n;i++)for(j=i+1;j<n;j++){if(j===i+1||nxt()%100<35)e.push([i,j]);}}
+  return e;}
+function kgTrue(n,e){var best=INF,m,k,c;for(m=1;m<Math.pow(2,n-1);m++){c=0;for(k=0;k<e.length;k++){var a=e[k][0],b=e[k][1],ba=a===0?0:((m>>(a-1))&1),bb=b===0?0:((m>>(b-1))&1);if(ba!==bb)c++;}if(c<best)best=c;}return best;}
+function kgOnce(n,e,nxt){var lab=seqN(n),live=e.map(function(x){return [x[0],x[1]];}),nc=n,pick,u,v,i,lu,lv;
+  while(nc>2){pick=nxt()%live.length;lu=lab[live[pick][0]];lv=lab[live[pick][1]];for(i=0;i<n;i++)if(lab[i]===lv)lab[i]=lu;nc--;live=live.filter(function(x){return lab[x[0]]!==lab[x[1]];});}
+  return live.length;}
+var S10N=['두 덩어리 + 다리 2개','완전 그래프','무작위'];
+function s10stat(kind,n,T){return memo('s10_'+kind+'_'+n+'_'+T,function(){var e=kgEdges(kind,n),mn=kgTrue(n,e),nxt=LCG(13),hit=0,first=-1,t,c,ok;
+  for(t=1;t<=T;t++){c=kgOnce(n,e,nxt);ok=c===mn;if(ok){hit++;if(first<0)first=t;}}
+  return {E:e.length,mn:mn,hit:hit,first:first,rate:hit/T,bound:2/(n*(n-1)),T:T,rep:Math.ceil(Math.log(n)/(2/(n*(n-1))))};});}
+/* ── §11 고모리-후 트리 ── */
+function gusfield(n,w){var parent=seqN(n).map(function(){return 0;}),cut=seqN(n).map(function(){return 0;}),calls=0,i,j,p,r,S,ar=wgArcs(w,seqN(n));
+  for(i=1;i<n;i++){p=parent[i];r=maxFlow(n,ar,i,p,'bfs',true,true);calls++;cut[i]=r.flow;S=reachSet(r.R,i);for(j=i+1;j<n;j++)if(S[j]&&parent[j]===p)parent[j]=i;}
+  return {parent:parent,cut:cut,calls:calls};}
+function treeMin(n,parent,cut,u,v){var adj=seqN(n).map(function(){return [];}),i,q,prv,seen,h,x,k,best=INF;for(i=1;i<n;i++){adj[i].push([parent[i],cut[i]]);adj[parent[i]].push([i,cut[i]]);}
+  prv=seqN(n).map(function(){return -1;});seen=seqN(n).map(function(){return false;});seen[u]=true;q=[u];for(h=0;h<q.length;h++){x=q[h];adj[x].forEach(function(y){if(!seen[y[0]]){seen[y[0]]=true;prv[y[0]]=[x,y[1]];q.push(y[0]);}});}
+  x=v;while(x!==u){if(prv[x][1]<best)best=prv[x][1];x=prv[x][0];}return best;}
+function splitSide(n,parent,e){var adj=seqN(n).map(function(){return [];}),i,seen=seqN(n).map(function(){return false;}),q=[e],h,x;
+  for(i=1;i<n;i++)if(i!==e){adj[i].push(parent[i]);adj[parent[i]].push(i);}seen[e]=true;
+  for(h=0;h<q.length;h++){x=q[h];adj[x].forEach(function(y){if(!seen[y]){seen[y]=true;q.push(y);}});}return seen;}
+function wCut(w,side){var n=w.length,c=0,i,j;for(i=0;i<n;i++)for(j=i+1;j<n;j++)if(side[i]!==side[j])c+=w[i][j];return c;}
+function s11stat(n){return memo('s11_'+n,function(){var seed,N=60,w,g,pairs=0,bad=0,ar,r,u,v,distinct=0,calls=0,dv,cg=0,ce=0,e,b2;
+  for(seed=1;seed<=N;seed++){w=makeWG(n,seed);g=gusfield(n,w);ar=wgArcs(w,seqN(n));calls+=g.calls;
+    for(u=0;u<n;u++)for(v=u+1;v<n;v++){r=maxFlow(n,ar,u,v,'bfs',true,true).flow;pairs++;if(treeMin(n,g.parent,g.cut,u,v)!==r)bad++;}
+    dv={};for(u=1;u<n;u++)dv[g.cut[u]]=1;distinct+=Object.keys(dv).length;
+    b2=0;for(e=1;e<n;e++)if(wCut(w,splitSide(n,g.parent,e))!==g.cut[e])b2++;if(b2>0)cg++;ce+=b2;}
+  return {N:N,pairs:pairs,bad:bad,calls:calls/N,perPairs:n*(n-1)/2,distinct:distinct/N,cutGraphs:cg,cutEdges:ce};});}
+
+/*ALGO-END*/
+/* ── 화면 도우미 ── */
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {ca:cv('--ca'),cb:cv('--cb'),cg:cv('--cg'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),good:cv('--good'),code:cv('--code'),tint:cv('--tint'),rule:cv('--rule'),accent:cv('--accent'),warn:cv('--warn')};}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function out(id,t){var e=$(id);if(e)e.textContent=t;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function ROW(a){return a.map(function(t){return '<div class="row"><span>'+t+'</span></div>';}).join('');}
+function GP(id,H){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));
+  var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:W<560,col:COL()};}
+function setV(id,t){Array.prototype.forEach.call(document.querySelectorAll('[data-v="'+id+'"]'),function(e){e.textContent=t;});}
+function mkBtns(boxId,labels,getI,onPick){var box=$(boxId);box.innerHTML='';
+  labels.forEach(function(t,i){var b=document.createElement('button');b.type='button';b.textContent=t;if(getI&&i===getI())b.className='on';
+    b.addEventListener('click',function(){if(getI){Array.prototype.forEach.call(box.querySelectorAll('button'),function(c,j){c.classList.toggle('on',j===i);});}onPick(i);});box.appendChild(b);});}
+function TX(g,s,x,y,col,al,fs){var c=g.x;c.font=(fs||12)+'px '+FONT;c.fillStyle=col||g.col.ink;c.textAlign=al||'left';c.textBaseline='middle';c.fillText(s,x,y);}
+function rrect(x,a,b,w,h,r){x.beginPath();if(x.roundRect){x.roundRect(a,b,w,h,r);}else{x.rect(a,b,w,h);}}
+function BARS(g,items){var c=g.x,C=g.col,mx=1,x0=g.mob?110:170,aw=g.W-x0-14,bh=Math.min(34,(g.H-20)/items.length-10),y;
+  items.forEach(function(it){if(it.v>mx)mx=it.v;});
+  items.forEach(function(it,k){y=12+k*(bh+14);TX(g,it.label,6,y+bh/2,C.ink,'left',g.mob?11:12);var w=Math.max(2,aw*it.v/mx);c.fillStyle=it.col;c.fillRect(x0,y,w,bh);
+    var t=it.txt||comma(it.v);if(x0+w+6+t.length*7>g.W-4)TX(g,t,x0+w-6,y+bh/2,'#fff','right',12);else TX(g,t,x0+w+6,y+bh/2,C.ink,'left',12);});}
+function BARSLOG(g,items){var c=g.x,C=g.col,mx=1,x0=g.mob?110:170,aw=g.W-x0-14,bh=Math.min(30,(g.H-20)/items.length-10),y;
+  items.forEach(function(it){if(it.v>mx)mx=it.v;});var den=Math.log(1+mx);
+  items.forEach(function(it,k){y=12+k*(bh+10);TX(g,it.label,6,y+bh/2,C.ink,'left',g.mob?11:12);var w=Math.max(2,aw*Math.log(1+it.v)/den);c.fillStyle=it.col;c.fillRect(x0,y,w,bh);
+    var t=it.txt||comma(it.v);if(x0+w+6+t.length*7>g.W-4)TX(g,t,x0+w-6,y+bh/2,'#fff','right',12);else TX(g,t,x0+w+6,y+bh/2,C.ink,'left',12);});}
+function tbl(head,rows,cls){var h='<div class="tbwrap"><table class="'+(cls||'route')+'"><tr>'+head.map(function(t){return '<th>'+t+'</th>';}).join('')+'</tr>';
+  rows.forEach(function(r){h+='<tr>'+r.map(function(t){return '<td>'+t+'</td>';}).join('')+'</tr>';});return h+'</table></div>';}
+function putTab(attr,html){Array.prototype.forEach.call(document.querySelectorAll('['+attr+']'),function(e){e.innerHTML=html;});}
+function nmap(a){return a;}
+function plain(s){return String(s).replace(/<[^>]+>/g,'');}
+function last(fr){return fr[fr.length-1];}
+function nm(i){return 'ABCDEFGHI'.charAt(i);}
+
+/* ── 실험 한 칸 틀 ── */
+var LABS={};
+function defLab(id,o){LABS[id]=o;o.m=0;if(o.btns)mkBtns('e'+id+'m',o.btns,function(){return o.m;},function(i){o.m=i;drawLab(id);});
+  $('e'+id+'n').addEventListener('input',function(){drawLab(id);});}
+function drawLab(id){var o=LABS[id],n=Math.round(val('e'+id+'n')),g=GP('c'+id,o.h||150),C=g.col;out('e'+id+'no',o.fmt?o.fmt(n):comma(n));var r=o.run(n,o.m,C);(o.log?BARSLOG:BARS)(g,r.bars);rd('r'+id,ROW(r.rows));}
+function B(label,v,col,txt){return {label:label,v:v,col:col,txt:txt===undefined?comma(v):txt};}
+function shapeRow(m,n){return '입력 <b>'+SHN[m]+'</b> · n = <b>'+comma(n)+'</b>';}
+
+
+var WAIT='<div class="row"><span>상자를 불러오는 중입니다.</span></div>';
+function BX(id){var e=$(id),i=e&&e.__stpInst;return (i&&i.ready&&i.frames&&i.frames.length)?i:null;}
+function lines(f){return [].concat(f.line);}
+function stopsOf(inst){var u={};inst.frames.forEach(function(f){lines(f).forEach(function(l){u[l]=1;});});var used=[],un=[],k,L=inst.sc&&inst.sc.code?inst.sc.code.length:0;for(k=0;k<L;k++){(u[k]?used:un).push(k);}return {used:used,un:un};}
+function fillStops(){Array.prototype.forEach.call(document.querySelectorAll('[data-stops]'),function(e){var inst=BX(e.getAttribute('data-stops'));if(!inst){e.textContent='(상자를 불러오는 중)';return;}var s=stopsOf(inst);e.textContent=s.used.join(', ')+'번 줄'+(s.un.length?'(이 예제에서 멈추지 않는 줄: '+s.un.join(', ')+'번)':'');});}
+function lnOf(inst,re){var code=inst.sc&&inst.sc.code||[],k,r=new RegExp(re);for(k=0;k<code.length;k++)if(r.test(code[k]))return k;return -1;}
+function fillLn(){Array.prototype.forEach.call(document.querySelectorAll('[data-ln]'),function(e){var inst=BX(e.getAttribute('data-ln'));if(!inst){e.textContent='?';return;}var k=lnOf(inst,e.getAttribute('data-m'));e.textContent=k<0?'?':String(k);});}
+function fillBoxes(){fillLn();fillStops();Object.keys(CHK).forEach(function(id){var n=id.slice(2),inst=BX(id);if(!inst){rd('rS'+n,WAIT);return;}var r;try{r=CHK[id](inst.frames);}catch(err){r={ok:false,t:'비교 중 오류: '+err.message};}
+  rd('rS'+n,'<div class="row"><span>'+r.t+' '+ok(r.ok)+' · 단계 <b>'+inst.frames.length+'</b> 개</span></div>');});}
+function wrapBoxes(){Object.keys(CHK).forEach(function(id){var el=$(id),inst=el&&el.__stpInst;if(!inst||!inst.ready||inst.__wrapped)return;var sc=inst.sc,ob=sc.build,od=sc.draw;
+  sc.build=function(V){var fr=ob.call(sc,V)||[],n=fr.length;return fr.map(function(f,i){var g={},k;for(k in f)g[k]=f[k];g.__k=i+1;g.__n=n;return g;});};
+  sc.draw=function(V,f){od.call(sc,V,f);if(!f||!f.__n)return;var c=V.ctx,t=(f.__k===1?'시작 전 · ':'')+'단계 '+f.__k+' / '+f.__n,w;
+    c.save();c.font='600 12px sans-serif';c.textAlign='left';c.textBaseline='middle';w=c.measureText(t).width+18;c.fillStyle='rgba(16,19,27,0.92)';c.strokeStyle='#4a5670';c.lineWidth=1;rrect(c,V.W-w-8,6,w,22,6);c.fill();c.stroke();c.fillStyle='#b9c8dc';c.fillText(t,V.W-w-8+9,17);c.restore();};
+  inst.__wrapped=true;inst.rebuild();inst.i=0;inst.paint();});}
+function startBoxes(){if(window.EduStepper&&window.EduStepper.startAll){window.EduStepper.startAll().then(function(){wrapBoxes();fillBoxes();setTimeout(fillBoxes,300);});}else setTimeout(startBoxes,100);}
+function fillText(){var c=nums(),k;for(k in c)setV(k,c[k]);fillTables();}
+function cntTerms(){var seen={},c=0,root=document.querySelector('main');if(!root)return 0;Array.prototype.forEach.call(root.querySelectorAll('b.term'),function(e){var t=e.textContent.trim();if(!seen[t]){seen[t]=1;c++;}});return c;}
+
+
+function mn(x){return String(x).replace(/-/g,'−');}
+function t1(x){return x.toFixed(1);}
+function t2(x){return x.toFixed(2);}
+var S1N=['무작위 E = 2V','무작위 E = 3V'];
+var BOX_NET=[[0,1,2],[0,2,1],[1,2,1],[1,3,1],[2,3,2]];
+var CNET=[[0,1,2,1],[0,2,2,5],[1,3,2,5],[2,3,2,1],[1,2,1,1]];
+var LBNET=[[0,1,1,3],[0,2,1,2],[1,3,1,3],[2,3,1,2],[3,0,0,9]];
+var CLP=[6,2,-3,-3],CLD=[[0,2],[1,2],[1,3]];
+var SWW=[[0,3,1,0,0],[3,0,3,1,0],[1,3,0,0,2],[0,1,0,0,4],[0,0,2,4,0]];
+var GHW=[[0,3,0,2,0],[3,0,4,1,0],[0,4,0,0,5],[2,1,0,0,6],[0,0,5,6,0]];
+var EG7=[[0,1,4,1],[1,2,4,1],[2,0,4,-4],[2,3,4,1],[3,0,4,1]],INIT7=1;
+var KGE=[[0,1],[0,2],[1,2],[3,4],[3,5],[4,5],[2,3],[2,4]];
+function bfsFrames(fr,pat){return fr.filter(function(f){return String(f.cap||'').indexOf(pat)>=0;});}
+var LAB_DEFS=function(){
+defLab(1,{h:150,btns:S1N,run:function(n,m,C){var s=s1stat(m,n);return {bars:[B('되돌림 없이 BFS 규칙이 못 미친 망',s.short1,C.cb),B('되돌림 없이 dfs 규칙이 못 미친 망',s.short2,C.ca),B('되돌림 있는 세 규칙이 다른 망',s.diff,C.cg),B('망 수',s.N,C.ax)],
+  rows:['입력 <b>'+S1N[m]+'</b> · V = <b>'+n+'</b> · E = <b>'+s.E+'</b> · 망 <b>'+s.N+'</b> 개','dfs 규칙의 흐름이 최대의 몇 배까지 내려갔나(가장 나쁜 망): <b>'+t2(s.worst)+'</b> 배 · 되돌림 있는 세 규칙이 다른 망 <b>'+s.diff+'</b> '+ok(s.diff===0)]};}});
+defLab(2,{h:130,run:function(n,m,C){var s=s2stat(n,300);return {bars:[B('망 하나의 컷 수 2^(V−2)',s.per,C.ax),B('최소 컷 = 최대 흐름인 망',s.eq,C.cb),B('닿는 정점으로 만든 컷도 최소인 망',s.reachOk,C.ca),B('흐름이 어떤 컷보다 큰 망',s.viol,C.cg)],
+  rows:['V = <b>'+n+'</b> · E = <b>'+s.E+'</b> · 망 <b>'+s.N+'</b> 개 · 컷을 모두 늘어놓은 수 <b>'+comma(s.per)+'</b>','최소 컷 = 최대 흐름인 망 <b>'+s.eq+'</b> '+ok(s.eq===s.N)+' · 흐름이 어떤 컷보다 큰 망 <b>'+s.viol+'</b> '+ok(s.viol===0)+' · 최소 컷이 둘 이상인 망의 평균 동점 <b>'+t2(s.ties)+'</b>']};}});
+defLab(3,{h:170,log:true,btns:S3N,run:function(n,m,C){var s=s3stat(m,n);return {bars:[B('최대 증대 횟수(BFS)',s.mx,C.cb),B('평균 증대 횟수(BFS)',s.avg,C.ca,t1(s.avg)),B('평균 증대 횟수(DFS)',s.avgDfs,C.cg,t1(s.avgDfs)),B('V·E/2 (참고)',s.half,C.ax),B('상한 2E·⌊V/2⌋',s.bound,C.ax)],
+  rows:['입력 <b>'+S3N[m]+'</b> · V = <b>'+n+'</b> · E = <b>'+s.E+'</b> · 망 <b>'+s.N+'</b> 개','상한 <b>'+comma(s.bound)+'</b> 을 넘은 망 <b>'+s.over+'</b> '+ok(s.over===0)+' · 최대 횟수는 상한의 <b>'+t2(100*s.mx/s.bound)+'%</b> · 두 방법의 최대 유량이 같은 망 <b>'+s.eqv+'</b> '+ok(s.eqv===s.N)]};}});
+defLab(4,{h:190,log:true,btns:S4N,run:function(n,m,C){var s=s4stat(m,n);return {bars:[B('국면 수 최대',s.mxPh,C.cb),B('국면 수 평균',s.avgPh,C.ca,t2(s.avgPh)),B('상한 V − 1',n-1,C.ax),B('√E (눈금)',s.sq,C.ax,t1(s.sq)),B('증대 최대(한 망)',s.mxPath,C.cg),B('에드몬즈-카프 증대 평균',s.avgEk,C.cg,t1(s.avgEk))],
+  rows:['입력 <b>'+S4N[m]+'</b> · V = <b>'+n+'</b> · E = <b>'+(m===2?8*n:3*n)+'</b> · 망 <b>40</b> 개','도착점의 레벨이 늘지 않은 국면 <b>'+s.inc+'</b> '+ok(s.inc===0)+' · 에드몬즈-카프와 최대 유량이 같은 망 <b>'+s.same+'</b> '+ok(s.same===40)+' · 국면 최대 ≤ V − 1 '+ok(s.mxPh<=n-1)]};}});
+defLab(5,{h:190,log:true,btns:S5N,run:function(n,m,C){var s=s5stat(m,n);return {bars:[B('증대 평균',s.aug,C.cb,t2(s.aug)),B('벨만-포드 검사 평균',s.chk,C.ca,t1(s.chk)),B('다익스트라 검사 평균',s.scn,C.cg,t1(s.scn)),B('(참고) 다익스트라 힙 연산 평균',s.ops,C.ax,t1(s.ops))],
+  rows:['입력 <b>'+S5N[m]+'</b> · V = <b>'+n+'</b> · E = <b>'+s.E+'</b> · 망 <b>'+s.N+'</b> 개 · 최대 유량 평균 <b>'+t1(s.flow)+'</b> · 최소 비용 평균 <b>'+t1(s.cost)+'</b>','같은 단위(칸 하나로 더 짧게 갈 수 있나 따져 보는 검사)로 벨만-포드는 다익스트라의 <b>'+t1(s.chk/s.scn)+'</b> 배 · 다익스트라의 힙 연산(넣기와 꺼내기)은 이와 별도로 <b>'+t1(s.ops)+'</b> 번','두 방식의 흐름·비용이 같은 망 <b>'+s.same+'</b> '+ok(s.same===s.N)+' · 길의 단위 비용이 늘기만 한 망 <b>'+s.mono+'</b> '+ok(s.mono===s.N)+' · 끝에 음수 사이클이 없는 망 <b>'+s.negc+'</b> '+ok(s.negc===s.N)]};}});
+defLab(8,{h:130,log:true,run:function(n,m,C){var s=s8stat(n);return {bars:[B('모든 부분집합 2^n',s.subsets,C.ax),B('입력 수',s.N,C.ax),B('컷의 답 = 전수의 답',s.agree,C.cb),B('고른 집합이 폐포',s.closedOk,C.ca),B('고른 집합의 이익 = 답',s.selOk,C.ca),B('이익 0 인 입력',Math.max(s.zero,0.5),C.cg,String(s.zero))],
+  rows:['프로젝트 n = <b>'+n+'</b> · 부분집합 <b>'+comma(s.subsets)+'</b> 개 · 입력 <b>'+s.N+'</b> 개 · 최대 이익 평균 <b>'+t2(s.avg)+'</b>','컷의 답이 전수와 같은 입력 <b>'+s.agree+'</b> '+ok(s.agree===s.N)+' · 고른 집합이 폐포 <b>'+s.closedOk+'</b> '+ok(s.closedOk===s.N)+' · 고른 집합의 이익이 답 <b>'+s.selOk+'</b> '+ok(s.selOk===s.N)]};}});
+defLab(9,{h:170,log:true,run:function(n,m,C){var s=s9stat(n),ex=(n-1)*n*(2*n-1)/6;return {bars:[B('전수가 늘어놓는 나눔 2^(n−1) − 1',s.per,C.ax),B('n³',s.cube,C.ax),B('읽기와 갱신 평균',s.ops,C.cb,t1(s.ops)),B('단계 수',s.phases,C.ca),B('답이 전수와 같은 그래프',s.agree,C.cb),B('단계의 컷 ≠ s-t 최소 컷인 단계',Math.max(s.mism,0.5),C.cg,String(s.mism))],
+  rows:['n = <b>'+n+'</b> · 그래프 <b>'+s.N+'</b> 개 · 단계 수 <b>'+s.phases+'</b> = n − 1 '+ok(s.phases===n-1),'읽기와 갱신 <b>'+t1(s.ops)+'</b> = (n − 1)n(2n − 1)/6 = <b>'+ex+'</b> '+ok(s.ops===ex)+' · n³ 의 <b>'+t2(100*s.ops/s.cube)+'%</b>','답이 전수와 같은 그래프 <b>'+s.agree+'</b> '+ok(s.agree===s.N)+' · 단계의 컷과 최대 유량이 다른 단계 <b>'+s.mism+'</b> '+ok(s.mism===0)]};}});
+defLab(10,{h:130,btns:S10N,run:function(n,m,C){var s=s10stat(m,n,3000);return {bars:[B('시행',s.T,C.ax),B('성공한 시행',s.hit,C.cb),B('증명한 하한이 예고하는 성공(이상)',s.bound*s.T,C.cg,t1(s.bound*s.T))],
+  rows:['입력 <b>'+S10N[m]+'</b> · n = <b>'+n+'</b> · 간선 <b>'+s.E+'</b> · 진짜 최소 컷 <b>'+s.mn+'</b> (모든 나눔을 늘어놓아 구함)','성공 비율 <b>'+s.rate.toFixed(4)+'</b> ≥ 하한 2/(n(n−1)) = <b>'+s.bound.toFixed(4)+'</b> '+ok(s.rate>=s.bound)+' · 처음 성공한 시행 <b>'+s.first+'</b> 번째 · 틀릴 확률을 1/n 이하로 하는 반복 ⌈ln n / 하한⌉ = <b>'+s.rep+'</b>']};}});
+defLab(11,{h:170,log:true,run:function(n,m,C){var s=s11stat(n);return {bars:[B('확인한 쌍의 합',s.pairs,C.ax),B('트리 값 ≠ 최대 흐름인 쌍',Math.max(s.bad,0.5),C.cg,String(s.bad)),B('간선을 끊은 분할 ≠ 간선 값인 그래프',Math.max(s.cutGraphs,0.5),C.ca,String(s.cutGraphs)),B('쌍 수 n(n−1)/2',s.perPairs,C.ax),B('트리를 만드는 최대 유량 호출',s.calls,C.cb),B('서로 다른 값 평균',s.distinct,C.ca,t2(s.distinct))],
+  rows:['n = <b>'+n+'</b> · 그래프 <b>'+s.N+'</b> 개 · 쌍 <b>'+comma(s.pairs)+'</b> 개','트리 값이 최대 흐름과 다른 쌍 <b>'+s.bad+'</b> '+ok(s.bad===0)+' · 호출 <b>'+s.calls+'</b> = n − 1 '+ok(s.calls===n-1)+' · 쌍마다 구하면 <b>'+s.perPairs+'</b> 번','트리 간선을 끊어 얻은 분할의 컷 값이 그 간선의 값과 다른 그래프 <b>'+s.cutGraphs+'</b> 개(그런 간선 <b>'+s.cutEdges+'</b> 개) · 값만 맞추는 동치 흐름 트리에서는 0 이 아니어도 됩니다']};}});
+};
+function nums(){var c={},a1=s1small(),a4=[[0,20],[0,50],[0,100],[0,200],[1,20],[1,50],[1,100],[1,200],[2,20],[2,50],[2,100],[2,200]],mx4=0,b5=s5brute(),b6=s6stat(),b7=s7stat(),box5=mcmfBF(4,CNET,0,3);
+  a4.forEach(function(x){var s=s4stat(x[0],x[1]);if(s.mxPh>mx4)mx4=s.mxPh;});
+  c.v1_fwd=String(a1.fwd.flow);c.v1_rev=String(a1.rev.flow);c.v1_aug=String(a1.rev.aug);c.v1_N='200';
+  c.v2_N='300';c.v3_dfs=String(a1.rev.aug);c.v3_bfs=String(a1.bfs.aug);c.v4_max=String(mx4);
+  c.v5_units=box5.units.join(', ');c.v5_cost=String(box5.cost);c.v5_brN=String(b5.N);
+  c.v6_N=String(b6.N);c.v6_feas=String(b6.feas);c.v6_agree=String(b6.agree);
+  c.v7_N=String(b7.N);c.v7_zero=String(b7.zero);c.v7_avg=t2(b7.avg);c.v7_max=String(b7.mx);c.v7_agree=String(b7.agree);
+  c.v9_r80=t2(s9ops(80).ops/Math.pow(80,3));
+  var q1=s1q1(),x1=s1exh(),dmn=1e9,dmx=0,bmx=0,wmn=1,wmx=0,dn=dinic(4,BOX_NET,0,3),lt=lbTrans(4,LBNET),cy=cancelCycles(4,EG7),cl=closureCut(4,CLP,CLD),clAll=CLP.reduce(function(a,b){return a+b;},0),sw=swRun(5,SWW,false),gh=gusfield(5,GHW),hs=0,k,s11a=[6,8,10].map(s11stat);
+  [10,20,40,60].forEach(function(V){[0,1].forEach(function(kd){var z=s1stat(kd,V);if(z.short2<dmn)dmn=z.short2;if(z.short2>dmx)dmx=z.short2;if(z.short1>bmx)bmx=z.short1;if(z.worst<wmn)wmn=z.worst;if(z.worst>wmx)wmx=z.worst;});});
+  c.v1_dmin=String(dmn);c.v1_dmax=String(dmx);c.v1_bmax=String(bmx);c.v1_wmin=t2(wmn);c.v1_wmax=t2(wmx);
+  c.v1_q1f=String(q1.greedy);c.v1_q1m=String(q1.max);c.v1_q1p=q1.path;c.v1_q1cut=String(q1.cut);c.v1_q1ts=String(q1.tsf);c.v1_q1S=q1.S;c.v1_q1T=q1.T;
+  c.v1_xE=String(x1.E);c.v1_xtot=comma(x1.tot);c.v1_xnets=comma(x1.nets);c.v1_xstuck=String(x1.stuck);
+  c.v2_cut=String(cutCap(EX1,[true,false,false,false]));c.v2_sa=String(EX1[0][2]);c.v2_sb=String(EX1[1][2]);
+  c.v4_mf=String(dn.flow);c.v4_l1=String(dn.lv[0]);c.v4_l2=String(dn.lv[1]);c.v4_f1=String(dn.pf[0]);c.v4_f2=String(dn.pf[1]);
+  c.v6_exs=mn(lt.ex[0]);c.v6_ext=String(lt.ex[3]);c.v6_need=String(lt.need);c.v6_flow=String(lt.flow);
+  LBNET.forEach(function(e){if(e[0]===0)hs+=e[3];});c.v6_outs=String(hs);c.v6_big=String(LBNET[4][3]);
+  c.v6_inf=String(b6.N-b6.feas);c.v6_bBr=String(b6.bBr);c.v6_bTr=String(b6.bTr);c.v6_tFe=String(b6.tFe);c.v6_tInf=String(b6.N-b6.tFe);c.v6_tAg=String(b6.tAg);
+  c.v7_cc=mn(cy.first.cc);c.v7_bn=String(cy.first.bn);c.v7_rest=String(cy.first.bn-INIT7);c.v7_drop=String((cy.first.bn-INIT7)*(-cy.first.cc));c.v7_s=mn(INIT7*cy.first.cc);c.v7_e=mn(cy.cost);
+  c.v8_prof='이익 '+CLP[0]+', '+CLP[1]+' 와 비용 '+(-CLP[2])+', '+(-CLP[3]);c.v8_P=String(cl.P);c.v8_cut=String(cl.cut);c.v8_best=String(cl.best);c.v8_marg=mn(clAll-cl.best);c.v8_add=String(CLP[1]);c.v8_extra=String(-CLP[3]);c.v8_p0=String(CLP[0]);c.v8_c0=String(-CLP[2]);
+  c.v9_cuts=sw.cuts.join(', ');c.v9_best=String(sw.best);c.v9_ph=String(sw.phases);
+  c.v11_par='['+gh.parent.join(', ')+']';c.v11_cut='['+gh.cut.slice(1).join(', ')+']';c.v11_calls=String(gh.calls);
+  var rr=[],up=true;[0,1].forEach(function(m5){var pv=0;[20,60,120].forEach(function(V){var z=s5stat(m5,V),r=z.chk/z.scn;rr.push(r);if(r<=pv)up=false;pv=r;});});
+  c.v5_rmin=t1(Math.min.apply(null,rr));c.v5_rmax=t1(Math.max.apply(null,rr));c.v5_trend=up?'V 가 클수록 배율도 커졌습니다':'배율이 V 와 함께 늘기만 하지는 않았습니다';c.v7_init=String(INIT7);
+  c.v11_cg='6, 8, 10 에서 각각 '+s11a.map(function(z){return z.cutGraphs;}).join(', ');
+  return c;}
+function fillTables(){var tb=$('t3z'),h='',z;if(!tb)return;[1,10,100,1000,5000].forEach(function(M){z=s3zig(M);h+='<tr><td>'+comma(M)+'</td><td>'+comma(z.worst.flow)+'</td><td class="l">'+comma(z.worst.aug)+'</td><td>'+z.ek.aug+'</td></tr>';});
+  tb.innerHTML='<tr><th>M</th><th>최대 유량</th><th class="l">가장 긴 길 고르기: 증대</th><th>BFS: 증대</th></tr>'+h;}
+
+/* ── 단계 상자와 맞대어 보는 계산 ── */
+function eqA(a,b){return ARR(a)===ARR(b);}
+var CHK={
+  sS1:function(fr){var L=last(fr),r=maxFlow(4,L.eg,0,3,'dfs',true),aug=fr.filter(function(f){return lines(f)[0]===1;}).length,cuts=allCuts(4,L.eg),mc=Math.min.apply(null,cuts);
+    return {ok:r.flow===L.total&&r.aug===aug&&eqA(r.fl,L.flow)&&mc===L.total,t:'상자의 마지막 흐름 '+ARR(L.flow)+' = 직접 돌린 값 · 증대 <b>'+r.aug+'</b> 번 · 최대 흐름 <b>'+L.total+'</b> = 컷을 모두 늘어놓은 최솟값 <b>'+mc+'</b>'};},
+  sS3:function(fr){var L=last(fr),r=maxFlow(4,L.eg,0,3,'bfs',true),d=maxFlow(4,L.eg,0,3,'dfs',true),aug=fr.filter(function(f){return lines(f)[0]===4;}).length;
+    return {ok:r.flow===L.total&&r.aug===aug&&eqA(r.fl,L.flow)&&d.aug===4&&d.flow===L.total,t:'상자의 마지막 흐름 '+ARR(L.flow)+' = 직접 돌린 값 · BFS 증대 <b>'+r.aug+'</b> 번 · 같은 망을 번호순 깊이 우선으로 풀면 <b>'+d.aug+'</b> 번'};},
+  sS4:function(fr){var L=last(fr),r=dinic(4,L.eg,0,3),lv=bfsFrames(fr,'레벨 매기기 완료').map(function(f){return f.level[3];});
+    var pe=[];fr.forEach(function(f,i){if(plain(f.cap||'').indexOf('막는 흐름 끝')>=0){var m=/flow = (\d+)/.exec(plain(fr[i-1].cap||''));if(m)pe.push(+m[1]);}});
+    return {ok:r.flow===L.total&&r.phases===2&&eqA(lv,r.lv)&&eqA(lv,[2,3])&&eqA(pe,r.pf),t:'상자의 흐름 <b>'+L.total+'</b> = 직접 돌린 디닉 · 국면 <b>'+r.phases+'</b> 개 · 국면마다 도착점의 레벨 '+ARR(lv)+' = 직접 센 값 '+ARR(r.lv)+' · 국면이 끝날 때의 흐름 '+ARR(pe)+' = 직접 센 값 '+ARR(r.pf)};},
+  sS5:function(fr){var L=last(fr),a=mcmfBF(4,L.eg,0,3),b=mcmfPot(4,L.eg,0,3),u=fr.filter(function(f){return lines(f)[0]===6;}).map(function(f){return f.dt;}),br=bruteMinCost(4,L.eg,0,3,a.flow);
+    return {ok:a.cost===L.cost&&b.cost===L.cost&&a.flow===L.total&&b.flow===L.total&&eqA(u,a.units)&&br.best===L.cost,t:'상자의 비용 <b>'+L.cost+'</b> = 벨만-포드로 직접 구한 값 = 포텐셜로 구한 값 = 최대 유량을 이루는 흐름을 모두 늘어놓은 최솟값 <b>'+br.best+'</b> · 길의 단위 비용 '+ARR(u)};},
+  sS6:function(fr){var L=last(fr),r=lbTrans(4,L.eg);
+    return {ok:eqA(r.ex,[-2,0,0,2])&&r.ok===L.ok&&r.flow===r.need&&lbBrute(4,L.eg)===true&&eqA(L.excess.slice(0,4),r.ex),t:'상자의 초과량 '+mn(ARR(L.excess.slice(0,4)))+' = 직접 센 값 · 필요한 양 <b>'+r.need+'</b> = 보조 최대 유량 <b>'+r.flow+'</b> · 실현 가능 '+ok(r.ok)+' = 흐름을 모두 늘어놓은 판정 '+ok(lbBrute(4,L.eg))};},
+  sS7:function(fr){var L=last(fr),r=cancelCycles(4,L.eg),b=bruteCirc(4,L.eg);
+    return {ok:r.cost===L.cost&&b===L.cost&&r.cancels===1&&!hasNegCycle(r.R)&&fr[0].cost===INIT7*r.first.cc&&r.first.bn-INIT7===3,t:'상자의 마지막 비용 <b>'+mn(L.cost)+'</b> = 직접 지운 비용 = 순환을 모두 늘어놓은 최솟값 <b>'+mn(b)+'</b> · 소거 <b>'+r.cancels+'</b> 번 · 끝에 음수 사이클 없음 '+ok(!hasNegCycle(r.R))};},
+  sS8:function(fr){var L=last(fr),r=closureCut(4,L.prof,L.deps),b=closureBrute(4,L.prof,L.deps),val=0;r.sel.forEach(function(i){val+=L.prof[i];});
+    return {ok:r.best===3&&b.best===3&&r.cut===L.cut&&eqA(r.sel,L.sel)&&val===r.best,t:'상자의 컷 <b>'+L.cut+'</b> = 직접 구한 최소 컷 · 최대 이익 <b>'+L.sumP+' − '+L.cut+' = '+r.best+'</b> = 부분집합을 모두 늘어놓은 최댓값 <b>'+b.best+'</b> · 고른 집합의 이익 합 <b>'+val+'</b>'};},
+  sS9:function(fr){var L=fr[1],r=swRun(5,L.w,true),b=bruteGlobal(5,L.w),la=last(fr);
+    var cc=[];fr.forEach(function(f){if(plain(f.cap||'').indexOf('cut-of-the-phase')>=0){var m=/컷 = (\d+)/.exec(plain(f.cap));if(m)cc.push(+m[1]);}});
+    return {ok:r.best===la.best&&b===la.best&&r.mism===0&&r.phases===4&&eqA(cc,r.cuts),t:'상자의 답 <b>'+la.best+'</b> = 직접 돌린 값 = 모든 나눔을 늘어놓은 최솟값 <b>'+b+'</b> · 단계의 컷 '+ARR(cc)+' = 직접 센 값 '+ARR(r.cuts)+' · 단계 <b>'+r.phases+'</b> 개 모두 단계의 컷 = s-t 최소 컷 '+ok(r.mism===0)+' · 읽기와 갱신 <b>'+r.ops+'</b>'};},
+  sS10:function(fr){var cuts=bfsFrames(fr,'이번 시행의 컷 값'),tr=kgTrue(6,KGE),okc=cuts.every(function(f){var k=0;KGE.forEach(function(e){if(f.rep[e[0]]!==f.rep[e[1]])k++;});return k===f.cut;});
+    return {ok:okc&&tr===2&&cuts.length===2&&cuts[0].cut===2&&cuts[1].cut===3,t:'상자의 두 시행의 컷 '+ARR(cuts.map(function(f){return f.cut;}))+' = 남은 두 덩어리 사이 간선을 직접 센 값 · 진짜 최소 컷 <b>'+tr+'</b> (모든 나눔을 늘어놓아 구함)'};},
+  sS11:function(fr){var L=last(fr),g=gusfield(5,GHW),ar=wgArcs(GHW,seqN(5)),bad=0,u,v;
+    for(u=0;u<5;u++)for(v=u+1;v<5;v++)if(treeMin(5,g.parent,g.cut,u,v)!==maxFlow(5,ar,u,v,'bfs',true,true).flow)bad++;
+    return {ok:eqA(g.parent,L.parent)&&eqA(g.cut,L.cutVal)&&bad===0&&g.calls===4,t:'상자의 부모 '+ARR(L.parent)+' · 트리 간선의 값 '+ARR(L.cutVal.slice(1))+' = 직접 만든 값 · 쌍 10 개의 트리 값 = 최대 유량 (다른 쌍 <b>'+bad+'</b> 개) '+ok(bad===0)};}
+};
+
+/* ── 연습 문제 ── */
+function mkOpts(id,correct,wrongs,pos,fmt){fmt=fmt||String;var w=[],i;wrongs.forEach(function(x){if(x!==correct&&w.indexOf(x)<0)w.push(x);});w=w.slice(0,3);
+  var list=w.slice();list.splice(pos,0,correct);var box=$('o'+id);box.innerHTML='';
+  list.forEach(function(v,i){var lab=document.createElement('label');var r=document.createElement('input');r.type='radio';r.name='q'+id;r.value=String(i);lab.appendChild(r);lab.appendChild(document.createTextNode(' '+fmt(v)));box.appendChild(lab);});
+  $('ex'+id).setAttribute('data-a',String(pos));return w;}
+function buildEx(){
+  var sm=s1small(),a1=sm.fwd.flow;
+  $('q1t').innerHTML='§1 의 작은 망(s→A 2, s→B 2, A→B 1, A→t 2, B→t 2)에서 되돌리는 칸을 쓰지 않고 번호가 작은 이웃부터 깊이 들어가는 길로만 흘리면 흐름은 얼마에서 멈춥니까?';
+  mkOpts(1,a1,[2,4,5],1);
+  rd('s1','첫 길 s→A→B→t 에 1 을 흘린 뒤 s→A→t 에 1, s→B→t 에 1 을 흘리면 끝나 <b>'+a1+'</b> 입니다. A→B 에 보낸 1 을 물릴 수 없어서입니다. 되돌리는 칸이 있으면 <b>'+sm.rev.flow+'</b> 까지 흘립니다(§1).');
+  var cp=cutCap(EX1,[true,true,false,false]);
+  $('q2t').innerHTML='§1 의 작은 망에서 S = {s, A}, T = {B, t} 로 가른 컷의 용량은 얼마입니까? (S 에서 T 로 나가는 간선만 더합니다)';
+  mkOpts(2,cp,[4,3,7],2);
+  rd('s2','S 에서 T 로 나가는 간선은 s→B(2), A→B(1), A→t(2) 이고 합은 <b>'+cp+'</b> 입니다. 최소 컷 4 는 S = {s} 같은 다른 컷이어서 이 컷은 최소가 아닙니다(§2).');
+  var z=s3zig(1000);
+  $('q3t').innerHTML='§3 의 망에서 M = 1000 이고 길을 가장 길게 고르면 증대는 몇 번입니까? (간선 수가 가장 적은 길을 고르면 2 번입니다)';
+  mkOpts(3,z.worst.aug,[2,1000,4000],0,comma);
+  rd('s3','매번 가운데 칸(용량 1)을 1 씩 오가므로 최대 유량 2M = <b>'+comma(z.worst.flow)+'</b> 을 1 씩 채워 <b>'+comma(z.worst.aug)+'</b> 번입니다. BFS 는 '+z.ek.aug+' 번입니다. 같은 정점 4 개·간선 5 개라도 용량이 횟수를 정합니다(§3).');
+  var bd=ekBound(15,30);
+  $('q4t').innerHTML='정점 15 개 · 간선 30 개인 망에서 에드몬즈-카프 증대 횟수의 상한 2E·⌊V/2⌋ 는 얼마입니까?';
+  mkOpts(4,bd,[450,225,60],3);
+  rd('s4','⌊15/2⌋ = 7 이라 2 × 30 × 7 = <b>'+bd+'</b> 입니다. V·E = 450 은 더 느슨한 값이고 V·E/2 = 225 는 이 편이 증명한 상한이 아닙니다(§3).');
+  var dn=dinic(4,BOX_NET,0,3);
+  $('q5t').innerHTML='§4 상자의 망(s→A 2, s→B 1, A→B 1, A→t 1, B→t 2)에서 디닉은 국면을 몇 번 돕니까?';
+  mkOpts(5,dn.phases,[1,3,4],1);
+  rd('s5','도착점의 레벨이 첫 국면에서 '+dn.lv[0]+', 둘째 국면에서 '+dn.lv[1]+' 이라 국면은 <b>'+dn.phases+'</b> 번이고 최대 유량은 '+dn.flow+' 입니다. 국면마다 레벨이 커지므로 V − 1 번을 넘을 수 없습니다(§4).');
+  var mc=mcmfBF(4,CNET,0,3);
+  $('q6t').innerHTML='§5 상자의 망에서 최소 비용 최대 유량의 총비용은 얼마입니까? (간선 (단위 비용): s→A 용량 2 (1), s→B 용량 2 (5), A→t 용량 2 (5), B→t 용량 2 (1), A→B 용량 1 (1))';
+  mkOpts(6,mc.cost,[20,21,28],2);
+  rd('s6','길의 단위 비용은 '+mc.units.join(', ')+' 이고 각 1 단위씩이라 합이 <b>'+mc.cost+'</b> 입니다(흐름 '+mc.flow+'). 가장 싼 길부터 채웠습니다(§5).');
+  var lt=lbTrans(4,LBNET);
+  $('q7t').innerHTML='<b>[선택 절 §6]</b> §6 상자의 망에서 정점 t 의 초과량(들어온 하한의 합 − 나간 하한의 합)은 얼마입니까?';
+  mkOpts(7,lt.ex[3],[-2,0,4],0,mn);
+  rd('s7','t 로 들어오는 간선 A→t, B→t 의 하한이 1 씩이고 나가는 간선 t→s 의 하한은 0 이라 <b>'+lt.ex[3]+'</b> 입니다. 출발점 s 는 −2 이고 보조 최대 유량 '+lt.flow+' 이 필요한 양과 같아 실현 가능입니다(§6).');
+  var cl=closureCut(4,CLP,CLD),all=CLP.reduce(function(a,b){return a+b;},0);
+  $('q8t').innerHTML='§8 상자에서 네 프로젝트(이익 6, 2 와 비용 3, 3)를 모두 고르면 이익의 합은 얼마입니까? (최대 이익 '+cl.best+' 과 다릅니다)';
+  mkOpts(8,all,[3,5,8],3);
+  rd('s8','6 + 2 − 3 − 3 = <b>'+all+'</b> 입니다. 최대 이익은 '+cl.P+' − '+cl.cut+' = '+cl.best+' 이고, 이미 고른 첫째 이익 프로젝트(6)와 그 선행 비용 하나(3) 위에 둘째 이익 프로젝트(2)를 더하면 선행 비용 하나(3)가 더 들어 2 − 3 = '+mn(all-cl.best)+' 만큼 이익이 줄어듭니다(§8).');
+  var n10=10,p10=2/(n10*(n10-1)),T10=Math.ceil(Math.log(n10)/p10);
+  $('q9t').innerHTML='<b>[선택 절 §10]</b> 정점이 10 개인 그래프에서 카거의 시행 한 번이 정해진 최소 컷을 남길 확률의 하한은 2/(n(n − 1)) 입니다. 틀릴 확률을 1/n 이하로 만드는 반복 횟수 ⌈ln n / (하한)⌉ 는 얼마입니까? (ln 10 ≈ 2.3026)';
+  mkOpts(9,T10,[10,45,90],0);
+  rd('s9','하한은 2/90 이고 ln 10 ÷ (2/90) ≈ '+t1(Math.log(n10)/p10)+' 의 올림 <b>'+T10+'</b> 입니다. 실패 확률은 (1 − 하한)<sup>T</sup> ≤ e<sup>−하한·T</sup> ≤ 1/n 입니다(§10).');
+  Array.prototype.forEach.call(document.querySelectorAll('.ex'),function(ex){var btn=ex.querySelector('.chk'),fd=ex.querySelector('.fdb');
+    btn.addEventListener('click',function(){var sel=ex.querySelector('input[type=radio]:checked');if(!sel){fd.innerHTML='먼저 보기를 하나 고르십시오.';return;}
+      var good=sel.value===ex.getAttribute('data-a');fd.innerHTML=good?'<span class="ok">맞았습니다.</span> 「풀이 보기」에서 계산을 확인하십시오.':'<span class="no">아닙니다.</span> 「풀이 보기」에서 어디서 갈렸는지 확인하십시오.';});});}
+
+/* ── 시작 ── */
+LAB_DEFS();
+Array.prototype.forEach.call(document.querySelectorAll('.foldbtn'),function(bt){var body=bt.nextElementSibling,t=bt.getAttribute('data-t');bt.addEventListener('click',function(){var op=body.hidden;body.hidden=!op;bt.setAttribute('aria-expanded',op?'true':'false');bt.textContent=(op?'▾ ':'▸ ')+t;});});
+startBoxes();
+function drawAll(){Object.keys(LABS).forEach(function(k){drawLab(k);});fillText();if(!buildEx.done){buildEx();buildEx.done=true;}out('nTerm',String(cntTerms()));fillBoxes();}
+window.addEventListener('resize',drawAll);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+drawAll();
+window.ALGOTRACE={CHK:CHK};
+
+})();
+</script>
+<script src="../stepper.js"></script>
+<script src="../../adp/tutor.js"></script>
+</body></html>
