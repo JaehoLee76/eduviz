@@ -5825,8 +5825,11 @@
     ],
     build:function(V){
       var NM=['s','A','B','t'], n=4, S=0, T=3;
-      // 이 장면만 용량을 바꾼 변형(s→B=1, A→t=1, B→t=2): 짧은 길을 다 채운 뒤 더 긴 길이 남아 phase 가 두 번 돕니다.
+      // 이 장면만 용량을 바꾼 변형(앞 장면 대비 s→B 2→1, A→t 2→1 두 개): 짧은 길을 다 채운 뒤 더 긴 길이 남아 phase 가 두 번 돕니다.
+      var BASE=[[0,1,2],[0,2,2],[1,2,1],[1,3,2],[2,3,2]];
       var EG=[[0,1,2],[0,2,1],[1,2,1],[1,3,1],[2,3,2]];
+      var nDiff=0; for(var di=0;di<EG.length;di++){ if(EG[di][2]!==BASE[di][2]) nDiff++; }
+      var NUMKO=['영','한','두','세','네'];
       var cap=[]; var res=[];
       for(var i=0;i<n;i++){ cap.push([0,0,0,0]); res.push([0,0,0,0]); }
       for(var e=0;e<EG.length;e++){ cap[EG[e][0]][EG[e][1]]=EG[e][2]; res[EG[e][0]][EG[e][1]]=EG[e][2]; }
@@ -5856,7 +5859,7 @@
         }
         return 0;
       }
-      snap(0,'디닉: 두 단계 반복. 먼저 BFS로 <b>레벨 그래프</b>(s로부터 거리)를 만듭니다. 이 장면은 phase 가 여러 번 도는 모습을 보이려고 앞 두 장면에서 용량 세 개를 바꾼 변형 네트워크를 씁니다(그래서 최대 유량이 앞 장면의 4 와 다릅니다). flow=0.', null, 0);
+      snap(0,'디닉: 두 단계 반복. 먼저 BFS로 <b>레벨 그래프</b>(s로부터 거리)를 만듭니다. 이 장면은 phase 가 여러 번 도는 모습을 보이려고 앞 두 장면에서 용량 '+NUMKO[nDiff]+' 개(s→B, A→t)를 줄인 변형 네트워크를 씁니다(그래서 최대 유량이 앞 장면의 4 와 다릅니다). flow=0.', null, 0);
       var phase=0, guard=0;
       while(bfsLevel() && guard++<8){
         phase++;
@@ -6442,9 +6445,10 @@
         return {path:p, dt:d[T]};
       }
       snap(0,'MCMF: 각 간선에 (용량, 단위비용). 최대 유량을 흘리되 <b>총비용을 최소</b>로. flow=0, cost=0.', null, 0, null);
-      var r, guard=0;
+      var r, guard=0, plist=[];
       while((r=spfa())!==null && guard++<10){
         var names=r.path.map(function(x){return NM[x];}).join('→');
+        plist.push(names+'(비용 '+r.dt+')');
         snap(1,'<b>비용 최단 경로</b> 발견: '+names+', 경로 단위비용 dist[t]=<b>'+r.dt+'</b>. 아무 길이 아닌 가장 싼 길.', r.path, 0, r.dt);
         var bn=1e9; for(var t=0;t+1<r.path.length;t++) bn=Math.min(bn,res[r.path[t]][r.path[t+1]]);
         snap(2,'경로 위 최소 잔여용량 → 병목 <b>bn='+bn+'</b>.', r.path, bn, r.dt);
@@ -6453,7 +6457,7 @@
         flow+=bn; cost+=bn*r.dt;
         snap(6,'flow = <b>'+flow+'</b>, cost += '+bn+'×'+r.dt+' → cost = <b>'+cost+'</b>. 가장 싼 길로만 늘렸으니 잔여 그래프에는 아직 비용을 더 줄여 줄 순환(음수 사이클)이 없습니다.', r.path, bn, r.dt);
       }
-      snap(7,'더는 증가 경로 없음 → 최대 유량 <b>'+flow+'</b>, 그 중 <b>최소 비용 = '+cost+'</b>. (싼 s→A→t→… 길부터 채웠습니다.)', [], 0, null);
+      snap(7,'더는 증가 경로 없음 → 최대 유량 <b>'+flow+'</b>, 그 중 <b>최소 비용 = '+cost+'</b>. (찾은 순서대로 '+plist.join(', ')+' — 단위비용이 낮은 길부터 채웠습니다.)', [], 0, null);
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx, W=V.W, H=V.H;
       var NM=['s','A','B','t'];
@@ -15839,7 +15843,7 @@
       function snap(line,cap_,_unused,extra){ var f={line:line, cap:cap_, eg:EG,
         excess:excess.slice(), aux:aux.slice(), sflow:sflow.slice(),
         Sp:4, Tp:5}; if(extra) for(var k in extra) f[k]=extra[k]; st.push(f); }
-      snap(0,'하한 있는 유량: 각 간선이 [<b>하한 low</b>, 상한 cap]. 원래 s→t 문제를 <b>t→s 무한 간선</b>으로 닫아 순환으로 만듭니다.', null, {curEdge:4});
+      snap(0,'하한 있는 유량: 각 간선이 [<b>하한 low</b>, 상한 cap]. 원래 s→t 문제를 <b>t→s 간선</b>(충분히 큰 용량 — 이 예에서는 '+EG[4][3]+')으로 닫아 순환으로 만듭니다.', null, {curEdge:4});
       // 1) excess 누적 + 용량 cap-low
       for(var e=0;e<EG.length;e++){ var u=EG[e][0], v=EG[e][1], low=EG[e][2], cp=EG[e][3];
         excess[v]+=low; excess[u]-=low;
@@ -18183,7 +18187,7 @@
         for(t=0;t+1<r.path.length;t++){ var u=r.path[t], v=r.path[t+1]; res[u][v]-=bn; res[v][u]+=bn; }
         snap(4,'경로를 따라 정방향 잔여 '+bn+' 차감, <b>역간선 잔여 '+bn+' 추가</b>(되돌릴 여지).', r.path, bn, r.dist);
         flow+=bn;
-        snap(5,'flow = <b>'+flow+'</b>. BFS 최단을 쓰므로 각 정점의 잔여 최단거리가 단조 비감소 → 증대 O(VE)회 보장.', r.path, bn, r.dist);
+        snap(5,'flow = <b>'+flow+'</b>. BFS 최단을 쓰므로 각 정점의 잔여 최단거리가 단조 비감소 → 간선 하나가 병목이 되는 횟수는 V/2 이하라 증대는 많아야 약 V·E 번(O(VE)).', r.path, bn, r.dist);
       }
       snap(6,'BFS가 t에 도달 못함 → 증가 경로 없음. <b>최대 유량 = '+flow+'</b>(앞 장면과 같은 값). 증가 경로는 '+round+'번만 찾았습니다 — 앞 장면은 번호가 앞선 이웃부터 깊이 들어가는 방식으로 길을 골라 s→A→B→t 를 먼저 흘렸기 때문에 증가 경로가 4번 필요했고 중간에 A→B 흐름을 되돌려야 했습니다. BFS 최단 선택 덕분에 <b>O(V·E²)</b>로 종료가 보장됩니다.', [], 0, null);
       return st; },
