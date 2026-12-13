@@ -1,0 +1,2135 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>알고리즘 — 트리: 찾기도 넣기도 꺼내기도 빠른 그릇 · 5장 · 알고리즘 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="이진 트리의 말과 훑는 순서 넷, 값의 크기 규칙을 얹은 이진 탐색 트리의 찾기·넣기·지우기와 순서·범위 질문, 넣는 순서에 따라 높이가 갈리는 실험, 가장 급한 것만 꺼내는 힙과 우선순위 큐·힙 정렬을 세어 보며 배우는 5장.">
+<meta name="theme-color" content="#1d5a9a">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#1d5a9a; --accent2:#2f6fb3; --accent-ink:#ffffff;
+  --ink:#14212e; --soft:#4f6578; --paper:#f5f8fc; --card:#ffffff;
+  --rule:#d6e3ee; --code:#eaf1f8; --tint:#e3eef8;
+  --good:#17855e; --warn:#a8641a; --bad:#c4415a;
+  --ca:#c25b1d; --cb:#2f6fd0; --cg:#17855e; --ax:#7d8fa1; --gr:#d9e5f0;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#7ab8ff; --accent2:#4f93d6; --accent-ink:#06182b;
+  --ink:#e6eef5; --soft:#9db2c4; --paper:#0e131a; --card:#161d25;
+  --rule:#26384a; --code:#0b1016; --tint:#14212e;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --ca:#ffb27a; --cb:#7ab8ff; --cg:#8fe3b5; --ax:#8aa0b4; --gr:#1c2d3d;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#7ab8ff; --accent2:#4f93d6; --accent-ink:#06182b;
+  --ink:#e6eef5; --soft:#9db2c4; --paper:#0e131a; --card:#161d25;
+  --rule:#26384a; --code:#0b1016; --tint:#14212e;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --ca:#ffb27a; --cb:#7ab8ff; --cg:#8fe3b5; --ax:#8aa0b4; --gr:#1c2d3d;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,#123f6b,#1d5a9a);color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+:root[data-theme="dark"] .hero{background:linear-gradient(135deg,#7ab8ff,#4f93d6)}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.14);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+h2.part{font-size:1.5rem;margin-top:2.8rem;border-bottom:3px solid var(--accent)}
+.partlead{color:var(--soft);margin:.3rem 0 1rem}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+b.term{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.wrap a{color:var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+.ctrl{display:grid;grid-template-columns:190px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.btns button.on{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 코드 블록 */
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.7rem .85rem;margin:.7rem 0;overflow-x:auto;font-size:.84rem;line-height:1.55}
+code{overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+pre code{font-size:inherit}
+pre.out{border-left:4px solid var(--good);margin-top:-.3rem}
+.cap{font-size:.84rem;font-weight:800;color:var(--accent);margin:.7rem 0 .1rem}
+.chip{display:inline-block;font-size:.76rem;font-weight:800;padding:.05rem .5rem;border-radius:999px;border:1px solid var(--accent);color:var(--accent);margin:0 .2rem 0 0;vertical-align:.05em;white-space:nowrap}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}.lab{padding:.75rem}}
+
+/* 수식(MathML) */
+math{font-size:1.25rem;color:var(--ink)}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.8rem 0;
+  overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:.3rem;text-wrap:balance;word-break:keep-all;line-height:1.45}
+.eq .note{display:block;font-size:.86rem;color:var(--soft);margin-top:.35rem;word-break:keep-all;overflow-wrap:break-word;text-align:left}
+.eq math[display="block"]{margin:.6rem 0}
+.eq math~.eqlab{margin-top:.9rem}
+.note math{font-size:1.3em}
+.read math,.look math,.bridge math,.key math,.ex math{font-size:1.3em}
+p math,li math,td math,th math,.where math,.fdb math,.sol math,.opts math,.qna math{font-size:1.12em}
+@media(max-width:520px){math{font-size:1.12rem}}
+.read sup,td sup,p sup{font-size:.75em;line-height:0}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">알고리즘 5장 · 트리</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">ALGORITHM LAB · 5장 트리</p>
+  <h1>트리 — 찾기도 넣기도 꺼내기도 빠른 그릇</h1>
+  <p class="goal">4장은 줄 세운 배열에서 이분 탐색으로 찾는 길을 닦았지만, 값이 계속 들어올 때는 끼울 자리를 만들려고 뒤 칸을 밀어야 하는 값을 치렀습니다(4장 §7). 2장의 해시 테이블은 찾기와 넣기가 빠른 대신 크기 순서와 범위를 잃었습니다(2장 §7). 이 장은 두 빈 곳을 한 그릇으로 메웁니다. 칸을 한 줄이 아니라 가지가 갈라지는 모양으로 놓은 트리입니다. 먼저 트리의 말(§2)과 훑는 순서 넷(§3)을 익히고, 크기 규칙을 얹은 이진 탐색 트리가 찾기·넣기(§5), 순서·범위 질문(§6), 지우기(§7)를 어떻게 하는지 봅니다. 그 빠름이 값을 넣는 순서에 따라 무너질 수 있음을 세어 보고(§8), 옆길로 한 걸음 가서 &lsquo;가장 급한 것&rsquo;만 계속 꺼내는 그릇인 힙(§9~§10)과 우선순위 큐·힙 정렬(§11)을 만듭니다. 이 장은 두 부분입니다. <b>1부</b>는 본 줄기이고, <b>2부</b>는 선택으로 재귀 없는 순회와 상위 k 개 뽑기를 따로 모았습니다.</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="card">
+  <b>이 편의 선수 지식.</b> 0장부터 4장까지 읽으셨다면 충분합니다. <b>비교·단계 수·의사코드</b>(0장), <b>이분 탐색·최악의 경우·평균의 경우·⌊log₂ n⌋ + 1</b>(1장 §4~§5), <b>배열의 칸 밀기·연결 리스트·스택·큐·해시 테이블</b>(2장 §1·§3~§7), <b>재귀·바닥 경우·불변식·병합 정렬의 층별 일의 양·하한</b>(3장 §2·§6·§9), <b>하한·상한 위치·정렬해 두는 값어치</b>(4장 §4·§7)는 앞 장에서 정의했으므로 다시 정의하지 않고 이어서 씁니다. 1장 §8(마스터 정리)과 앞 장들의 2부는 선택이라 이 편은 전제하지 않습니다. 층별 일의 양을 세는 방식은 §10 에서 이 편 안에서 다시 세웁니다. 새 용어(개념 이름)는 <b>1부에 <span id="nTerm1"></span>개, 2부에 <span id="nTerm2"></span>개</b>이고, 처음 나오는 자리에서 뜻을 적습니다. 코드에 처음 나오는 이름과 기호(<code>deque</code>, <code>popleft</code>, <code>heapq</code>, <code>heappush</code> 등)는 이 개수에 넣지 않고 나오는 자리에서 한 줄씩 뜻을 적습니다.<br>
+  <b>공통 안내.</b> 읽는 법과 <b>단계 실행 상자</b> 쓰는 법은 0장의 <a href="0001-algo00-intro.html#howto">「이 실험실 읽는 법」</a>에 있습니다. 이 장은 값 두 개를 견준 횟수를 <b>비교 수</b>로 세고, 트리에서는 지나온 노드 하나마다 비교 한 번으로 셉니다(한 번의 비교로 &lsquo;같은지·작은지&rsquo;를 함께 가린다는 1장 §4 의 약속 그대로입니다).<br>
+  <b>학습 동선.</b> <b>1부만 읽어도 6장(그래프) 이후가 읽힙니다.</b> 2부는 선택이라, 1부를 읽은 뒤 필요해질 때 돌아와 읽으시면 됩니다. 2부 소절마다 첫 줄에 먼저 읽어야 할 1부 절을 적어 두었습니다. 스스로 균형을 잡는 트리와 고급 트리는 1부 끝의 「이 장의 심화」에서 고르실 수 있습니다.
+</div>
+
+<h3>이 편의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><th colspan="3" class="l">1부 · 본 줄기 (6장 이후를 읽는 데 필요한 전부)</th></tr>
+<tr><td>§1</td><td class="l">배열·해시·연결 리스트가 찾기·넣기·순서 묻기에서 어디가 비는지 한 표로 보고, 빈 곳을 메울 모양을 정합니다</td><td class="l">읽기만</td></tr>
+<tr><td>§2</td><td class="l">이진 트리의 말(노드·자식·부모·간선·뿌리·잎·깊이·높이·서브트리·층 수)을 표 하나와 그림으로 하나씩 익히고, 노드 수에 따라 가능한 층 수의 범위를 셉니다</td><td class="l">노드 고르기</td></tr>
+<tr><td>§3</td><td class="l">모든 노드를 한 번씩 보는 순서 넷(전위·중위·후위·층별)을 같은 트리에서 뽑아 나란히 놓습니다</td><td class="l">트리·순서 고르기, 슬라이더, 단계 실행 상자</td></tr>
+<tr><td>§4</td><td class="l">값의 크기 규칙(이진 탐색 트리)을 세우고, 한 쌍씩만 보면 속는 트리를 가려내고, 중위 순회가 정렬 순서가 되는 까닭을 논증합니다</td><td class="l">트리 고르기</td></tr>
+<tr><td>§5</td><td class="l">찾기와 넣기를 한 줄로 세우고, 4장 §7 의 칸 밀기 값과 같은 흐름으로 비교합니다</td><td class="l">단계 실행 상자, 키 넣기·찾기</td></tr>
+<tr><td>§6</td><td class="l">2장 §7 에서 해시가 못 한다던 최솟값·다음 큰 키·범위를 묻습니다</td><td class="l">범위 슬라이더 둘</td></tr>
+<tr><td>§7</td><td class="l">지우기의 세 경우와 중위 후속자를 세웁니다</td><td class="l">지울 키 고르기</td></tr>
+<tr><td>§8</td><td class="l">같은 키를 넣는 순서에 따라 높이가 어떻게 갈리는지 세고, 균형이 왜 중요한지 정리합니다</td><td class="l">노드 수 슬라이더, 넣는 순서 고르기</td></tr>
+<tr><td>§9</td><td class="l">가장 급한 것만 꺼내는 그릇으로 힙을 세우고, 넣기와 꺼내기의 비교·교환 수를 셉니다</td><td class="l">단계 실행 상자 둘, 넣기·꺼내기</td></tr>
+<tr><td>§10</td><td class="l">힙 만들기가 O(n) 인 까닭을 층별로 셉니다</td><td class="l">단계 실행 상자, n 슬라이더</td></tr>
+<tr><td>§11</td><td class="l">우선순위 큐로 쓰는 파이썬 <code>heapq</code> 와 힙 정렬을 3장의 하한과 비교합니다</td><td class="l">정렬 단계 슬라이더</td></tr>
+<tr><td>§12</td><td class="l">연습 문제를 풉니다</td><td class="l">보기 고르기</td></tr>
+<tr><td>§13</td><td class="l">1부를 돌아보고, 심화 장면으로 가는 링크를 모읍니다</td><td class="l">읽기만</td></tr>
+<tr><th colspan="3" class="l">2부 · 더 나아가기 (선택 · 소절마다 먼저 읽을 1부 절을 적어 둠)</th></tr>
+<tr><td>A</td><td class="l">재귀 없이 스택으로 중위 순회하기 (먼저: 1부 §3)</td><td class="l">트리 고르기, 단계 슬라이더</td></tr>
+<tr><td>B</td><td class="l">크기 k 짜리 힙으로 상위 k 개 뽑기 (먼저: 1부 §9~§11)</td><td class="l">k 고르기</td></tr>
+</table></div>
+
+<div id="part1">
+<h2 class="part" id="part1h">1부 · 본 줄기</h2>
+<p class="partlead">찾기·넣기·순서 묻기를 모두 빠르게 하는 그릇(트리)과, 가장 급한 것만 계속 꺼내는 그릇(힙)을 세우는 줄기입니다. 6장(그래프) 이후는 이 1부만으로 읽힙니다.</p>
+
+<section id="sec1">
+<h2><span class="no">1</span>막힘 — 찾기도 넣기도 순서도 되는 그릇은 없었다</h2>
+<div class="bridge">4장 §7 은 줄 세운 배열이 값을 끼울 때 칸을 밀어야 해서 비싸다고 했고, 2장 §7 은 해시 테이블이 순서와 범위를 모른다고 했습니다. 이 절이 두 약속을 받아, 한 표로 모읍니다.</div>
+<p>그릇에게 시키는 일을 셋으로 갈라 봅니다. <b>찾기</b>(키 하나가 있는가), <b>넣기</b>(새 키를 끼우기), <b>순서 묻기</b>(가장 작은 키, 어떤 값보다 큰 첫 키, 어느 범위의 키 전부). 값이 n = <span data-v="n1"></span> 개 담긴 그릇에서 지금까지 배운 그릇이 이 셋을 얼마에 하는지 한 표로 놓습니다.</p>
+<div class="tbwrap"><table class="route"><thead><tr><th class="l">그릇</th><th class="l">찾기</th><th class="l">넣기</th><th class="l">순서 묻기</th></tr></thead><tbody id="t1B"></tbody></table></div>
+<p>표를 위에서 아래로 훑으면 빈 곳이 보입니다. 줄 세운 배열은 찾기와 순서 묻기가 되지만 넣기가 칸 밀기입니다. 해시 테이블은 찾기와 넣기가 되지만 순서 묻기를 전부 훑는 수밖에 없습니다. 연결 리스트는 끼우기는 되지만 줄 서 있어도 가운데로 뛰어갈 수 없어 찾기가 느립니다. <b>세 가지가 모두 되는 그릇은 이 표에 없습니다.</b></p>
+<p>왜 줄 세운 배열은 넣기가 막힐까요. 이분 탐색이 빠른 까닭은 가운데 칸 번호를 계산해 바로 뛰어갈 수 있어서였고, 번호로 뛰려면 칸이 빈틈없이 붙어 있어야 했습니다. 그래서 끼울 때마다 뒤 칸이 줄줄이 밀립니다. 막힌 곳은 &lsquo;번호로 뛰는 일&rsquo;과 &lsquo;칸이 붙어 있어야 하는 일&rsquo;이 한 몸이라는 점입니다. 둘을 떼어 놓을 수는 없을까요. 값마다 &lsquo;나보다 작은 것은 이쪽, 큰 것은 저쪽&rsquo;이라는 <b>두 갈래 길을 직접 쥐게</b> 하면, 번호를 계산하지 않아도 되고 칸이 붙어 있을 필요도 없으니 끼울 때 밀 일이 사라집니다. 이 모양을 다음 절에서 이름 붙여 만듭니다.</p>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>두 갈래 길을 쥔 노드 — 이진 트리</h2>
+<div class="bridge">§1 에서 그린 &lsquo;값마다 두 갈래 길을 쥔다&rsquo;는 모양에 이름을 붙이고, 그 모양을 설명하는 말을 하나씩 정합니다.</div>
+<p>먼저 조각 하나에 이름을 붙입니다. 값 하나와 그 값이 쥔 길을 합친 한 조각이 <b class="term">노드</b>(node)이고, 노드가 쥔 길이 가리키는 노드를 그 노드의 <b class="term">자식</b>(child)이라 합니다. 거꾸로 자기를 가리키는 쪽 노드는 <b class="term">부모</b>(parent)입니다.</p>
+<p>이어서 모양에 이름을 붙입니다. 부모와 자식을 잇는 선이 <b class="term">간선</b>(edge)입니다. 한 노드의 자식이 많아야 둘이고 왼쪽 자식과 오른쪽 자식을 구별하는 모양이 <b class="term">이진 트리</b>(binary tree)입니다.</p>
+<p>트리 안의 자리에도 이름이 있습니다. 맨 위에서 모든 노드가 거슬러 올라가 닿는 노드가 <b class="term">뿌리</b>(root)이고, 자식이 하나도 없는 노드가 <b class="term">잎</b>(leaf)입니다.</p>
+<p>트리 안에서 거리를 재는 말은 둘이고, 둘 다 간선의 수로 셉니다. 한 노드의 <b class="term">깊이</b>(depth)는 뿌리에서 그 노드까지 내려가는 간선 수(뿌리는 0)이고, <b class="term">높이</b>(height)는 그 노드에서 가장 먼 잎까지 내려가는 간선 수(잎은 0)입니다. 트리의 높이는 뿌리의 높이입니다. 깊이는 위에서 아래로 재고 높이는 아래에서 위로 재는 셈이라, 뿌리는 깊이가 가장 작고 높이가 가장 크며 잎은 그 반대입니다.</p>
+<p>한 노드와 그 아래 매달린 노드를 전부 묶은 조각은 그 노드를 뿌리로 하는 작은 이진 트리이고, 이것을 <b class="term">서브트리</b>(subtree)라 합니다.</p>
+<p>끝으로 층을 셉니다. 같은 깊이의 노드가 한 층이고, 맨 위부터 맨 아래까지 층의 개수가 <b class="term">층 수</b>입니다. 높이는 간선을 세고 층 수는 층을 세므로 <b>층 수 = 높이 + 1</b> 입니다(노드 하나뿐인 트리는 높이 0, 층 수 1). 이 한 칸 차이가 뒤에서 자주 섞이니 기억해 둡니다. 비교 한 번이 노드 하나를 지나는 일이라 &lsquo;지나는 노드 수&rsquo;는 높이 + 1 로 셉니다.</p>
+<p>아래 표가 이 말들을 이 장의 첫 트리(뿌리 8, 왼쪽 자식 3 은 자식 1·6, 오른쪽 자식 10 은 오른쪽 자식 14)에서 하나씩 짚습니다.</p>
+<div class="tbwrap"><table class="route"><thead><tr><th class="l">용어</th><th class="l">뜻</th><th class="l">이 트리에서</th></tr></thead><tbody id="t2T"></tbody></table></div>
+<p>같은 트리를 파이썬 클래스로 만들어 노드마다 말들을 셉니다. <code>height</code> 와 <code>size</code> 는 서브트리에 같은 물음을 되풀이하는 재귀이고, 빈자리(<code>None</code>)가 바닥 경우입니다(3장 §6). 빈자리의 높이를 −1 로 둔 것은 약속입니다. 잎의 높이가 <code>1 + max(−1, −1) = 0</code> 이 되어 &lsquo;잎은 0&rsquo;과 같은 식으로 맞아떨어지게 하려는 값입니다. <code>n.bit_length()</code> 는 n 을 2 진수로 썼을 때의 자릿수입니다(1장 §6). 출력 줄은 <code>f"…"</code> 로 만듭니다. 따옴표 앞에 <code>f</code> 를 붙인 문자열은 중괄호 <code>{…}</code> 자리에 값을 끼워 넣고(<a href="../../pylab/labs/0006-py05-modern-python.html">파이썬 5장 §1 f-string</a>), <code>{key:&gt;2}</code> 의 <code>:&gt;2</code> 는 그 값을 두 칸 폭에 오른쪽으로 맞추라는 서식입니다. 표의 줄을 가지런히 하려는 것이고, 이 장 코드의 <code>:&gt;4</code> 도 같으며 <code>:&lt;5</code> 는 왼쪽 맞춤, <code>:.3f</code> 는 소수 셋째 자리까지 쓰라는 뜻입니다.</p>
+<p class="cap">파이썬 · 노드와 깊이·높이·서브트리 크기 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>class Node:
+    def __init__(self, key, left=None, right=None):
+        self.key = key        # 이 노드가 담은 값
+        self.left = left      # 왼쪽 자식 (없으면 None)
+        self.right = right    # 오른쪽 자식 (없으면 None)
+
+
+def height(node):
+    """간선(노드를 잇는 선) 수로 센 높이. 빈 자리는 -1, 잎은 0."""
+    if node is None:
+        return -1
+    return 1 + max(height(node.left), height(node.right))
+
+
+def size(node):
+    """이 노드를 뿌리로 하는 서브트리의 노드 수."""
+    if node is None:
+        return 0
+    return 1 + size(node.left) + size(node.right)
+
+
+def rows(node, depth=0):
+    """노드마다 (키, 깊이, 높이, 서브트리 크기, 잎인가) 를 모은다."""
+    if node is None:
+        return []
+    leaf = node.left is None and node.right is None
+    return ([(node.key, depth, height(node), size(node), leaf)]
+            + rows(node.left, depth + 1) + rows(node.right, depth + 1))
+
+
+tree = Node(8, Node(3, Node(1), Node(6)), Node(10, None, Node(14)))
+print("키 깊이 높이 크기 잎")
+for key, d, h, s, leaf in rows(tree):
+    print(f"{key:&gt;2} {d:&gt;4} {h:&gt;4} {s:&gt;4} {leaf}")
+print("트리의 높이", height(tree), "노드 수", size(tree))
+
+# n 개를 담는 이진 트리가 가질 수 있는 가장 낮은 층 수 (2 진수 자릿수와 같다)
+for n in (1, 2, 3, 4, 7, 8, 15, 16, 1000):
+    print(n, n.bit_length())</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>키 깊이 높이 크기 잎
+ 8    0    2    6 False
+ 3    1    1    3 False
+ 1    2    0    1 True
+ 6    2    0    1 True
+10    1    1    2 False
+14    2    0    1 True
+트리의 높이 2 노드 수 6
+1 1
+2 2
+3 2
+4 3
+7 3
+8 4
+15 4
+16 5
+1000 10</code></pre>
+<p>8 이 뿌리라 깊이 0 이고 높이 2 이며 서브트리는 트리 전체(6 개)입니다. 1·6·14 는 자식이 없는 잎이라 높이 0 이고 서브트리가 자기 하나입니다. 10 은 오른쪽 자식 14 만 있어 높이 1 입니다. 맨 아래 아홉 줄은 n 개를 담는 이진 트리의 층 수가 가장 적을 때의 값이고, 이 수가 §8 까지 이어집니다. 아래에서 노드를 골라 같은 값을 그림으로 확인합니다.</p>
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 노드 하나가 쥔 것</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>키를 하나 고르면 그 노드(주황), 부모와 자식(초록), 그 노드 아래의 서브트리(파랑 테두리 안)가 칠해집니다.</li>
+      <li>뿌리(8)와 잎(1·6·14)을 골라 깊이와 높이가 거꾸로 움직이는 것을 봅니다. 뿌리는 깊이가 0 이고 높이가 가장 크고, 잎은 높이가 0 이고 깊이가 가장 큽니다.</li>
+      <li>결과 창의 값이 위 파이썬 표와 같은지 확인합니다.</li>
+    </ol></div>
+  <div class="btns" id="npick" role="group" aria-label="노드 고르기"></div>
+  <canvas id="c1" aria-label="이진 트리 그림. 고른 노드는 주황, 부모와 자식은 초록, 그 노드의 서브트리는 파랑으로 칠해집니다."></canvas>
+  <div class="read" id="r1"></div>
+</div>
+<p>이제 &lsquo;n 개를 담는 트리는 얼마나 낮을 수 있고 얼마나 높을 수 있는가&rsquo;를 셉니다. 한 층에는 깊이 d 인 노드가 많아야 2<sup>d</sup> 개 들어가므로(뿌리 1, 그다음 층 많아야 2, 그다음 4, …), 높이가 h 인 트리의 노드는 모두 합쳐 많아야 1 + 2 + … + 2<sup>h</sup> = 2<sup>h+1</sup> − 1 개입니다. n 개가 들어가려면 이 수가 n 이상이어야 합니다. 곧 2<sup>h+1</sup> − 1 ≥ n, 양변에 1 을 더하면 2<sup>h+1</sup> ≥ n + 1, 로그를 취하면 h + 1 ≥ log₂(n + 1) 입니다. 층 수 h + 1 은 정수이므로 <b>층 수는 적어도 ⌈log₂(n + 1)⌉</b> 입니다(⌈ ⌉ 는 올림).</p>
+<p>이 식은 1장에서 본 ⌊log₂ n⌋ + 1 과 같은 수입니다. 이유는 경계를 따져 보면 됩니다. k = ⌊log₂ n⌋ 이면 2<sup>k</sup> ≤ n &lt; 2<sup>k+1</sup> 이고, 각 변에 1 을 더해도 2<sup>k</sup> &lt; n + 1 ≤ 2<sup>k+1</sup> 이므로 k &lt; log₂(n + 1) ≤ k + 1 입니다. 이 사이에 있는 수를 올림하면 k + 1 입니다. n = 7(2<sup>3</sup> − 1)이 경계라 맨 오른쪽 등호가 실제로 쓰이는 자리이고, n = 8 에서는 층 수가 4 로 한 층 늘어납니다. 아래 표가 n = 1~16 과 1000 에서 두 식이 같은 값을 주는지 하나씩 셉니다. 이 값이 위 코드가 찍은 <code>n.bit_length()</code> 와도 같습니다. 반대쪽 끝에서는 노드를 한 줄로 이으면 높이가 n − 1 까지 커질 수 있고 그때 층 수는 n 입니다.</p>
+<div class="tbwrap"><table class="route"><thead><tr><th>노드 수 n</th><th>층 수 L 개로 담는 범위 2<sup>L−1</sup> − 1 &lt; n ≤ 2<sup>L</sup> − 1</th><th>⌈log₂(n + 1)⌉</th><th>⌊log₂ n⌋ + 1</th><th>같은가</th><th>가장 높은 층 수 n</th></tr></thead><tbody id="t2B"></tbody></table></div>
+<p>다섯째 열의 ✓ 가 모두 켜져 있으니 두 식은 이 범위에서 같습니다. 1장 §4 에서 이분 탐색이 한 번 찾는 데 비교를 최대 몇 번 하는지로 보았던 바로 그 수 ⌊log₂ n⌋ + 1 이 여기서는 &lsquo;트리가 낮아질 수 있는 하한&rsquo;으로 다시 나왔고, 이것이 우연이 아님은 §8 에서 보입니다. 마지막 열은 그 반대 끝으로, 높이가 n 에 가까워지면 트리가 연결 리스트(2장 §3)와 다를 바 없어집니다. 높이가 이 둘 사이 어디에 앉느냐가 이 장의 이야기를 정합니다.</p>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>모든 노드를 한 번씩 — 훑는 순서 넷</h2>
+<div class="bridge">§2 의 트리에는 칸 번호가 없어서 &lsquo;앞에서부터 차례로&rsquo;가 통하지 않습니다. 모든 노드를 빠짐없이 한 번씩 보려면 순서를 정해야 합니다.</div>
+<p>갈래가 있으니 막힙니다. 한 노드에서 자기 자신을 먼저 볼지, 왼쪽 길로 먼저 내려갈지, 오른쪽으로 갈지가 정해져 있지 않습니다. 모든 노드를 한 번씩 방문하는 일을 <b class="term">순회</b>(traversal)라 하고, 순서를 정하는 가장 곧은 방법은 &lsquo;서브트리에 같은 방법을 되풀이한다&rsquo;는 재귀입니다(3장 §6의 바닥 경우는 빈자리입니다). 자기 자신을 보는 때를 왼쪽 서브트리의 앞·사이·뒤 중 어디에 두느냐에 따라 셋이 나옵니다.</p>
+<p>자신 → 왼쪽 → 오른쪽 순서가 <b class="term">전위 순회</b>(pre-order), 왼쪽 → 자신 → 오른쪽이 <b class="term">중위 순회</b>(in-order), 왼쪽 → 오른쪽 → 자신이 <b class="term">후위 순회</b>(post-order)입니다. 넷째는 재귀가 아닙니다. 위 층부터 한 층씩 왼쪽에서 오른쪽으로 보는 <b class="term">층별 순회</b>(level-order)이고, 2장 §5 의 큐로 합니다. 뿌리를 큐에 넣고, 큐에서 노드를 꺼내 방문한 뒤 그 노드의 자식을 큐 뒤에 넣는 일을 큐가 빌 때까지 되풀이하면 가까운 노드부터 나옵니다.</p>
+<p class="cap">파이썬 · 순서 넷을 같은 트리에서 뽑기 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>from collections import deque
+
+
+class Node:
+    def __init__(self, key, left=None, right=None):
+        self.key = key
+        self.left = left
+        self.right = right
+
+
+def preorder(node, out):
+    if node is None:
+        return
+    out.append(node.key)          # 자신
+    preorder(node.left, out)      # 왼쪽
+    preorder(node.right, out)     # 오른쪽
+
+
+def inorder(node, out):
+    if node is None:
+        return
+    inorder(node.left, out)       # 왼쪽
+    out.append(node.key)          # 자신
+    inorder(node.right, out)      # 오른쪽
+
+
+def postorder(node, out):
+    if node is None:
+        return
+    postorder(node.left, out)     # 왼쪽
+    postorder(node.right, out)    # 오른쪽
+    out.append(node.key)          # 자신
+
+
+def levelorder(root):
+    """층별 순회: 큐에 넣은 차례대로 꺼내고, 꺼낸 노드의 자식을 뒤에 넣는다."""
+    out, q = [], deque([root])
+    while q:
+        node = q.popleft()
+        out.append(node.key)
+        for child in (node.left, node.right):
+            if child is not None:
+                q.append(child)
+    return out
+
+
+tree = Node(8, Node(3, Node(1), Node(6)), Node(10, None, Node(14)))
+for name, walk in (("전위", preorder), ("중위", inorder), ("후위", postorder)):
+    out = []
+    walk(tree, out)
+    print(name, out)
+print("층별", levelorder(tree))</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>전위 [8, 3, 1, 6, 10, 14]
+중위 [1, 3, 6, 8, 10, 14]
+후위 [1, 6, 3, 14, 10, 8]
+층별 [8, 3, 10, 1, 6, 14]</code></pre>
+<p><code>deque</code> 는 양 끝에서 넣고 빼는 큐이고(2장 §5), <code>popleft()</code> 는 맨 앞에서 하나 꺼냅니다. 네 줄을 나란히 읽으면 차이가 보입니다. 전위는 뿌리 8 이 맨 앞이고 중위는 뿌리가 한가운데이며(왼쪽 서브트리의 1·3·6 이 먼저), 후위는 뿌리 8 이 맨 뒤입니다. 층별은 8 → (3, 10) → (1, 6, 14) 로 깊이 순서입니다. 중위의 <code>[1, 3, 6, 8, 10, 14]</code> 는 작은 것부터 큰 것으로 줄 서 있습니다. 이 트리의 값이 아무렇게나가 아니라 뒤에서 이름을 붙일 규칙(§4)을 지키고 있기 때문입니다.</p>
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 같은 트리를 네 가지 순서로</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>순서를 하나 고르고 슬라이더를 움직이면, 방문한 노드(초록)가 늘어나며 방문 번호가 붙고 지금 방문한 노드는 주황입니다.</li>
+      <li>트리를 「오른쪽으로만 이어진 트리」로 바꾸면 전위·중위·후위·층별이 어떻게 갈리는지 봅니다. 한 줄이면 네 순서의 차이가 줄어듭니다.</li>
+      <li>아래 표에서 같은 트리의 네 순서가 나란히 있는지 확인합니다.</li>
+    </ol></div>
+  <div class="btns" id="tpick" role="group" aria-label="트리 고르기"></div>
+  <div class="btns" id="opick" role="group" aria-label="순서 고르기"></div>
+  <canvas id="c2" aria-label="이진 트리 그림. 고른 순서로 방문한 노드에 방문 번호가 붙고 지금 방문한 노드는 주황으로 칠해집니다."></canvas>
+  <div class="ctrl"><label for="e2k">몇 번째 방문까지</label><input type="range" id="e2k" min="0" max="6" step="1" value="3"><output id="e2ko"></output></div>
+  <div class="tbwrap"><table class="route"><thead><tr><th class="l">순서</th><th class="l">방문 차례 (이 트리)</th></tr></thead><tbody id="t3B"></tbody></table></div>
+  <div class="read" id="r2"></div>
+</div>
+<p>재귀 순회가 코드 줄과 호출 스택에서 어떻게 움직이는지 중위 순회로 한 단계씩 따라갑니다. 자식이 없는 자리(NIL)에서는 곧바로 되돌아가고, 호출은 스택에 쌓였다가 돌아오며 빠집니다.</p>
+<p><b>상자가 멈추는 줄.</b> 이 상자는 <span data-stops="sIn"></span> 에서 멈춥니다. 처음에 0번 줄, 왼쪽·오른쪽 자식으로 호출할 때 2번·4번 줄, 자식이 없어 되돌아갈 때 1번 줄, 노드를 방문할 때 3번 줄, 순회를 마치고 부모로 돌아올 때 5번 줄입니다. 줄을 누가 먼저 지나는지는 깊이가 아니라 호출 순서이고, 맨 아래 줄 결과는 중위의 <code>[1, 3, 6, 8, 10, 14]</code> 와 같습니다.</p>
+<div class="lab" id="L2b">
+  <p class="labtitle">실험 3 · 중위 순회를 한 단계씩</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>다음 ▸ 을 누르며 왼쪽 끝까지 내려가는 동안 호출 스택이 길어지고, 1 에서 처음 방문이 일어나는 것을 봅니다.</li>
+      <li>방문이 일어날 때마다 아래 초록 줄이 오름차순으로 한 칸씩 늘어나는지 봅니다.</li>
+    </ol></div>
+  <div class="stepper" id="sIn" data-scene="algo5_02" data-title="중위 순회 — 왼쪽 → 자신 → 오른쪽"></div>
+  <div class="read" id="rIn"></div>
+</div>
+<p>네 순서는 쓰임이 갈립니다. 전위는 &lsquo;자기가 먼저 알려져야 하는 일&rsquo;(트리 복사)에, 후위는 &lsquo;아래를 다 모은 뒤 자기를 정하는 일&rsquo;(폴더 크기 합산, 지우기)에, 층별은 &lsquo;가까운 것부터 보는 일&rsquo;에 맞습니다. 중위는 다음 절에서 값의 규칙이 더해지는 순간 정렬 순서를 주는 순서가 됩니다.</p>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>크기 규칙을 얹는다 — 이진 탐색 트리</h2>
+<div class="bridge">§3 의 순서는 값이 어떻게 놓였는지와 무관하게 모든 노드를 한 번씩 보여 줄 뿐입니다. 값을 찾을 때 한쪽 갈래를 버리려면, 값이 놓이는 곳에 규칙이 있어야 합니다.</div>
+<p>값이 아무 데나 놓인 트리에서 x 를 찾으려면 어느 갈래에 있을지 알 길이 없어 노드를 다 봐야 합니다(§2 의 노드 수 n). 이분 탐색이 빨랐던 이유(1장 §4)는 &lsquo;줄 서 있다&rsquo;는 규칙 덕분에 가운데 칸을 본 뒤 한쪽 절반을 통째로 버릴 근거가 있었기 때문입니다. 트리에도 같은 근거를 주는 규칙을 씁니다. <b class="term">이진 탐색 트리</b>(binary search tree, BST)는 모든 노드에서 <b>왼쪽 서브트리의 모든 키 &lt; 그 노드의 키 &lt; 오른쪽 서브트리의 모든 키</b>가 성립하는 이진 트리입니다(키는 서로 다르다고 둡니다. 같은 값이 들어올 때의 약속은 §5 에서 정합니다).</p>
+<p>규칙의 &lsquo;모든&rsquo;에 힘이 실려 있습니다. 자식만 부모와 견주면 되는 것처럼 읽기 쉽지만, 오른쪽 서브트리 아래 깊은 곳의 키도 이 노드보다 커야 하고, 왼쪽 깊은 곳도 작아야 합니다. 부모와 자식을 한 쌍씩만 견주는 검사(<code>local_ok</code>)와, 내려가며 키가 놓일 수 있는 범위 <code>(lo, hi)</code> 를 좁혀 가는 검사(<code>range_ok</code>)를 나란히 놓아 둘이 다른 트리를 찾습니다.</p>
+<p class="cap">파이썬 · 한 쌍씩 견주는 검사와 범위로 견주는 검사 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>class Node:
+    def __init__(self, key, left=None, right=None):
+        self.key = key
+        self.left = left
+        self.right = right
+
+
+def local_ok(node):
+    """부모와 자식을 한 쌍씩만 견준다."""
+    if node is None:
+        return True
+    if node.left is not None and not node.left.key &lt; node.key:
+        return False
+    if node.right is not None and not node.right.key &gt; node.key:
+        return False
+    return local_ok(node.left) and local_ok(node.right)
+
+
+def range_ok(node, lo=None, hi=None):
+    """내려가면서 키가 놓일 수 있는 범위 (lo, hi) 를 좁혀 가며 견준다."""
+    if node is None:
+        return True
+    if lo is not None and not node.key &gt; lo:
+        return False
+    if hi is not None and not node.key &lt; hi:
+        return False
+    return range_ok(node.left, lo, node.key) and range_ok(node.right, node.key, hi)
+
+
+def inorder(node, out):
+    if node is not None:
+        inorder(node.left, out)
+        out.append(node.key)
+        inorder(node.right, out)
+    return out
+
+
+trees = {
+    "맞는 트리": Node(8, Node(3, Node(1), Node(6)), Node(10, None, Node(14))),
+    "속는 트리": Node(8, Node(3, Node(1), Node(9)), Node(10)),
+    "틀린 트리": Node(8, Node(3, Node(1), Node(6)), Node(5)),
+}
+for name, t in trees.items():
+    print(name, local_ok(t), range_ok(t), inorder(t, []))</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>맞는 트리 True True [1, 3, 6, 8, 10, 14]
+속는 트리 True False [1, 3, 9, 8, 10]
+틀린 트리 False False [1, 3, 6, 8, 5]</code></pre>
+<p>두 번째 줄 「속는 트리」가 핵심입니다. 이 트리에서 3 의 오른쪽 자식 9 는 부모 3 보다 크니 한 쌍씩 견주는 검사는 통과시킵니다. 그러나 9 는 뿌리 8 의 <b>왼쪽</b> 서브트리 안에 있으니 8 보다 작아야 하는데 크므로 범위 검사는 거짓입니다. 중위 순회 <code>[1, 3, 9, 8, 10]</code> 도 줄 서 있지 않습니다. 셋째 줄 「틀린 트리」는 한 쌍부터 틀려 두 검사가 모두 거짓입니다.</p>
+<div class="lab" id="L3">
+  <p class="labtitle">실험 4 · 규칙을 지키는 트리와 속는 트리</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>「속는 트리」를 고르면 9(분홍)가 뿌리 8 의 왼쪽 서브트리 안에 있어 규칙을 깨고 있는 것을 봅니다. 한 쌍 검사는 ✓ 인데 범위 검사는 ✗ 입니다.</li>
+      <li>세 트리의 중위 순회가 줄 서 있는지와 범위 검사 결과가 항상 같이 움직이는 것을 확인합니다.</li>
+    </ol></div>
+  <div class="btns" id="bpick" role="group" aria-label="트리 고르기"></div>
+  <canvas id="c3" aria-label="이진 트리 그림. 규칙을 깨는 노드는 분홍으로 칠해집니다."></canvas>
+  <div class="read" id="r3"></div>
+</div>
+<p>이제 §3 이 남긴 물음에 답합니다. <b>왜 이진 탐색 트리의 중위 순회는 정렬 순서입니까.</b> 트리의 노드 수에 대한 귀납(induction), 곧 &lsquo;작은 트리에서 성립하면 한 칸 큰 트리에서도 성립한다&rsquo;를 되풀이하는 논증으로 세웁니다.</p>
+<p><b>바닥.</b> 노드가 없거나 하나뿐인 트리는 방문할 키가 많아야 하나이니 늘 줄 서 있습니다. <b>올라가는 걸음.</b> 노드가 m 개 이하인 모든 이진 탐색 트리에서 중위 순회가 정렬 순서라고 합시다. 노드가 m + 1 개인 이진 탐색 트리의 뿌리를 r, 왼쪽 서브트리를 L, 오른쪽 서브트리를 R 이라 하면 L 과 R 은 뿌리 하나가 빠졌으니 노드가 m 개 이하입니다. 그리고 L 과 R 도 이진 탐색 트리입니다. 규칙이 &lsquo;<b>모든</b> 노드에서&rsquo; 성립한다고 했으니, L 안의 어느 노드에서든 그 노드의 서브트리는 원래 트리에서도 같은 서브트리라 같은 규칙을 지키기 때문입니다. 그러므로 가정에 따라 L 의 중위 순회와 R 의 중위 순회는 각각 정렬 순서입니다. 트리 전체의 중위 순회는 &lsquo;L 의 순회, r, R 의 순회&rsquo;를 이어 붙인 것이고, 규칙이 L 의 키는 모두 r 보다 작고 R 의 키는 모두 r 보다 크다고 하므로 이어 붙인 줄도 정렬 순서입니다. 작은 트리에서 한 칸 큰 트리로 늘 이어지니 모든 크기에서 참입니다.</p>
+<p>이 논증은 증명입니다. 한편 §5 의 코드 마지막 줄 <code>5040 / 5040</code> 은 증명이 아니라 작은 경우의 전수 확인입니다. 키 1~7 을 넣는 순서 5040 가지를 모두 돌려 보고 논증이 실제 코드에서 어긋나지 않는지 보는 것입니다. 논증은 어떤 크기·어떤 순서에서도 통하고, 전수 확인은 그 가운데 키 7 개의 모든 경우만 봅니다. 이 성질이 이 장 나머지의 뼈대입니다.</p>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>찾기와 넣기 — 길 끝의 빈자리에 매단다</h2>
+<div class="bridge">§4 의 규칙은 한쪽 갈래를 버릴 근거를 줍니다. 이 절은 그 근거로 찾는 일과 넣는 일을 한 줄로 세우고, 4장 §7 이 치렀던 칸 밀기 값과 같은 흐름으로 비교합니다.</div>
+<p>x 를 찾으려면 뿌리부터 시작합니다. x 가 노드의 키와 같으면 찾았고, x 가 더 작으면 오른쪽 서브트리 전체에는 x 가 없으니(모두 노드의 키보다 크므로) 왼쪽 자식으로 가고, 더 크면 왼쪽 서브트리 전체를 버리고 오른쪽으로 갑니다. 이분 탐색이 한 번 견줄 때마다 절반을 버린 것과 같이, 여기서는 <b>한 번 견줄 때마다 한 갈래의 서브트리를 통째로 버립니다.</b> 내려갈 자식이 없는 빈자리(NIL)에 닿으면 &lsquo;없음&rsquo;입니다. 비교 수는 지나온 노드 수이므로 많아야 <b>높이 + 1</b> 입니다.</p>
+<p>넣기는 찾기의 연장입니다. 새 키 x 를 찾아 내려가다 보면 빈자리에서 멈추는데, 그 빈자리가 바로 x 가 있었다면 매달렸을 자리이므로 거기에 새 노드를 매달면 규칙이 그대로 지켜집니다. 칸을 미는 일이 없고, 비용은 찾는 길의 길이입니다. 이미 있는 키는 넣지 않습니다.</p>
+<p class="cap">파이썬 · 이진 탐색 트리의 찾기·넣기와 비교 수 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>from itertools import permutations
+
+
+class Node:
+    def __init__(self, key):
+        self.key = key
+        self.left = None
+        self.right = None
+
+
+def search(root, x):
+    """(찾았나, 비교 수). 노드 하나를 만날 때마다 비교 한 번."""
+    node, compares = root, 0
+    while node is not None:
+        compares += 1
+        if x == node.key:
+            return True, compares
+        node = node.left if x &lt; node.key else node.right
+    return False, compares
+
+
+def insert(root, x):
+    """x 를 넣은 뿌리와 비교 수를 돌려준다. 이미 있는 키면 넣지 않는다."""
+    if root is None:
+        return Node(x), 0
+    node, compares = root, 0
+    while True:
+        compares += 1
+        if x == node.key:
+            return root, compares
+        side = "left" if x &lt; node.key else "right"
+        nxt = getattr(node, side)
+        if nxt is None:
+            setattr(node, side, Node(x))      # 찾는 길의 끝, 빈자리에 매단다
+            return root, compares
+        node = nxt
+
+
+def inorder(node, out):
+    if node is not None:
+        inorder(node.left, out)
+        out.append(node.key)
+        inorder(node.right, out)
+    return out
+
+
+root = None
+for x in (8, 3, 10, 1, 6, 14):
+    root, c = insert(root, x)
+    print("넣기", x, "비교", c)
+print(search(root, 6), search(root, 13))
+print(inorder(root, []))
+
+# 1 ~ 7 을 넣는 모든 순서(5040 가지)에서 중위 순회가 정렬 순서인가
+good = 0
+for order in permutations(range(1, 8)):
+    r = None
+    for x in order:
+        r, _ = insert(r, x)
+    if inorder(r, []) == list(range(1, 8)):
+        good += 1
+print(good, "/ 5040")</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>넣기 8 비교 0
+넣기 3 비교 1
+넣기 10 비교 1
+넣기 1 비교 2
+넣기 6 비교 2
+넣기 14 비교 2
+(True, 3) (False, 3)
+[1, 3, 6, 8, 10, 14]
+5040 / 5040</code></pre>
+<p><code>getattr(node, side)</code> 는 이름이 <code>side</code>(<code>"left"</code> 또는 <code>"right"</code>)인 자식을 꺼내고 <code>setattr</code> 는 그 자리에 새 노드를 매답니다. 첫 줄들은 키 8·3·10·1·6·14 를 차례로 넣은 비교 수(뿌리는 비교할 상대가 없어 0)이고, 이어서 6 은 3 번 비교해 찾고(8 → 3 → 6), 없는 13 은 3 번 비교해 &lsquo;없음&rsquo;에 닿습니다(8 → 10 → 14, 14 의 왼쪽 자식이 빈자리). 마지막의 <code>5040 / 5040</code> 은 1~7 을 넣는 모든 순서(7! = 5040 가지)에서 중위 순회가 <code>[1, 2, …, 7]</code> 이었다는 전수 확인입니다. §4 의 논증이 증명이고, 이 줄은 코드가 그 논증과 어긋나지 않는지를 키 7 개에서 모두 돌려 본 것입니다.</p>
+<p>같은 장면을 코드 줄과 함께 따라갑니다. 아래 상자는 장면형 화면의 4 장면(5장 이진 탐색 트리 찾기)과 같은 코드·같은 기록이고, 예제를 고를 수 있게 했습니다. 첫 예제는 원래 장면과 같은 입력(6 을 찾고 이어서 없는 13 을 찾기)입니다.</p>
+<p><b>상자가 멈추는 줄.</b> 지금 고른 예제에서 상자가 멈추는 줄은 <span data-stops="sSe"></span> 입니다. 처음에 1번 줄(<code>while</code> 조건과 같은 키 비교), 왼쪽·오른쪽으로 내려갈 때 3번·5번 줄, 찾거나 빈자리에 닿아 끝날 때 6번 줄에서 멈춥니다. 0번 줄(함수 머리)과 7번 줄(<code>}</code>)은 틀이라 멈추지 않고, 1번 줄이 나온 횟수가 비교 수입니다.</p>
+<div class="lab" id="L4a">
+  <p class="labtitle">실험 5 · 이진 탐색 트리에서 찾기를 한 단계씩</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>다음 ▸ 을 누르며 비교할 때마다 주황 노드가 한 층씩 내려가고, 지나온 노드는 옅은 주황으로 남는 것을 봅니다.</li>
+      <li>「0 찾기」는 왼쪽 길만, 「20 찾기」는 오른쪽 길만 따라가 빈자리에서 멈춥니다. 비교 수가 높이 + 1 과 같은지 봅니다.</li>
+    </ol></div>
+  <div class="btns" id="spre" role="group" aria-label="예제 고르기"></div>
+  <div class="stepper" id="sSe" data-scene="algo5_doc_search" data-title="이진 탐색 트리 찾기 — 한 번 견줄 때마다 한 갈래를 버린다"></div>
+  <div class="read" id="rSe"></div>
+  <p class="where">첫 예제는 장면형 화면의 5장 장면(algo5_03)과 같은 입력이고, 상자의 줄과 설명도 같습니다. 나머지는 같은 알고리즘을 다른 입력으로 다시 돌린 것입니다.</p>
+</div>
+<p>넣기와 찾기를 직접 해 봅니다. 시작 트리는 위 파이썬의 트리(키 6 개)이고, 키를 입력해 <b>찾기</b> 또는 <b>넣기</b> 를 누르면 지나는 길이 주황으로 칠해지고 비교 수가 나옵니다. 그림이 좁아지지 않게 노드는 12 개까지만 넣습니다.</p>
+<div class="lab" id="L4">
+  <p class="labtitle">실험 6 · 키를 넣고 찾아 보기</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>5 를 넣어 보면 8 → 3 → 6 을 지나 6 의 왼쪽 빈자리에 매달리는 것을 봅니다. 비교 수 = 지나온 노드 수입니다.</li>
+      <li>이어서 5 를 다시 넣어 보면 이미 있어 넣지 않고 길 끝에서 같은 키를 만납니다.</li>
+      <li>12·13·15 처럼 큰 수를 연달아 넣어 가며 중위 순회가 줄 서 있는 채로 남는지 봅니다.</li>
+    </ol></div>
+  <div class="exin"><label for="e4x">키(0~99 정수)</label><input type="number" id="e4x" min="0" max="99" step="1" value="5" style="width:5.5em;min-height:44px;font:inherit;padding:.2rem .4rem;border:1px solid var(--rule);border-radius:8px;background:var(--card);color:var(--ink)"></div>
+  <div class="btns" id="e4b" role="group" aria-label="찾기·넣기·처음으로"></div>
+  <canvas id="c4" aria-label="이진 탐색 트리 그림. 찾거나 넣은 길의 노드는 주황, 새로 매단 노드는 초록으로 칠해집니다."></canvas>
+  <div class="read" id="r4"></div>
+</div>
+<p>이제 4장 §7 의 값과 같은 흐름으로 비교합니다. 그때는 처음 1000 개가 줄 서 있는 배열에 250 개를 하나씩 끼우며, 끼울 자리를 이분 탐색으로 찾는 비교와 뒤 칸을 미는 이동을 합쳐 <b data-v="cost_arr"></b> 이 들었습니다. 같은 값을 같은 순서(1000 개를 먼저, 이어서 250 개)로 이진 탐색 트리에 넣으면 250 번의 넣기에 든 비교는 모두 합쳐 <b data-v="cost_tree"></b> 이고, 1000 개를 넣은 트리의 높이는 <b data-v="cost_h0"></b>, 250 개를 더한 뒤는 <b data-v="cost_h1"></b> 입니다. 한 번당 평균은 배열 <b data-v="cost_arr_each"></b> 대 트리 <b data-v="cost_tree_each"></b> 입니다. (4장 §7 의 값에는 같은 값이 들어올 수 있어, 이 비교에서는 같은 값을 오른쪽에 매답니다.)</p>
+<p class="cap">파이썬 · 4장 §7 과 같은 값 흐름을 배열과 트리에 넣기 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>from bisect import bisect_left
+
+
+def lcg(seed):
+    s = seed
+    while True:
+        s = s * 48271 % 2147483647
+        yield s
+
+
+class Node:
+    def __init__(self, key):
+        self.key = key
+        self.left = None
+        self.right = None
+
+
+def insert_right(root, x):
+    """같은 값은 오른쪽으로 보내며 넣고, 비교 수를 돌려준다."""
+    if root is None:
+        return Node(x), 0
+    node, compares = root, 0
+    while True:
+        compares += 1
+        side = "left" if x &lt; node.key else "right"
+        nxt = getattr(node, side)
+        if nxt is None:
+            setattr(node, side, Node(x))
+            return root, compares
+        node = nxt
+
+
+def height(root):
+    best, stack = -1, [(root, 0)]
+    while stack:
+        node, d = stack.pop()
+        if node is None:
+            continue
+        best = max(best, d)
+        stack.append((node.left, d + 1))
+        stack.append((node.right, d + 1))
+    return best
+
+
+g = lcg(12345)
+first = [next(g) % 100000 for _ in range(1000)]     # 처음 1000 개 (들어온 순서)
+later = [next(g) % 100000 for _ in range(250)]      # 이어서 들어오는 250 개
+
+# 줄 세운 배열: 끼울 자리를 이분 탐색으로 찾고(비교), 뒤 칸을 민다(이동)
+b = sorted(first)
+array_cost = 0
+for v in later:
+    pos = bisect_left(b, v)
+    array_cost += len(b).bit_length() + (len(b) - pos)
+    b.insert(pos, v)
+
+# 이진 탐색 트리: 같은 값들을 같은 순서로
+root, tree_cost = None, 0
+for v in first:
+    root, _ = insert_right(root, v)
+h0 = height(root)
+for v in later:
+    root, c = insert_right(root, v)
+    tree_cost += c
+print("줄 세운 배열 250 번 끼우기:", array_cost)
+print("이진 탐색 트리 250 번 매달기:", tree_cost)
+print("처음 1000 개를 넣은 트리의 높이:", h0, " 250 개 뒤:", height(root))</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>줄 세운 배열 250 번 끼우기: 145315
+이진 탐색 트리 250 번 매달기: 3273
+처음 1000 개를 넣은 트리의 높이: 20  250 개 뒤: 21</code></pre>
+<p><code>lcg</code> 는 4장 §7 과 같은 규칙으로 값을 만드는 수 만들기 함수이고(<code>yield</code> 는 값을 하나 내놓고 멈췄다가 다음에 이어 가는 문장), <code>bisect_left</code> 는 4장 §4 의 하한 위치입니다. 배열 쪽 145315 는 4장 §7 에서 &lsquo;찾기가 0 번일 때 B 의 비용&rsquo;으로 본 값과 같습니다. 그 값을 지키던 줄은 &lsquo;끼울 때마다 칸을 민다&rsquo;였고, 트리는 그 민다는 일이 없어 같은 일이 배열 값의 <b data-v="cost_pct"></b> 로 줄었습니다. 이 높이가 21 인 것은 고정된 곱셈 수열로 만든 섞기 하나(위 코드의 <code>lcg</code>)로 값을 넣어서 나온 <b>측정값</b>입니다. 섞인 순서에서는 높이가 이렇게 작게 나오는 일이 흔하다는 것은 §8 에서 섞기 100 가지로 다시 재 보지만, 이 장에서 이론으로 증명하지는 않습니다. 값이 어떤 순서로 들어오느냐가 높이를 정한다는 점이 §8 의 주제입니다.</p>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>해시가 못 하던 일 — 순서와 범위</h2>
+<div class="bridge">2장 §7 은 해시 테이블이 &lsquo;4 보다 큰 가장 작은 키&rsquo;, &lsquo;10 이상 20 이하의 키 모두&rsquo;, &lsquo;가장 작은 키&rsquo; 같은 순서 질문에 모든 키를 한 번씩 보는 수밖에 없다고 했습니다. 이 절이 그 세 질문에 답합니다.</div>
+<p><b>가장 작은 키</b>는 뿌리에서 왼쪽 자식으로만 내려가 더 갈 곳이 없는 노드입니다(왼쪽으로 갈수록 작으니). <b>x 보다 큰 첫 키</b>는 내려가면서 x 보다 큰 노드를 만날 때마다 &lsquo;후보&rsquo;로 적고 더 작은 후보가 있을지 왼쪽으로 가고, x 이하인 노드를 만나면 오른쪽으로 갑니다. 4장 §4 의 상한 위치(x 보다 큰 값이 처음 나오는 칸)와 같은 물음이고, 코드는 아래 <code>next_larger</code> 입니다. <b>범위 [lo, hi] 의 키 전부</b>는 중위 순회에 가지치기를 붙인 것입니다. 노드의 키가 lo 이하이면 왼쪽 서브트리는 통째로 lo 보다 작으니 건너뛰고, 키가 hi 이상이면 오른쪽 서브트리는 건너뜁니다. 방문한 노드만 센 값이 비용입니다. 이 비용은 두 몫으로 나뉩니다. 하나는 범위 안에 있어 어차피 내놓아야 하는 키의 개수입니다. 다른 하나는 범위 밖인데 지나가며 들여다보는 노드입니다. 범위 밖 노드는 lo 를 찾아 내려가는 길과 hi 를 찾아 내려가는 길 위에만 있고(그 길을 벗어나는 갈래는 가지치기로 건너뛰므로), 길 하나는 많아야 높이 + 1 개 노드이니 범위 밖의 몫은 <b>많아야 2 × (높이 + 1)</b> 입니다. 이 값은 상한이고 실제는 보통 더 적습니다.</p>
+<p class="cap">파이썬 · 가장 작은 키·다음 큰 키·범위 질문 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>from bisect import bisect_right
+
+
+def lcg(seed):
+    s = seed
+    while True:
+        s = s * 48271 % 2147483647
+        yield s
+
+
+def shuffled(n, seed):
+    """0 ~ n-1 을 섞는다. 같은 seed 면 언제나 같은 순서."""
+    g = lcg(seed)
+    a = list(range(n))
+    for i in range(n - 1, 0, -1):
+        j = next(g) % (i + 1)
+        a[i], a[j] = a[j], a[i]
+    return a
+
+
+class Node:
+    def __init__(self, key):
+        self.key = key
+        self.left = None
+        self.right = None
+
+
+def insert(root, x):
+    if root is None:
+        return Node(x)
+    node = root
+    while True:
+        side = "left" if x &lt; node.key else "right"
+        nxt = getattr(node, side)
+        if nxt is None:
+            setattr(node, side, Node(x))
+            return root
+        node = nxt
+
+
+def height(node):
+    return -1 if node is None else 1 + max(height(node.left), height(node.right))
+
+
+def smallest(node):
+    while node.left is not None:
+        node = node.left
+    return node.key
+
+
+def largest(node):
+    while node.right is not None:
+        node = node.right
+    return node.key
+
+
+def next_larger(root, x):
+    """x 보다 큰 키 중 가장 작은 것. 없으면 None."""
+    best, node = None, root
+    while node is not None:
+        if node.key &gt; x:
+            best = node.key          # 후보. 더 작은 후보가 왼쪽에 있을 수 있다
+            node = node.left
+        else:
+            node = node.right
+    return best
+
+
+def in_range(node, lo, hi, out):
+    """lo ≤ 키 ≤ hi 인 키를 오름차순으로 out 에 모으고, 들여다본 노드 수를 돌려준다."""
+    if node is None:
+        return 0
+    seen = 1
+    if lo &lt; node.key:
+        seen += in_range(node.left, lo, hi, out)
+    if lo &lt;= node.key &lt;= hi:
+        out.append(node.key)
+    if node.key &lt; hi:
+        seen += in_range(node.right, lo, hi, out)
+    return seen
+
+
+n = 1000
+keys = [2 * v for v in shuffled(n, 7)]        # 0, 2, 4, …, 1998 을 섞은 순서
+root = None
+for k in keys:
+    root = insert(root, k)
+print("높이", height(root), "가장 작은 키", smallest(root), "가장 큰 키", largest(root))
+
+ordered = sorted(keys)
+same = all(
+    next_larger(root, x) == (ordered[bisect_right(ordered, x)] if bisect_right(ordered, x) &lt; n else None)
+    for x in range(-1, 2001)
+)
+print("4 보다 큰 첫 키", next_larger(root, 4), " 5 보다 큰 첫 키", next_larger(root, 5),
+      " 1998 보다 큰 첫 키", next_larger(root, 1998), " 같은 답(bisect_right):", same)
+
+for lo, hi in ((500, 520), (500, 700), (0, 1998), (501, 501)):
+    out = []
+    seen = in_range(root, lo, hi, out)
+    print(f"[{lo}, {hi}] 키 {len(out)} 개, 들여다본 노드 {seen}, 전부 훑으면 {n}")</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>높이 21 가장 작은 키 0 가장 큰 키 1998
+4 보다 큰 첫 키 6  5 보다 큰 첫 키 6  1998 보다 큰 첫 키 None  같은 답(bisect_right): True
+[500, 520] 키 11 개, 들여다본 노드 15, 전부 훑으면 1000
+[500, 700] 키 101 개, 들여다본 노드 112, 전부 훑으면 1000
+[0, 1998] 키 1000 개, 들여다본 노드 1000, 전부 훑으면 1000
+[501, 501] 키 0 개, 들여다본 노드 7, 전부 훑으면 1000</code></pre>
+<p>키는 0, 2, 4, …, 1998 의 1000 개를 섞어 넣은 트리(높이 <span data-v="rg_h"></span>, 섞기 하나에서 잰 값)입니다. <code>shuffled</code> 는 같은 seed 면 언제나 같은 순서를 만드는 섞기이고, 4 보다 큰 첫 키는 6, 5 보다 큰 첫 키도 6 이며, 4장의 <code>bisect_right</code> 로 구한 정렬 배열의 답과 −1~2000 모든 x 에서 같았습니다(<code>True</code>). 범위 [500, 520] 은 키 11 개를 내놓는 데 노드를 15 개 봤으니 범위 안 11 + 범위 밖 4 이고, 훑으면 1000 개입니다. [501, 501] 처럼 키가 없는 범위도 길 끝까지 내려가야 알 수 있어 범위 밖 노드 7 개를 봤습니다(한 길의 높이 + 1 이하). 범위가 전체([0, 1998])이면 1000 개 모두가 범위 안이라 범위 밖은 0 입니다.</p>
+<div class="lab" id="L5">
+  <p class="labtitle">실험 7 · 범위 질문의 값</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>범위의 폭을 0 으로 줄이면 범위 안 키는 많아야 하나이고, 범위 밖 노드는 한 길(많아야 높이 + 1)뿐입니다. 폭을 늘리면 범위 안 키 개수만큼 따라 늘고, 범위 밖 노드는 두 길 안(많아야 2 × (높이 + 1))에 머뭅니다.</li>
+      <li>해시·훑기는 폭이 얼마든 1000 으로 그대로입니다. 폭을 가장 크게(lo = 0, 폭 1998) 하면 1000 개 전부가 범위 안이 되어 트리도 1000 이고 범위 밖은 0 입니다.</li>
+      <li>결과 창에서 들여다본 노드가 범위 안 + 범위 밖으로 나뉘는지, 범위 밖이 상한 이하인지, 트리가 낸 개수와 정렬 배열에서 센 개수가 같은지 ✓ 를 봅니다.</li>
+    </ol></div>
+  <canvas id="c5" aria-label="범위 질문에서 이진 탐색 트리가 들여다본 노드 수와 전부 훑는 수를 비교하는 가로 막대 그림."></canvas>
+  <div class="ctrl"><label for="e5lo">범위의 시작 lo</label><input type="range" id="e5lo" min="0" max="1998" step="2" value="500"><output id="e5loo"></output></div>
+  <div class="ctrl"><label for="e5w">범위의 폭 hi − lo</label><input type="range" id="e5w" min="0" max="1998" step="2" value="20"><output id="e5wo"></output></div>
+  <div class="read" id="r5"></div>
+  <p class="where">정렬 배열의 이분 탐색(4장 §4)은 하한·상한 위치를 두 번 찾는 비교 20 번 이하에 읽기 k 번으로 같은 범위를 줍니다. 트리와의 차이는 비용이 아니라 넣기입니다. 배열은 넣을 때 칸을 밀고(§5), 트리는 길 끝에 매답니다.</p>
+</div>
+<div class="qna" data-q="파이썬에도 이진 탐색 트리가 들어 있나요? 실무에서는 순서가 있는 그릇을 무엇으로 쓰나요?">표준 라이브러리에는 이진 탐색 트리(또는 스스로 균형을 잡는 트리)가 들어 있지 않습니다. 대신 쓰는 길이 셋입니다. 1) <b>정렬해 둔 리스트 + <code>bisect</code></b>: 4장 §4 의 하한·상한 위치로 찾기와 범위 질문을 하고, 넣을 때는 <code>bisect.insort</code> 가 자리를 찾아 끼웁니다. 칸 밀기(4장 §7)가 드는 대신 구현이 가장 단순합니다. 2) <b><code>heapq</code></b>: 가장 작은 것만 계속 꺼내는 일이면 §11 의 우선순위 큐가 맞습니다. 3) <b>외부 패키지</b>: 정렬된 순서를 유지하며 넣고 범위를 묻는 그릇을 주는 <code>sortedcontainers</code> 같은 패키지가 널리 알려져 있고, 이 장의 이진 탐색 트리와 같은 일(순서·범위 질문)을 줍니다. 내부 구조가 같은지는 이 편에서 확인하지 않았습니다. 이 장의 트리를 직접 짜 보는 까닭은 높이가 비용을 정하는 원리(§8)를 알아야 위 도구들이 왜 그렇게 만들어졌는지 읽히기 때문입니다.</div>
+<p>세 질문의 비용은 모두 <b>트리의 높이</b>를 따라 갑니다. 높이가 낮으면 빠르고, 높이가 n 에 가까워지면 해시의 훑기와 다를 바 없습니다. 그 높이를 무엇이 정하는지는 §8 에서 봅니다.</p>
+</section>
+
+<section id="sec7">
+<h2><span class="no">7</span>지우기 — 구멍을 무엇으로 메우는가</h2>
+<div class="bridge">§5 의 넣기는 빈자리에 매달기만 하면 되었지만, 지우기는 이미 서브트리를 달고 있는 노드를 빼는 일이라 구멍이 생깁니다. 규칙(§4)을 깨지 않고 구멍을 메워야 합니다.</div>
+<p>지울 노드의 자식 수에 따라 셋입니다. <b>잎</b>이면 그냥 뗍니다. <b>자식이 하나</b>면 그 자식의 서브트리를 지운 노드의 자리에 그대로 올립니다(그 서브트리는 원래 그 노드 한 쪽에 있었으니 규칙이 지켜집니다). <b>자식이 둘</b>이면 구멍 자리에 어떤 키를 올려야 규칙이 지켜질까요. 올라올 키 s 는 왼쪽 서브트리의 모든 키보다 크고, 오른쪽 서브트리의 나머지 모든 키보다 작아야 합니다.</p>
+<p>정렬 순서(§4)에서 지운 키 k 의 바로 뒤 키가 이 조건에 맞습니다. 이 키를 <b class="term">중위 후속자</b>(in-order successor)라 하고, 그 자리는 <b>오른쪽 서브트리의 가장 왼쪽 노드</b>입니다(왼쪽으로 갈수록 작으니 오른쪽 서브트리에서 가장 작은 키입니다). 맞는 까닭은 세 줄입니다. 1) s 는 k 의 오른쪽 서브트리에 있으니 k 보다 크고, 왼쪽 서브트리의 키는 모두 k 보다 작으니 s 는 왼쪽 서브트리의 모든 키보다 큽니다. 2) s 는 오른쪽 서브트리에서 가장 작으니 오른쪽의 나머지 키보다 작습니다. 3) k 의 조상 가운데 k 보다 큰 키는 이 서브트리 전체보다 크고 k 보다 작은 키는 이 서브트리 전체보다 작았습니다. s 도 이 서브트리 안의 키이니 조상과의 관계는 바뀌지 않습니다. 같은 3) 때문에, 조상 쪽에 k 보다 큰 키가 있어도 s 보다는 크므로 s 가 &lsquo;지운 키보다 큰 키 중 가장 작은 것&rsquo;입니다.</p>
+<p>왼쪽 서브트리의 가장 오른쪽 노드(바로 앞 키)도 좌우만 뒤집은 같은 세 줄로 똑같이 들어맞습니다. 이 장은 후속자 쪽만 코드로 짭니다. 그 키를 지운 자리로 올리고 원래 후속자 자리를 지웁니다. 후속자는 가장 왼쪽 노드라 왼쪽 자식이 없으니, 그 자리를 지우는 일은 잎이거나 자식이 하나인 앞의 두 경우로 끝납니다.</p>
+<p class="cap">파이썬 · 이진 탐색 트리에서 키 지우기 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>class Node:
+    def __init__(self, key, left=None, right=None):
+        self.key = key
+        self.left = left
+        self.right = right
+
+
+def insert(node, x):
+    if node is None:
+        return Node(x)
+    if x &lt; node.key:
+        node.left = insert(node.left, x)
+    else:
+        node.right = insert(node.right, x)
+    return node
+
+
+def inorder(node, out):
+    if node is not None:
+        inorder(node.left, out)
+        out.append(node.key)
+        inorder(node.right, out)
+    return out
+
+
+def leftmost(node):
+    while node.left is not None:
+        node = node.left
+    return node
+
+
+def rightmost(node):
+    while node.right is not None:
+        node = node.right
+    return node
+
+
+def delete(node, x):
+    """x 를 지운 뿌리와, 어느 경우였는지를 돌려준다."""
+    if node is None:
+        return None, "없는 키"
+    if x &lt; node.key:
+        node.left, why = delete(node.left, x)
+        return node, why
+    if x &gt; node.key:
+        node.right, why = delete(node.right, x)
+        return node, why
+    if node.left is None and node.right is None:
+        return None, "잎"
+    if node.left is None:
+        return node.right, "자식 하나"
+    if node.right is None:
+        return node.left, "자식 하나"
+    succ = leftmost(node.right)                  # 중위 후속자: 오른쪽 서브트리의 가장 왼쪽 노드
+    left_max = rightmost(node.left).key          # 왼쪽 서브트리에서 가장 큰 키
+    rest = [k for k in inorder(node.right, []) if k != succ.key]   # 후속자를 뺀 오른쪽 키들
+    node.key = succ.key                          # 후속자의 값을 이 자리로 올리고
+    node.right, _ = delete(node.right, succ.key)  # 원래 후속자 자리를 지운다
+    right_min = min(rest) if rest else "없음"
+    return node, f"자식 둘 (후속자 {succ.key}: 왼쪽 최대 {left_max} &lt; {succ.key} &lt; 오른쪽 나머지 최소 {right_min})"
+
+
+root = None
+for x in (8, 3, 10, 1, 6, 14, 4, 7, 13):
+    root = insert(root, x)
+print(inorder(root, []))
+alive = sorted(inorder(root, []))
+for x in (14, 3, 1, 8, 99):
+    root, why = delete(root, x)
+    if why != "없는 키":
+        alive.remove(x)
+    out = inorder(root, [])
+    print("지우기", x, "→", why, out, "정렬 순서:", out == alive)</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>[1, 3, 4, 6, 7, 8, 10, 13, 14]
+지우기 14 → 자식 하나 [1, 3, 4, 6, 7, 8, 10, 13] 정렬 순서: True
+지우기 3 → 자식 둘 (후속자 4: 왼쪽 최대 1 &lt; 4 &lt; 오른쪽 나머지 최소 6) [1, 4, 6, 7, 8, 10, 13] 정렬 순서: True
+지우기 1 → 잎 [4, 6, 7, 8, 10, 13] 정렬 순서: True
+지우기 8 → 자식 둘 (후속자 10: 왼쪽 최대 7 &lt; 10 &lt; 오른쪽 나머지 최소 13) [4, 6, 7, 10, 13] 정렬 순서: True
+지우기 99 → 없는 키 [4, 6, 7, 10, 13] 정렬 순서: True</code></pre>
+<p>이 트리에서 14 는 왼쪽 자식 13 하나만 달고 있어 13 이 그 자리로 올라오고(자식 하나), 3 은 자식이 둘(1 과 6)이라 오른쪽 서브트리(6 아래 4·7)의 가장 왼쪽 노드인 4 가 올라옵니다. 코드가 찍은 대로 왼쪽 최대 1 &lt; 4 &lt; 오른쪽 나머지 최소 6 이니 위 세 줄 가운데 1)·2) 가 이 트리에서 실제로 성립합니다. 1 은 잎, 8 은 자식이 둘이라 후속자는 10 이고 왼쪽 최대 7 &lt; 10 &lt; 13 입니다. 99 는 트리에 없어 아무 일도 하지 않습니다. 모든 줄에서 지운 뒤의 중위 순회가 남은 키를 오름차순으로 늘어놓은 것(<code>정렬 순서: True</code>)과 같으니 이 트리에서는 규칙이 지켜진 채 남았습니다. 어떤 트리에서도 그렇다는 것은 위 세 줄이 보입니다.</p>
+<div class="lab" id="L6">
+  <p class="labtitle">실험 8 · 지울 키를 골라 세 경우를 보기</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>키를 하나 고르면 지울 노드(분홍)와, 자식이 둘이면 대신 올라올 후속자(주황)가 보입니다. 후속자는 늘 지울 노드의 오른쪽 서브트리의 가장 왼쪽 노드입니다.</li>
+      <li>「지우기 실행」을 눌러 트리가 바뀌는 것과 지운 뒤의 중위 순회가 줄 서 있는 채인지 확인합니다. 여러 번 지워 가며 세 경우를 모두 만나 봅니다.</li>
+    </ol></div>
+  <div class="btns" id="dpick" role="group" aria-label="지울 키 고르기"></div>
+  <div class="btns" id="dact" role="group" aria-label="지우기 실행·처음으로"></div>
+  <canvas id="c6" aria-label="이진 탐색 트리 그림. 지울 노드는 분홍, 대신 올라올 후속자는 주황으로 칠해집니다."></canvas>
+  <div class="read" id="r6"></div>
+</div>
+<p>지우기의 비용도 찾는 길의 길이(높이)에 후속자까지 내려가는 길이를 더한 값이라, 많아야 높이의 두 배쯤입니다. 이 장의 모든 연산은 다시 높이에 달려 있습니다.</p>
+</section>
+
+<section id="sec8">
+<h2><span class="no">8</span>넣는 순서가 모양을 정한다 — 균형이 왜 중요한가</h2>
+<div class="bridge">§5~§7 의 비용은 모두 높이에 달려 있었습니다. 그런데 이진 탐색 트리의 규칙(§4)은 높이를 정하지 않습니다. 높이는 값을 넣은 <b>순서</b>가 정합니다.</div>
+<p>같은 키 n 개를 네 가지 순서로 넣어 봅니다. <b>오름차순</b>(작은 것부터 차례로), <b>내림차순</b>, <b>무작위</b>(고정된 섞기), <b>가운데부터</b>(가운데 키를 먼저 넣고, 왼쪽 구간과 오른쪽 구간의 가운데를 차례로 넣는 순서, 4장 §3 의 이분 탐색이 보는 차례). 각각의 트리에서 높이와, 모든 키를 하나씩 찾을 때의 평균 비교 수를 셉니다.</p>
+<p>이 코드는 재귀 없이 높이 1000 인 트리도 세려고, 노드를 객체 대신 번호 칸 세 리스트에 담습니다. 노드 i 의 키가 <code>key[i]</code>, 왼쪽 자식이 있는 칸 번호가 <code>left[i]</code>, 오른쪽 자식의 칸 번호가 <code>right[i]</code> 이고 <code>-1</code> 은 자식이 없다는 뜻입니다. 새 키는 칸 0(뿌리)에서 내려가다 빈자리(<code>-1</code>)를 만나면 새 칸 번호를 거기에 적어 매답니다.</p>
+<p class="cap">파이썬 · 넣는 순서 네 가지와 높이 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>def lcg(seed):
+    s = seed
+    while True:
+        s = s * 48271 % 2147483647
+        yield s
+
+
+def shuffled(n, seed):
+    g = lcg(seed)
+    a = list(range(n))
+    for i in range(n - 1, 0, -1):
+        j = next(g) % (i + 1)
+        a[i], a[j] = a[j], a[i]
+    return a
+
+
+def median_first(lo, hi, out):
+    """닫힌 구간 [lo, hi] 의 가운데부터 넣는 순서(이분 탐색이 보는 차례)."""
+    if lo &gt; hi:
+        return out
+    mid = (lo + hi) // 2
+    out.append(mid)
+    median_first(lo, mid - 1, out)
+    median_first(mid + 1, hi, out)
+    return out
+
+
+def build(order):
+    """order 순서로 넣어 만든 트리의 (높이, 성공한 탐색의 평균 비교 수). 재귀 없이 센다.
+    노드 i 의 키·왼쪽 자식 칸 번호·오른쪽 자식 칸 번호를 key[i], left[i], right[i] 에 담는다(-1 은 자식 없음)."""
+    key, left, right, depth = [], [], [], []
+    for x in order:
+        if not key:                          # 첫 키가 뿌리(칸 0)
+            key.append(x)
+            left.append(-1)
+            right.append(-1)
+            depth.append(0)
+            continue
+        cur, d = 0, 0
+        while True:
+            d += 1
+            go_left = x &lt; key[cur]
+            child = left[cur] if go_left else right[cur]   # 내려갈 자식의 칸 번호
+            if child == -1:                  # 빈자리: 새 노드를 이 칸에 매단다
+                new = len(key)
+                if go_left:
+                    left[cur] = new
+                else:
+                    right[cur] = new
+                key.append(x)
+                left.append(-1)
+                right.append(-1)
+                depth.append(d)
+                break
+            cur = child
+    n = len(order)
+    return max(depth), (sum(depth) + n) / n
+
+
+def orders(n, seed=1):
+    return {
+        "오름차순": list(range(n)),
+        "내림차순": list(range(n - 1, -1, -1)),
+        "무작위": shuffled(n, seed),
+        "가운데부터": median_first(0, n - 1, []),
+    }
+
+
+for n in (15, 1000):
+    print("n =", n, " 최소 높이", n.bit_length() - 1)
+    for name, order in orders(n).items():
+        h, avg = build(order)
+        print(f"  {name:&lt;5} 높이 {h:&gt;3}  평균 비교 {avg:.3f}")
+
+# 가운데부터 넣으면 1 ~ 1000 개 모두에서 높이가 최소인가
+print(all(build(median_first(0, n - 1, []))[0] == n.bit_length() - 1 for n in range(1, 1001)))
+
+# 서로 다른 섞기 100 가지의 높이 (n = 1000)
+hs = [build(shuffled(1000, s))[0] for s in range(1, 101)]
+print(min(hs), sum(hs) / len(hs), max(hs))
+
+# 무작위 높이를 하한과 견주면 (log₂ 1000 = 9.97)
+import math
+lg = math.log2(1000)
+print(f"log₂ 1000 = {lg:.2f}   최소·평균·최대를 나누면 {min(hs) / lg:.2f} {sum(hs) / len(hs) / lg:.2f} {max(hs) / lg:.2f}")</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>n = 15  최소 높이 3
+  오름차순  높이  14  평균 비교 8.000
+  내림차순  높이  14  평균 비교 8.000
+  무작위   높이   7  평균 비교 4.200
+  가운데부터 높이   3  평균 비교 3.267
+n = 1000  최소 높이 9
+  오름차순  높이 999  평균 비교 500.500
+  내림차순  높이 999  평균 비교 500.500
+  무작위   높이  21  평균 비교 12.336
+  가운데부터 높이   9  평균 비교 8.987
+True
+17 20.8 27
+log₂ 1000 = 9.97   최소·평균·최대를 나누면 1.71 2.09 2.71</code></pre>
+<p>n = 15 에서 오름차순과 내림차순은 높이가 14(= n − 1)로 한 줄이 되고 평균 8 번을 비교합니다. 무작위는 높이 7, 가운데부터는 3 으로 가능한 가장 낮은 높이 <code>15.bit_length() - 1 = 3</code> 입니다. n = 1000 에서는 차이가 더 벌어져 오름차순이 999, 무작위가 21, 가운데부터가 9 입니다. 그 옆 평균 비교 수 8.987 은 4장 §6 에서 닫힌 판 이분 탐색이 1000 칸에서 성공한 탐색에 보인 평균과 같은 수이고, 그 아래 <code>True</code> 는 노드 수 1~1000 모두에서 가운데부터 넣으면 높이가 최소였다는 확인입니다. 이분 탐색이 가운데를 보고 절반으로 줄이는 길 그대로가 가장 낮은 이진 탐색 트리입니다. 끝에서 둘째 줄 <code>17 20.8 27</code> 은 서로 다른 섞기 100 가지에서 높이의 최소·평균·최대이고, 마지막 줄은 이를 log₂ 1000 = 9.97 로 나눈 1.71·2.09·2.71 입니다. 무작위 순서의 높이는 작은 편이지만 균형의 하한 9 에는 못 미치고, log₂ n 의 약 2~3 배입니다.</p>
+<div class="lab" id="L7">
+  <p class="labtitle">실험 9 · 같은 키, 다른 순서</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>n 을 15 이하로 두고 순서 넷을 번갈아 고르면 같은 키가 전혀 다른 모양이 되는 것을 그림으로 봅니다. 오름차순은 한 줄, 가운데부터는 꽉 찬 모양입니다.</li>
+      <li>n 을 1000 으로 올리면 막대에서 오름차순·내림차순은 n 에 가깝고, 무작위는 그보다 훨씬 낮고, 가운데부터가 가장 낮습니다.</li>
+      <li>아래 표의 「⌊log₂ n⌋ + 1 대비」 열이 가운데부터에서 1.00 인지, 오름차순에서 얼마나 커지는지 봅니다.</li>
+    </ol></div>
+  <div class="btns" id="ppick" role="group" aria-label="그림으로 볼 순서 고르기"></div>
+  <canvas id="c7t" aria-label="고른 순서로 만든 이진 탐색 트리 그림(노드 수 15 이하일 때)."></canvas>
+  <div class="ctrl"><label for="e7n">노드 수 n</label><input type="range" id="e7n" min="1" max="1000" step="1" value="15"><output id="e7no"></output></div>
+  <canvas id="c7b" aria-label="넣는 순서 네 가지의 최악 비교 수(높이 + 1)를 비교하는 가로 막대 그림."></canvas>
+  <div class="tbwrap"><table class="route"><thead><tr><th class="l">넣는 순서</th><th>높이</th><th>최악 비교 수 (높이 + 1)</th><th>모든 키를 찾는 평균 비교 수</th><th>⌊log₂ n⌋ + 1 대비</th></tr></thead><tbody id="t8B"></tbody></table></div>
+  <div class="read" id="r7"></div>
+</div>
+<p>이 실험이 보여 주는 것은 하나입니다. 이진 탐색 트리의 모든 연산(§5~§7)의 비용은 높이에 달려 있고, 높이는 규칙이 아니라 넣는 순서가 정합니다. 현실에서 값이 이미 줄 서서(시각 순서, 번호 순서로) 들어오는 일은 흔한데, 그것이 바로 오름차순 입력이라 가장 나쁜 모양을 만듭니다. 그래서 중요한 말이 <b class="term">균형</b>(balance)입니다. 높이가 n 이 아니라 log₂ n 의 상수 배 이하로 낮게 유지되는 모양을 균형 잡혔다고 합니다. 무작위 순서에서 높이가 보통 작게 나오는 것은 측정으로 확인한 사실이고(위 100 가지에서 17~27, 이론으로 증명하는 일은 이 장 밖입니다), 순서를 입력이 정하는 한 최악을 막는 보장은 없습니다.</p>
+<p>이 정의에 비추면 측정한 100 가지는 모두 log₂ n 의 3 배 이내라 균형처럼 보입니다. 그러나 그것은 섞인 입력에서 본 경험일 뿐 입력이 무엇이든 지켜 주는 약속이 아닙니다. 약속이 있는 쪽은 가운데부터 넣은 트리(log₂ n 의 1 배)이고, 스스로 균형을 잡는 트리가 하는 일이 바로 입력 순서와 상관없이 이 상수 배를 지키는 것입니다.</p>
+<div class="tbwrap"><table class="route"><thead><tr><th class="l">노드 수 n</th><th>가장 낮은 층 수 ⌊log₂ n⌋ + 1</th><th>치우친 최악 n</th><th>비율</th></tr></thead><tbody id="t8C"></tbody></table></div>
+<p>n 이 백만이면 균형 잡힌 트리는 최악에도 비교 20 번이지만, 치우친 트리는 백만 번입니다. 해결은 두 길입니다. 하나는 넣고 지울 때마다 트리 모양을 고쳐 높이를 log n 에 붙들어 두는 <b>스스로 균형을 잡는 트리</b>(AVL 트리, 레드-블랙 트리, 스플레이 트리, 트립, B-트리)이고, 규칙과 회전이라는 고치는 동작은 이 장 끝의 「이 장의 심화」에서 한 장면씩 단계로 봅니다. 다른 하나는 모양을 처음부터 고정해 높이 걱정을 없애는 것이고, 다음 절의 힙이 그 길입니다. 다만 대가가 있습니다.</p>
+</section>
+
+<section id="sec9">
+<h2><span class="no">9</span>가장 급한 것만 계속 꺼내려면 — 힙</h2>
+<div class="bridge">§1~§8 은 &lsquo;키로 찾기&rsquo;를 다뤘습니다. 이번 물음은 다릅니다. 값이 계속 들어오고, 그때마다 가장 큰 값(또는 가장 작은 값) 하나만 꺼내려 합니다.</div>
+<p>작업 대기열에서 가장 급한 일부터 처리하거나, 6장의 길찾기에서 지금까지 중 가장 가까운 후보를 꺼내는 일이 이 모양입니다. 지금 그릇으로는 막힙니다. 줄 세운 배열은 가장 큰 값이 맨 끝 칸에 있어 꺼내기는 쉽지만 넣기가 칸 밀기이고(4장 §7), 줄 서 있지 않은 배열은 넣기는 쉬워도 가장 큰 값을 찾으려면 n 개를 훑어야 합니다. 이진 탐색 트리는 둘 다 높이만큼이지만 모양을 지키는 일이 따로 필요합니다(§8). 잘 보면 이 물음은 전체를 줄 세울 필요가 없습니다. <b>필요한 것은 가장 큰 값 하나가 늘 손 닿는 곳에 있다는 약속</b>뿐입니다.</p>
+<p>약속을 약하게 줄이면 길이 열립니다. &lsquo;부모는 자식들보다 작지 않다&rsquo;(부모 ≥ 자식)는 규칙만 세우면 자식들끼리의 크기는 아무래도 좋습니다. 그러면 뿌리가 모든 노드의 조상이라 뿌리 ≥ … ≥ 어떤 노드이므로 <b>뿌리가 최댓값</b>입니다. 모양은 높이 걱정을 없애려고 빈틈없이 채웁니다. 마지막 층만 빼고 모든 층이 꽉 차 있고 마지막 층은 왼쪽부터 채운 트리를 <b class="term">완전 이진 트리</b>(complete binary tree)라 하고, 완전 이진 트리에 &lsquo;부모 ≥ 자식&rsquo; 규칙을 얹은 것이 <b class="term">힙</b>(heap, 여기서는 최댓값이 위인 최대 힙)입니다. 완전 이진 트리의 높이는 언제나 ⌊log₂ n⌋ 입니다(§2 의 가장 낮은 모양). 규칙이 아니라 모양이 높이를 지켜 줍니다.</p>
+<p>완전 이진 트리는 빈틈이 없어서 번호를 줄 수 있고, 그 덕에 <b>배열 하나에 그대로 담깁니다</b>. 뿌리를 0 번 칸에 두고 위 층부터 왼쪽에서 오른쪽으로 번호를 매기면, 칸 i 의 자식은 칸 2i + 1 과 2i + 2 이고 부모는 칸 ⌊(i − 1) ÷ 2⌋ 입니다. 아래 코드가 일곱 칸 힙에서 칸마다 부모와 자식을 찍어 규칙을 확인합니다. 노드를 잇는 화살표가 필요 없고, 칸 번호를 계산하면 길이 나옵니다.</p>
+<p>넣기와 꺼내기도 번호 규칙으로 합니다. <b>넣기</b>는 완전 트리의 다음 빈자리(배열의 맨 끝)에 새 값을 붙이고, 부모보다 크면 부모와 맞바꾸며 올라가다 부모가 더 크거나 뿌리에 닿으면 멈춥니다. 이 동작이 <b class="term">위로 올리기</b>(sift-up)입니다. <b>꺼내기</b>는 뿌리(최댓값)를 빼서 돌려주고, 모양을 지키려고 맨 끝 값을 뿌리 자리로 옮긴 뒤, 두 자식 중 더 큰 자식과 견주어 작으면 맞바꾸며 내려가다 더 이상 작지 않거나 잎에 닿으면 멈춥니다. 이 동작이 <b class="term">아래로 내리기</b>(sift-down)입니다. 내려갈 때 하필 큰 자식과 바꾸는 까닭은 작은 자식과 바꾸면 올라온 작은 자식이 아직 아래에 남은 큰 자식보다 작아져 규칙이 깨지기 때문입니다. 두 동작의 교환 수는 많아야 높이 ⌊log₂ n⌋ 번입니다.</p>
+<p class="cap">파이썬 · 최대 힙의 넣기·꺼내기와 비교·교환 수 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>def sift_up(a, i):
+    """a[i] 를 부모와 견주며 위로 올린다. (견준 횟수, 교환 횟수)"""
+    cmp = swp = 0
+    while i &gt; 0:
+        cmp += 1
+        p = (i - 1) // 2
+        if a[p] &gt;= a[i]:
+            break
+        a[p], a[i] = a[i], a[p]
+        swp += 1
+        i = p
+    return cmp, swp
+
+
+def sift_down(a, i, n):
+    """a[i] 를 더 큰 자식과 견주며 아래로 내린다(힙 크기 n). (견준 횟수, 교환 횟수)"""
+    cmp = swp = 0
+    while True:
+        l, r, big = 2 * i + 1, 2 * i + 2, i
+        if l &lt; n:
+            cmp += 1
+            if a[l] &gt; a[big]:
+                big = l
+        if r &lt; n:
+            cmp += 1
+            if a[r] &gt; a[big]:
+                big = r
+        if big == i:
+            break
+        a[i], a[big] = a[big], a[i]
+        swp += 1
+        i = big
+    return cmp, swp
+
+
+def push(a, x):
+    a.append(x)                       # 맨 끝(트리의 다음 빈자리)에 붙이고
+    return sift_up(a, len(a) - 1)     # 위로 올린다
+
+
+def pop_max(a):
+    top = a[0]
+    last = a.pop()                    # 맨 끝 값을 빼서
+    if not a:
+        return top, (0, 0)
+    a[0] = last                       # 뿌리 자리에 올리고
+    return top, sift_down(a, 0, len(a))   # 아래로 내린다
+
+
+def is_heap(a):
+    return all(a[(i - 1) // 2] &gt;= a[i] for i in range(1, len(a)))
+
+
+a = [42, 28, 35, 12, 18, 9, 30]
+print(a, is_heap(a))
+for i in range(len(a)):
+    print(f"칸 {i}: 부모 {(i - 1) // 2 if i else '-'}, 자식 {2 * i + 1 if 2 * i + 1 &lt; len(a) else '-'}, {2 * i + 2 if 2 * i + 2 &lt; len(a) else '-'}")
+for x in (40, 50, 5):
+    cost = push(a, x)
+    print("넣기", x, a, "비교·교환", cost, is_heap(a))
+for _ in range(3):
+    top, cost = pop_max(a)
+    print("꺼내기", top, a, "비교·교환", cost, is_heap(a))</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>[42, 28, 35, 12, 18, 9, 30] True
+칸 0: 부모 -, 자식 1, 2
+칸 1: 부모 0, 자식 3, 4
+칸 2: 부모 0, 자식 5, 6
+칸 3: 부모 1, 자식 -, -
+칸 4: 부모 1, 자식 -, -
+칸 5: 부모 2, 자식 -, -
+칸 6: 부모 2, 자식 -, -
+넣기 40 [42, 40, 35, 28, 18, 9, 30, 12] 비교·교환 (3, 2) True
+넣기 50 [50, 42, 35, 40, 18, 9, 30, 12, 28] 비교·교환 (3, 3) True
+넣기 5 [50, 42, 35, 40, 18, 9, 30, 12, 28, 5] 비교·교환 (1, 0) True
+꺼내기 50 [42, 40, 35, 28, 18, 9, 30, 12, 5] 비교·교환 (6, 3) True
+꺼내기 42 [40, 28, 35, 12, 18, 9, 30, 5] 비교·교환 (5, 3) True
+꺼내기 40 [35, 28, 30, 12, 18, 9, 5] 비교·교환 (4, 2) True</code></pre>
+<p>칸 규칙은 칸 0 의 자식이 1·2, 칸 1 의 자식이 3·4, 칸 2 의 자식이 5·6 이고 칸 3~6 은 자식이 없는 잎입니다. 40 을 넣으면 맨 끝(칸 7)에서 부모 12 와, 이어서 부모 28 과 맞바꿔(교환 2 번, 비교 3 번) 칸 1 에서 멈춥니다(뿌리 42 가 더 큽니다). 50 은 뿌리까지 올라가 교환 3 번입니다. 5 는 부모가 더 커 비교 1 번에 제자리입니다. 꺼내기는 50 을 빼고 맨 끝 값 5 가 뿌리에서 아래로 내려가는 동안 교환 3 번입니다. 모든 줄 끝의 <code>True</code> 는 &lsquo;부모 ≥ 자식&rsquo; 규칙이 지켜진다는 확인입니다.</p>
+<p>코드 줄과 함께 한 단계씩 따라갑니다. 첫 상자는 장면형 화면의 힙 삽입(40 을 넣어 위로 올리기)과 같고, 둘째 상자는 꺼내기(아래로 내리기)를 같은 방식으로 따라갑니다. 둘째 상자의 첫 예제는 위 코드가 마지막에 꺼낸 첫 줄과 같은 입력(열 칸 힙에서 50 꺼내기, 비교 6 · 교환 3)이고, 나머지 예제는 다른 입력입니다.</p>
+<p><b>상자가 멈추는 줄.</b> 첫 상자(넣기)가 멈추는 줄은 <span data-stops="sHi"></span> 입니다. 처음에 1번 줄에서 새 키를 맨 끝에 붙이고, 부모와 견줄 때 3번 줄, 교환 뒤 위로 올라갈 때 5번 줄, 끝날 때 6번 줄입니다. 둘째 상자(꺼내기)가 멈추는 줄은 <span data-stops="sHo"></span> 입니다. 처음에 0번 줄, 뿌리를 빼고 맨 끝 값을 올릴 때 1번·2번 줄, 큰 자식을 가릴 때 6번·7번 줄, 멈출 때 8번 줄, 교환할 때 9번 줄, 끝에서 11번 줄입니다.</p>
+<div class="lab" id="L8a">
+  <p class="labtitle">실험 10 · 힙에 넣기 — 위로 올리기</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>40 이 맨 끝(칸 7)에 붙고, 부모 12 와 바뀐 뒤 부모 28 과 바뀌는 것을 봅니다. 부모 42 앞에서 멈춥니다.</li>
+      <li>트리 그림과 배열 그림이 같은 값을 다른 모양으로 보여 주는 것을 확인합니다.</li>
+    </ol></div>
+  <div class="stepper" id="sHi" data-scene="algo_br_heapins" data-title="힙 삽입 — 맨 끝에 붙이고 위로 올리기"></div>
+  <div class="read" id="rHi"></div>
+</div>
+<div class="lab" id="L8b">
+  <p class="labtitle">실험 11 · 힙에서 꺼내기 — 아래로 내리기</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>첫 예제(열 칸)는 위 본문의 꺼내기 첫 줄과 같은 값(비교 6 · 교환 3)이 나오는지 봅니다. 뿌리의 최댓값이 먼저 빠지고, 맨 끝 값이 뿌리 자리로 올라옵니다. 그 값이 더 큰 자식과 바뀌며 아래로 내려갑니다.</li>
+      <li>견줄 때마다 두 자식 중 더 큰 쪽이 고르는 것을 봅니다. 오른쪽만 있거나 왼쪽만 있어도 같은 규칙입니다.</li>
+    </ol></div>
+  <div class="btns" id="hpre" role="group" aria-label="예제 고르기"></div>
+  <div class="stepper" id="sHo" data-scene="algo5_doc_heapout" data-title="힙에서 꺼내기 — 맨 끝 값을 뿌리에 올리고 아래로 내리기"></div>
+  <div class="read" id="rHo"></div>
+</div>
+<p>직접 넣고 꺼내 봅니다. 시작 힙은 위 코드와 같은 일곱 칸이고, 키를 입력해 <b>넣기</b>, <b>최댓값 꺼내기</b> 를 누르면 비교 수와 교환 수가 나옵니다. 15 칸까지만 담습니다.</p>
+<div class="lab" id="L8c">
+  <p class="labtitle">실험 12 · 힙에 넣고 꺼내 보기</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>50 처럼 큰 값을 넣으면 뿌리까지 올라가고, 1 처럼 작은 값을 넣으면 올라가지 않고 비교 1 번에 끝나는 것을 봅니다.</li>
+      <li>최댓값 꺼내기를 거듭하면 큰 값부터 줄줄이 나오는 것을 봅니다. 그리고 매번 규칙 점검 ✓ 가 유지되는지 봅니다.</li>
+    </ol></div>
+  <div class="exin"><label for="e8x">키(0~99 정수)</label><input type="number" id="e8x" min="0" max="99" step="1" value="50" style="width:5.5em;min-height:44px;font:inherit;padding:.2rem .4rem;border:1px solid var(--rule);border-radius:8px;background:var(--card);color:var(--ink)"></div>
+  <div class="btns" id="e8b" role="group" aria-label="넣기·꺼내기·처음으로"></div>
+  <canvas id="c8" aria-label="최대 힙을 트리 모양과 배열 모양으로 함께 그린 그림. 방금 움직인 길은 주황으로 칠해집니다."></canvas>
+  <div class="read" id="r8"></div>
+</div>
+<p>그런데 이 빠름에는 대가가 있습니다. 힙은 &lsquo;가장 큰 값&rsquo; 하나만 가까이 둘 뿐 나머지는 순서가 없어서, <b>임의의 키 하나를 찾으려면 n 개를 훑어야 합니다</b>(부모 ≥ 자식은 어느 갈래에 있을지 알려 주지 않습니다). 이진 탐색 트리는 모든 키를 찾고 범위를 묻고, 힙은 가장 큰 것만 확실히 빠릅니다. 풀려는 일에 맞는 규칙만 지키는 것이 더 싸다는 이야기입니다.</p>
+</section>
+
+<section id="sec10">
+<h2><span class="no">10</span>힙 만들기가 O(n)인 까닭 — 층별로 센다</h2>
+<div class="bridge">§9 는 값을 한 번에 하나씩 넣었습니다. 이 절은 처음부터 n 개가 배열에 있을 때 그 배열을 힙으로 바꾸는 값을 셉니다. 3장 §6 에서 병합 정렬이 층마다 일하는 양을 센 것과 같은 방식입니다.</div>
+<p>방법이 둘입니다. 하나는 <b>하나씩 넣기</b>입니다. 값을 차례로 §9 의 넣기로 넣으면 한 번에 많아야 그 값이 놓인 자리의 깊이만큼 올라갑니다. 다른 하나는 <b>아래로 내리며 만들기</b>입니다. 배열을 그대로 두고, 잎은 이미 힙(자식이 없으니)이라 건너뛰고, 마지막 부모(칸 n ÷ 2 − 1)부터 뿌리까지 거꾸로 훑으며 각 칸에서 아래로 내리기를 합니다. 거꾸로 훑는 까닭은 한 칸의 아래로 내리기가 &lsquo;그 칸의 두 서브트리가 이미 힙&rsquo;이라는 전제에서 맞기 때문입니다.</p>
+<p>막힙니다. 한 번의 아래로 내리기가 많아야 log n 번 바꾸니, n/2 개 부모에서 하면 합이 n log n 처럼 보입니다. 그런데 한 노드가 내려갈 수 있는 길이는 그 노드의 <b>높이</b>(그 노드에서 가장 먼 잎까지의 간선 수, §2)이지 트리 전체의 높이가 아닙니다. 높이 0 인 잎은 건드리지 않아 비용이 0 이고, 높이 h 인 노드는 많아야 h 번 바꿉니다. 그렇다면 높이가 높은 노드는 몇 개나 될까요. 작은 n 에서 먼저 높이별로 세어 봅니다. 아래 표는 n = 15 와 n = 31 에서 높이 h 인 노드의 수, 그리고 &lsquo;노드마다 많아야 h 번&rsquo;을 곱한 값입니다.</p>
+<div class="tbwrap"><table class="route"><thead><tr><th rowspan="2">높이 h</th><th colspan="2">n = 15</th><th colspan="2">n = 31</th></tr><tr><th>그 높이의 노드 수</th><th>노드 수 × h</th><th>그 높이의 노드 수</th><th>노드 수 × h</th></tr></thead><tbody id="t10S"></tbody></table></div>
+<p>잎(높이 0)이 절반쯤이고 한 층 오를 때마다 노드 수가 절반으로 줄어듭니다(n = 31 에서 16 → 8 → 4 → 2 → 1). 그래서 &lsquo;노드 수 × h&rsquo;를 모두 더한 합이 n 보다 작습니다. 그런데 두 n 에서 본 것이 일반 n 에서도 그런지는 아직 모릅니다. 일반 n 으로 넘어가려면 &lsquo;높이 h 인 노드가 몇 개인가&rsquo;를 n 의 식으로 써야 합니다.</p>
+<p>힙의 칸 번호 규칙(§9)으로 세면 됩니다. 칸 i 의 자식 칸 2i + 1 이 n 이상이면 자식이 없는 잎이니, 칸 ⌊n ÷ 2⌋ 이상이 잎이고 그 수는 ⌈n ÷ 2⌉ 입니다. 잎을 전부 떼어 내면 칸 0 ~ ⌊n ÷ 2⌋ − 1 이 남고, 이것은 다시 완전 이진 트리이며, 남은 노드의 높이는 모두 정확히 1 씩 줄어 있습니다. 그러므로 &lsquo;n 칸 짜리에서 높이 h 인 노드 수&rsquo;는 &lsquo;⌊n ÷ 2⌋ 칸 짜리에서 높이 h − 1 인 노드 수&rsquo;와 같고, 이 일을 h 번 되풀이하면 &lsquo;⌊n ÷ 2<sup>h</sup>⌋ 칸 짜리의 잎 수&rsquo; ⌈⌊n ÷ 2<sup>h</sup>⌋ ÷ 2⌉ 가 됩니다. 이 값은 <b>⌈n ÷ 2<sup>h+1</sup>⌉ 이하</b>입니다. 이 식은 아래 코드의 마지막 줄이 n = 1~5000 의 모든 높이에서 칸을 직접 세어 같은 값임을 확인합니다. 표의 n = 1000 에서 높이 0 이 500, 높이 1 이 250, 높이 2 가 125, 높이 3 이 63 인 것도 이 식입니다.</p>
+<div class="tbwrap"><table class="route"><thead><tr><th>높이 h</th><th>그 높이의 노드 수</th><th>노드마다 많아야 h 번</th><th>이 높이의 합</th></tr></thead><tbody id="t10B"></tbody></table></div>
+<p>n = 1000 에서 표의 마지막 열의 합은 <b data-v="h_sum"></b> 로 n = <span data-v="n1"></span> 보다 작습니다. 이제 일반 n 의 합을 식으로 씁니다. 높이 h 인 노드 수가 많아야 n ÷ 2<sup>h+1</sup> 이니(올림은 잠시 뒤에 따집니다) 높이 h 층의 합은 많아야 h × n ÷ 2<sup>h+1</sup> = (n ÷ 2) × (h ÷ 2<sup>h</sup>) 입니다. 모든 높이를 더하면 (n ÷ 2) × (h ÷ 2<sup>h</sup> 를 h = 1, 2, 3, … 모두 더한 값)이고, 이 값이 얼마인지를 앞쪽 항부터 더해 봅니다.</p>
+<div class="tbwrap"><table class="route"><thead><tr><th>h</th><th>항 h ÷ 2<sup>h</sup></th><th>h 번째 항까지 더한 합</th></tr></thead><tbody id="t10P"></tbody></table></div>
+<p>합이 2 에 바짝 다가가기만 하고 넘지 않습니다. 정말 2 를 넘지 않는지는 쪼개 보면 압니다.</p>
+<div class="eq"><span class="eqlab">급수 h ÷ 2<sup>h</sup> 의 합</span>
+<math display="block"><mrow><munderover><mo>∑</mo><mrow><mi>h</mi><mo>=</mo><mn>1</mn></mrow><mrow><mo>∞</mo></mrow></munderover><mfrac><mi>h</mi><msup><mn>2</mn><mi>h</mi></msup></mfrac><mo>=</mo><mn>2</mn></mrow></math>
+<span class="note">h 번째 항 h ÷ 2<sup>h</sup> 을 1 ÷ 2<sup>h</sup> 한 조각이 h 개 모인 것으로 보고, 그 조각들을 1번째 줄, 2번째 줄, …, h번째 줄에 하나씩 나눠 놓습니다. 그러면 k번째 줄에는 h ≥ k 인 항의 조각만 놓이므로 줄 k 의 합은 1 ÷ 2<sup>k</sup> + 1 ÷ 2<sup>k+1</sup> + 1 ÷ 2<sup>k+2</sup> + … = 2 ÷ 2<sup>k</sup> 입니다. 줄들의 합은 1 + 1/2 + 1/4 + … = 2 입니다.</span></div>
+<p>따라서 바꾸기의 합은 많아야 <b>(n ÷ 2) × 2 = n</b> 입니다. 여기서 ÷ 2 는 노드 수 n ÷ 2<sup>h+1</sup> 의 2<sup>h+1</sup> 에서 2 하나를 급수 밖으로 뺀 것입니다. 올림(⌈ ⌉)은 높이마다 노드를 많아야 하나씩 더하므로 합에 많아야 1 + 2 + … + ⌊log₂ n⌋ = ⌊log₂ n⌋ × (⌊log₂ n⌋ + 1) ÷ 2 (n = 1000 이면 <span data-v="h_ceil"></span>)를 더할 뿐이라 n 에 견주면 작습니다. 실제 합은 n = 1~5000 모두에서 n 보다 작았습니다(코드의 첫 <code>True</code>). 한 노드가 log n 번이 아니라 자기 높이만큼만 움직이고 그 노드들이 위로 갈수록 급히 줄어들어서, 전체가 n 에 비례합니다. 같은 재료로 &lsquo;하나씩 넣기&rsquo;는 깊이를 센 합 Σ ⌊log₂(i + 1)⌋ 이 되어 n log n 쪽입니다. 두 방법의 값을 오름차순 입력(두 방법 모두 가장 많이 움직이는 입력)에서 직접 셉니다.</p>
+<p class="cap">파이썬 · 하나씩 넣기와 아래로 내리며 만들기의 교환 수 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>def sift_up(a, i):
+    swp = 0
+    while i &gt; 0 and a[(i - 1) // 2] &lt; a[i]:
+        p = (i - 1) // 2
+        a[p], a[i] = a[i], a[p]
+        swp += 1
+        i = p
+    return swp
+
+
+def sift_down(a, i, n):
+    swp = 0
+    while True:
+        l, r, big = 2 * i + 1, 2 * i + 2, i
+        if l &lt; n and a[l] &gt; a[big]:
+            big = l
+        if r &lt; n and a[r] &gt; a[big]:
+            big = r
+        if big == i:
+            return swp
+        a[i], a[big] = a[big], a[i]
+        swp += 1
+        i = big
+
+
+def build_by_push(values):
+    """하나씩 넣으며 위로 올린다. 교환 수를 돌려준다."""
+    a, swp = [], 0
+    for x in values:
+        a.append(x)
+        swp += sift_up(a, len(a) - 1)
+    return a, swp
+
+
+def build_by_floyd(values):
+    """배열을 그대로 두고, 마지막 부모부터 뿌리까지 거꾸로 아래로 내린다."""
+    a, swp = list(values), 0
+    for i in range(len(a) // 2 - 1, -1, -1):
+        swp += sift_down(a, i, len(a))
+    return a, swp
+
+
+def is_heap(a):
+    return all(a[(i - 1) // 2] &gt;= a[i] for i in range(1, len(a)))
+
+
+def node_height(i, n):
+    """칸 i 에서 가장 왼쪽 길로 내려간 잎까지의 간선 수 = 그 노드의 높이."""
+    h = 0
+    while 2 * i + 1 &lt; n:
+        i = 2 * i + 1
+        h += 1
+    return h
+
+
+print("      n  아래로 내리기  높이의 합  하나씩 넣기  깊이의 합   힙인가")
+for n in (7, 15, 100, 1000, 10000):
+    up = list(range(n))                      # 오름차순: 두 방법 모두 가장 많이 움직인다
+    a, s1 = build_by_floyd(up)
+    b, s2 = build_by_push(up)
+    sum_h = sum(node_height(i, n) for i in range(n))
+    sum_d = sum((i + 1).bit_length() - 1 for i in range(n))
+    print(f"{n:&gt;7} {s1:&gt;12} {sum_h:&gt;10} {s2:&gt;12} {sum_d:&gt;10}   {is_heap(a) and is_heap(b)}")
+
+# 높이별 노드 수 (n = 1000)
+n = 1000
+count = {}
+for i in range(n):
+    h = node_height(i, n)
+    count[h] = count.get(h, 0) + 1
+print(sorted(count.items()))
+print(all(sum(node_height(i, m) for i in range(m)) &lt; m for m in range(1, 5001)))
+
+# 높이 h 인 노드 수 = ⌈⌊n / 2^h⌋ / 2⌉ ≤ ⌈n / 2^(h+1)⌉ 인가 (n = 1 ~ 5000, 모든 높이)
+def ceil_div(a, b):
+    return -(-a // b)
+
+same = True
+for m in range(1, 5001):
+    cnt = {}
+    for i in range(m):
+        cnt[node_height(i, m)] = cnt.get(node_height(i, m), 0) + 1
+    for h, c in cnt.items():
+        same = same and c == ceil_div(m &gt;&gt; h, 2) and c &lt;= ceil_div(m, 2 ** (h + 1))
+print(same)</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>      n  아래로 내리기  높이의 합  하나씩 넣기  깊이의 합   힙인가
+      7            4          4           10         10   True
+     15           11         11           34         34   True
+    100           96         97          480        480   True
+   1000          992        994         7987       7987   True
+  10000         9992       9995       113631     113631   True
+[(0, 500), (1, 250), (2, 125), (3, 63), (4, 31), (5, 16), (6, 8), (7, 4), (8, 2), (9, 1)]
+True
+True</code></pre>
+<p>n = 1000 에서 아래로 내리며 만들기는 교환 992 번이고 이는 노드 높이의 합 994 의 아래입니다. 하나씩 넣기는 교환 7987 번으로 깊이의 합과 같습니다(오름차순 입력은 넣는 값마다 뿌리까지 올라가므로 둘이 같습니다). n 이 10 배가 되면 앞쪽은 거의 10 배(992 → 9992)이고 뒤쪽은 10 배보다 크게(7987 → 113631, 약 14 배) 늘어 n log n 의 모양입니다. 그 아래 높이별 노드 수 목록은 위 표의 값입니다. 다음 줄의 <code>True</code> 는 n = 1~5000 모든 값에서 높이의 합이 n 보다 작았다는 확인이고, 마지막 <code>True</code> 는 같은 범위의 모든 높이에서 노드 수가 ⌈⌊n ÷ 2<sup>h</sup>⌋ ÷ 2⌉ 와 같고 ⌈n ÷ 2<sup>h+1</sup>⌉ 이하라는 확인입니다.</p>
+<p>코드 줄과 함께 한 단계씩 따라갑니다. 배열 <code>[3, 9, 2, 1, 7, 5, 8, 4, 6]</code> 에서 잎(칸 4~8)은 건너뛰고 마지막 부모(칸 3)부터 거꾸로 아래로 내립니다.</p>
+<p><b>상자가 멈추는 줄.</b> 이 상자는 <span data-stops="sHb"></span> 에서 멈춥니다. 처음에 0번 줄에서 시작해, 부모마다 1번 줄에서 아래로 내리기를 시작하고, 6번 줄에서 자식 둘을 견주어 가장 큰 쪽을 가립니다. 8번 줄은 부모가 더 크면 제자리로 확정하고, 작으면 교환하는 두 경우가 같은 줄에서 일어나므로 단계 설명(캡션)으로 구별합니다. 모두 마치면 3번 줄에서 끝납니다. 교환이 일어난 단계의 수는 아래 결과 창에서 파이썬이 센 교환 수와 맞춰 봅니다.</p>
+<div class="lab" id="L9a">
+  <p class="labtitle">실험 13 · 아래로 내리며 힙 만들기를 한 단계씩</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>칸 4~8(잎)은 건너뛰고 칸 3 부터 시작합니다. 아래쪽 부모는 거의 움직이지 않고, 위로 갈수록 내려가는 길이 길어지는 것을 봅니다.</li>
+      <li>끝난 배열이 <code>[9, 7, 8, 6, 3, 5, 2, 4, 1]</code> 로 부모 ≥ 자식 규칙을 지키는지 확인합니다.</li>
+    </ol></div>
+  <div class="stepper" id="sHb" data-scene="algo_br_buildheap" data-title="힙 만들기 — 마지막 부모부터 거꾸로 아래로 내리기"></div>
+  <div class="read" id="rHb"></div>
+</div>
+<div class="lab" id="L9">
+  <p class="labtitle">실험 14 · n 에 따라 두 방법의 교환 수</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>n 을 늘려 가며 아래로 내리며 만들기(파랑)가 n 에 거의 붙어 늘고, 하나씩 넣기(주황)가 n 보다 훨씬 빨리 느는 것을 봅니다.</li>
+      <li>표의 높이 합이 n 보다 작은지 ✓ 를 봅니다. 높이 0 의 노드가 항상 절반 안팎인 것도 봅니다.</li>
+    </ol></div>
+  <canvas id="c9" aria-label="오름차순 입력에서 힙을 만드는 두 방법의 교환 수를 노드 수 n, 높이의 합과 함께 비교하는 가로 막대 그림."></canvas>
+  <div class="ctrl"><label for="e9n">노드 수 n</label><input type="range" id="e9n" min="1" max="2000" step="1" value="1000"><output id="e9no"></output></div>
+  <div class="read" id="r9"></div>
+</div>
+</section>
+
+<section id="sec11">
+<h2><span class="no">11</span>우선순위 큐와 힙 정렬 — 파이썬 <code>heapq</code> 와 3장의 하한</h2>
+<div class="bridge">힙이 &lsquo;넣기와 가장 큰 것 꺼내기&rsquo;를 둘 다 ⌊log₂ n⌋ 번의 교환으로 해냈습니다. 이 절은 그 그릇에 이름을 붙이고, 파이썬에서 쓰는 모양을 보고, 같은 재료로 정렬을 만들어 3장의 하한과 비교합니다.</div>
+<p>가장 우선인 것을 꺼내는 일과 새 값을 넣는 일, 이 두 연산을 주는 그릇을 <b class="term">우선순위 큐</b>(priority queue)라 합니다. 2장 §5 의 큐는 먼저 온 것이 먼저 나갔지만, 여기서는 우선순위가 가장 높은 것이 먼저 나갑니다. 힙은 이 그릇을 만드는 가장 흔한 방법입니다. 파이썬의 <code>heapq</code> 는 리스트 하나를 힙 배열로 쓰되 <b>최소 힙</b>(가장 작은 값이 칸 0)이고, <code>heappush</code> 는 넣기, <code>heappop</code> 은 가장 작은 값 꺼내기, <code>heapify</code> 는 §10 의 아래로 내리며 만들기(O(n))입니다. 최대 힙이 필요하면 값에 −1 을 곱해 넣습니다. 튜플 <code>(우선순위, 이름)</code> 은 앞 칸부터 견주므로 우선순위 숫자가 작은 쪽이 먼저 나옵니다.</p>
+<p>힙 정렬(<b class="term">힙 정렬</b>, heap sort)은 이 그릇으로 정렬을 만듭니다. 1) 배열을 최대 힙으로 만든다(§10, O(n)). 2) 뿌리(최댓값)를 힙의 맨 뒤 칸과 맞바꾸고 힙 크기를 1 줄이면 그 칸에 가장 큰 값이 확정됩니다. 3) 바뀐 뿌리를 아래로 내려 힙 규칙을 되살립니다. 4) 이것을 힙이 1 칸 남을 때까지 되풀이하면 뒤에서부터 큰 값이 줄 서 배열이 오름차순이 됩니다. 정렬이 입력 배열 안에서 일어나 별도 배열이 필요 없으니 제자리 정렬입니다. 아래로 내리기가 많아야 ⌊log₂ n⌋ 번 교환이니 전체가 n log n 에 비례합니다.</p>
+<p class="cap">파이썬 · <code>heapq</code> 와 힙 정렬의 비교 수 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>import heapq
+import math
+
+
+def sift_down(a, i, n):
+    cmp = 0
+    while True:
+        l, r, big = 2 * i + 1, 2 * i + 2, i
+        if l &lt; n:
+            cmp += 1
+            if a[l] &gt; a[big]:
+                big = l
+        if r &lt; n:
+            cmp += 1
+            if a[r] &gt; a[big]:
+                big = r
+        if big == i:
+            return cmp
+        a[i], a[big] = a[big], a[i]
+        i = big
+
+
+def heap_sort(values):
+    """제자리 힙 정렬. (정렬한 리스트, 만드는 데 든 비교, 꺼내는 데 든 비교)"""
+    a = list(values)
+    n = len(a)
+    build = 0
+    for i in range(n // 2 - 1, -1, -1):
+        build += sift_down(a, i, n)
+    extract = 0
+    for end in range(n - 1, 0, -1):
+        a[0], a[end] = a[end], a[0]         # 가장 큰 값을 뒤로 확정
+        extract += sift_down(a, 0, end)     # 남은 앞부분을 다시 힙으로
+    return a, build, extract
+
+
+def shuffled(n, seed):
+    s, a = seed, list(range(n))
+    for i in range(n - 1, 0, -1):
+        s = s * 48271 % 2147483647
+        j = s % (i + 1)
+        a[i], a[j] = a[j], a[i]
+    return a
+
+
+# 파이썬 heapq: 리스트 하나를 최소 힙으로 쓴다
+h = []
+for item in [(3, "보고서"), (1, "장애 대응"), (2, "회의"), (1, "백업")]:
+    heapq.heappush(h, item)
+print([heapq.heappop(h) for _ in range(len(h))])
+
+a = [5, 3, 8, 1, 9, 2]
+heapq.heapify(a)                 # 리스트를 그 자리에서 최소 힙 배열로
+print(a)
+print(heapq.heappop(a), a)
+big = []
+for x in [5, 3, 8, 1, 9, 2]:
+    heapq.heappush(big, -x)      # 최대 힙은 부호를 뒤집어 넣는다
+print(-heapq.heappop(big))
+
+print("    n  하한  섞임(만들기+꺼내기)  오름차순  내림차순")
+for n in (8, 16, 64, 256, 1024):
+    lower = (math.factorial(n) - 1).bit_length()          # ⌈log₂ n!⌉
+    cells = []
+    for data in (shuffled(n, 3), list(range(n)), list(range(n, 0, -1))):
+        out, b, e = heap_sort(data)
+        assert out == sorted(data)
+        cells.append((b, e))
+    (b1, e1), (b2, e2), (b3, e3) = cells
+    print(f"{n:&gt;5} {lower:&gt;5} {b1 + e1:&gt;8} ({b1}+{e1}) {b2 + e2:&gt;8} {b3 + e3:&gt;8}")</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>[(1, '백업'), (1, '장애 대응'), (2, '회의'), (3, '보고서')]
+[1, 3, 2, 5, 9, 8]
+1 [2, 3, 8, 5, 9]
+9
+    n  하한  섞임(만들기+꺼내기)  오름차순  내림차순
+    8    16       27 (10+17)       27       24
+   16    45       78 (20+58)       85       72
+   64   296      576 (108+468)      593      525
+  256  1684     3284 (460+2824)     3452     3106
+ 1024  8770    17396 (1929+15467)    18060    16407</code></pre>
+<p>첫 줄은 우선순위 (1, 장애 대응)과 (1, 백업)이 같은 1 이라 두 번째 칸 이름의 글자 순서로 갈려 나온 결과입니다. 둘째·셋째 줄은 <code>heapify</code> 후의 힙 배열 <code>[1, 3, 2, 5, 9, 8]</code> 과, 가장 작은 값 1 을 꺼낸 뒤의 배열입니다. 넷째 줄 9 는 부호를 뒤집어 넣은 최대 힙에서 나온 최댓값입니다. 아래 표는 힙 정렬이 값 두 개를 견준 횟수를 만들기와 꺼내기로 나누어 센 것입니다. 앞 열 「하한」은 3장 §9 의 ⌈log₂ n!⌉ 이고, 이 표에는 병합 정렬의 상한 식(3장 §9)도 넣었습니다. 모든 정렬이 <code>sorted</code> 와 같은 결과를 냈습니다(코드의 <code>assert</code>).</p>
+<div class="tbwrap"><table class="route"><thead><tr><th>n</th><th>하한 ⌈log₂ n!⌉</th><th>병합 정렬의 상한</th><th>힙 정렬(섞임) 합계</th><th>= 만들기 + 꺼내기</th><th>오름차순</th><th>내림차순</th></tr></thead><tbody id="t11B"></tbody></table></div>
+<div class="read" id="r11"></div>
+<p>해석을 한 줄로 줄입니다. 힙 정렬도 O(n log n) 이라 3장의 하한 ⌈log₂ n!⌉ 에서 비교 수가 벗어나지 않지만, 상수 차이가 큽니다. n = 1024 에서 하한 8770, 병합 정렬의 상한 9217 에 비해 힙 정렬은 섞인 입력에서 17396 번 비교합니다. 아래로 내리기가 한 층마다 비교을 두 번(두 자식, 부모) 쓰기 때문입니다. 병합 정렬이 별도 배열을 쓰는 대신 비교가 적고, 힙 정렬은 별도 배열 없이 비교가 많습니다. 만들기에 든 비교(1929)는 §10 의 선형 O(n)을, 꺼내기(15467)가 n log n 을 지배합니다.</p>
+<div class="lab" id="L10">
+  <p class="labtitle">실험 15 · 힙 정렬을 한 칸씩 (일곱 칸)</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>슬라이더를 오른쪽으로 옮기면 가장 큰 값(주황, 뿌리)이 맨 뒤로 빠져 초록(정렬 완료)으로 굳고, 남은 파랑 구간이 다시 힙이 됩니다.</li>
+      <li>끝에서 막대가 작은 것부터 큰 것으로 줄 서고, 비교 수가 누적되는 것을 봅니다.</li>
+    </ol></div>
+  <canvas id="c10" aria-label="일곱 칸 배열의 힙 정렬 과정. 파랑은 아직 힙인 구간, 주황은 뿌리, 초록은 정렬이 끝난 구간입니다."></canvas>
+  <div class="ctrl"><label for="e10k">꺼낸 횟수</label><input type="range" id="e10k" min="0" max="6" step="1" value="0"><output id="e10ko"></output></div>
+  <div class="read" id="r10"></div>
+</div>
+<p>힙은 이 장 끝에서 6장으로 이어집니다. 6장의 다익스트라 최단 경로는 &lsquo;지금까지 알려진 가장 가까운 후보&rsquo;를 계속 꺼내는 알고리즘이라, 이 절의 우선순위 큐를 그대로 씁니다.</p>
+</section>
+
+<section id="sec12">
+<h2><span class="no">12</span>연습</h2>
+<p>앞의 실험에서 직접 따라가 본 것만으로 풀 수 있는 문제입니다.</p>
+<div class="ex" data-a="2">
+  <p><b>문제 1.</b> 높이가 3 인 이진 트리가 담을 수 있는 노드는 많아야 몇 개입니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q1" value="0"> 7 개</label>
+    <label><input type="radio" name="q1" value="1"> 8 개</label>
+    <label><input type="radio" name="q1" value="2"> 15 개</label>
+    <label><input type="radio" name="q1" value="3"> 16 개</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s1"></span></details>
+</div>
+
+<div class="ex" data-a="3">
+  <p><b>문제 2.</b> 키 1~15 를 오름차순으로 차례로 넣은 이진 탐색 트리에서 15 를 찾는 비교는 몇 번입니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q2" value="0"> 4 번</label>
+    <label><input type="radio" name="q2" value="1"> 8 번</label>
+    <label><input type="radio" name="q2" value="2"> 14 번</label>
+    <label><input type="radio" name="q2" value="3"> 15 번</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s2"></span></details>
+</div>
+
+<div class="ex" data-a="1">
+  <p><b>문제 3.</b> 키 1~15 를 가운데부터(8, 4, 12, 2, …) 넣은 트리에서 어느 키를 찾든 비교는 많아야 몇 번입니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q3" value="0"> 3 번</label>
+    <label><input type="radio" name="q3" value="1"> 4 번</label>
+    <label><input type="radio" name="q3" value="2"> 8 번</label>
+    <label><input type="radio" name="q3" value="3"> 15 번</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s3"></span></details>
+</div>
+
+<div class="ex" data-a="1">
+  <p><b>문제 4.</b> 실험 8 의 트리(키 8·3·10·1·6·14·4·7·13)에서 키 3 을 지울 때 3 의 자리로 올라오는 키는 무엇입니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q4" value="0"> 1</label>
+    <label><input type="radio" name="q4" value="1"> 4</label>
+    <label><input type="radio" name="q4" value="2"> 6</label>
+    <label><input type="radio" name="q4" value="3"> 7</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s4"></span></details>
+</div>
+
+<div class="ex" data-a="1">
+  <p><b>문제 5.</b> 최대 힙을 배열로 담았을 때 칸 4 의 부모는 몇 번 칸입니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q5" value="0"> 칸 0</label>
+    <label><input type="radio" name="q5" value="1"> 칸 1</label>
+    <label><input type="radio" name="q5" value="2"> 칸 2</label>
+    <label><input type="radio" name="q5" value="3"> 칸 3</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s5"></span></details>
+</div>
+
+<div class="ex" data-a="1">
+  <p><b>문제 6.</b> n = 1000 의 오름차순 입력에서 &lsquo;아래로 내리며 만들기&rsquo; 의 교환 수와 높이의 합의 관계는 어느 것입니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q6" value="0"> 교환 수가 높이의 합보다 큼</label>
+    <label><input type="radio" name="q6" value="1"> 교환 수가 높이의 합 이하이고 둘 다 n 보다 작음</label>
+    <label><input type="radio" name="q6" value="2"> 교환 수가 n log n 에 가까움</label>
+    <label><input type="radio" name="q6" value="3"> 교환 수가 0</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s6"></span></details>
+</div>
+
+<div class="ex" data-a="2">
+  <p><b>문제 7.</b> 최대 힙에서 임의의 키 하나가 있는지 찾는 비용은 최악에 어떻게 됩니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q7" value="0"> 높이만큼</label>
+    <label><input type="radio" name="q7" value="1"> 상수</label>
+    <label><input type="radio" name="q7" value="2"> n 개를 훑어 n 번쯤</label>
+    <label><input type="radio" name="q7" value="3"> log n 의 제곱</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s7"></span></details>
+</div>
+
+</section>
+
+<section id="sec13">
+<h2><span class="no">13</span>1부 마무리 — 막힐 때마다 모양이 하나씩 생겼다</h2>
+<p>이 장은 &lsquo;찾기도 넣기도 순서 묻기도 빠른 그릇이 있는가&rsquo;를 물으며 출발했습니다. 줄 세운 배열은 넣기가 칸 밀기였고, 해시는 순서가 없었으며(§1), 값이 두 갈래 길을 쥐는 <b>이진 트리</b>(§2)가 그 틈을 메울 모양으로 나왔습니다. 트리를 훑는 순서 넷(§3) 가운데 <b>중위 순회</b>가 크기 규칙을 얹은 <b>이진 탐색 트리</b>에서 정렬 순서를 주는 것을 노드 수에 대한 귀납으로 세웠고(§4), 찾기·넣기는 한 갈래씩 버리는 한 줄이 되어 4장 §7 의 칸 밀기 값을 비교 몇 천 번으로 줄였습니다(§5). 해시가 못 하던 최솟값·다음 큰 키·범위도 트리의 높이만큼(§6), 지우기도 중위 후속자로 규칙을 지키며(§7) 해냈습니다.</p>
+<p>그 모든 비용이 <b>높이</b>에 달려 있고, 높이는 넣는 순서가 정해 오름차순 입력에서는 n − 1 까지 무너진다는 것(§8)이 이 장의 경고입니다. 옆길로 가서 가장 큰 값 하나만 필요한 일에는 부모 ≥ 자식 규칙과 완전 이진 트리의 모양이 만난 <b>힙</b>이 배열 하나로 넣기·꺼내기를 ⌊log₂ n⌋ 번에 하고(§9), 만들기는 층별로 세면 O(n) 이며(§10), 이를 쓴 우선순위 큐와 힙 정렬이 3장의 하한 위에서 O(n log n) 으로 닿습니다(§11).</p>
+<p>처음 물음의 답은 이렇습니다. 찾기·넣기·순서 묻기를 높이만큼에 모두 하는 그릇이 이진 탐색 트리이고, 그 높이를 log n 에 붙들어 두는 일이 남은 숙제이며, 가장 큰 값만 필요하면 높이가 모양으로 보장되는 힙이 더 가볍습니다. 2부는 이 줄기 위에 얹는 선택 읽기라, 6장을 먼저 읽고 돌아오셔도 됩니다.</p>
+
+<h3>이 장의 심화</h3>
+<p>이 장의 내용을 더 깊이 파고드는 선택 읽기입니다. 장면형 화면으로 열립니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th>심화</th><th class="l">주제</th></tr>
+<tr><td>균형 트리</td><td class="l"><a href="../../algo.html#scene=algo5_06">균형 트리 지도</a> · <a href="../../algo.html#scene=algo_br_bstins">BST 삽입(단계 실행)</a> · <a href="../../algo.html#scene=algo_br_bstdel">BST 삭제(단계 실행)</a> · <a href="../../algo.html#scene=algo_br_rotate">회전</a> · <a href="../../algo.html#scene=algo_br_avl">AVL 트리</a> · <a href="../../algo.html#scene=algo_br_rbt">레드-블랙 트리</a> · <a href="../../algo.html#scene=algo_br_rbfix">레드-블랙 삽입 fixup</a> · <a href="../../algo.html#scene=algo_br_splay">스플레이 트리</a> · <a href="../../algo.html#scene=algo_br_treap">트립</a> · <a href="../../algo.html#scene=algo_br_btree">B-트리</a> (§8 의 높이를 스스로 지키는 트리들)</td></tr>
+<tr><td>고급 트리</td><td class="l"><a href="../../algo.html#scene=algo5_07">고급 트리 지도</a> · <a href="../../algo.html#scene=algo_br_lca">LCA</a> · <a href="../../algo.html#scene=algo_br_binarylifting">이진 점프</a> · <a href="../../algo.html#scene=algo_br_uf">union-find</a> · <a href="../../algo.html#scene=algo_br_ett">오일러 투어</a> · <a href="../../algo.html#scene=algo_br_treedp">트리 DP</a> · <a href="../../algo.html#scene=algo_br_hld">Heavy-Light 분해</a> · <a href="../../algo.html#scene=algo_br_centroid">센트로이드 분할</a> (질의·분해·연결성을 다루는 주제)</td></tr>
+<tr><td>구간 질의</td><td class="l"><a href="../../algo.html#scene=algo2_08">고급 자료구조 지도</a> · <a href="../../algo.html#scene=algo_br_segtree">세그먼트 트리</a> · <a href="../../algo.html#scene=algo_br_fenwick">펜윅 트리</a> (트리 모양으로 구간 합·최솟값을 묻는 주제)</td></tr>
+</table></div>
+<div class="labnav bot" style="margin:1.6rem 0 .4rem"><a href="../../algo.html#scene=algo6_01">다음 (6장) — 장면형으로 →</a></div>
+</section>
+</div>
+
+<div id="part2">
+<h2 class="part" id="part2h">2부 · 더 나아가기 (선택)</h2>
+<p class="partlead">1부만으로 6장 이후가 읽힙니다. 여기서부터는 필요할 때 돌아와 읽는 소절들이고, 소절마다 첫 줄에 먼저 읽어야 할 1부 절을 적어 두었습니다.</p>
+
+<section id="secA">
+<h2><span class="no">A</span>재귀 없이 — 스택으로 중위 순회하기</h2>
+<p class="where">이 소절에 필요한 것: 1부 §3 (재귀 순회), 2장 §4 (스택)</p>
+<div class="bridge">§3 의 순회는 함수가 자기 자신을 부르는 재귀였고, 호출은 눈에 보이지 않는 스택에 쌓였습니다. 트리가 아주 깊으면 그 스택이 넘칠 수 있으니, 스택을 눈에 보이게 직접 쓰는 길이 있는지 봅니다.</div>
+<p>막힘은 이렇습니다. 파이썬은 재귀를 약 천 번 깊이까지만 허용하는데, 한 줄로 이어진 트리(§8 의 오름차순 입력)는 높이가 그만큼 쉽게 나옵니다. 재귀가 하는 일은 &lsquo;아직 방문하지 않은 조상을 기억해 두었다가 돌아오는 것&rsquo;이니, 그 조상을 직접 <b class="term">스택</b>에 쌓으면 됩니다(2장 §4). 왼쪽 끝까지 내려가며 만나는 노드를 쌓고, 더 못 가면 꺼내 방문한 뒤 그 노드의 오른쪽 서브트리로 같은 일을 합니다. 방문 결과는 재귀 중위 순회와 같고, 스택의 크기가 호출 깊이를 대신합니다. 아래 코드가 세 모양의 트리에서 방문 순서와 스택이 가장 길어진 길이를 셉니다.</p>
+<p class="cap">파이썬 · 스택으로 하는 중위 순회와 스택의 최대 길이 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>class Node:
+    def __init__(self, key, left=None, right=None):
+        self.key = key
+        self.left = left
+        self.right = right
+
+
+def inorder_with_stack(root):
+    """재귀 대신 스택에 '아직 방문하지 않은 조상'을 쌓아 가며 중위 순회한다."""
+    out, stack, node, most = [], [], root, 0
+    while node is not None or stack:
+        while node is not None:        # 왼쪽 끝까지 내려가며 쌓는다
+            stack.append(node)
+            node = node.left
+        most = max(most, len(stack))
+        node = stack.pop()
+        out.append(node.key)           # 꺼낸 노드를 방문
+        node = node.right              # 그다음 오른쪽 서브트리
+    return out, most
+
+
+def height(node):
+    return -1 if node is None else 1 + max(height(node.left), height(node.right))
+
+
+tree = Node(8, Node(3, Node(1), Node(6)), Node(10, None, Node(14)))
+chain = Node(1, None, Node(2, None, Node(3, None, Node(4, None, Node(5, None, Node(6))))))
+leftchain = Node(6, Node(5, Node(4, Node(3, Node(2, Node(1))))))
+for name, t in (("균형에 가까운 트리", tree), ("오른쪽으로만", chain), ("왼쪽으로만", leftchain)):
+    out, most = inorder_with_stack(t)
+    print(name, out, "스택 최대", most, "높이 + 1 =", height(t) + 1)</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>균형에 가까운 트리 [1, 3, 6, 8, 10, 14] 스택 최대 3 높이 + 1 = 3
+오른쪽으로만 [1, 2, 3, 4, 5, 6] 스택 최대 1 높이 + 1 = 6
+왼쪽으로만 [1, 2, 3, 4, 5, 6] 스택 최대 6 높이 + 1 = 6</code></pre>
+<p>세 트리 모두 방문 순서가 같은 오름차순입니다. 스택의 최대 길이는 높이 + 1 이하이지만 늘 같지는 않습니다. 왼쪽으로만 이어진 트리는 끝까지 쌓아야 해 6 (= 높이 + 1)이고, 오른쪽으로만 이어진 트리는 방문한 노드를 꺼내자마자 오른쪽으로 가서 스택이 1 을 넘지 않습니다. 균형에 가까운 트리는 3 입니다. 스택을 직접 쓰면 파이썬의 재귀 한도가 걸림돌이 아니고, 그 길이가 무엇인지 눈으로 볼 수 있습니다.</p>
+<div class="lab" id="LA">
+  <p class="labtitle">실험 A · 스택이 길어졌다 줄어드는 모양</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>트리를 「왼쪽으로만 이어진 트리」로 고르고 슬라이더를 끝까지 밀면 스택이 하나씩 쌓이기만 하다가 한꺼번에 줄어드는 것을 봅니다.</li>
+      <li>「오른쪽으로만」에서는 스택에 많아야 한 칸만 있는 것을 봅니다.</li>
+    </ol></div>
+  <div class="btns" id="apick" role="group" aria-label="트리 고르기"></div>
+  <canvas id="cA" aria-label="이진 트리 그림. 스택에 들어 있는 노드는 파랑, 지금 방문하는 노드는 주황, 이미 방문한 노드는 초록으로 칠해집니다."></canvas>
+  <div class="ctrl"><label for="eAk">몇 단계까지</label><input type="range" id="eAk" min="0" max="10" step="1" value="0"><output id="eAko"></output></div>
+  <div class="read" id="rA"></div>
+</div>
+</section>
+
+<section id="secB">
+<h2><span class="no">B</span>크기 k 짜리 힙으로 상위 k 개 뽑기</h2>
+<p class="where">이 소절에 필요한 것: 1부 §9~§11 (힙·<code>heapq</code>)</p>
+<div class="bridge">§11 의 힙 정렬은 전부 줄 세워 큰 것부터 꺼냈습니다. 큰 값 몇 개만 필요한데도 전부 줄 세워야 할까요.</div>
+<p>값 n 개가 하나씩 흘러오고 가장 큰 k 개만 알고 싶다고 해 봅니다. 전부 정렬하면 3장 §9 의 하한만큼 견줘야 합니다. 대신 <b>크기 k 짜리 최소 힙</b>을 쥐고 있으면 됩니다. 힙의 맨 위(뿌리)는 지금까지 본 값 중 큰 k 개의 &lsquo;가장 작은 값&rsquo;입니다. 새 값이 그보다 크면 뿌리를 새 값으로 바꾸고 아래로 내리고(바꾸기 한 번의 비용이 많아야 ⌊log₂ k⌋ 교환), 작거나 같으면 버립니다. 그러면 힙의 크기는 k 로 고정되고, 끝에 힙에 남은 k 개가 상위 k 개입니다. 대부분의 새 값은 뿌리보다 작아 버려지니 바꾸는 횟수 R 은 n 보다 훨씬 작습니다.</p>
+<p class="cap">파이썬 · <code>heapq</code> 로 상위 k 개 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>import heapq
+
+
+def lcg(seed):
+    s = seed
+    while True:
+        s = s * 48271 % 2147483647
+        yield s
+
+
+g = lcg(99)
+data = [next(g) % 100000 for _ in range(1000)]
+
+for k in (5, 50):
+    h = data[:k]
+    heapq.heapify(h)                    # 지금까지 본 값 중 큰 k 개, 맨 위가 그중 가장 작은 값
+    replaced = 0
+    for x in data[k:]:
+        if x &gt; h[0]:                    # 맨 위(k 개 중 최소)보다 크면 자리를 바꾼다
+            heapq.heapreplace(h, x)
+            replaced += 1
+    top = sorted(h, reverse=True)
+    print(k, "개 힙 · 바꾼 횟수", replaced, "· 큰 순서", top[:5], "· sorted 와 같은가", top == sorted(data, reverse=True)[:k])</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>5 개 힙 · 바꾼 횟수 26 · 큰 순서 [99922, 99711, 99619, 99558, 99557] · sorted 와 같은가 True
+50 개 힙 · 바꾼 횟수 152 · 큰 순서 [99922, 99711, 99619, 99558, 99557] · sorted 와 같은가 True</code></pre>
+<p><code>heapreplace(h, x)</code> 는 뿌리를 빼고 x 를 넣는 일을 한 번에 하는 함수입니다. 두 k 모두 결과가 <code>sorted</code> 로 전부 줄 세워 앞에서 k 개 뽑은 것과 같았습니다(<code>True</code>). 값 1000 개에서 k = 5 이면 바꾸기가 26 번, k = 50 이면 152 번뿐입니다.</p>
+<div class="lab" id="LB">
+  <p class="labtitle">실험 B · k 에 따라 바꾼 횟수와 교환 상한</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>k 를 키울수록 바꾼 횟수가 어떻게 늘고, 바꿀 때마다 드는 교환 상한이 ⌊log₂ k⌋ 로 천천히 느는지 봅니다.</li>
+      <li>전부 줄 세우는 데 드는 하한(3장 §9)과 견주어, 크기 k 힙으로 한 번 훑는 쪽이 얼마나 적은지 봅니다. 이 값들은 이 자료 한 가지(n = 1000)에서 센 것입니다.</li>
+    </ol></div>
+  <div class="btns" id="kpick" role="group" aria-label="k 고르기"></div>
+  <div class="read" id="rB"></div>
+</div>
+</section>
+</div>
+
+<nav class="labnav bot"><a class="ghost" href="0005-algo04-search.html">← 이전 (4장)</a><a class="ghost" href="../index.html">홈으로</a><a class="ghost" href="../../algo.html#scene=algo6_01">다음 (6장) — 장면형으로 →</a></nav>
+
+</main>
+<script>
+/* 알고리즘 실험실 5 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {ca:cv('--ca'),cb:cv('--cb'),cg:cv('--cg'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),good:cv('--good'),code:cv('--code'),tint:cv('--tint'),rule:cv('--rule'),accent:cv('--accent'),warn:cv('--warn')};}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function out(id,t){var e=$(id);if(e)e.textContent=t;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function comma(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+function GP(id,H){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));
+  var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:W<560,col:COL()};}
+function rrect(x,a,b,w,h,r){x.beginPath();if(x.roundRect){x.roundRect(a,b,w,h,r);}else{x.rect(a,b,w,h);}}
+function f1(v){return (Math.round(v*10)/10).toFixed(1);}
+function f2(v){return (Math.round(v*100)/100).toFixed(2);}
+function f3(v){return (Math.round(v*1000)/1000).toFixed(3);}
+
+/*ALGO-BEGIN*/
+/* 트리·힙 함수들(본문 파이썬과 같은 규칙). 비교 한 번 = 값 두 개를 견주는 일 */
+function bitsOf(n){var k=0;while(n>0){k++;n=Math.floor(n/2);}return k;}   /* ⌊log₂ n⌋ + 1 (n ≥ 1) = n.bit_length() */
+function lcg(seed){var s=seed;return function(){s=(s*48271)%2147483647;return s;};}
+function shuffled(n,seed){var g=lcg(seed),a=[],i,j,t;for(i=0;i<n;i++)a.push(i);for(i=n-1;i>0;i--){j=g()%(i+1);t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function medianFirst(lo,hi,out){if(lo>hi)return out;var mid=Math.floor((lo+hi)/2);out.push(mid);medianFirst(lo,mid-1,out);medianFirst(mid+1,hi,out);return out;}
+/* 포인터로 잇는 트리(작은 트리용) */
+function Nd(k,l,r){return {key:k,left:l||null,right:r||null};}
+function cloneN(n){return n?{key:n.key,left:cloneN(n.left),right:cloneN(n.right)}:null;}
+function heightN(n){return n?1+Math.max(heightN(n.left),heightN(n.right)):-1;}
+function sizeN(n){return n?1+sizeN(n.left)+sizeN(n.right):0;}
+function isLeaf(n){return !n.left&&!n.right;}
+function preN(n,o){if(!n)return o;o.push(n);preN(n.left,o);preN(n.right,o);return o;}
+function inN(n,o){if(!n)return o;inN(n.left,o);o.push(n);inN(n.right,o);return o;}
+function postN(n,o){if(!n)return o;postN(n.left,o);postN(n.right,o);o.push(n);return o;}
+function levelN(root){var o=[],q=[root],h=0;while(h<q.length){var n=q[h++];o.push(n);if(n.left)q.push(n.left);if(n.right)q.push(n.right);}return o;}
+function keys(a){return a.map(function(n){return n.key;});}
+function depthMap(root){var m=new Map(),st=[[root,0]],e;while(st.length){e=st.pop();if(!e[0])continue;m.set(e[0],e[1]);st.push([e[0].left,e[1]+1]);st.push([e[0].right,e[1]+1]);}return m;}
+function parentMap(root){var m=new Map(),st=[root],n;while(st.length){n=st.pop();if(!n)continue;if(n.left){m.set(n.left,n);st.push(n.left);}if(n.right){m.set(n.right,n);st.push(n.right);}}return m;}
+function treeOf(spec){ /* [키, 왼쪽, 오른쪽] 로 쓴 중첩 배열 */ if(!spec)return null;return Nd(spec[0],treeOf(spec[1]),treeOf(spec[2]));}
+function localOk(n){if(!n)return true;if(n.left&&!(n.left.key<n.key))return false;if(n.right&&!(n.right.key>n.key))return false;return localOk(n.left)&&localOk(n.right);}
+function rangeOk(n,lo,hi){if(!n)return true;if(lo!=null&&!(n.key>lo))return false;if(hi!=null&&!(n.key<hi))return false;return rangeOk(n.left,lo,n.key)&&rangeOk(n.right,n.key,hi);}
+/* 찾기·넣기·지우기 */
+function searchN(root,x){var node=root,c=0,path=[];while(node){c++;path.push(node);if(x===node.key)return {found:true,c:c,path:path,node:node};node=x<node.key?node.left:node.right;}return {found:false,c:c,path:path,node:null};}
+function insertN(root,x){if(!root)return {root:Nd(x),c:0,dup:false,path:[]};var node=root,c=0,path=[];
+  while(true){c++;path.push(node);if(x===node.key)return {root:root,c:c,dup:true,path:path};
+    var side=x<node.key?'left':'right';if(!node[side]){node[side]=Nd(x);return {root:root,c:c,dup:false,path:path,added:node[side]};}node=node[side];}}
+function leftmostN(n){while(n.left)n=n.left;return n;}
+function deleteN(node,x){ /* {root, why, succ} — why: none | leaf | one | two */
+  if(!node)return {root:null,why:'none'};
+  if(x<node.key){var r=deleteN(node.left,x);node.left=r.root;return {root:node,why:r.why,succ:r.succ};}
+  if(x>node.key){var r2=deleteN(node.right,x);node.right=r2.root;return {root:node,why:r2.why,succ:r2.succ};}
+  if(!node.left&&!node.right)return {root:null,why:'leaf'};
+  if(!node.left)return {root:node.right,why:'one'};
+  if(!node.right)return {root:node.left,why:'one'};
+  var s=leftmostN(node.right);node.key=s.key;var r3=deleteN(node.right,s.key);node.right=r3.root;return {root:node,why:'two',succ:s.key};}
+function nextLarger(root,x){var best=null,node=root;while(node){if(node.key>x){best=node.key;node=node.left;}else node=node.right;}return best;}
+function inRange(node,lo,hi,out){if(!node)return 0;var seen=1;if(lo<node.key)seen+=inRange(node.left,lo,hi,out);if(lo<=node.key&&node.key<=hi)out.push(node.key);if(node.key<hi)seen+=inRange(node.right,lo,hi,out);return seen;}
+function insertIter(root,x){ /* 같은 값은 오른쪽, 비교 수만 */ if(!root)return {root:Nd(x),c:0};var node=root,c=0;
+  while(true){c++;var side=x<node.key?'left':'right';if(!node[side]){node[side]=Nd(x);return {root:root,c:c};}node=node[side];}}
+function heightIter(root){var best=-1,st=[[root,0]],e;while(st.length){e=st.pop();if(!e[0])continue;if(e[1]>best)best=e[1];st.push([e[0].left,e[1]+1]);st.push([e[0].right,e[1]+1]);}return best;}
+function bisectLeft(b,v){var lo=0,hi=b.length,mid;while(lo<hi){mid=Math.floor((lo+hi)/2);if(b[mid]<v)lo=mid+1;else hi=mid;}return lo;}
+var COSTC={};
+function costCompare(){if(COSTC.v)return COSTC.v;var g=lcg(12345),first=[],later=[],i,v,b,pos,ac=0,root=null,tc=0,r,h0;
+  for(i=0;i<1000;i++)first.push(g()%100000);for(i=0;i<250;i++)later.push(g()%100000);
+  b=first.slice().sort(function(p,q){return p-q;});
+  later.forEach(function(x){pos=bisectLeft(b,x);ac+=bitsOf(b.length)+(b.length-pos);b.splice(pos,0,x);});
+  first.forEach(function(x){root=insertIter(root,x).root;});h0=heightIter(root);
+  later.forEach(function(x){r=insertIter(root,x);root=r.root;tc+=r.c;});
+  return COSTC.v={arr:ac,tree:tc,h0:h0,h1:heightIter(root)};}
+/* 넣는 순서 실험: 인덱스 배열로 센다(재귀 없음) */
+function buildOrder(order){var key=[],L=[],R=[],D=[],i,x,cur,d,side,n=order.length,sumD=0,mx=0;
+  for(i=0;i<n;i++){x=order[i];
+    if(!key.length){key.push(x);L.push(-1);R.push(-1);D.push(0);continue;}
+    cur=0;d=0;
+    while(true){d++;side=x<key[cur]?L:R;if(side[cur]===-1){side[cur]=key.length;key.push(x);L.push(-1);R.push(-1);D.push(d);break;}cur=side[cur];}}
+  for(i=0;i<D.length;i++){sumD+=D[i];if(D[i]>mx)mx=D[i];}
+  return {h:mx,avg:(sumD+n)/n,sumD:sumD};}
+var ORD_NAMES=['오름차순','내림차순','무작위','가운데부터'];
+function orderOf(kind,n,seed){var i,a=[];if(kind===0){for(i=0;i<n;i++)a.push(i);return a;}
+  if(kind===1){for(i=n-1;i>=0;i--)a.push(i);return a;}
+  if(kind===2)return shuffled(n,seed||1);
+  return medianFirst(0,n-1,[]);}
+function orderStats(n,seed){return ORD_NAMES.map(function(nm,k){var b=buildOrder(orderOf(k,n,seed));return {name:nm,h:b.h,worst:b.h+1,avg:b.avg};});}
+var MEDC={};
+function medianAll(){if(MEDC.v!=null)return MEDC.v;var n,ok=true;for(n=1;n<=1000;n++){if(buildOrder(medianFirst(0,n-1,[])).h!==bitsOf(n)-1){ok=false;break;}}return MEDC.v=ok;}
+var SEEDC={};
+function seedStats(n,cnt){var key=n+'_'+cnt;if(SEEDC[key])return SEEDC[key];var s,hs=[],sum=0,mn=1e9,mx=0,h;
+  for(s=1;s<=cnt;s++){h=buildOrder(shuffled(n,s)).h;hs.push(h);sum+=h;if(h<mn)mn=h;if(h>mx)mx=h;}
+  return SEEDC[key]={min:mn,avg:sum/cnt,max:mx};}
+/* 힙(최대 힙, 배열) */
+function siftUp(a,i){var c=0,s=0,p,t,path=[i];while(i>0){c++;p=Math.floor((i-1)/2);if(a[p]>=a[i])break;t=a[p];a[p]=a[i];a[i]=t;s++;i=p;path.push(i);}return {c:c,s:s,end:i,path:path};}
+function siftDown(a,i,n){var c=0,s=0,l,r,big,t,path=[i];while(true){l=2*i+1;r=2*i+2;big=i;
+  if(l<n){c++;if(a[l]>a[big])big=l;}if(r<n){c++;if(a[r]>a[big])big=r;}
+  if(big===i)break;t=a[i];a[i]=a[big];a[big]=t;s++;i=big;path.push(i);}return {c:c,s:s,end:i,path:path};}
+function pushH(a,x){a.push(x);return siftUp(a,a.length-1);}
+function popMax(a){var top=a[0],last=a.pop();if(!a.length)return {top:top,c:0,s:0,path:[]};a[0]=last;var r=siftDown(a,0,a.length);r.top=top;return r;}
+function isHeap(a){var i;for(i=1;i<a.length;i++)if(a[Math.floor((i-1)/2)]<a[i])return false;return true;}
+function nodeHeight(i,n){var h=0;while(2*i+1<n){i=2*i+1;h++;}return h;}
+function buildPushSwaps(vals){var a=[],s=0;vals.forEach(function(x){a.push(x);s+=siftUp(a,a.length-1).s;});return {a:a,s:s};}
+function buildFloydSwaps(vals){var a=vals.slice(),s=0,i,n=a.length;for(i=Math.floor(n/2)-1;i>=0;i--)s+=siftDown(a,i,n).s;return {a:a,s:s};}
+function heightCounts(n){var m={},i,h;for(i=0;i<n;i++){h=nodeHeight(i,n);m[h]=(m[h]||0)+1;}return m;}
+function sumHeights(n){var s=0,i;for(i=0;i<n;i++)s+=nodeHeight(i,n);return s;}
+function sumDepths(n){var s=0,i;for(i=1;i<=n;i++)s+=bitsOf(i)-1;return s;}
+function buildTable(n){var up=[],i;for(i=0;i<n;i++)up.push(i);var f=buildFloydSwaps(up),p=buildPushSwaps(up);return {n:n,floyd:f.s,sumH:sumHeights(n),push:p.s,sumD:sumDepths(n),ok:isHeap(f.a)&&isHeap(p.a)};}
+var BELOWC={};
+function sumHBelowN(){if(BELOWC.v!=null)return BELOWC.v;var m,ok=true;for(m=1;m<=5000;m++){if(!(sumHeights(m)<m)){ok=false;break;}}return BELOWC.v=ok;}
+function heapSort(vals){var a=vals.slice(),n=a.length,b=0,e=0,i,end,t;for(i=Math.floor(n/2)-1;i>=0;i--)b+=siftDown(a,i,n).c;
+  for(end=n-1;end>0;end--){t=a[0];a[0]=a[end];a[end]=t;e+=siftDown(a,0,end).c;}return {a:a,build:b,extract:e};}
+function factBits(n){ /* ⌈log₂ n!⌉ = (n! − 1) 의 비트 수, 큰 수는 BigInt */ var f=1n,i;for(i=2;i<=n;i++)f*=BigInt(i);return (f-1n).toString(2).length;}
+function mergeBound(n){var k=bitsOf(n-1);return n*k-Math.pow(2,k)+1;}   /* n ≥ 2: ⌈log₂ n⌉ = bitsOf(n−1) */
+function sortedUp(n){var a=[],i;for(i=0;i<n;i++)a.push(i);return a;}
+function sortedDown(n){var a=[],i;for(i=n;i>=1;i--)a.push(i);return a;}
+function hsTable(n){var lb=factBits(n),r1=heapSort(shuffled(n,3)),r2=heapSort(sortedUp(n)),r3=heapSort(sortedDown(n));
+  return {n:n,lb:lb,mb:mergeBound(n),sh:r1.build+r1.extract,b:r1.build,e:r1.extract,up:r2.build+r2.extract,dn:r3.build+r3.extract};}
+/* 재귀 없는 중위 순회(2부) */
+function inorderStack(root){var out=[],st=[],node=root,most=0,steps=[];while(node||st.length){while(node){st.push(node);node=node.left;steps.push({act:'push',stack:st.map(function(n){return n.key;}),cur:st[st.length-1]});}
+  if(st.length>most)most=st.length;node=st.pop();out.push(node.key);steps.push({act:'visit',stack:st.map(function(n){return n.key;}),cur:node,out:out.slice()});node=node.right;}
+  return {out:out,most:most,steps:steps};}
+/* 상위 k 개(2부) */
+function topK(data,k){var h=data.slice(0,k).sort(function(a,b){return a-b;}),replaced=0,i,x;
+  /* 최소 힙을 정렬된 배열로 흉내 내지 않고, 힙 배열을 직접 쓴다 */
+  var H=data.slice(0,k);function sd(i0){var i=i0,n=H.length,l,r,sm,t;while(true){l=2*i+1;r=2*i+2;sm=i;if(l<n&&H[l]<H[sm])sm=l;if(r<n&&H[r]<H[sm])sm=r;if(sm===i)break;t=H[i];H[i]=H[sm];H[sm]=t;i=sm;}}
+  for(i=Math.floor(k/2)-1;i>=0;i--)sd(i);
+  for(i=k;i<data.length;i++){x=data[i];if(x>H[0]){H[0]=x;sd(0);replaced++;}}
+  var top=H.slice().sort(function(a,b){return b-a;});return {replaced:replaced,top:top};}
+/*ALGO-END*/
+
+
+/* ── 공통 그리기 ── */
+function drawBars(id,rows){var bh=26,gap=12,H=rows.length*(bh+gap)+12;var g=GP(id,H),x=g.x,W=g.W,C=g.col,mob=g.mob;
+  var lw=mob?Math.min(128,Math.round(W*0.38)):Math.min(230,Math.round(W*0.3)),vw=mob?70:96,bl=12+lw,bw=Math.max(40,W-bl-vw-8);
+  var mx=0;rows.forEach(function(r){if(r.v!=null&&r.v>mx)mx=r.v;});if(mx<=0)mx=1;
+  x.textBaseline='middle';
+  rows.forEach(function(r,k){var y=8+k*(bh+gap);
+    x.font='700 '+(mob?12:13)+'px '+FONT;x.fillStyle=C.soft;x.textAlign='left';x.fillText(r.lab,12,y+bh/2);
+    x.fillStyle=C.gr;rrect(x,bl,y,bw,bh,6);x.fill();
+    x.fillStyle=r.col;rrect(x,bl,y,Math.max(3,bw*r.v/mx),bh,6);x.fill();x.fillStyle=C.ink;x.fillText(r.txt!=null?r.txt:comma(r.v),bl+bw+8,y+bh/2);});
+  return g;}
+function mkBtns(boxId,labels,getI,onPick){var box=$(boxId);box.innerHTML='';
+  labels.forEach(function(t,i){var b=document.createElement('button');b.type='button';b.textContent=t;if(i===getI())b.className='on';
+    b.addEventListener('click',function(){Array.prototype.forEach.call(box.querySelectorAll('button'),function(c,j){c.classList.toggle('on',j===i);});onPick(i);});box.appendChild(b);});}
+function mkActs(boxId,acts){var box=$(boxId);box.innerHTML='';
+  acts.forEach(function(a){var b=document.createElement('button');b.type='button';b.textContent=a.t;b.addEventListener('click',a.fn);box.appendChild(b);});}
+/* 포인터 트리 그리기: 가로 = 중위 순회 차례, 세로 = 깊이 */
+function drawTreeG(g,root,hl,opt){opt=opt||{};var x=g.x,W=g.W,H=g.H,C=g.col;
+  if(!root){x.fillStyle=C.soft;x.font='600 13px '+FONT;x.textAlign='center';x.fillText('(빈 트리)',W/2,H/2);return;}
+  var ino=inN(root,[]),dm=depthMap(root),m=ino.length,maxd=0,pos=new Map();
+  ino.forEach(function(n,i){var d=dm.get(n);if(d>maxd)maxd=d;pos.set(n,{i:i,d:d});});
+  var padX=14,top=opt.top||34,bot=opt.bot||22,slot=(W-2*padX)/m,r=Math.max(10,Math.min(opt.r||19,slot*0.46)),gy=maxd>0?(H-top-bot)/maxd:0;
+  if(gy>64)gy=64;
+  function P(n){var p=pos.get(n);return {x:padX+slot*(p.i+0.5),y:top+p.d*gy};}
+  ino.forEach(function(n){[n.left,n.right].forEach(function(c){if(!c)return;var a=P(n),b=P(c),col=opt.edge&&opt.edge(n,c);
+    x.strokeStyle=col||C.rule;x.lineWidth=col?3.4:1.8;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();});});
+  ino.forEach(function(n){var p=P(n),h=hl&&hl(n);
+    x.fillStyle=(h&&h.fill)||C.tint;x.strokeStyle=(h&&h.stroke)||C.accent;x.lineWidth=(h&&h.lw)||1.8;
+    x.beginPath();x.arc(p.x,p.y,r,0,6.2832);x.fill();x.stroke();
+    x.fillStyle=(h&&h.text)||C.ink;x.font='700 '+(r<14?11:12)+'px '+FONT;x.textAlign='center';x.textBaseline='middle';x.fillText(String(n.key),p.x,p.y+0.5);
+    if(h&&h.tag){x.fillStyle=h.stroke||C.accent;x.font='700 11px '+FONT;x.fillText(h.tag,p.x,p.y-r-8);}
+    x.textBaseline='alphabetic';});}
+/* 힙 그리기: 위는 트리, 아래는 같은 배열 */
+function drawHeapG(g,a,hl,opt){opt=opt||{};var x=g.x,W=g.W,H=g.H,C=g.col,n=a.length,L=n?Math.floor(Math.log2(n))+1:1,top=26,aH=40;
+  var treeH=H-aH-34,gy=L>1?Math.min(62,(treeH-top)/(L-1)):0,r=17,padX=18,i,l,cnt,pil;
+  function P(i){l=Math.floor(Math.log2(i+1));cnt=Math.pow(2,l);pil=i-(cnt-1);return {x:padX+(W-2*padX)*((pil+0.5)/cnt),y:top+l*gy};}
+  for(i=0;i<n;i++){[2*i+1,2*i+2].forEach(function(c){if(c<n){var p=P(i),q=P(c),e=opt.edge&&opt.edge(i,c);x.strokeStyle=e||C.rule;x.lineWidth=e?3.4:1.8;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(q.x,q.y);x.stroke();}});}
+  for(i=0;i<n;i++){var p=P(i),h=hl&&hl(i);x.fillStyle=(h&&h.fill)||C.tint;x.strokeStyle=(h&&h.stroke)||C.accent;x.lineWidth=(h&&h.lw)||1.8;
+    x.beginPath();x.arc(p.x,p.y,r,0,6.2832);x.fill();x.stroke();x.fillStyle=(h&&h.text)||C.ink;x.font='700 12px '+FONT;x.textAlign='center';x.textBaseline='middle';x.fillText(String(a[i]),p.x,p.y+0.5);
+    if(h&&h.tag){x.fillStyle=h.stroke||C.accent;x.font='700 11px '+FONT;x.fillText(h.tag,p.x,p.y-r-7);}x.textBaseline='alphabetic';}
+  var cw=Math.min(40,(W-2*padX)/Math.max(n,1)),x0=(W-cw*n)/2,y0=H-aH-14;
+  for(i=0;i<n;i++){var h2=hl&&hl(i);x.fillStyle=(h2&&h2.fill)||C.tint;x.strokeStyle=(h2&&h2.stroke)||C.accent;x.lineWidth=1.4;rrect(x,x0+i*cw+1,y0,cw-2,aH-8,5);x.fill();x.stroke();
+    x.fillStyle=C.ink;x.font='700 12px '+FONT;x.textAlign='center';x.textBaseline='middle';x.fillText(String(a[i]),x0+i*cw+cw/2,y0+(aH-8)/2);
+    x.fillStyle=C.soft;x.font='11px '+FONT;x.fillText(String(i),x0+i*cw+cw/2,y0+aH+2);x.textBaseline='alphabetic';}}
+
+/* ── 단계 실행 상자에 쓰이는 장면(원래 장면은 입력이 하나뿐이라 이 문서에 등록: 같은 알고리즘, 같은 단계 기록) ── */
+var SC_BLU='#7ab8ff',SC_ORA='#ffb27a',SC_GRN='#8fe3b5',SC_PNK='#f4a0c0',SC_DIM='#6f6e7a';
+var BST0=[8,3,10,1,6,null,14];   /* 완전 이진 트리 칸 번호로 쓴 원래 장면의 트리 */
+function drawTreeArr(E,arr,hl,opts){opts=opts||{};var ctx=E.ctx,top=opts.top||E.H*0.26,lg=opts.lg||E.H*0.18,W=E.W,r=opts.r||22,left=opts.left||W*0.12,right=opts.right||W*0.88,eh=opts.edgeHl;
+  function pos(i){var L=Math.floor(Math.log2(i+1)),cnt=Math.pow(2,L),pil=i-(cnt-1);return [left+(right-left)*((pil+0.5)/cnt),top+L*lg];}
+  for(var i=0;i<arr.length;i++){if(arr[i]==null)continue;var p=pos(i);
+    [2*i+1,2*i+2].forEach(function(c){if(c<arr.length&&arr[c]!=null){var cp=pos(c),on=eh&&eh(i,c);ctx.strokeStyle=on||'rgba(255,255,255,0.22)';ctx.lineWidth=on?4:2;ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(cp[0],cp[1]);ctx.stroke();}});}
+  for(var j=0;j<arr.length;j++){if(arr[j]==null)continue;var q=pos(j),h=hl&&hl(j);
+    AV.node(E,q[0],q[1],arr[j],{r:r,fill:h&&h.fill?h.fill:'rgba(122,184,255,0.18)',stroke:h&&h.stroke?h.stroke:'#7ab8ff',text:h&&h.text?h.text:'#dfeefb',tag:h&&h.tag,fs:16});}
+  return pos;}
+
+/* 이진 탐색 트리 찾기 — 원래 장면(algo5_03)과 같은 코드·같은 기록. 입력만 고를 수 있다 */
+var SE_CODE=['TREE-SEARCH(x, k) {        // x=루트','  while (x != NIL && k != x.key)','    if (k < x.key)','      x = x.left           // 왼쪽 절반','    else','      x = x.right          // 오른쪽 절반','  return x','}'];
+var SP=[{t:'원래 예제 · 6 을 찾고 이어서 13 을 찾기',xs:[6,13]},{t:'뿌리 8 찾기',xs:[8]},{t:'가장 깊은 14 찾기',xs:[14]},{t:'0 찾기(왼쪽 길만)',xs:[0]},{t:'20 찾기(오른쪽 길만)',xs:[20]}],SI=0;
+function seInput(P){return '위 BST 에서  찾는 값 = '+P.xs.map(function(k,i){return k+(i===0&&P.xs.length>1?' (있는 값)':(i===1?' (없는 값)':''));}).join(', 이어서 ');}
+function seBuild(P){var T=BST0,st=[];
+  function run(k){var i=0,path=[];
+    function snap(line,cap,cur,extra){var f={line:line,cap:cap,cur:cur,path:path.slice(),k:k};if(extra)for(var x in extra)f[x]=extra[x];st.push(f);}
+    snap(0,'BST에서 <b>'+k+'</b> 찾기 — 루트부터 시작.',0);
+    while(i<T.length&&T[i]!=null){
+      path.push(i);
+      snap(1,'현재 노드 <b>'+T[i]+'</b> 와 '+k+' 비교.',i);
+      if(T[i]===k){snap(6,'<b>찾음!</b> '+k+' ('+path.length+'번 비교). 한 번 비교할 때마다 한쪽 가지를 통째로 버렸습니다 = O(log n).',i,{found:i});return;}
+      if(k<T[i]){snap(3,k+' &lt; '+T[i]+' → <b>왼쪽</b>으로.',i);i=2*i+1;}
+      else{snap(5,k+' &gt; '+T[i]+' → <b>오른쪽</b>으로.',i);i=2*i+2;}}
+    snap(6,'<b>NIL 도달</b> — 내려갈 자식이 없어 while 의 조건(x != NIL)이 거짓이 되고, 줄 6 이 NIL 을 돌려줍니다 → '+k+' 는 이 트리에 <b>없습니다</b>('+path.length+'번 비교 끝에 확인).',path[path.length-1],{nilAt:i,notFound:true});}
+  P.xs.forEach(run);
+  return st;}
+function seDraw(V,f){if(!f)return;var ctx=V.ctx;
+  ctx.textAlign='center';ctx.fillStyle='#dfeefb';ctx.font='600 16px sans-serif';
+  ctx.fillText('정렬된 BST에서  찾는 값 '+f.k+'  탐색',V.W/2,V.H*0.10);
+  ctx.fillStyle='#8a8893';ctx.font='13px sans-serif';
+  ctx.fillText('한 번 비교마다 한쪽 가지를 통째로 버립니다 (O(log n))',V.W/2,V.H*0.10+20);
+  var pos=drawTreeArr(V,BST0,function(j){if(j===f.found)return {fill:'rgba(143,227,181,0.35)',stroke:SC_GRN,text:SC_GRN,tag:'찾음'};
+    if(j===f.cur)return {fill:'rgba(255,178,122,0.32)',stroke:SC_ORA,text:SC_ORA,tag:'현재'};
+    if(f.path.indexOf(j)>=0)return {fill:'rgba(255,178,122,0.18)',stroke:SC_ORA,text:SC_ORA};return null;},{top:V.H*0.27,lg:V.H*0.145});
+  if(f.nilAt!=null){var q=pos(f.nilAt);ctx.save();ctx.setLineDash([5,4]);ctx.strokeStyle=SC_PNK;ctx.lineWidth=2;ctx.beginPath();ctx.arc(q[0],q[1],20,0,7);ctx.stroke();ctx.restore();
+    ctx.fillStyle=SC_PNK;ctx.font='600 13px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('NIL',q[0],q[1]);ctx.textBaseline='alphabetic';}
+  ctx.fillStyle='#9b99a3';ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText('규칙: 왼쪽 자식 < 부모 < 오른쪽 자식',V.W/2,V.H*0.92);}
+
+/* 힙에서 꺼내기 — 맨 끝 값을 뿌리에 올리고 아래로 내리기 */
+var HO_CODE=['POP-MAX(a, n) {                 // 최대 힙 a, 칸 0 이 최댓값','  top = a[0]','  a[0] = a[n-1];  n = n - 1    // 맨 끝 값을 뿌리 자리로','  i = 0','  while (true) {','    l = 2i+1;  r = 2i+2;  big = i','    if (l < n && a[l] > a[big])  big = l','    if (r < n && a[r] > a[big])  big = r','    if (big == i)  break        // 부모가 가장 크면 멈춤','    swap(a[i], a[big]);  i = big','  }','  return top','}'];
+var HP=[{t:'열 칸 힙에서 50 꺼내기',H:[50,42,35,40,18,9,30,12,28,5]},{t:'아홉 칸 힙에서 50 꺼내기',H:[50,42,35,40,18,9,30,12,28]},{t:'여덟 칸 힙에서 42 꺼내기',H:[42,40,35,28,18,9,30,12]},{t:'세 칸 힙에서 9 꺼내기',H:[9,5,4]},{t:'끝 값이 잎까지 내려가는 경우',H:[9,8,7,6,5,4,3,2,1]}],HI=0;
+function hoInput(P){return 'a = [ '+P.H.join(', ')+' ]  (최대 힙, 칸 0 이 최댓값)';}
+function hoBuild(P){var a=P.H.slice(),n=a.length,st=[],c=0,s=0,top,last,i,l,r,big;
+  function S(line,cap,extra){var f={line:line,cap:cap,H:a.slice(),cur:-1,c:c,s:s,top:null},k;if(extra)for(k in extra)f[k]=extra[k];st.push(f);}
+  top=a[0];
+  S(0,'최대 힙 ['+a.join(', ')+'] 에서 최댓값을 꺼냅니다. 뿌리 a[0] = <b>'+top+'</b> 이 최댓값입니다.',{cur:0});
+  S(1,'뿌리의 값 <b>'+top+'</b> 을 꺼내 둡니다. 이 자리는 비게 됩니다.',{cur:0,top:top,hole:0});
+  last=a.pop();n--;
+  if(n===0){S(11,'힙에 값이 하나뿐이었으므로 꺼내면 비어 있습니다. 꺼낸 값 <b>'+top+'</b>.',{top:top,H:[]});return st;}
+  a[0]=last;
+  S(2,'트리 모양(완전 이진 트리)을 지키려고 맨 끝 값 <b>'+last+'</b> 을 뿌리 자리로 옮깁니다. 이제 크기는 '+n+'. 뿌리가 자식보다 작아질 수 있으니 아래로 내립니다.',{cur:0,top:top});
+  i=0;
+  while(true){l=2*i+1;r=2*i+2;big=i;
+    if(l<n){c++;var wl=a[l]>a[big];if(wl)big=l;
+      S(6,'왼쪽 자식 a['+l+'] = '+a[l]+' 과 a['+i+'] = '+a[i]+' 를 비교합니다 → '+(wl?'자식이 더 큽니다.':'부모가 더 큽니다.'),{cur:i,top:top,cmp:[l],big:big});}
+    if(r<n){c++;var wr=a[r]>a[big];var prev=big;if(wr)big=r;
+      S(7,'오른쪽 자식 a['+r+'] = '+a[r]+' 을 지금까지의 큰 쪽 a['+prev+'] = '+a[prev]+' 와 비교합니다 → '+(wr?'오른쪽 자식이 더 큽니다.':'그대로입니다.'),{cur:i,top:top,cmp:[l,r],big:big});}
+    if(big===i){S(8,'부모 a['+i+'] = '+a[i]+(l<n?' 이(가) 더 큰 자식보다 작지 않습니다':'은(는) 자식이 없는 잎입니다')+' → <b>제자리</b>. 내려가기를 멈춥니다.',{cur:i,top:top,settled:i});break;}
+    var t=a[i];a[i]=a[big];a[big]=t;s++;
+    S(9,'더 큰 자식 '+a[i]+' 과 부모 '+a[big]+' 를 맞바꿉니다(교환 '+s+' 번). 내려간 값은 칸 <b>'+big+'</b> 에 있습니다.',{cur:big,top:top,swap:[i,big]});
+    i=big;}
+  S(11,'꺼낸 값 <b>'+top+'</b>. 힙은 ['+a.join(', ')+'] 로 규칙(부모 ≥ 자식)을 되찾았습니다. 비교 <b>'+c+'</b> 번 · 교환 <b>'+s+'</b> 번(높이 ⌊log₂ '+(n+1)+'⌋ = '+(bitsOf(n+1)-1)+' 이하).',{top:top,done:true});
+  return st;}
+function hoDraw(V,f){if(!f)return;var ctx=V.ctx,W=V.W,H=V.H,arr=f.H;
+  ctx.textAlign='center';ctx.fillStyle='#dfeefb';ctx.font='600 16px sans-serif';ctx.fillText('최대 힙에서 최댓값 꺼내기 — 아래로 내리기',W/2,H*0.08);
+  ctx.fillStyle='#9b99a3';ctx.font='13px sans-serif';ctx.fillText('꺼낸 값: '+(f.top==null?'(아직)':f.top)+'  ·  비교 '+f.c+'  ·  교환 '+f.s,W/2,H*0.08+22);
+  function col(j){if(f.swap&&(j===f.swap[0]||j===f.swap[1]))return {fill:'rgba(244,160,192,0.30)',stroke:SC_PNK,text:SC_PNK,tag:'교환'};
+    if(j===f.cur)return {fill:'rgba(255,178,122,0.32)',stroke:SC_ORA,text:SC_ORA,tag:(f.settled===j?'제자리':'내려가는 중')};
+    if(f.cmp&&f.cmp.indexOf(j)>=0)return {fill:'rgba(143,227,181,0.24)',stroke:SC_GRN,text:SC_GRN,tag:(j===f.big?'큰 쪽':'자식')};return null;}
+  drawTreeArr(V,arr,col,{top:H*0.27,lg:H*0.15,r:20});
+  if(arr.length)AV.arr(V,arr,{y:H*0.75,bw:40,idx:true,hl:function(j){var c=col(j);return c?{fill:c.fill,stroke:c.stroke,text:c.text}:null;}});
+  else{ctx.fillStyle='#9b99a3';ctx.font='13px sans-serif';ctx.fillText('(힙이 비었습니다)',W/2,H*0.55);}}
+
+window.ALGO_DOC_SCENES=window.ALGO_DOC_SCENES={
+  algo5_doc_search:{id:'algo5_doc_search',code:SE_CODE,input:seInput(SP[0]),build:function(V){return seBuild(SP[SI]);},draw:seDraw},
+  algo5_doc_heapout:{id:'algo5_doc_heapout',code:HO_CODE,input:hoInput(HP[0]),build:function(V){return hoBuild(HP[HI]);},draw:hoDraw}
+};
+
+/* ── 상자 공통 ── */
+function BX(id){var e=$(id),i=e&&e.__stpInst;return (i&&i.ready&&i.frames&&i.frames.length)?i:null;}
+function lines(f){return [].concat(f.line);}
+function cntLine(inst,l){var n=0;inst.frames.forEach(function(f){if(lines(f).indexOf(l)>=0)n++;});return n;}
+function stopsOf(inst){var u={};inst.frames.forEach(function(f){lines(f).forEach(function(l){u[l]=1;});});
+  var used=[],un=[],k,L=inst.sc&&inst.sc.code?inst.sc.code.length:0;
+  for(k=0;k<L;k++){(u[k]?used:un).push(k);}
+  return {used:used,un:un};}
+function fillStops(){Array.prototype.forEach.call(document.querySelectorAll('[data-stops]'),function(e){
+  var inst=BX(e.getAttribute('data-stops'));if(!inst){e.textContent='(상자를 불러오는 중)';return;}
+  var s=stopsOf(inst);e.textContent=s.used.join(', ')+'번 줄'+(s.un.length?'(이 예제에서 멈추지 않는 줄: '+s.un.join(', ')+'번)':'');});}
+var WAIT='<div class="row"><span>상자를 불러오는 중입니다.</span></div>';
+function setV(id,t){Array.prototype.forEach.call(document.querySelectorAll('[data-v="'+id+'"]'),function(e){e.textContent=t;});}
+
+/* ── 트리 몇 개 ── */
+var T0=treeOf([8,[3,[1],[6]],[10,null,[14]]]);
+var TR=treeOf([1,null,[2,null,[3,null,[4,null,[5,null,[6]]]]]]);
+var TL=treeOf([6,[5,[4,[3,[2,[1]]]]]]);
+var TF=treeOf([4,[2,[1],[3]],[6,[5],[7]]]);
+var TRAP=treeOf([8,[3,[1],[9]],[10]]);
+var TBAD=treeOf([8,[3,[1],[6]],[5]]);
+function seqOf(root,o){return o===0?preN(root,[]):o===1?inN(root,[]):o===2?postN(root,[]):levelN(root);}
+var ONAMES=['전위','중위','후위','층별'];
+
+/* ── 실험 1 : 노드 하나가 쥔 것 ── */
+var PRE0=preN(T0,[]),N1=0;
+function L1draw(){var g=GP('c1',250),C=g.col,node=PRE0[N1],dm=depthMap(T0),pm=parentMap(T0),sub=new Set(preN(node,[])),par=pm.get(node)||null;
+  drawTreeG(g,T0,function(n){
+    if(n===node)return {fill:C.ca+'66',stroke:C.ca,lw:3.2,tag:'선택'};
+    if(n===par)return {fill:C.cg+'44',stroke:C.cg,tag:'부모'};
+    if(n===node.left||n===node.right)return {fill:C.cg+'44',stroke:C.cg,tag:'자식'};
+    if(sub.has(n))return {fill:C.cb+'33',stroke:C.cb};
+    return {fill:C.card,stroke:C.ax,text:C.soft};});
+  var d=dm.get(node),h=heightN(node),s=sizeN(node);
+  rd('r1','<div class="row"><span>키 <b>'+node.key+'</b> · 부모 <b>'+(par?par.key:'없음(뿌리)')+'</b> · 왼쪽 자식 <b>'+(node.left?node.left.key:'없음')+'</b> · 오른쪽 자식 <b>'+(node.right?node.right.key:'없음')+'</b></span></div>'
+   +'<div class="row"><span>깊이 <b>'+d+'</b> · 높이 <b>'+h+'</b> · 서브트리 크기 <b>'+s+'</b> · 잎인가 <b>'+(isLeaf(node)?'예':'아니오')+'</b> · 트리의 높이 <b>'+heightN(T0)+'</b> · 깊이 + 높이 ≤ 트리의 높이 '+ok(d+h<=heightN(T0))+'</span></div>');}
+
+/* ── 실험 2 : 순회 넷 ── */
+var TREES2=[{t:'원 예제(6 개)',r:T0},{t:'오른쪽으로만 이어진 트리',r:TR},{t:'꽉 찬 트리(7 개)',r:TF}],TI=0,OI=1;
+function L2draw(){var T=TREES2[TI].r,sq=seqOf(T,OI),n=sq.length,sl=$('e2k');sl.max=n;if(+sl.value>n)sl.value=n;var K=+sl.value;out('e2ko',K+' / '+n);
+  var g=GP('c2',TI===1?300:260),C=g.col,vis=new Map();sq.slice(0,K).forEach(function(nd,i){vis.set(nd,i+1);});
+  drawTreeG(g,T,function(nd){var k=vis.get(nd);if(!k)return {fill:C.card,stroke:C.ax,text:C.soft};
+    if(k===K)return {fill:C.ca+'66',stroke:C.ca,lw:3.2,tag:String(k)};return {fill:C.cg+'44',stroke:C.cg,tag:String(k)};});
+  var rows=ONAMES.map(function(nm,o){return '<tr'+(o===OI?' style="background:var(--tint)"':'')+'><td class="l">'+nm+'</td><td class="l">'+keys(seqOf(T,o)).join(' → ')+'</td></tr>';});
+  rd('t3B',rows.join(''));
+  rd('r2','<div class="row"><span>고른 순서 <b>'+ONAMES[OI]+'</b> · 지금까지 방문 <b>'+(K?keys(sq.slice(0,K)).join(', '):'(없음)')+'</b></span></div>'
+   +'<div class="row"><span>모든 노드를 한 번씩 방문했는가 '+ok(K<n||new Set(sq).size===sizeN(T))+' · 네 순서의 노드 수가 모두 '+sizeN(T)+' 인가 '+ok([0,1,2,3].every(function(o){return seqOf(T,o).length===sizeN(T);}))+'</span></div>');}
+
+/* ── 실험 4 : 규칙을 지키는 트리와 속는 트리 ── */
+var TREES3=[{t:'맞는 트리',r:T0},{t:'속는 트리',r:TRAP},{t:'틀린 트리',r:TBAD}],BI=1;
+function badRange(root){var bad=new Set();(function go(n,lo,hi){if(!n)return;if((lo!=null&&!(n.key>lo))||(hi!=null&&!(n.key<hi)))bad.add(n);go(n.left,lo,n.key);go(n.right,n.key,hi);})(root,null,null);return bad;}
+function L3draw(){var T=TREES3[BI].r,g=GP('c3',250),C=g.col,bad=badRange(T),pm=parentMap(T);
+  drawTreeG(g,T,function(n){var p=pm.get(n);
+    if(bad.has(n))return {fill:C.bad+'55',stroke:C.bad,lw:3,tag:'규칙 위반'};
+    if(p&&((n===p.left&&!(n.key<p.key))||(n===p.right&&!(n.key>p.key))))return {fill:C.bad+'55',stroke:C.bad,lw:3,tag:'한 쌍부터 위반'};
+    return {fill:C.cg+'33',stroke:C.cg};});
+  var l=localOk(T),r=rangeOk(T),io=keys(inN(T,[])),srt=io.every(function(v,i){return i===0||io[i-1]<v;});
+  rd('r3','<div class="row"><span>한 쌍씩 견주는 검사 <b>'+(l?'통과':'탈락')+'</b> '+ok(l)+' · 범위로 견주는 검사 <b>'+(r?'통과':'탈락')+'</b> '+ok(r)+'</span></div>'
+   +'<div class="row"><span>중위 순회 <b>'+io.join(', ')+'</b> · 오름차순인가 '+ok(srt)+' · 범위 검사와 같은 결과인가 '+ok(srt===r)+'</span></div>');}
+
+/* ── 실험 6 : 키를 넣고 찾아 보기 ── */
+function baseTree(a){var r=null;a.forEach(function(x){r=insertN(r,x).root;});return r;}
+var R4=baseTree([8,3,10,1,6,14]),LAST4=null,CAP4=12;
+function readX(id){var v=parseInt($(id).value,10);return isNaN(v)?null:Math.max(0,Math.min(99,v));}
+function L4draw(){var g=GP('c4',270),C=g.col,L=LAST4,onpath=L?new Set(L.path):new Set();
+  drawTreeG(g,R4,function(n){if(L&&L.added===n)return {fill:C.cg+'66',stroke:C.cg,lw:3.2,tag:'새 노드'};
+    if(L&&L.hit===n)return {fill:C.cg+'66',stroke:C.cg,lw:3.2,tag:'찾음'};
+    if(onpath.has(n))return {fill:C.ca+'44',stroke:C.ca,lw:2.6};return null;},
+    {edge:function(a,b){return (L&&onpath.has(a)&&(onpath.has(b)||L.added===b))?C.ca:null;}});
+  var io=keys(inN(R4,[])),srt=io.every(function(v,i){return i===0||io[i-1]<v;}),h=heightN(R4);
+  var msg=!L?'키를 입력하고 찾기 또는 넣기를 눌러 보세요.':L.msg;
+  rd('r4','<div class="row"><span>'+msg+'</span></div>'
+   +'<div class="row"><span>노드 수 <b>'+sizeN(R4)+'</b> / '+CAP4+' · 높이 <b>'+h+'</b> · 비교 수는 많아야 높이 + 1 = <b>'+(h+1)+'</b> · 중위 순회 <b>'+io.join(', ')+'</b> 오름차순 '+ok(srt)+'</span></div>');}
+function act4(kind){var x=readX('e4x');if(x==null){LAST4={path:[],msg:'0~99 의 정수를 입력하세요.'};L4draw();return;}
+  if(kind==='find'){var r=searchN(R4,x);LAST4={path:r.path,hit:r.node,msg:'<b>'+x+'</b> 찾기 — 지난 노드 <b>'+keys(r.path).join(' → ')+'</b> · 비교 <b>'+r.c+'</b> 번 · '+(r.found?'찾았습니다.':'빈자리에서 멈췄습니다(없음).')};}
+  else{if(sizeN(R4)>=CAP4){LAST4={path:[],msg:'노드가 '+CAP4+' 개라 더 넣지 않습니다. 처음으로를 눌러 다시 시작하세요.'};L4draw();return;}
+    var q=insertN(R4,x);R4=q.root;LAST4=q.dup?{path:q.path,hit:q.path[q.path.length-1],msg:'<b>'+x+'</b> 는 이미 있습니다 — 지난 노드 <b>'+keys(q.path).join(' → ')+'</b> · 비교 <b>'+q.c+'</b> 번 · 넣지 않았습니다.'}
+      :{path:q.path,added:q.added,msg:'<b>'+x+'</b> 넣기 — 지난 노드 <b>'+(q.path.length?keys(q.path).join(' → '):'(없음)')+'</b> · 비교 <b>'+q.c+'</b> 번 · 빈자리에 새 노드를 매달았습니다.'};}
+  L4draw();}
+
+/* ── 실험 7 : 범위 질문 ── */
+var RGT=(function(){var ks=shuffled(1000,7).map(function(v){return 2*v;}),r=null;ks.forEach(function(k){r=insertIter(r,k).root;});return {root:r,sorted:ks.slice().sort(function(a,b){return a-b;}),h:heightIter(r)};})();
+function L5draw(){var lo=val('e5lo'),w=val('e5w'),hi=lo+w;out('e5loo',String(lo));out('e5wo',String(w));
+  var o=[],seen=inRange(RGT.root,lo,hi,o),want=RGT.sorted.filter(function(k){return k>=lo&&k<=hi;}).length,C;
+  var g=drawBars('c5',[{lab:'트리가 들여다본 노드',v:seen,col:COL().cb},{lab:'해시·훑기(전부 보기)',v:1000,col:COL().bad},{lab:'범위 안의 키 개수',v:o.length,col:COL().cg}]);
+  var extra=seen-o.length,bound=(w===0?1:2)*(RGT.h+1);
+  rd('r5','<div class="row"><span>범위 [<b>'+lo+'</b>, <b>'+hi+'</b>] · 트리가 낸 키 <b>'+o.length+'</b> 개 · 들여다본 노드 <b>'+seen+'</b> = 범위 안 <b>'+o.length+'</b> + 범위 밖 <b>'+extra+'</b> · 전부 훑으면 <b>1000</b></span></div>'
+   +'<div class="row"><span>범위 밖에서 들여다본 노드는 lo 를 찾는 길과 hi 를 찾는 길 위에만 있어 많아야 '+(w===0?'한 길 높이 + 1':'두 길 2 × (높이 + 1)')+' = <b>'+bound+'</b> 입니다(상한이고 실제는 보통 더 적습니다). 지금 범위 밖 <b>'+extra+'</b> ≤ '+bound+' '+ok(extra<=bound)+'</span></div>'
+   +'<div class="row"><span>정렬 배열에서 센 개수와 같은가 '+ok(o.length===want)+' · 출력이 오름차순인가 '+ok(o.every(function(v,i){return i===0||o[i-1]<v;}))+'</span></div>');}
+
+/* ── 실험 8 : 지울 키 고르기 ── */
+var DBASE=[8,3,10,1,6,14,4,7,13],RD=baseTree(DBASE),DSEL=0;
+function L6draw(){var ks=keys(inN(RD,[])),g=GP('c6',270),C=g.col;if(DSEL>=ks.length)DSEL=0;var k=ks[DSEL];
+  var node=searchN(RD,k).node,succ=null,why=isLeaf(node)?'leaf':(node.left&&node.right?'two':'one');if(why==='two')succ=leftmostN(node.right);
+  drawTreeG(g,RD,function(n){if(n===node)return {fill:C.bad+'55',stroke:C.bad,lw:3.2,tag:'지울 노드'};
+    if(succ&&n===succ)return {fill:C.ca+'55',stroke:C.ca,lw:3.2,tag:'후속자'};return null;});
+  var cp=cloneN(RD),d=deleteN(cp,k),after=keys(inN(d.root,[])),want=ks.filter(function(v){return v!==k;});
+  var names={leaf:'잎 — 그냥 뗍니다',one:'자식 하나 — 그 자식의 서브트리를 이 자리에 올립니다',two:'자식 둘 — 후속자 '+(succ?succ.key:'')+' (오른쪽 서브트리의 가장 왼쪽 노드)의 키를 이 자리에 올리고, 후속자 자리를 지웁니다'};
+  rd('r6','<div class="row"><span>지울 키 <b>'+k+'</b> · 경우 <b>'+names[why]+'</b></span></div>'
+   +'<div class="row"><span>지운 뒤 중위 순회 <b>'+(after.length?after.join(', '):'(빈 트리)')+'</b> · 남은 키를 오름차순으로 늘어놓은 것과 같은가 '+ok(after.join()===want.join())+' · 노드 수 '+sizeN(RD)+' → '+sizeN(d.root)+'</span></div>');}
+function pickDel(){var ks=keys(inN(RD,[]));mkBtns('dpick',ks.map(String),function(){return DSEL;},function(i){DSEL=i;L6draw();});}
+
+/* ── 실험 9 : 같은 키, 다른 순서 ── */
+var PORD=2;
+function L7draw(){var n=val('e7n');out('e7no',String(n));var st=orderStats(n,1),C=COL(),mn=bitsOf(n);
+  var gt=GP('c7t',n<=15?270:70),x=gt.x;
+  if(n<=15){var root=null;orderOf(PORD,n,1).forEach(function(k){root=insertN(root,k+1).root;});
+    drawTreeG(gt,root,function(){return {fill:gt.col.cb+'33',stroke:gt.col.cb};});
+    x.fillStyle=gt.col.soft;x.font='700 12px '+FONT;x.textAlign='left';x.fillText(ORD_NAMES[PORD]+' 순서로 넣은 트리 (키 1~'+n+')',10,16);}
+  else{x.fillStyle=gt.col.soft;x.font='600 13px '+FONT;x.textAlign='center';x.fillText('노드 수가 15 개 이하일 때만 트리 그림이 나옵니다. 지금은 아래 막대와 표를 보세요.',gt.W/2,40);}
+  drawBars('c7b',st.map(function(s,k){return {lab:s.name+' (높이 '+s.h+')',v:s.worst,col:[C.bad,C.warn,C.cb,C.cg][k],txt:comma(s.worst)};}));
+  var rows=st.map(function(s,k){return '<tr'+(k===PORD?' style="background:var(--tint)"':'')+'><td class="l">'+s.name+'</td><td>'+s.h+'</td><td>'+comma(s.worst)+'</td><td>'+f3(s.avg)+'</td><td>'+f2(s.worst/mn)+'</td></tr>';});
+  rd('t8B',rows.join(''));
+  var ss=seedStats(n,100),minH=n.toString(2).length-1;
+  rd('r7','<div class="row"><span>n = <b>'+n+'</b> · 가능한 가장 낮은 높이 ⌊log₂ n⌋ = <b>'+minH+'</b> · 가운데부터의 높이 <b>'+st[3].h+'</b> '+ok(st[3].h===minH)+' · 오름차순의 높이 <b>'+st[0].h+'</b> = n − 1 '+ok(st[0].h===n-1)+'</span></div>'
+   +'<div class="row"><span>서로 다른 섞기 100 가지의 높이: 최소 <b>'+ss.min+'</b> · 평균 <b>'+f1(ss.avg)+'</b> · 최대 <b>'+ss.max+'</b> (모두 ⌊log₂ n⌋ = '+minH+' 이상 '+ok(ss.min>=minH)+')</span></div>');}
+
+/* ── 실험 12 : 힙에 넣고 꺼내 보기 ── */
+var H8=[42,28,35,12,18,9,30],L8=null,CAP8=15;
+function L8draw(){var g=GP('c8',300),C=g.col,L=L8,on=L?new Set(L.path):new Set();
+  drawHeapG(g,H8,function(i){if(L&&L.endAt===i&&L.kind==='push')return {fill:C.cg+'66',stroke:C.cg,lw:3,tag:'자리 잡음'};
+    if(L&&L.endAt===i&&L.kind==='pop')return {fill:C.cg+'66',stroke:C.cg,lw:3,tag:'자리 잡음'};
+    if(on.has(i))return {fill:C.ca+'44',stroke:C.ca,lw:2.6};return null;},
+    {edge:function(a,b){return (on.has(a)&&on.has(b))?C.ca:null;}});
+  rd('r8','<div class="row"><span>'+(L?L.msg:'키를 입력하고 넣기 또는 최댓값 꺼내기를 눌러 보세요.')+'</span></div>'
+   +'<div class="row"><span>칸 수 <b>'+H8.length+'</b> / '+CAP8+' · 높이 <b>'+(H8.length?bitsOf(H8.length)-1:0)+'</b> · 규칙(부모 ≥ 자식) 점검 '+ok(isHeap(H8))+' · 누적 비교 <b>'+(L?L.tc:0)+'</b> · 누적 교환 <b>'+(L?L.ts:0)+'</b></span></div>');}
+var TC8=0,TS8=0;
+function act8(kind){var msg,r;
+  if(kind==='push'){var x=readX('e8x');if(x==null){L8={path:[],msg:'0~99 의 정수를 입력하세요.',tc:TC8,ts:TS8};L8draw();return;}
+    if(H8.length>=CAP8){L8={path:[],msg:'칸이 '+CAP8+' 개라 더 넣지 않습니다. 처음으로를 눌러 다시 시작하세요.',tc:TC8,ts:TS8};L8draw();return;}
+    r=pushH(H8,x);TC8+=r.c;TS8+=r.s;L8={kind:'push',path:r.path,endAt:r.end,msg:'<b>'+x+'</b> 넣기 — 맨 끝 칸 '+(H8.length-1)+' 에 붙여 올라간 길 <b>칸 '+r.path.join(' → ')+'</b> · 비교 <b>'+r.c+'</b> · 교환 <b>'+r.s+'</b> (많아야 높이 '+(bitsOf(H8.length)-1)+')',tc:TC8,ts:TS8};}
+  else if(kind==='pop'){if(!H8.length){L8={path:[],msg:'힙이 비었습니다.',tc:TC8,ts:TS8};L8draw();return;}
+    r=popMax(H8);TC8+=r.c;TS8+=r.s;L8={kind:'pop',path:r.path,endAt:r.path.length?r.end:-1,msg:'최댓값 <b>'+r.top+'</b> 꺼내기 — 맨 끝 값을 뿌리에 올려 내려간 길 <b>'+(r.path.length?'칸 '+r.path.join(' → '):'(없음)')+'</b> · 비교 <b>'+r.c+'</b> · 교환 <b>'+r.s+'</b>',tc:TC8,ts:TS8};}
+  L8draw();}
+
+/* ── 실험 14 : 두 방법의 교환 수 ── */
+function L9draw(){var n=val('e9n');out('e9no',String(n));var t=buildTable(n),C=COL(),hc=heightCounts(n),hs=Object.keys(hc).map(Number).sort(function(a,b){return a-b;});
+  drawBars('c9',[{lab:'아래로 내리며 만들기',v:t.floyd,col:C.cb},{lab:'높이의 합(그 상한)',v:t.sumH,col:C.cg},{lab:'노드 수 n',v:n,col:C.ax},{lab:'하나씩 넣기',v:t.push,col:C.ca},{lab:'깊이의 합(그 값)',v:t.sumD,col:C.bad}]);
+  rd('r9','<div class="row"><span>n = <b>'+comma(n)+'</b> · 아래로 내리며 만들기의 교환 <b>'+comma(t.floyd)+'</b> ≤ 높이의 합 <b>'+comma(t.sumH)+'</b> '+ok(t.floyd<=t.sumH)+' · 높이의 합 &lt; n '+ok(t.sumH<n||n===1)+' · 하나씩 넣기의 교환 <b>'+comma(t.push)+'</b> = 깊이의 합 <b>'+comma(t.sumD)+'</b> '+ok(t.push===t.sumD)+'</span></div>'
+   +'<div class="row"><span>높이 0 인 노드(잎) <b>'+hc[0]+'</b> 개 = 전체의 <b>'+f1(100*hc[0]/n)+'</b> % · 가장 높은 노드의 높이 <b>'+hs[hs.length-1]+'</b> · 두 방법으로 만든 배열 모두 규칙을 지키는가 '+ok(t.ok)+'</span></div>');}
+
+/* ── 실험 15 : 힙 정렬 한 칸씩 ── */
+var HS0=[42,35,30,28,18,9,12],HSN=(function(){var h=HS0.slice(),n=h.length,sn=[{a:h.slice(),sorted:0,c:0,msg:'최대 힙입니다. 뿌리 '+h[0]+' 이 가장 큰 값입니다.'}],cum=0,sz,t,r;
+  for(sz=n;sz>1;sz--){t=h[0];h[0]=h[sz-1];h[sz-1]=t;r=siftDown(h,0,sz-1);cum+=r.c;sn.push({a:h.slice(),sorted:n-sz+1,c:cum,msg:'뿌리의 '+t+' 을 칸 '+(sz-1)+' 로 보내 확정했습니다. 새 뿌리를 아래로 내려 힙(크기 '+(sz-1)+')을 되살렸습니다(비교 '+r.c+', 누적 '+cum+').'});}
+  return sn;})();
+function L10draw(){var k=val('e10k');out('e10ko',k+' / '+(HSN.length-1));var s=HSN[k],n=s.a.length,g=GP('c10',230),x=g.x,C=g.col,W=g.W,mx=Math.max.apply(null,s.a),bw=Math.min(54,(W*0.86)/n),gap=Math.min(10,bw*0.2),tot=n*bw+(n-1)*gap,x0=(W-tot)/2,base=170,mh=120,i,hv=n-s.sorted;
+  for(i=0;i<n;i++){var h=s.a[i]/mx*mh,col=i>=hv?C.cg:(i===0?C.ca:C.cb);x.fillStyle=col+'66';x.fillRect(x0+i*(bw+gap),base-h,bw,h);x.strokeStyle=col;x.lineWidth=2;x.strokeRect(x0+i*(bw+gap),base-h,bw,h);
+    x.fillStyle=C.ink;x.font='700 13px '+FONT;x.textAlign='center';x.fillText(String(s.a[i]),x0+i*(bw+gap)+bw/2,base+18);x.fillStyle=C.soft;x.font='11px '+FONT;x.fillText(String(i),x0+i*(bw+gap)+bw/2,base+34);}
+  x.font='700 12px '+FONT;x.textAlign='center';x.fillStyle=C.cb;if(hv>0)x.fillText('힙 크기 '+hv,x0+(hv*bw+(hv-1)*gap)/2,base+54);x.fillStyle=C.cg;if(s.sorted>0)x.fillText('정렬 완료 '+s.sorted,x0+hv*(bw+gap)+(s.sorted*bw+(s.sorted-1)*gap)/2,base+54);
+  var okSorted=k===HSN.length-1?s.a.every(function(v,j){return j===0||s.a[j-1]<=v;}):true;
+  rd('r10','<div class="row"><span>'+s.msg+'</span></div><div class="row"><span>힙 구간이 규칙을 지키는가 '+ok(isHeap(s.a.slice(0,hv)))+' · 정렬 완료 구간이 오름차순인가 '+ok(s.a.slice(hv).every(function(v,j,arr){return j===0||arr[j-1]<=v;}))+' · 끝에서 전체가 오름차순인가 '+ok(okSorted)+'</span></div>');}
+
+/* ── 2부 A : 스택으로 중위 순회 ── */
+var TREESA=[{t:'원 예제(6 개)',r:T0},{t:'오른쪽으로만',r:TR},{t:'왼쪽으로만',r:TL}],AI=0;
+function LAdraw(){var T=TREESA[AI].r,res=inorderStack(T),st=res.steps,sl=$('eAk');sl.max=st.length;if(+sl.value>st.length)sl.value=st.length;var K=+sl.value;out('eAko',K+' / '+st.length);
+  var g=GP('cA',AI===0?240:290),C=g.col,cur=K?st[K-1]:null,instack=new Set(),visited=new Set();
+  if(cur){inN(T,[]).forEach(function(n){});var stackNodes=[];for(var i=0;i<K;i++){var s=st[i];if(s.act==='push'){} }}
+  /* 스택에 든 노드와 방문한 노드를 단계 기록에서 다시 만든다 */
+  (function(){var sn=[],node=T,k=0,vis=[];while(k<K&&(node||sn.length)){while(node&&k<K){sn.push(node);node=node.left;k++;}
+      if(k>=K)break;node=sn.pop();vis.push(node);k++;node=node.right;}
+    sn.forEach(function(n){instack.add(n);});vis.forEach(function(n){visited.add(n);});})();
+  drawTreeG(g,T,function(n){if(cur&&cur.act==='visit'&&cur.cur===n)return {fill:C.ca+'66',stroke:C.ca,lw:3.2,tag:'방문'};
+    if(visited.has(n))return {fill:C.cg+'44',stroke:C.cg};if(instack.has(n))return {fill:C.cb+'44',stroke:C.cb,tag:'스택'};return {fill:C.card,stroke:C.ax,text:C.soft};});
+  var stk=cur?cur.stack:[],outs=cur&&cur.out?cur.out:[];
+  rd('rA','<div class="row"><span>'+(cur?(cur.act==='push'?'왼쪽으로 내려가며 노드를 스택에 쌓았습니다.':'스택 맨 위를 꺼내 <b>'+cur.cur.key+'</b> 을 방문했습니다.'):'시작 전입니다.')+'</span></div>'
+   +'<div class="row"><span>스택(오른쪽이 맨 위) <b>'+(stk.length?stk.join(', '):'(비어 있음)')+'</b> · 지금까지 방문 <b>'+(outs.length?outs.join(', '):'(없음)')+'</b></span></div>'
+   +'<div class="row"><span>이 트리에서 스택이 가장 길었던 길이 <b>'+res.most+'</b> · 높이 + 1 = <b>'+(heightN(T)+1)+'</b> · 스택 최대 ≤ 높이 + 1 '+ok(res.most<=heightN(T)+1)+' · 끝의 방문 순서가 재귀 중위 순회와 같은가 '+ok(res.out.join()===keys(inN(T,[])).join())+'</span></div>');}
+
+/* ── 2부 B : 상위 k 개 ── */
+var KS=[1,5,20,50,200],KI=1,TKD=(function(){var g=lcg(99),a=[],i;for(i=0;i<1000;i++)a.push(g()%100000);return a;})();
+function LBdraw(){var k=KS[KI],r=topK(TKD,k),want=TKD.slice().sort(function(a,b){return b-a;}).slice(0,k),lb=factBits(1000),per=bitsOf(k)-1;
+  rd('rB','<div class="row"><span>n = <b>1000</b> · k = <b>'+k+'</b> · 바꾼 횟수 <b>'+r.replaced+'</b> · 바꿀 때마다 교환 상한 ⌊log₂ k⌋ = <b>'+per+'</b> → 교환 상한 <b>'+(r.replaced*per)+'</b></span></div>'
+   +'<div class="row"><span>상위 5 개 <b>'+r.top.slice(0,5).join(', ')+'</b> · 전부 줄 세워 앞에서 k 개 뽑은 것과 같은가 '+ok(r.top.join()===want.join())+' · 1000 개를 전부 줄 세우는 하한 ⌈log₂ 1000!⌉ = <b>'+comma(lb)+'</b> 번 비교</span></div>');}
+
+/* ── 상자 아래 결과 창 ── */
+function fillIn(){var inst=BX('sIn');if(!inst){rd('rIn',WAIT);return;}var fin=inst.frames[inst.frames.length-1],want=keys(inN(T0,[]));
+  rd('rIn','<div class="row"><span>상자가 기록한 전체 단계 <b>'+inst.frames.length+'</b> · 방문(3번 줄) <b>'+cntLine(inst,3)+'</b> 번 · 끝의 방문 순서 <b>'+fin.out.join(', ')+'</b> · 파이썬의 중위 순회와 같은가 '+ok(fin.out.join()===want.join())+'</span></div>');}
+function fillSe(){var inst=BX('sSe');if(!inst){rd('rSe',WAIT);return;}var P=SP[SI],c1=cntLine(inst,1),want=0;
+  var T=baseTree([8,3,10,1,6,14]);P.xs.forEach(function(x){want+=searchN(T,x).c;});
+  rd('rSe','<div class="row"><span>상자가 기록한 전체 단계 <b>'+inst.frames.length+'</b> · 비교(1번 줄) <b>'+c1+'</b> 번 · 파이썬의 <code>search</code> 가 센 비교 수의 합 <b>'+want+'</b> '+ok(c1===want)+'</span></div>');}
+function fillHi(){var inst=BX('sHi');if(!inst){rd('rHi',WAIT);return;}var fin=inst.frames[inst.frames.length-1],a=[42,28,35,12,18,9,30],r=pushH(a,40);
+  rd('rHi','<div class="row"><span>상자가 기록한 전체 단계 <b>'+inst.frames.length+'</b> · 끝의 배열 <b>'+fin.H.join(', ')+'</b> · 파이썬 <code>push</code> 의 결과와 같은가 '+ok(fin.H.join()===a.join())+' · 교환 <b>'+r.s+'</b> 번 · 규칙 점검 '+ok(isHeap(fin.H))+'</span></div>');}
+function fillHo(){var inst=BX('sHo');if(!inst){rd('rHo',WAIT);return;}var fin=inst.frames[inst.frames.length-1],a=HP[HI].H.slice(),r=popMax(a);
+  rd('rHo','<div class="row"><span>상자가 기록한 전체 단계 <b>'+inst.frames.length+'</b> · 비교(6·7번 줄) <b>'+(cntLine(inst,6)+cntLine(inst,7))+'</b> 번 · 교환(9번 줄) <b>'+cntLine(inst,9)+'</b> 번 · 파이썬 <code>pop_max</code> 가 센 비교 <b>'+r.c+'</b>·교환 <b>'+r.s+'</b> '+ok(cntLine(inst,6)+cntLine(inst,7)===r.c&&cntLine(inst,9)===r.s)+' · 끝의 배열이 같은가 '+ok(fin.H.join()===a.join())+' · 규칙 점검 '+ok(isHeap(fin.H))+'</span></div>');}
+function fillHb(){var inst=BX('sHb');if(!inst){rd('rHb',WAIT);return;}var fin=inst.frames[inst.frames.length-1],r=buildFloydSwaps([3,9,2,1,7,5,8,4,6]);
+  rd('rHb','<div class="row"><span>상자가 기록한 전체 단계 <b>'+inst.frames.length+'</b> · 교환 단계 <b>'+inst.frames.filter(function(f){return f.swap;}).length+'</b> 번 · 파이썬 <code>build_by_floyd</code> 가 센 교환 <b>'+r.s+'</b> '+ok(inst.frames.filter(function(f){return f.swap;}).length===r.s)+' · 끝의 배열 <b>'+fin.H.join(', ')+'</b> 이 같은가 '+ok(fin.H.join()===r.a.join())+' · 규칙 점검 '+ok(isHeap(fin.H))+'</span></div>');}
+function fillBoxes(){fillIn();fillSe();fillHi();fillHo();fillHb();fillStops();}
+
+/* §2 용어표의 '이 트리에서' 칸 — 트리를 직접 만들어 센다 */
+function treeFacts(){var T=baseTree([8,3,10,1,6,14]),all=inN(T,[]),ks=keys(all);
+  function hN(n){return n?1+Math.max(hN(n.left),hN(n.right)):-1;}
+  function szN(n){return n?1+szN(n.left)+szN(n.right):0;}
+  function dp(n){return searchN(T,n.key).c-1;}
+  var leaves=all.filter(function(n){return !n.left&&!n.right;}),edges=[],kids2=[],one=[];
+  all.forEach(function(n){[n.left,n.right].forEach(function(c){if(c)edges.push(n.key+'–'+c.key);});if(n.left&&n.right)kids2.push(n.key);else if(n.left||n.right)one.push(n.key);});
+  var n3=searchN(T,3).node,n1=searchN(T,1).node,n6=searchN(T,6).node;
+  var rows=[
+   ['노드','값 하나와 그 값이 쥔 두 갈래 길을 합친 한 조각','여섯 개: '+ks.join(', ')],
+   ['자식 · 부모','노드가 쥔 길이 가리키는 노드가 자식, 거꾸로 가리키는 쪽이 부모','3 과 10 은 8 의 자식이고 8 은 두 노드의 부모입니다'],
+   ['간선','부모와 자식을 잇는 선. 아래 높이·깊이는 이 선의 수로 셉니다','노드 '+all.length+' 개에 간선 '+edges.length+' 개('+edges.join(', ')+')'],
+   ['이진 트리','자식이 많아야 둘이고 왼쪽과 오른쪽을 구별하는 모양',kids2.join(' 과 ')+' 은 자식이 둘, '+one.join(', ')+' 은 자식이 하나뿐(오른쪽 14), 잎은 자식이 없습니다'],
+   ['뿌리','맨 위에서 모든 노드가 거슬러 올라가 닿는 노드','8'],
+   ['잎','자식이 하나도 없는 노드',leaves.map(function(n){return n.key;}).join(', ')],
+   ['깊이','뿌리에서 그 노드까지 내려가는 간선 수(뿌리는 0)','1 의 깊이 '+dp(n1)+' (8 → 3 → 1), 3 의 깊이 '+dp(n3)],
+   ['높이','그 노드에서 가장 먼 잎까지 내려가는 간선 수(잎은 0). 트리의 높이는 뿌리의 높이','3 의 높이 '+hN(n3)+', 뿌리 8 의 높이 '+hN(T)+' = 트리의 높이'],
+   ['서브트리','한 노드와 그 아래 매달린 노드를 전부 묶은 조각(그 노드를 뿌리로 하는 작은 이진 트리)','3 의 서브트리 = {'+keys(inN(n3,[])).join(', ')+'} ('+szN(n3)+' 개)'],
+   ['층 수','맨 위부터 맨 아래까지 층의 개수. 높이 + 1','높이 '+hN(T)+' 이니 '+(hN(T)+1)+' 층']];
+  return rows.map(function(r){return '<tr><td class="l"><b>'+r[0]+'</b></td><td class="l">'+r[1]+'</td><td class="l">'+r[2]+'</td></tr>';}).join('');}
+
+/* ── 표와 본문 속 수치 ── */
+function fillTables(){
+  var n=1000,b=bitsOf(n);
+  rd('t1B','<tr><td class="l">줄 세운 배열 + 이분 탐색</td><td class="l">비교 '+b+' 번 이하 (1장 §4)</td><td class="l">자리 찾기 '+b+' 번 이하 + 뒤 칸 밀기 평균 '+(n/2)+' 칸, 최악 '+n+' 칸 (4장 §7)</td><td class="l">하한·상한 위치 두 번 + 읽기 (4장 §4)</td></tr>'
+   +'<tr><td class="l">줄 세우지 않은 배열</td><td class="l">최악 '+n+' 번 (4장 §2)</td><td class="l">맨 끝에 덧붙이기 1 단계 (4장 §7)</td><td class="l">전부 훑기 '+n+' 번</td></tr>'
+   +'<tr><td class="l">해시 테이블</td><td class="l">평균 상수 (2장 §6)</td><td class="l">평균 상수 (2장 §6)</td><td class="l">전부 훑기 '+n+' 번 (2장 §7)</td></tr>'
+   +'<tr><td class="l">줄 세운 연결 리스트</td><td class="l">앞에서부터 따라가 최악 '+n+' 번 (2장 §3)</td><td class="l">자리를 쥐면 2 단계, 찾아서 끼우면 최악 '+n+' 번쯤</td><td class="l">가장 작은 키는 맨 앞 1 단계, 나머지는 앞에서부터 따라가야 함</td></tr>');
+  var ns=[],q;for(q=1;q<=16;q++)ns.push(q);ns.push(1000);
+  function ceilLg1(m){var L=0;while(Math.pow(2,L)<m+1)L++;return L;}   /* 2^L ≥ m + 1 인 가장 작은 L = ⌈log₂(m+1)⌉ */
+  rd('t2B',ns.map(function(k){return '<tr><td>'+k+'</td><td>'+(Math.pow(2,ceilLg1(k)-1)-1)+' &lt; '+k+' &le; '+(Math.pow(2,ceilLg1(k))-1)+'</td><td>'+ceilLg1(k)+'</td><td>'+bitsOf(k)+'</td><td>'+ok(ceilLg1(k)===bitsOf(k))+'</td><td>'+k+'</td></tr>';}).join(''));
+  var T2=treeFacts();rd('t2T',T2);
+  rd('t10S',(function(){var ms=[15,31],hcs=ms.map(heightCounts),r='',h,tot=[0,0],cnt;
+    for(h=0;h<=4;h++){r+='<tr><td>'+h+'</td>';ms.forEach(function(m,j){cnt=hcs[j][h]||0;tot[j]+=h*cnt;r+='<td>'+(cnt||'—')+'</td><td>'+(cnt?(h+' × '+cnt+' = '+h*cnt):'—')+'</td>';});r+='</tr>';}
+    r+='<tr><td><b>합</b></td><td><b>'+ms[0]+'</b> 개</td><td><b>'+tot[0]+'</b> (n 보다 작음)</td><td><b>'+ms[1]+'</b> 개</td><td><b>'+tot[1]+'</b> (n 보다 작음)</td></tr>';return r;})());
+  rd('t10P',(function(){var r='',acc=0,h,rows=[1,2,3,4,5,6,7,8,9,10,20];for(h=1;h<=20;h++){acc+=h/Math.pow(2,h);if(rows.indexOf(h)>=0)r+='<tr><td>'+h+'</td><td>'+h+' ÷ '+Math.pow(2,h)+' = '+(h/Math.pow(2,h)).toFixed(5).replace(/0+$/,'').replace(/\.$/,'')+'</td><td>'+acc.toFixed(5)+'</td></tr>';}return r;})());
+  var hc=heightCounts(1000),hs=Object.keys(hc).map(Number).sort(function(a,b){return a-b;}),tot=0;
+  rd('t10B',hs.map(function(h){tot+=h*hc[h];return '<tr><td>'+h+'</td><td>'+hc[h]+'</td><td>× '+h+'</td><td>'+(h*hc[h])+'</td></tr>';}).join('')+'<tr><td colspan="3" class="l"><b>합</b></td><td><b>'+tot+'</b></td></tr>');
+  rd('t8C',[1000,1000000,1000000000].map(function(k){return '<tr><td class="l">'+comma(k)+'</td><td>'+bitsOf(k)+'</td><td>'+comma(k)+'</td><td>'+comma(Math.round(k/bitsOf(k)))+' 배</td></tr>';}).join(''));
+  rd('t11B',[8,16,64,256,1024].map(function(k){var t=hsTable(k);return '<tr><td>'+k+'</td><td>'+comma(t.lb)+'</td><td>'+comma(t.mb)+'</td><td>'+comma(t.sh)+'</td><td>'+comma(t.b)+' + '+comma(t.e)+'</td><td>'+comma(t.up)+'</td><td>'+comma(t.dn)+'</td></tr>';}).join(''));
+  var T=[8,16,64,256,1024].map(hsTable),sortedOk=[8,16,64,256,1024].every(function(k){var a=heapSort(shuffled(k,3)).a;return a.every(function(v,i){return i===0||a[i-1]<=v;});});
+  rd('r11','<div class="row"><span>모든 n 에서 힙 정렬의 비교 &ge; 하한 '+ok(T.every(function(t){return t.sh>=t.lb&&t.up>=t.lb&&t.dn>=t.lb;}))+' · 섞인 입력의 결과가 오름차순인가 '+ok(sortedOk)+' · n = 8 의 병합 정렬 상한 '+T[0].mb+' (3장 §9 의 17 과 같은가 '+ok(T[0].mb===17)+')</span></div>');
+  var c=costCompare(),t1024=T[4],h1000=sumHeights(1000);
+  setV('n1','1000');setV('t2_minrule','⌊log₂ n⌋ + 1 층');setV('cost_arr',comma(c.arr)+' 번(비교와 이동)');setV('cost_tree',comma(c.tree)+' 번');setV('cost_h0',String(c.h0));setV('cost_h1',String(c.h1));
+  setV('cost_arr_each',f1(c.arr/250)+' 번');setV('cost_tree_each',f1(c.tree/250)+' 번');setV('cost_pct',f1(100*c.tree/c.arr)+' %');
+  setV('rg_h',String(RGT.h));setV('h_sum',String(h1000));var Hh=bitsOf(1000)-1;setV('h_ceil',String(Hh*(Hh+1)/2));
+  setV('hs_lb',comma(t1024.lb));setV('hs_mb',comma(t1024.mb));setV('hs_sh',comma(t1024.sh));setV('hs_b',comma(t1024.b));setV('hs_e',comma(t1024.e));
+}
+/* 연습 풀이 */
+
+function fillEx(){
+  var up15=buildOrder(orderOf(0,15)),med15=buildOrder(orderOf(3,15)),bt=buildTable(1000),d=deleteN(baseTree([8,3,10,1,6,14,4,7,13]),3);
+  rd('s1','높이 h 인 이진 트리의 노드는 많아야 1 + 2 + … + 2<sup>h</sup> = 2<sup>h+1</sup> − 1 개이니 h = 3 이면 <b>'+(Math.pow(2,4)-1)+'</b> 개입니다.');
+  rd('s2','1, 2, …, 15 를 오름차순으로 넣으면 한 줄이 되어 높이가 <b>'+up15.h+'</b> 이고, 15 는 맨 끝 노드라 지나는 노드가 높이 + 1 = <b>'+(up15.h+1)+'</b> 개, 곧 비교 <b>'+(up15.h+1)+'</b> 번입니다.');
+  rd('s3','가운데부터 넣으면 높이가 ⌊log₂ 15⌋ = <b>'+med15.h+'</b> 이라 비교는 많아야 높이 + 1 = <b>'+(med15.h+1)+'</b> 번입니다(평균은 '+f3(med15.avg)+' 번).');
+  rd('s4','3 은 자식이 둘(1 과 6)입니다. 오른쪽 서브트리(6 과 그 아래 4·7)의 가장 왼쪽 노드는 4 이므로 후속자 <b>'+d.succ+'</b> 이 3 의 자리에 올라옵니다.');
+  rd('s5','칸 i 의 부모는 ⌊(i − 1) ÷ 2⌋ 입니다. i = 4 이면 ⌊3 ÷ 2⌋ = <b>'+Math.floor((4-1)/2)+'</b> 번 칸입니다(칸 1 의 자식이 칸 3·4).');
+  rd('s6','n = 1000 의 오름차순 입력에서 아래로 내리며 만들기의 교환은 <b>'+bt.floyd+'</b> 번이고, 높이의 합 <b>'+bt.sumH+'</b> 이하이며 n 보다 작습니다. 하나씩 넣기는 <b>'+comma(bt.push)+'</b> 번입니다.');
+  rd('s7','힙은 &lsquo;부모 ≥ 자식&rsquo; 만 지켜 어느 갈래에 있을지 알려 주지 않으니, 임의의 키 하나를 찾으려면 노드를 처음부터 하나씩 보아 최악 <b>n</b> 번 비교합니다.');
+  var NOTE=['정답입니다.','다시 생각해 보세요.'];
+  Array.prototype.forEach.call(document.querySelectorAll('.ex'),function(ex){var an=+ex.getAttribute('data-a');
+    ex.querySelector('.chk').addEventListener('click',function(){var sl=ex.querySelector('input[type=radio]:checked'),f=ex.querySelector('.fdb');
+      if(!sl){f.innerHTML='보기를 하나 고르세요.';return;}var good=(+sl.value===an);f.innerHTML=good?'<span class="ok">✓</span> '+NOTE[0]:'<span class="no">✗</span> '+NOTE[1];});});
+}
+/* ── 새 용어 개수 ── */
+(function(){function cnt(id){var seen={},c=0,root=$(id);if(!root)return 0;Array.prototype.forEach.call(root.querySelectorAll('b.term'),function(e){var t=e.textContent.trim();if(!seen[t]){seen[t]=1;c++;}});return c;}out('nTerm1',String(cnt('part1')));out('nTerm2',String(cnt('part2')));})();
+
+/* ── 시작 ── */
+/* 상자 다섯의 첫 두 단계가 같은 그림일 수 있어 「다음」을 눌러도 안 변해 보입니다. 장면은 그대로 두고 이 문서에서만 단계 번호표를 그림 위에 덧그립니다. */
+var WRAPIDS=['sIn','sSe','sHi','sHo','sHb'];
+function wrapBoxes(){WRAPIDS.forEach(function(id){var el=$(id),inst=el&&el.__stpInst;if(!inst||!inst.ready||inst.__wrapped)return;var sc=inst.sc,ob=sc.build,od=sc.draw;
+  sc.build=function(V){var fr=ob.call(sc,V)||[],n=fr.length;return fr.map(function(f,i){var g={},k;for(k in f)g[k]=f[k];g.__k=i+1;g.__n=n;return g;});};
+  sc.draw=function(V,f){od.call(sc,V,f);if(!f||!f.__n)return;var c=V.ctx,t=(f.__k===1?'시작 전 · ':'')+'단계 '+f.__k+' / '+f.__n,w;
+    c.save();c.font='600 12px sans-serif';c.textAlign='left';c.textBaseline='middle';w=c.measureText(t).width+18;
+    c.fillStyle='rgba(16,19,27,0.92)';c.strokeStyle='#4a5670';c.lineWidth=1;rrect(c,V.W-w-8,6,w,22,6);c.fill();c.stroke();
+    c.fillStyle='#b9c8dc';c.fillText(t,V.W-w-8+9,17);c.restore();};
+  inst.__wrapped=true;inst.rebuild();inst.i=0;inst.paint();});}
+function startBoxes(){if(window.EduStepper&&window.EduStepper.startAll){window.EduStepper.startAll().then(function(){wrapBoxes();fillBoxes();setTimeout(fillBoxes,300);});}else setTimeout(startBoxes,100);}
+['rIn','rSe','rHi','rHo','rHb'].forEach(function(i){rd(i,WAIT);});
+function reloadBox(id,inp){var inst=$(id).__stpInst;if(!inst||!inst.ready)return;inst.stopAuto();var e=inst.box.querySelector('.stp-in');if(e)e.textContent=inp;inst.rebuild();inst.i=0;inst.paint();fillBoxes();}
+mkBtns('npick',PRE0.map(function(n){return String(n.key);}),function(){return N1;},function(i){N1=i;L1draw();});
+mkBtns('tpick',TREES2.map(function(t){return t.t;}),function(){return TI;},function(i){TI=i;L2draw();});
+mkBtns('opick',ONAMES,function(){return OI;},function(i){OI=i;L2draw();});
+mkBtns('bpick',TREES3.map(function(t){return t.t;}),function(){return BI;},function(i){BI=i;L3draw();});
+mkBtns('spre',SP.map(function(p){return p.t;}),function(){return SI;},function(i){SI=i;reloadBox('sSe',seInput(SP[SI]));});
+mkBtns('hpre',HP.map(function(p){return p.t;}),function(){return HI;},function(i){HI=i;reloadBox('sHo',hoInput(HP[HI]));});
+mkActs('e4b',[{t:'찾기',fn:function(){act4('find');}},{t:'넣기',fn:function(){act4('ins');}},{t:'처음으로',fn:function(){R4=baseTree([8,3,10,1,6,14]);LAST4=null;L4draw();}}]);
+mkActs('dact',[{t:'지우기 실행',fn:function(){var ks=keys(inN(RD,[])),k=ks[DSEL];RD=deleteN(RD,k).root;DSEL=0;pickDel();L6draw();}},{t:'처음으로',fn:function(){RD=baseTree(DBASE);DSEL=0;pickDel();L6draw();}}]);
+mkActs('e8b',[{t:'넣기',fn:function(){act8('push');}},{t:'최댓값 꺼내기',fn:function(){act8('pop');}},{t:'처음으로',fn:function(){H8=[42,28,35,12,18,9,30];L8=null;TC8=0;TS8=0;L8draw();}}]);
+mkBtns('ppick',ORD_NAMES,function(){return PORD;},function(i){PORD=i;L7draw();});
+mkBtns('apick',TREESA.map(function(t){return t.t;}),function(){return AI;},function(i){AI=i;$('eAk').value=0;LAdraw();});
+mkBtns('kpick',KS.map(function(k){return 'k = '+k;}),function(){return KI;},function(i){KI=i;LBdraw();});
+pickDel();
+['e2k'].forEach(function(i){$(i).addEventListener('input',L2draw);});
+['e5lo','e5w'].forEach(function(i){$(i).addEventListener('input',L5draw);});
+$('e7n').addEventListener('input',L7draw);$('e9n').addEventListener('input',L9draw);$('e10k').addEventListener('input',L10draw);$('eAk').addEventListener('input',LAdraw);
+startBoxes();
+
+function drawAll(){L1draw();L2draw();L3draw();L4draw();L5draw();L6draw();L7draw();L8draw();L9draw();L10draw();LAdraw();LBdraw();fillTables();fillEx();fillBoxes();}
+window.addEventListener('resize',drawAll);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+drawAll();
+window.ALGOTRACE={bitsOf:bitsOf,shuffled:shuffled,treeOf:treeOf,insertN:insertN,searchN:searchN,deleteN:deleteN,inN:inN,keys:keys,orderStats:orderStats,medianAll:medianAll,seedStats:seedStats,costCompare:costCompare,pushH:pushH,popMax:popMax,buildTable:buildTable,hsTable:hsTable,seBuild:seBuild,hoBuild:hoBuild,SP:SP,HP:HP,BST0:BST0};
+})();
+</script>
+
+<script src="../stepper.js"></script>
+<script>(function(){if(window.EduStepper&&window.ALGO_DOC_SCENES){Object.keys(window.ALGO_DOC_SCENES).forEach(function(k){window.EduStepper.registry[k]=[window.ALGO_DOC_SCENES[k]];});}})();</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>
