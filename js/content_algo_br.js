@@ -14151,7 +14151,7 @@
       '    if disc[v]==0:               // 트리 간선',
       '      stk.push(u-v); dfs(v,u)',
       '      low[u]=min(low[u],low[v])',
-      '      if low[v] >= disc[u]:       // 단절점',
+      '      if low[v] >= disc[u]:       // (루트가 아니면) 단절점',
       '        popComponent(stk, u-v)',
       '    elif disc[v]<disc[u]:         // 후진 간선',
       '      stk.push(u-v); low[u]=min(low[u],disc[v])'
@@ -16224,7 +16224,7 @@
       'E = 간선 수',
       'F = 면 수 (바깥 무한면 포함)',
       'V − E + F = 2          // 연결 평면그래프 항상 성립',
-      '// 따름정리: 각 면 ≥3간선, 각 간선 2면 → 3F ≤ 2E',
+      '// 따름정리: 각 면 ≥3간선, 간선은 둘레에서 두 번 → 3F ≤ 2E',
       '// 오일러에 대입 → E ≤ 3V − 6  (평면 = 희소)'
     ],
     build:function(V){
@@ -16250,7 +16250,7 @@
       var inc={}; FACES.forEach(function(fc){ for(var q=0;q<fc.length;q++){ var a1=fc[q], b1=fc[(q+1)%fc.length], kk=Math.min(a1,b1)+'-'+Math.max(a1,b1); inc[kk]=(inc[kk]||0)+1; } });
       var outerLen=0; ED.forEach(function(e){ if(inc[Math.min(e[0],e[1])+'-'+Math.max(e[0],e[1])]===1) outerLen++; });
       var innerSum=0; FACES.forEach(function(fc){ innerSum+=fc.length; });
-      snap(5,'각 간선은 정확히 2면에 접합니다. 안쪽 면 둘레 합 '+innerSum+' + 바깥 면 둘레 '+outerLen+'(안쪽 면 하나에만 접한 간선) = <b>'+(innerSum+outerLen)+' = 2E</b> ('+(2*En)+').',{showFaces:FACES.length,showOuter:true,euler:true});
+      snap(5,'각 간선은 면의 둘레에서 두 번 세어집니다(다리는 같은 면에서 두 번). 안쪽 면 둘레 합 '+innerSum+' + 바깥 면 둘레 '+outerLen+'(안쪽 면 하나에만 접한 간선) = <b>'+(innerSum+outerLen)+' = 2E</b> ('+(2*En)+').',{showFaces:FACES.length,showOuter:true,euler:true});
       snap(5,'<b>따름정리 유도:</b> 각 면은 ≥3 간선에 둘러싸이므로 면 둘레 합 ≥ 3F, 위에서 합이 2E 였으니 <b>3F ≤ 2E</b> (여기 '+(3*Fn)+' ≤ '+(2*En)+' ✓).',{showFaces:FACES.length,showOuter:true,euler:true});
       snap(6,'오일러에 대입하면 <b>E ≤ 3V − 6</b> = '+(3*Vn-6)+'. 여기 E='+En+' ≤ '+(3*Vn-6)+' ✓ — 평면 그래프는 간선이 O(V)인 <b>희소</b> 그래프.',{showFaces:FACES.length,showOuter:true,euler:true});
       snap(6,'<b>요약:</b> 평면 = 희소 + V−E+F=2. K₅(V=5, E=10)는 E ≤ 3V−6 = '+(3*5-6)+' 을 어겨 비평면입니다. K₃,₃(V=6, E=9)는 이 부등식은 만족하지만 삼각형이 없어 더 강한 E ≤ 2V−4 = '+(2*6-4)+' 를 어깁니다. 평면성 판정은 O(V).',{showFaces:FACES.length,showOuter:true,euler:true});
@@ -18921,7 +18921,7 @@
       for(var be=0;be<edges.length;be++) bad[edges[be][0]][edges[be][1]]=1;
       for(var ii=n-1;ii>=0;ii--) for(var jj=0;jj<n;jj++) for(var kk=0;kk<n;kk++) if(bad[ii][kk]&&bad[kk][jj]) bad[ii][jj]=1;
       var missing=[]; for(var mi=0;mi<n;mi++) for(var mj=0;mj<n;mj++) if(reach[mi][mj] && !bad[mi][mj]) missing.push(NM[mi]+'→'+NM[mj]);
-      snap(1,'<b>경유 정점 k 가 왜 가장 바깥 루프여야 할까?</b> 같은 그래프에서 경유 정점 k 를 가장 안쪽에 두고(행 i 를 D, C, B, A 순으로 하나씩 끝내는 i → j → k 순서) 돌리면 행 D 를 채울 때 reach[D][B] 가 아직 0 이라 D→C→B→A 의 D→A 를 못 찾고, D 행은 다시 안 보므로 <b>'+missing.join(', ')+'</b> 가 빠집니다(아래 행렬). k 가 바깥이면 "k 까지의 경유지로 닿는 곳"이 모든 행에 빠짐없이 반영됩니다.',{reach:bad});
+      snap(1,'<b>경유 정점 k 가 왜 가장 바깥 루프여야 할까?</b> 안쪽에 두면 항상 틀리는 것은 아니고 <b>틀릴 수 있습니다</b>. 반례가 이 그래프입니다. 경유 정점 k 를 가장 안쪽에 두고(행 i 를 D, C, B, A 순으로 하나씩 끝내는 i → j → k 순서) 돌리면 행 D 를 채울 때 reach[D][B] 가 아직 0 이라 D→C→B→A 의 D→A 를 못 찾고, D 행은 다시 안 보므로 <b>'+missing.join(', ')+'</b> 가 빠집니다(아래 행렬). k 가 바깥이면 "k 까지의 경유지로 닿는 곳"이 모든 행에 빠짐없이 반영됩니다.',{reach:bad});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       var NM=['A','B','C','D'], n=4;
@@ -23856,7 +23856,7 @@
       ctx.fillStyle='#8a8893'; ctx.font='13px sans-serif';
       ctx.fillText('DFS 종료시각 내림차순이 왜 올바른 위상순서인가. 사이클 ⟺ 후진간선 정리', W/2, H*0.10+22);
       // DAG with finish-time order
-      var N={a:[0.2,0.3,'f=8'],b:[0.45,0.25,'f=7'],c:[0.45,0.6,'f=4'],d:[0.7,0.45,'f=5'],e:[0.9,0.45,'f=2']};
+      var N={a:[0.2,0.3,'f=10'],b:[0.45,0.25,'f=7'],c:[0.45,0.6,'f=9'],d:[0.7,0.45,'f=6'],e:[0.9,0.45,'f=5']};
       function xy(t){ return [W*N[t][0], H*0.26+N[t][1]*H*0.42]; }
       var edges=[['a','b'],['a','c'],['b','d'],['c','d'],['d','e']];
       edges.forEach(function(e){ var p=xy(e[0]),q=xy(e[1]); ctx.strokeStyle='rgba(122,184,255,0.5)'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(p[0],p[1]); ctx.lineTo(q[0],q[1]); ctx.stroke(); var mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,a=Math.atan2(q[1]-p[1],q[0]-p[0]); ctx.fillStyle='rgba(122,184,255,0.6)'; ctx.beginPath(); ctx.moveTo(mx,my); ctx.lineTo(mx-9*Math.cos(a-0.4),my-9*Math.sin(a-0.4)); ctx.lineTo(mx-9*Math.cos(a+0.4),my-9*Math.sin(a+0.4)); ctx.fill(); });
