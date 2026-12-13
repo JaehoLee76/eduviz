@@ -862,7 +862,8 @@
       '  u = Q.pop();  order += u     // 꺼내 출력',
       '  for each edge u -> v:        // 이웃 순회',
       '    indeg[v] -= 1              // 진입차수 감소',
-      '    if indeg[v] == 0: Q.push(v)// 0되면 큐에'
+      '    if indeg[v] == 0: Q.push(v)// 0되면 큐에',
+      'if len(order) != V: cycle!    // 출력 수 ≠ 정점 수 → 사이클'
     ],
     build:function(V){
       var NM=['미적분','선대','자구','알고리즘','OS','ML'], n=6;
@@ -887,12 +888,12 @@
         snap(3,'큐에서 <b>'+NM[u]+'</b> 꺼냄 → 출력 순서 '+(order.length)+'번째로 확정.', u, -1);
         for(var k=0;k<adj[u].length;k++){
           var v=adj[u][k];
-          snap(4,'<b>'+NM[u]+' → '+NM[v]+'</b> 간선: 이웃 '+NM[v]+'의 진입차수를 줄입니다.', u, v);
+          snap(5,'<b>'+NM[u]+' → '+NM[v]+'</b> 간선: 이웃 '+NM[v]+'의 진입차수를 줄입니다.', u, v);
           indeg[v]--;
           if(indeg[v]===0){ Q.push(v);
             snap(6,'<b>'+NM[v]+'</b> 진입차수 0 도달 → 선수과목 모두 끝남! 큐에 넣습니다.', u, v);
           } else {
-            snap(5,NM[v]+' 진입차수 = <b>'+indeg[v]+'</b> (아직 ≠0) → 큐에 안 넣음.', u, v);
+            snap(6,NM[v]+' 진입차수 = <b>'+indeg[v]+'</b> (아직 ≠0) → 큐에 안 넣음.', u, v);
           }
         }
       }
@@ -905,7 +906,7 @@
       var Q2=[0], ord2=[];
       while(Q2.length){ var u2=Q2.shift(); ord2.push(u2);
         adj2[u2].forEach(function(v2){ if(--indeg2[v2]===0) Q2.push(v2); }); }
-      snap(2,'큐가 비었는데 출력은 <b>'+ord2.length+'개</b>뿐이고 정점은 '+n+'개 — 출력 수 ≠ 정점 수. 남은 '+(n-ord2.length)+'개('+[0,1,2,3,4,5].filter(function(x){return ord2.indexOf(x)<0;}).map(function(x){return NM[x];}).join(', ')+')는 진입차수가 영영 0이 안 되므로 <b>사이클이 있다</b>는 뜻입니다(고리 안의 정점과 그 뒤에 매달린 정점이 함께 남습니다). 코드의 order.size() != V 검사가 바로 이것입니다.', -1, -1, {eg:EG2, indeg:indeg2, queue:[], order:ord2});
+      snap(7,'큐가 비었는데 출력은 <b>'+ord2.length+'개</b>뿐이고 정점은 '+n+'개 — 출력 수 ≠ 정점 수. 남은 '+(n-ord2.length)+'개('+[0,1,2,3,4,5].filter(function(x){return ord2.indexOf(x)<0;}).map(function(x){return NM[x];}).join(', ')+')는 진입차수가 영영 0이 안 되므로 <b>사이클이 있다</b>는 뜻입니다(고리 안의 정점과 그 뒤에 매달린 정점이 함께 남습니다). 코드 맨 아랫줄의 「출력 수 ≠ 정점 수」 검사가 바로 이것입니다.', -1, -1, {eg:EG2, indeg:indeg2, queue:[], order:ord2});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx, W=V.W, H=V.H;
       var NM=['미적분','선대','자구','알고리즘','OS','ML'];
@@ -8238,7 +8239,7 @@
         vis[u]=1; timer++; tin[u]=low[u]=timer; var children=0;
         snap(1,'<b>dfs('+NM[u]+')</b> — tin['+NM[u]+']=low['+NM[u]+']='+timer+' 설정.',{cur:u,tree:treeEdges.slice()});
         for(var i=0;i<adj[u].length;i++){ var v=adj[u][i];
-          if(v===p){ continue; }
+          if(v===p){ snap(3,'간선 '+NM[u]+'–'+NM[v]+': '+NM[v]+'는 방금 내려온 <b>부모</b>입니다 → 같은 간선을 되돌아가는 것이므로 건너뜁니다(continue).',{cur:u,tree:treeEdges.slice()}); continue; }
           if(vis[v]){
             var nl=Math.min(low[u],tin[v]);
             if(tin[v]<tin[u]){
@@ -8261,6 +8262,10 @@
               snap(9,'<b>low['+NM[v]+']='+low[v]+' &gt; tin['+NM[u]+']='+tin[u]+'</b> → '+NM[u]+'–'+NM[v]+'는 <b>다리(bridge)</b>! 끊으면 '+NM[v]+'쪽 분리.',{cur:u,tree:treeEdges.slice()});
             } else {
               snap(9,'low['+NM[v]+']='+low[v]+' ≤ tin['+NM[u]+']='+tin[u]+' → '+NM[v]+'쪽이 우회 가능, 다리 아님.',{cur:u,tree:treeEdges.slice()});
+            }
+            if(low[v]>=tin[u]){
+              if(aps[u]) snap(10,'<b>low['+NM[v]+']='+low[v]+' ≥ tin['+NM[u]+']='+tin[u]+'</b> → '+NM[v]+'쪽은 '+NM[u]+' 없이는 위로 못 올라갑니다. <b>'+NM[u]+'는 단절점</b>.',{cur:u,tree:treeEdges.slice()});
+              else snap(10,'low['+NM[v]+']='+low[v]+' ≥ tin['+NM[u]+']='+tin[u]+' 이지만 '+NM[u]+'는 루트이고 지금까지 자식이 '+children+'개뿐 → 아직 단절점이 아닙니다(루트는 자식 2개 이상일 때).',{cur:u,tree:treeEdges.slice()});
             }
           }
         }
