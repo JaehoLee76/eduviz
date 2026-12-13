@@ -4316,7 +4316,7 @@
       'insert(root, word):',
       '  cur = root',
       '  for c in word:',
-      '    if cur.child[c] is null:',
+      '    if cur.child[c] == NIL:',
       '      cur.child[c] = new Node   // 노드 생성',
       '    cur = cur.child[c]          // 한 칸 내려감',
       '  cur.end = true                // 단어 끝 표시',
@@ -4324,7 +4324,7 @@
       '  cur = root',
       '  for c in word:',
       '    cur = cur.child[c]',
-      '    if cur is null: return false  // 경로 없음',
+      '    if cur == NIL: return false  // 경로 없음',
       '  return cur.end                  // 끝 표시면 단어'
     ],
     build:function(V){
@@ -6211,7 +6211,7 @@
       'insert(root, word):',
       '  cur = root',
       '  for c in word:',
-      '    if cur.child[c] is null:',
+      '    if cur.child[c] == NIL:',
       '      cur.child[c] = new Node   // 노드 생성',
       '    cur = cur.child[c]          // 한 칸 내려감',
       '  cur.end = true                // 단어 끝 표시',
@@ -6219,7 +6219,7 @@
       '  cur = root',
       '  for c in word:',
       '    cur = cur.child[c]',
-      '    if cur is null: return false  // 경로 없음',
+      '    if cur == NIL: return false  // 경로 없음',
       '  return cur.end                  // 끝 표시면 단어'
     ],
     build:function(V){
@@ -13582,7 +13582,7 @@
           ans:(o.ans==null?-1:o.ans), summary:summaryBits(),
           stage:o.stage||'' }); }
       snap(0,'<b>van Emde Boas</b>: 우주 U='+U+'을 √U='+R+'개 <b>클러스터</b>로 나눕니다. 키 x를 상위(어느 클러스터 high=x>>2)·하위(클러스터 안 low=x&3)로 쪼갭니다. 집합 = {'+setArr.join(', ')+'}.',{});
-      snap(0,'<b>요약(summary)</b> vEB는 "어느 클러스터가 비어있지 않은가"만 √U='+R+'비트로 기록합니다 — 클러스터 0~3 중 원소 있는 곳: '+summaryBits().map(function(b,c){return b?c:null;}).filter(function(v){return v!=null;}).join(', ')+'.',{});
+      snap(0,'<b>요약(summary)</b> vEB는 "어느 클러스터가 비어있지 않은가"만 √U='+R+'비트로 기록합니다 — 클러스터 0~3 중 원소 있는 곳: '+summaryBits().map(function(b,c){return b?c:null;}).filter(function(v){return v!=null;}).join(', ')+'.',{stage:'summaryintro'});
       // 각 원소의 high/low 분해를 한 번 보여줌
       for(var m=0;m<setArr.length;m++){ var vv=setArr[m];
         snap(1,'SUCC 가 쓸 분해를 먼저 익힙니다: 원소 '+vv+' = high '+(vv>>2)+' · low '+(vv&3)+' → 클러스터 '+(vv>>2)+'의 '+(vv&3)+'번 칸에 들어갑니다.',{focusC:vv>>2});
@@ -13630,7 +13630,7 @@
       ctx.fillStyle='#9b99a3'; ctx.font='12px sans-serif'; ctx.textAlign='center';
       ctx.fillText('요약 vEB (클러스터 c 가 비었나?)', W/2, sy-14);
       for(var c=0;c<R;c++){
-        var x=sx0+c*scell, on=f.summary[c], isHi=(c===f.sumHi);
+        var x=sx0+c*scell, on=f.summary[c], isHi=(c===f.sumHi)||(f.stage==='summaryintro'&&on);
         var col= isHi?'#ffb27a': on?'#7ab8ff':'#3c4a5e';
         var fill= isHi?'rgba(255,178,122,0.30)': on?'rgba(122,184,255,0.18)':'rgba(122,184,255,0.04)';
         ctx.fillStyle=fill; ctx.strokeStyle=col; ctx.lineWidth=isHi?2.4:1.2;
@@ -23542,6 +23542,9 @@
         if(f.t>=0) msg+='    →    t = '+f.t;
         if(f.slot>=0) msg+='    →    slot = '+f.slot;
         ctx.fillText(msg, W/2, fy+30);
+      } else if(f.line===3){
+        ctx.fillStyle='#8fe3b5'; ctx.font='600 15px sans-serif';
+        ctx.fillText('p = '+f.p+' (키 범위보다 큰 소수)   ·   m = '+f.m+' (버킷 수)', W/2, fy+30);
       }
       // buckets as columns
       var bw=Math.min(96,(W*0.86)/m), x0=(W-bw*m)/2, y0=H*0.32, colH=H*0.46;
