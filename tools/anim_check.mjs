@@ -23,6 +23,7 @@
  */
 import { spawn } from 'node:child_process';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
+import { reapStale, guardSignals } from './chrome_reaper.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
@@ -66,11 +67,12 @@ if (!(await up(opt.base + '/home.html'))) {
   for (let i = 0; i < 40 && !(await up(opt.base + '/home.html')); i++) await sleep(250);
 }
 const udd = fs.mkdtempSync(path.join(os.tmpdir(), 'animchk-'));
+reapStale();
 const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${opt.port}`, `--user-data-dir=${udd}`, '--no-first-run',
   '--no-default-browser-check', '--hide-scrollbars', '--disable-background-timer-throttling', '--disable-renderer-backgrounding',
   '--disable-backgrounding-occluded-windows', '--window-size=1500,1000', 'about:blank'], { stdio: 'ignore' });
 function bye(code) { try { chrome.kill(); } catch {} try { server && server.kill(); } catch {} if (code !== undefined) process.exit(code); }
-process.on('SIGINT', () => bye(130)); process.on('exit', () => bye());
+process.on('SIGINT', () => bye(130)); process.on('exit', () => bye()); guardSignals(() => bye());
 for (let i = 0, ok = false; i < 60 && !ok; i++) { try { ok = (await fetch(`http://127.0.0.1:${opt.port}/json/version`)).ok; } catch {} if (!ok) await sleep(250); }
 
 class Tab {

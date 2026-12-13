@@ -9,6 +9,7 @@
  */
 import { spawn } from 'node:child_process';
 import { rmSync } from 'node:fs';
+import { reapStale, guardSignals } from './chrome_reaper.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
@@ -21,6 +22,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const t0 = Date.now();
 rmSync(PROFILE, { recursive: true, force: true });   // 리터럴 상수 경로(변수 아님) — 옛 캐시·서비스워커 제거
 const server = spawn('python3', ['-m', 'http.server', String(PORT)], { cwd: ROOT, stdio: 'ignore' });
+reapStale();
 const chrome = spawn(CHROME, [
   '--headless=new', `--remote-debugging-port=${DBG}`, '--disable-gpu', '--no-first-run',
   '--no-default-browser-check', `--user-data-dir=${PROFILE}`,
@@ -28,7 +30,7 @@ const chrome = spawn(CHROME, [
   'about:blank',
 ], { stdio: 'ignore' });
 const bye = () => { try{ server.kill(); }catch{} try{ chrome.kill(); }catch{} };
-process.on('exit', bye); process.on('SIGINT', () => { bye(); process.exit(130); });
+process.on('exit', bye); process.on('SIGINT', () => { bye(); process.exit(130); }); guardSignals(bye);
 
 for(let i = 0; ; i++){
   try{ const r = await fetch(`http://localhost:${DBG}/json/version`); if(r.ok) break; }catch{}

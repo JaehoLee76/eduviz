@@ -5,6 +5,7 @@
 // 결과: <out>/<파일이름>[-dark]_sheetN.png  (기본 out = /tmp/formula_shots — 임시 폴더). 외부 패키지 없음.
 import {spawn} from 'node:child_process';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
+import { reapStale, guardSignals } from './chrome_reaper.mjs';
 
 const args = process.argv.slice(2);
 const opt = {dark:false, out:path.join(os.tmpdir(),'formula_shots'), base:'http://localhost:8077', port:9355, per:24};
@@ -28,10 +29,11 @@ fs.mkdirSync(opt.out,{recursive:true});
 
 const CHROME='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const udd=fs.mkdtempSync(path.join(os.tmpdir(),'fshots-'));
+reapStale();
 const chrome=spawn(CHROME,['--headless=new',`--remote-debugging-port=${opt.port}`,`--user-data-dir=${udd}`,'--hide-scrollbars','--window-size=1100,900','about:blank'],{stdio:'ignore'});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function done(code){ try{chrome.kill();}catch{} process.exit(code); }
-process.on('SIGINT',()=>done(130));
+process.on('SIGINT',()=>done(130)); process.on('exit',()=>{try{chrome.kill();}catch{}}); guardSignals(()=>{try{chrome.kill();}catch{}});
 
 // /json/version 이 응답할 때까지 최대 15초 폴링
 let ok=false;
