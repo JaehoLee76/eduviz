@@ -7723,7 +7723,8 @@
       var ends=[]; for(var e2=1;e2<n;e2++){ if(dp[FULL][e2]<INF) ends.push(NM[e2]+'에서 '+dp[FULL][e2]+'+'+d[e2][0]+' = '+(dp[FULL][e2]+d[e2][0])); }
       var route=[], cm=FULL, ci=best; while(ci>=0){ route.unshift(NM[ci]); var pi=par[cm][ci]; cm=cm^(1<<ci); ci=pi; } route.push(NM[0]);
       snap(7,'전부 방문(full) 후 마지막 도시에서 <b>A로 복귀</b>하는 비용: '+ends.join(', ')+'. 최소 <b>'+ans+'</b>(동률이면 처음 찾은 '+NM[best]+' 선택).',{mask:FULL,cur:best,nxt:0,cand:ans});
-      snap(7,'<b>완료!</b> 최소 순회 비용 = <b>'+ans+'</b>. 상태 2ⁿ·n개, 전이 O(n) → 전체 O(2ⁿ·n²)로 O(n!) 완전탐색을 압도합니다. 부모 칸을 거슬러 읽은 순회: '+route.join('→')+'.',{mask:FULL,cur:best,nxt:0,cand:ans,done:1});
+      var filled=0; for(var fm=0;fm<dp.length;fm++) for(var fi=0;fi<n;fi++) if(dp[fm][fi]<INF) filled++;
+      snap(7,'<b>완료!</b> 최소 순회 비용 = <b>'+ans+'</b>. 표 칸 2ⁿ·n 개(이 예에서 실제로 채워지는 칸은 <b>'+filled+'</b>개), 전이 O(n) → 전체 O(2ⁿ·n²)로 O(n!) 완전탐색을 압도합니다. 부모 칸을 거슬러 읽은 순회: '+route.join('→')+'.',{mask:FULL,cur:best,nxt:0,cand:ans,done:1});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,n=f.n,NM=f.NM,INF=f.INF;
       // 도시 좌표(원형 배치)
@@ -15963,7 +15964,9 @@
       }
       var ans=INF, best=-1;
       for(var v2=0;v2<n;v2++){ if(dp[FULL][v2]<ans){ans=dp[FULL][v2];best=v2;} }
-      snap(6,'<b>완료!</b> 답 = min_v dp[{'+tb(FULL)+'}][v] = <b>'+ans+'</b> (정점 '+NM[best]+'에 별모양으로 모임: A·B·C가 D를 거쳐 연결).',{mask:FULL,v:best,done:1});
+      var tied=[]; for(var v3=0;v3<n;v3++){ if(dp[FULL][v3]===ans) tied.push(NM[v3]); }
+      var ctr=-1, cbest=INF; for(var c0=0;c0<n;c0++){ var cd=[]; for(var q=0;q<n;q++) cd.push(q===c0?0:INF); dij(cd,0); var cs=0; for(var q2=0;q2<k;q2++) cs+=cd[term[q2]]; if(cs<cbest){cbest=cs;ctr=c0;} }
+      snap(6,'<b>완료!</b> 답 = min_v dp[{'+tb(FULL)+'}][v] = <b>'+ans+'</b> ('+tied.join('·')+' 어느 정점을 뿌리로 잡아도 같은 값이고, 트리는 <b>'+NM[ctr]+'</b>를 가운데로 한 별 모양입니다. A·B·C가 '+NM[ctr]+'를 거쳐 연결).',{mask:FULL,v:best,done:1});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,n=f.n,NM=f.NM,INF=f.INF;
       ctx.textAlign='center'; ctx.textBaseline='middle';
