@@ -23367,7 +23367,7 @@
     code:[
       'QUICKSORT(A, lo, hi):',
       '  if lo >= hi: return',
-      '  p ← A[ random(lo..hi) ]     // 랜덤 피벗',
+      '  p ← A[ random(lo..hi) ]     // 피벗 고르기(이 실행은 첫 값)',
       '  // 피벗을 나머지와 1번씩 비교해 분할',
       '  left  ← { x in A : x < p }',
       '  right ← { x in A : x > p }',
@@ -23385,7 +23385,7 @@
         var f={line:line,cap:cap,n:n, cmp:cmpTotal};
         if(extra) for(var k in extra) f[k]=extra[k];
         st.push(f); }
-      snap([0,1],'입력 A = ['+A.join(', ')+']. 랜덤 피벗 퀵정렬의 <b>기대 비교 횟수</b>를 직접 세어 봅니다.',{arr:A.slice(),lo:0,hi:n-1,pivot:-1,less:[],gtr:[]});
+      snap([0,1],'입력 A = ['+A.join(', ')+']. 랜덤 피벗 퀵정렬의 <b>기대 비교 횟수</b>를 직접 세어 봅니다. 먼저 한 번의 실행을 따라가고, 뒤에서 모든 입력의 평균을 셉니다.',{arr:A.slice(),lo:0,hi:n-1,pivot:-1,less:[],gtr:[]});
       // 결정론적 분할 시뮬: 각 부분배열에서 고정 피벗(첫 원소)을 쓴다.
       // 비교는 피벗 vs 나머지: |sub|-1 회.
       function part(sub){           // sub = 값 배열, 정렬해 반환하며 비교 누적
