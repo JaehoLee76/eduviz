@@ -2151,7 +2151,7 @@
       function covered(e,cov){ return cov.indexOf(e[0])>=0||cov.indexOf(e[1])>=0; }
       var cover=[], removed=[]; // removed: edge index 제거 여부
       for(var i=0;i<edges.length;i++) removed.push(false);
-      snap([0,1,2],'<b>정점 커버 2-근사</b>: 모든 간선의 양 끝 중 하나는 커버에 들어가도록 최소 정점 집합을 찾습니다. 간선 8개로 시작합니다.',
+      snap([0,1,2],'<b>정점 커버 2-근사</b>: 모든 간선의 양 끝 중 하나는 커버에 들어가도록, 최소의 두 배를 넘지 않는 정점 덮개를 찾습니다. 간선 8개로 시작합니다.',
         {cover:cover.slice(),removed:removed.slice(),pick:null});
       var round=0;
       while(true){
@@ -3549,7 +3549,7 @@
       for(var i=0;i<items.length;i++){ var it=items[i];
         snap(3,it.n+' (가치'+it.v+'/무게'+it.w+', 비율'+it.r+') : 무게 '+it.w+' ≤ 남은 '+W+' ?',i);
         if(it.w<=W){ W-=it.w; total+=it.v; st._state[i]='full'; snap(4,it.n+' <b>통째로</b> 넣음 → 총가치 '+Math.round(total)+', 남은용량 '+W,i); }
-        else { var frac=W/it.w; total+=it.v*frac; st._state[i]='part'; snap(6,it.n+' 의 <b>'+Math.round(frac*100)+'%</b>만 넣음(+'+Math.round(it.v*frac)+') → 가방 가득!',i); break; }
+        else { var frac=W/it.w; total+=it.v*frac; W=0; st._state[i]='part'; snap(6,it.n+' 의 <b>'+Math.round(frac*100)+'%</b>만 넣음(+'+Math.round(it.v*frac)+') → 가방 가득!',i); break; }
       }
       snap(8,'<b>완료!</b> 최대 가치 = <b>'+Math.round(total)+'</b>. 비율 높은 것부터 = 분할 가능일 땐 그리디가 최적(0/1 배낭은 DP 필요).',-1,{done:true});
       return st; },
@@ -4733,6 +4733,10 @@
       function snap(line,cap,lab,c,o){ st.push({line:line,cap:cap,pts:pts,lab:lab?lab.slice():null,cent:CC(c),phase:(o&&o.phase)||'',cur:(o&&o.cur!=null)?o.cur:-1,moved:(o&&o.moved)||null,iter:(o&&o.iter!=null)?o.iter:0}); }
       function sse(l,c){ var s=0; for(var i=0;i<n;i++) s+=d2(pts[i],c[l[i]]); return s; }
       function d2(p,c){ return (p[0]-c[0])*(p[0]-c[0])+(p[1]-c[1])*(p[1]-c[1]); }
+      // 시작 중심을 데이터 점 두 개로 잡는 모든 경우(순서 있는 쌍)를 같은 규칙으로 돌려 최종 제곱합을 센다
+      var init=(function(){ var tot=0, ok=0, ref=null; for(var a=0;a<n;a++) for(var b=0;b<n;b++){ if(a===b) continue; var c=[pts[a].slice(),pts[b].slice()], lb=null;
+        for(var t=0;t<50;t++){ lb=pts.map(function(p){ return d2(p,c[0])<=d2(p,c[1])?0:1; }); var nc2=[0,1].map(function(q){ var sx=0,sy=0,ct=0; pts.forEach(function(p,i){ if(lb[i]===q){ sx+=p[0]; sy+=p[1]; ct++; } }); return ct?[sx/ct,sy/ct]:c[q]; }); if(nc2[0][0]===c[0][0]&&nc2[0][1]===c[0][1]&&nc2[1][0]===c[1][0]&&nc2[1][1]===c[1][1]) break; c=nc2; }
+        var v=r2(sse(lb,c)); tot++; if(ref===null) ref=v; if(v===ref) ok++; } return {tot:tot,ok:ok}; })();
       var lab=null;
       snap([0,1],'12개 점을 <b>k=2</b> 군집으로 묶습니다. 중심 2개를 <b>임의로</b> 잡았습니다(△).',lab,cent,{phase:'init'});
       var maxit=4, prev=null;
@@ -4748,7 +4752,7 @@
         var movedArr=[[cent[0].slice(),nc[0].slice()],[cent[1].slice(),nc[1].slice()]];
         var same = (cent[0][0]===nc[0][0]&&cent[0][1]===nc[0][1]&&cent[1][0]===nc[1][0]&&cent[1][1]===nc[1][1]);
         if(same){
-          snap([7],'<b>중심이 더 안 움직임 → 수렴!</b> 군집 내 제곱합 <b>'+r2(sse(lab,nc))+'</b>에서 멈춘 안정 상태입니다. 이 점 배치는 두 덩어리가 뚜렷해 어느 초기값에서도 같은 답이 나오지만, 일반 데이터에서는 초기 중심에 따라 서로 다른 국소해에서 멈출 수 있습니다.',lab,nc,{phase:'done',iter:it+1});
+          snap([7],'<b>중심이 더 안 움직임 → 수렴!</b> 군집 내 제곱합 <b>'+r2(sse(lab,nc))+'</b>에서 멈춘 안정 상태입니다. 이 예에서는 데이터 점 중 두 점을 시작 중심으로 잡는 '+init.tot+'가지 '+(init.ok===init.tot?'모두':'중 '+init.ok+'가지')+'가 같은 답에 닿습니다. 그러나 두 중심을 점들에서 먼 같은 쪽에 두면 한쪽이 비어 다른 답에서 멈출 수 있고, 일반 데이터에서는 초기 중심에 따라 서로 다른 국소해에서 멈출 수 있습니다.',lab,nc,{phase:'done',iter:it+1});
           break;
         }
         snap([5,6],'반복 '+(it+1)+' · <b>갱신</b>: 각 색 점들의 <b>평균</b>으로 중심을 옮깁니다(점선 화살표). 중심 0: ('+cent[0][0]+', '+cent[0][1]+') → ('+nc[0][0]+', '+nc[0][1]+'), 중심 1: ('+cent[1][0]+', '+cent[1][1]+') → ('+nc[1][0]+', '+nc[1][1]+').',lab,cent,{phase:'update',moved:movedArr,iter:it+1});
@@ -5402,7 +5406,7 @@
       '      break',
       '    else:',
       '      빌리기 ($1)               // 하루 더 빌림',
-      '  // 최악 경쟁비 = 2  (최적의 2배 이내 보장)'
+      '  // 최악 경쟁비 = 2 − 1/B  (B=10 이면 1.9, 최적의 2배 미만 보장)'
     ],
     build:function(V){
       var B=10, days=14;           // 실제로는 14일 탔다고 사후 판명(알고리즘은 모름)
@@ -5427,7 +5431,7 @@
       // 며칠 타느냐에 따른 비율 — 온라인 비용과 최적 오프라인 비용을 같은 규칙으로 계산
       function costOn(n){ return n<B?n:(B-1)+B; } function costOff(n){ return Math.min(n,B); }
       var tries=[1,5,B-1,B,days], worst=0, parts=tries.map(function(n){ var r=costOn(n)/costOff(n); if(r>worst) worst=r; return n+'일 $'+costOn(n)+'/$'+costOff(n)+'='+r.toFixed(1); });
-      snap(8,'며칠 타느냐에 따라 달라집니다 — '+parts.join(' · ')+'. 가장 나쁜 경우는 <b>'+B+'일 이상 타는 경우</b>(구매한 뒤 곧바로 끝나도 이미 $'+(B-1)+'를 빌림에 쓴 뒤)로 '+worst.toFixed(1)+'배, 그래도 <b>2배를 넘지 않습니다</b>.',{d:days,alg:spent,bought:true,opt:opt,done:true});
+      snap(8,'며칠 타느냐에 따라 달라집니다 — '+parts.join(' · ')+'. 가장 나쁜 경우는 <b>'+B+'일 이상 타는 경우</b>(구매한 뒤 곧바로 끝나도 이미 $'+(B-1)+'를 빌림에 쓴 뒤)로 '+worst.toFixed(1)+'배입니다. 이는 정확한 최악 경쟁비 2 − 1/B = 2 − 1/'+B+' = '+(2-1/B).toFixed(1)+'배와 같고, <b>2배를 넘지 않습니다</b>.',{d:days,alg:spent,bought:true,opt:opt,done:true});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,B=f.B,days=f.days;
       ctx.textBaseline='alphabetic';
@@ -10159,27 +10163,27 @@
       snap([2,3],'1) A={3,8,5}의 모든 부분집합 합을 만들어 <b>정렬</b>: ['+listA.join(', ')+'] (8개).',
         {phase:'baby',saShown:true,sbIdx:-1,need:-1,hitIdx:-1,found:null});
       // giant: each sB, binary search T-sB in listA
-      var found=null;
+      var found=null, sbHit=-1;
       for(var i=0;i<sb.length;i++){
         var sB=sb[i].s, need=T-sB;
         // binary search index
         var hit=-1; for(var k=0;k<sa.length;k++){ if(sa[k].s===need){ hit=k; break; } }
         if(hit>=0){
-          found={ a:sa[hit].pick, b:sb[i].pick, sa:need, sb:sB };
-          snap([4,5,6,7],'2) B 부분집합 합 sB = '+sB+' {'+(sb[i].pick.join(',')||'∅')+'} → need = T−sB = 17−'+sB+' = <b>'+need+'</b>. listA에서 이분탐색 → <b>찾음!</b> ['+sa[hit].pick.join(',')+']+['+sb[i].pick.join(',')+'] = 17.',
+          found={ a:sa[hit].pick, b:sb[i].pick, sa:need, sb:sB }; sbHit=i;
+          snap([4,5,6,7],'2) B 부분집합 합 sB = '+sB+' {'+(sb[i].pick.join(',')||'∅')+'} → need = T−sB = 17−'+sB+' = <b>'+need+'</b>. listA 에서 need 조회 → <b>찾음!</b> ['+sa[hit].pick.join(',')+']+['+sb[i].pick.join(',')+'] = 17.',
             {phase:'giant',saShown:true,sbIdx:i,need:need,hitIdx:hit,found:found});
           break;
         } else {
-          snap([4,5,6],'2) B 부분집합 합 sB = '+sB+' {'+(sb[i].pick.join(',')||'∅')+'} → need = 17−'+sB+' = <b>'+need+'</b>. listA 이분탐색 → 없음, 다음 B 합으로.',
+          snap([4,5,6],'2) B 부분집합 합 sB = '+sB+' {'+(sb[i].pick.join(',')||'∅')+'} → need = 17−'+sB+' = <b>'+need+'</b>. listA 에서 need 조회 → 없음, 다음 B 합으로.',
             {phase:'giant',saShown:true,sbIdx:i,need:need,hitIdx:-1,found:null});
         }
       }
-      snap([7],'<b>완료!</b> {'+found.a.join(', ')+'} ∪ {'+found.b.join(', ')+'} = '+found.sa+' + '+found.sb+' = <b>17</b>. 전수 2^6=64 대신 8+8 조회로 끝 — 지수가 절반으로(BSGS와 같은 원리).',
+      snap([7],'<b>완료!</b> {'+found.a.join(', ')+'} ∪ {'+found.b.join(', ')+'} = '+found.sa+' + '+found.sb+' = <b>17</b>. 전수 2^6=64 대신 A 합 목록 '+sa.length+'개(2^3)를 만들고 B 합을 '+(sbHit+1)+'번만 조회해 끝 — 지수가 절반으로(BSGS와 같은 원리).',
         {phase:'done',saShown:true,sbIdx:-1,need:-1,hitIdx:-1,found:found});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       ctx.textAlign='center'; ctx.textBaseline='alphabetic'; ctx.fillStyle='#cfd8e6'; ctx.font='600 14px sans-serif';
-      ctx.fillText('두 절반의 부분집합 합 — 한쪽 정렬, 다른 쪽마다 T−s 를 이분탐색', W/2, H*0.10);
+      ctx.fillText('두 절반의 부분집합 합 — 한쪽 정렬, 다른 쪽마다 T−s 를 조회', W/2, H*0.10);
       ctx.fillStyle='#9b99a3'; ctx.font='13px monospace'; ctx.textAlign='center';
       ctx.fillText('nums = {3, 8, 5, 6, 2, 7}   목표 T = 17', W/2, H*0.16);
       // listA (정렬된 A 합) - 가로
@@ -11915,7 +11919,7 @@
           {cur:cur,best:best,next:next,T:Told,accepted:accept});
         iter++;
       }
-      snap([9],'<b>완료!</b> 손해 이동을 <b>'+nAccWorse+'번 수용</b>하고 '+nRej+'번 거절했습니다. 최선해 x='+best.toFixed(2)+' (f='+f(best).toFixed(2)+'). 곡선 전체의 최솟값은 x≈'+gb.x.toFixed(2)+' (f='+gb.y.toFixed(2)+')로, '+(Math.abs(best-gb.x)<0.4?'전역 최소 부근에 도착했습니다.':'아직 전역 최소에는 못 미쳤습니다.'),
+      snap([9],'<b>완료!</b> 손해 이동을 <b>'+nAccWorse+'번 수용</b>하고 '+nRej+'번 거절했습니다. 최선해 x='+best.toFixed(2)+' (f='+f(best).toFixed(2)+'). 곡선 전체의 최솟값은 x≈'+gb.x.toFixed(2)+' (f='+gb.y.toFixed(2)+')로, '+(Math.abs(best-gb.x)<0.4?'이 시드에서는 전역 최소 부근에 도착했지만 항상 그런 것은 아닙니다(시드가 달라지면 결과도 달라집니다).':'이 시드에서는 아직 전역 최소에 못 미쳤습니다(시드가 달라지면 결과도 달라집니다).'),
         {cur:best,best:best,next:null,T:T,accepted:null});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
@@ -12119,7 +12123,7 @@
       var sview={xmin:-0.6,xmax:4.4,ymin:-4,ymax:40};
       function spoly(x){ return sc[0]+sc[1]*x+sc[2]*x*x; }
       var scurve=[]; for(var u=0;u<=80;u++){ var xv=-0.6+5*u/80; scurve.push([xv,spoly(xv)]); }
-      snap(1,'<b>응용: 비밀 나누기.</b> 비밀 7 을 다항식 P(x)=7+3x+2x² 의 상수항에 숨기고, 점 3개를 서로 다른 사람에게 나눠 줍니다: ('+sx[0]+','+sy[0]+'), ('+sx[1]+','+sy[1]+'), ('+sx[2]+','+sy[2]+'). 점 하나나 둘만으로는 2차 다항식이 정해지지 않아 비밀을 알 수 없습니다.',{curve:null,term:-1,shamir:true,sx:sx,sy:sy,view:sview});
+      snap(6,'<b>응용: 비밀 나누기.</b> 비밀 7 을 다항식 P(x)=7+3x+2x² 의 상수항에 숨기고, 점 3개를 서로 다른 사람에게 나눠 줍니다: ('+sx[0]+','+sy[0]+'), ('+sx[1]+','+sy[1]+'), ('+sx[2]+','+sy[2]+'). 점 하나나 둘만으로는 2차 다항식이 정해지지 않아 비밀을 알 수 없습니다.',{curve:null,term:-1,shamir:true,sx:sx,sy:sy,view:sview});
       var wts=sx.map(function(xi,i){ var t=1; sx.forEach(function(xj,j){ if(j!==i) t*=(0-xj)/(xi-xj); }); return t; });
       var rec=wts.reduce(function(s,w,i){ return s+w*sy[i]; },0);
       snap([3,5],'세 사람이 모이면 x=0 에서의 라그랑주 기저로 복원합니다: ℓ₀(0)='+wts[0]+', ℓ₁(0)='+wts[1]+', ℓ₂(0)='+wts[2]+'. P(0) = '+sy[0]+'·'+wts[0]+' + '+sy[1]+'·('+wts[1]+') + '+sy[2]+'·'+wts[2]+' = <b>'+rec+'</b> → 비밀 복원. (실제 시스템은 큰 소수 p 의 나머지 위에서 같은 계산을 합니다.)',{curve:scurve,term:2,shamir:true,sx:sx,sy:sy,view:sview,secret:rec,done:true});
@@ -24059,7 +24063,7 @@
   { id:'algo_br_greedy_proof', branchOf:'algo8_01',
     code:[
       '교환 논법(Exchange Argument):',
-      '  O ← 임의의 최적해 (활동 수 최대)',
+      '  O ← 임의의 최적해 (활동 수 최대)  // 상자는 예로 최적해 하나를 잡아 따라감',
       '  a ← 가장 먼저 끝나는 활동 (그리디 선택)',
       '  if O의 첫 활동 = a: 이미 a 포함',
       '  else:',
@@ -24087,7 +24091,7 @@
       var st=[];
       function snap(line,cap,extra){ var f={line:line,cap:cap,acts:acts}; if(extra)for(var k in extra)f[k]=extra[k]; st.push(f); }
       snap(0,'<b>주장</b>: 활동 선택에서 "가장 먼저 끝나는 활동"을 고르는 그리디는 최적입니다. 앞 장면과 같은 활동 8개로 교환 논법을 따라가며 증명합니다.',{sel:[],hi:[],mode:'intro',msg:'교환 논법: 그리디가 최적임을 증명합니다',mc:'#7ab8ff'});
-      snap([1],'먼저 <b>그리디 선택을 포함하지 않는 최적해 O</b>를 하나 잡습니다. 겹치지 않는 최대 크기('+best+'개) 집합 중에는 <b>'+list(O)+'</b> 가 있습니다(서로 안 겹침을 확인).',{sel:O.slice(),hi:[],mode:'opt',msg:'초록 = 그리디 선택을 뺀 최적해 O 의 활동들',mc:'#8fe3b5'});
+      snap([1],'먼저 <b>그리디 선택을 포함하지 않는 최적해 O</b>를 하나 잡습니다. 겹치지 않는 최대 크기('+best+'개) 집합 중에는 <b>'+list(O)+'</b> 가 있습니다(서로 안 겹침을 확인). 증명은 임의의 최적해에 대한 것이고, 여기서는 예로 최적해 하나를 잡아 따라갑니다.',{sel:O.slice(),hi:[],mode:'opt',msg:'초록 = 그리디 선택을 뺀 최적해 O 의 활동들',mc:'#8fe3b5'});
       snap(2,'그리디 선택 <b>a = 가장 먼저 끝나는 활동 = '+iv(greedy)+'</b> (끝='+acts[greedy][1]+', 모든 활동 중 가장 이릅니다).',{sel:O.slice(),hi:[greedy],mode:'pick',msg:'주황 '+nm(greedy)+' = 그리디 선택(가장 먼저 끝남)',mc:'#ffb27a'});
       snap(3,'O의 첫 활동은 <b>'+iv(first)+'</b> (끝='+acts[first][1]+'). 그리디 선택('+nm(greedy)+')과 O의 첫 활동('+nm(first)+')이 같은가? 다릅니다 → else 분기로 갑니다.',{sel:O.slice(),hi:[first,greedy],mode:'compare',msg:'O의 첫 활동('+nm(first)+') ≠ 그리디('+nm(greedy)+') → 교환 시도',mc:'#ffb27a'});
       snap([4,5],'<b>교환 시작</b>: O의 첫 활동('+nm(first)+')을 빼고 그 자리에 그리디 선택('+nm(greedy)+')을 넣습니다.',{sel:O.slice(),hi:[first,greedy],mode:'preswap',removed:first,msg:'교환: O에서 '+nm(first)+'(✕)를 빼고 그 자리에 '+nm(greedy)+' 를 넣음',mc:'#f4a0c0'});
@@ -24176,7 +24180,7 @@
         if(acc.length===4) break;
       }
       var wsum=acc.reduce(function(s,i){return s+edges[i][2];},0);
-      snap(8,'<b>완료!</b> 채택 '+acc.length+'개 = 정점 5개의 신장 트리, 가중치 합 <b>'+wsum+'</b> = <b>최대가중 기저</b>. 기각된 간선은 '+rej.length+'개. 가중치 부호를 바꿔 오름차순으로 돌리면 같은 틀이 최소 신장 트리(MST)를 구합니다.',{accepted:acc.slice(),rejected:rej.slice(),cur:-1,done:true});
+      snap(8,'<b>완료!</b> 채택 '+acc.length+'개 = 정점 5개의 신장 트리, 가중치 합 <b>'+wsum+'</b> = <b>최대가중 기저</b>. 채택이 4개로 차서 멈춘 지점까지 기각된 간선은 '+rej.length+'개이고, 남은 간선 '+(edges.length-acc.length-rej.length)+'개는 검사하지 않았습니다. 가중치 부호를 바꿔 오름차순으로 돌리면 같은 틀이 최소 신장 트리(MST)를 구합니다.',{accepted:acc.slice(),rejected:rej.slice(),cur:-1,done:true});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,P=f.pos,E=f.edges;
       function PX(i){ return W*0.12+(W*0.66)*P[i].x; }
