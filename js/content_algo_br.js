@@ -9977,7 +9977,7 @@
       snap(5,'두 번째 "ab" = s[3..5): sub(3,5) = h[5] − h[3]·pw[2] = <b>'+C+'</b>. (한 글자씩 안 보고 뺄셈 한 번으로.)',-1,{seg1:[0,2],seg2:[3,5],hv1:A,hv2:C});
       snap(6,'두 해시가 <b>'+A+' == '+C+'</b> → s[0..2) 와 s[3..5)는 <b>같은 부분문자열 "ab"</b>! 비교 비용 O(1).',-1,{seg1:[0,2],seg2:[3,5],hv1:A,hv2:C,eq:true});
       var D=sub(1,3);
-      snap(6,'반례 확인: "bc"=sub(1,3)=<b>'+D+'</b> ≠ '+A+' → 다른 부분문자열. 충돌 위험은 큰 소수 P + 이중 해시(두 B·P 쌍)로 사실상 0.',-1,{seg1:[0,2],seg2:[1,3],hv1:A,hv2:D,eq:false});
+      snap(6,'반례 확인: "bc"=sub(1,3)=<b>'+D+'</b> ≠ '+A+' → 다른 부분문자열. 법 P 가 크면 서로 다른 두 문자열이 같은 해시를 가질 확률은 약 1/P 로 작지만, 비교하는 쌍이 많으면 생일 문제처럼 커집니다. 그래서 해시가 같으면 실제 글자로 한 번 더 확인합니다.',-1,{seg1:[0,2],seg2:[1,3],hv1:A,hv2:D,eq:false});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       var s=f.s,n=s.length;
@@ -20052,7 +20052,7 @@
         snap([2],'라운드 <b>k='+k+'</b> 시작: 지금 rank는 앞 '+k+'글자 순위. 이를 재사용해 앞 '+(2*k)+'글자 순위로 키웁니다.',{k:k,phase:'pair', keys:SA.map(function(idx){return{i:idx,key:keyPair(idx)};})});
         snap([3],'각 접미사 i를 <b>(rank[i], rank[i+'+k+'])</b> 정수 쌍으로 봅니다(앞 '+k+'글자 순위, 그다음 '+k+'글자 순위). 글자 비교 없이 정수 쌍 비교. i+'+k+' 가 문자열 끝(n='+n+')을 넘는 접미사는 뒤에 비교할 글자가 없으니 둘째 값을 <b>−1</b>(가장 작음)로 둡니다.',{k:k,phase:'pair', keys:SA.map(function(idx){return{i:idx,key:keyPair(idx)};})});
         SA.sort(function(a,b){ var ka=keyPair(a),kb=keyPair(b); if(ka[0]!==kb[0])return ka[0]-kb[0]; return ka[1]-kb[1]; });
-        snap([4],'그 쌍들로 <b>정렬</b>(기수정렬이면 O(n)). 정렬된 시작위치 순서 = ['+SA.join(',')+'].',{k:k,phase:'sort', keys:SA.map(function(idx){return{i:idx,key:keyPair(idx)};})});
+        snap([4],'그 쌍들로 <b>정렬</b>합니다. 이 상자는 쌍을 일반 정렬로 줄 세우고, 쌍 정렬을 기수 정렬로 하면 한 번에 O(n), 전체 O(n log n)입니다. 정렬된 시작위치 순서 = ['+SA.join(',')+'].',{k:k,phase:'sort', keys:SA.map(function(idx){return{i:idx,key:keyPair(idx)};})});
         tmp=[]; tmp[SA[0]]=0;
         for(i=1;i<n;i++){ var pa=keyPair(SA[i-1]),pb=keyPair(SA[i]); tmp[SA[i]]=tmp[SA[i-1]]+((pa[0]!==pb[0]||pa[1]!==pb[1])?1:0); }
         rank=tmp.slice();
@@ -20060,7 +20060,7 @@
         snap([5,6],'정렬 순서대로 <b>새 rank 재계산</b>(같은 쌍은 같은 순위). '+(distinct?'모두 달라짐 → <b>종료</b>(접미사가 유일하게 구분됨).':'아직 같은 순위 존재 → 한 번 더(k 두 배).'),{k:k,phase:'rank', distinct:distinct});
         if(distinct) break;
       }
-      snap([7],'<b>완료!</b> SA = ['+SA.join(', ')+']. 길이 1→2→4… log n 라운드 × 정렬 O(n) = <b>O(n log n)</b>.',{k:k,phase:'done'});
+      snap([7],'<b>완료!</b> SA = ['+SA.join(', ')+']. 길이 1→2→4… log n 라운드 × (쌍 정렬을 기수 정렬로 했을 때) O(n) = <b>O(n log n)</b>.',{k:k,phase:'done'});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H, n=f.n, s=f.s;
       ctx.textAlign='center'; ctx.fillStyle='#cfd8e6'; ctx.font='600 15px sans-serif';
