@@ -23810,7 +23810,7 @@
       snap(5,'e가 <b>경량</b>이므로 w(e)='+e[2]+' ≤ w(e′)='+ePrime[2]+'. 즉 e′를 e로 바꾸면 가중치가 늘지 않습니다.',{tree:Tidx.slice(),eIdx:eIdx,ePrimeIdx:ePrimeIdx,cyc:cyc.slice()});
       snap(6,"<b>교환:</b> T′ = T − e′ + e. e′를 빼 사이클을 깨면 다시 <b>신장트리</b>가 됩니다.",{tree:Tnew.slice(),eIdx:eIdx,showNew:true});
       var dec=(wTnew<wT);
-      snap(7,"w(T′) = "+wT+" − "+ePrime[2]+" + "+e[2]+" = <b>"+wTnew+"</b> "+(dec?"&lt; w(T)="+wT+" → T 보다 가벼운 신장트리가 있으니 <b>T 는 MST 가 아닙니다</b>. e 를 쓰지 않는 MST 는 없고, 따라서 <b>e 는 모든 MST 에 들어갑니다(안전)</b> ∎":"= w(T)="+wT+" → T′도 MST. ∴ <b>e를 포함하는 MST 존재 = e는 안전</b> ∎"),{tree:Tnew.slice(),eIdx:eIdx,showNew:true});
+      snap(7,"w(T′) = "+wT+" − "+ePrime[2]+" + "+e[2]+" = <b>"+wTnew+"</b> "+(dec?"&lt; w(T)="+wT+" → T 보다 가벼운 신장트리가 있으니 <b>T 는 MST 가 아닙니다</b>. e 를 쓰지 않는 MST 는 없고, 따라서 절단을 건너는 간선 중 e 가 유일하게 가장 가벼운 이 경우에는 <b>e 는 모든 MST 에 들어갑니다(안전)</b>. 가장 가벼운 간선이 여럿이면 「어떤 MST 에 들어간다」까지만 말할 수 있습니다 ∎":"= w(T)="+wT+" → T′도 MST. ∴ <b>e를 포함하는 MST 존재 = e는 안전</b> ∎"),{tree:Tnew.slice(),eIdx:eIdx,showNew:true});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx, W=V.W, H=V.H;
       var NM=['A','B','C','D','E','F'];
