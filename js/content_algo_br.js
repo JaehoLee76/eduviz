@@ -3027,7 +3027,7 @@
           if(closer){ bestD=dd; bestPair=[strip[s],strip[t]]; }
         }
       }
-      snap([8],'<b>완료!</b> 가장 가까운 쌍은 '+bestPair[0]+' ↔ '+bestPair[1]+', 거리 <b>'+bestD.toFixed(3)+'</b>. 띠 검사는 점당 상수개라 전체 <b>O(n log n)</b>.',
+      snap([8],'<b>완료!</b> 가장 가까운 쌍은 '+bestPair[0]+' ↔ '+bestPair[1]+', 거리 <b>'+bestD.toFixed(3)+'</b>. 띠 검사는 점당 상수개입니다. 단, 이 장면은 띠를 한 번 정렬해 보인 것이고, 단계마다 띠를 다시 정렬하면 전체 <b>O(n log² n)</b>, 아래 단계에서 y 순서를 합병해 올리면 <b>O(n log n)</b> 입니다.',
         {mid:mid,d:bestD,best:bestPair,strip:strip,phase:'done'});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,P=f.pts;
@@ -7435,7 +7435,7 @@
         if(di1>best){ best=di1; bi=(i+1)%n; bj=j%n;
           snap(6,'쌍 '+((i+1)%n)+'↔'+(j%n)+' 거리 = '+di1+' 가 더 큼 → best 갱신 = <b>'+best+'</b>.',{i:(i+1)%n,j:j%n,best:best,bi:bi,bj:bj}); }
       }
-      snap(7,'<b>완료!</b> 모든 쌍이 아닌 대척점 쌍만 봐서 최대 지름 = <b>'+best+'</b> (정점 '+bi+'↔'+bj+'). 포인터 두 개가 각각 한 바퀴 → O(n).',{i:bi,j:bj,best:best,bi:bi,bj:bj,done:true});
+      snap(7,'<b>완료!</b> 모든 쌍이 아닌 대척점 쌍만 봐서 최대 지름 = <b>'+best+'</b> (정점 '+bi+'↔'+bj+'). i 는 껍질을 한 바퀴 돌고 j 는 되돌아가지 않고 앞으로만 가므로 걸음은 n 에 비례 → O(n).',{i:bi,j:bj,best:best,bi:bi,bj:bj,done:true});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,hull=f.hull,n=f.n;
       var x0=W*0.18,x1=W*0.84,y0=H*0.82,y1=H*0.18;
@@ -22383,7 +22383,7 @@
       function snap(line,cap,hull,cur,mode,vis){
         st.push({line:line,cap:cap,pts:pts,hull:(hull||[]).slice(),
           cur:(cur==null?-1:cur), mode:mode||'', vis:(vis||[]).slice()}); }
-      snap(0,'<b>증분 볼록껍질</b>: 점을 하나씩 넣으며 껍질을 키웁니다. 새 점에서 <b>보이는(바깥을 향한) 변</b>을 지우고 그 자리를 새 점으로 메웁니다. 3차원에서는 변 대신 삼각형 면을 지우고 메우는 같은 구조이며, 여기서는 평면에서 그 구조를 봅니다.',[],-1,'',[]);
+      snap(0,'<b>증분 볼록껍질</b>: 점을 하나씩 넣으며 껍질을 키웁니다. 새 점에서 <b>보이는(바깥을 향한) 변</b>을 지우고 그 자리를 새 점으로 메웁니다. 이 장면은 3차원 껍질의 생각을 평면에서 미리 보는 판입니다. 3차원에서는 변 대신 삼각형 면을 지우고 메우는 같은 구조입니다.',[],-1,'',[]);
       var hull=[0,1,2];
       if(cross(pts[0],pts[1],pts[2])<0) hull=[0,2,1];
       snap([1],'처음 세 점 0·1·2 로 삼각형 껍질을 만듭니다(점을 반시계 순서로 둡니다).',hull,-1,'init',[]);
