@@ -1,0 +1,2295 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>알고리즘 — 정렬 심화: 비교로 줄 세우는 일의 바닥과 그 바깥 · 심화 · 알고리즘 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="병합 정렬의 정확한 비교 수와 비교 정렬의 하한 증명, 그 하한에 닿는 포드-존슨, 비교 없이 줄 세우는 계수·기수 정렬과 그 정확성, 퀵 정렬의 최악과 무작위 피벗과 평균의 정확한 식, 줄 세우지 않고 k 번째만 찾는 퀵 선택과 중앙값의 중앙값을 코드와 단계 상자로 짜며 걸음 수로 견주는 알고리즘 심화 편.">
+<meta name="theme-color" content="#1d5a9a">
+<style>
+
+:root{
+  color-scheme:light;
+  --accent:#1d5a9a; --accent2:#2f6fb3; --accent-ink:#ffffff;
+  --ink:#14212e; --soft:#4f6578; --paper:#f5f8fc; --card:#ffffff;
+  --rule:#d6e3ee; --code:#eaf1f8; --tint:#e3eef8;
+  --good:#17855e; --warn:#a8641a; --bad:#c4415a;
+  --ca:#c25b1d; --cb:#2f6fd0; --cg:#17855e; --ax:#7d8fa1; --gr:#d9e5f0;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#7ab8ff; --accent2:#4f93d6; --accent-ink:#06182b;
+  --ink:#e6eef5; --soft:#9db2c4; --paper:#0e131a; --card:#161d25;
+  --rule:#26384a; --code:#0b1016; --tint:#14212e;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --ca:#ffb27a; --cb:#7ab8ff; --cg:#8fe3b5; --ax:#8aa0b4; --gr:#1c2d3d;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#7ab8ff; --accent2:#4f93d6; --accent-ink:#06182b;
+  --ink:#e6eef5; --soft:#9db2c4; --paper:#0e131a; --card:#161d25;
+  --rule:#26384a; --code:#0b1016; --tint:#14212e;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --ca:#ffb27a; --cb:#7ab8ff; --cg:#8fe3b5; --ax:#8aa0b4; --gr:#1c2d3d;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,#123f6b,#1d5a9a);color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+:root[data-theme="dark"] .hero{background:linear-gradient(135deg,#7ab8ff,#4f93d6)}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.14);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+h4.sub{font-size:1rem;margin:1.2rem 0 .3rem;color:var(--accent)}
+p{margin:.55rem 0}
+h2.part{font-size:1.5rem;margin-top:2.8rem;border-bottom:3px solid var(--accent)}
+.partlead{color:var(--soft);margin:.3rem 0 1rem}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+b.term{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.wrap a{color:var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+.ctrl{display:grid;grid-template-columns:190px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.btns button.on{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 코드 블록 */
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.7rem .85rem;margin:.7rem 0;overflow-x:auto;font-size:.84rem;line-height:1.55}
+code{overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+pre code{font-size:inherit}
+pre.out{border-left:4px solid var(--good);margin-top:-.3rem}
+.cap{font-size:.84rem;font-weight:800;color:var(--accent);margin:.7rem 0 .1rem}
+.chip{display:inline-block;font-size:.76rem;font-weight:800;padding:.05rem .5rem;border-radius:999px;border:1px solid var(--accent);color:var(--accent);margin:0 .2rem 0 0;vertical-align:.05em;white-space:nowrap}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}.lab{padding:.75rem}}
+
+/* 수식(MathML) */
+math{font-size:1.25rem;color:var(--ink)}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.8rem 0;
+  overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:.3rem;text-wrap:balance;word-break:keep-all;line-height:1.45}
+.eq .note{display:block;font-size:.86rem;color:var(--soft);margin-top:.35rem;word-break:keep-all;overflow-wrap:break-word;text-align:left}
+.eq math[display="block"]{margin:.6rem 0}
+.eq math~.eqlab{margin-top:.9rem}
+.note math{font-size:1.3em}
+.read math,.look math,.bridge math,.key math,.ex math{font-size:1.3em}
+p math,li math,td math,th math,.where math,.fdb math,.sol math,.opts math,.qna math{font-size:1.12em}
+@media(max-width:520px){math{font-size:1.12rem}}
+.read sup,td sup,p sup{font-size:.75em;line-height:0}
+
+/* 인접 행렬 표 */
+table.mx{width:auto;margin:.5rem auto}
+table.mx th,table.mx td{min-width:0;padding:.3rem .5rem;word-break:normal}
+table.mx td.ru,table.mx th.ru{background:color-mix(in srgb,var(--ca) 22%,transparent)}
+table.mx td.cv,table.mx th.cv{background:color-mix(in srgb,var(--cb) 22%,transparent)}
+table.mx td.at{outline:3px solid var(--ink);outline-offset:-3px;font-weight:800}
+
+/* DP 표 */
+table.mx td.cg{background:color-mix(in srgb,var(--cg) 28%,transparent)}
+table.mx td.cp{background:color-mix(in srgb,var(--bad) 24%,transparent)}
+table.mx td.cn{color:var(--soft)}
+table.mx td.l,table.mx th.l{white-space:nowrap}
+table.dpt{width:auto;margin:.5rem auto;font-size:.88rem}
+table.dpt th,table.dpt td{min-width:0;padding:.28rem .5rem;word-break:normal;white-space:nowrap}
+.ordbox{display:flex;flex-wrap:wrap;gap:.3rem .5rem;font-size:.9rem;margin:.3rem 0}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+
+/* 심화 편 */
+h3.st{font-size:1.14rem;margin:2.2rem 0 .5rem;padding-bottom:.3rem;border-bottom:1px solid var(--rule);color:var(--ink);line-height:1.45;scroll-margin-top:70px}
+h3.st .no3{display:inline-block;min-width:2.3em;padding:0 .5em;height:1.7em;line-height:1.7em;text-align:center;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:.78rem;margin-right:.5rem;vertical-align:.1em}
+h2.grp{font-size:1.4rem;margin-top:3rem;border-bottom:3px solid var(--accent)}
+.grplead{color:var(--soft);margin:.3rem 0 1rem}
+.ordbox b{color:var(--accent)}
+table.mx td.cc{background:color-mix(in srgb,var(--cb) 24%,transparent)}
+table.mx td.c2{background:color-mix(in srgb,var(--ca) 34%,transparent)}
+table.mx td.c3{background:color-mix(in srgb,var(--bad) 30%,transparent)}
+table.mx td.cp2{background:color-mix(in srgb,var(--cg) 34%,transparent)}
+.stat{white-space:nowrap}
+
+/* 계산기하 편 */
+canvas.drag{touch-action:none;cursor:grab}
+.chip.k{border-color:var(--good);color:var(--good)}
+.chip.e{border-color:var(--warn);color:var(--warn)}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.dg{background:color-mix(in srgb,var(--warn) 9%,transparent);border-left:4px solid var(--warn);border-radius:0 10px 10px 0;padding:.5rem .85rem;margin:.7rem 0;font-size:.93rem}
+.dg b.h{color:var(--warn)}
+
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">알고리즘 심화 4 · 정렬</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">ALGORITHM LAB · 심화 4 · 3장에 붙는 편</p>
+  <h1>정렬 심화 — 비교로 줄 세우는 일의 바닥과 그 바깥</h1>
+  <p class="goal">3장은 정렬을 비교와 교환 횟수로 셌고, 병합 정렬의 상한과 비교 정렬의 하한이 어디쯤인지 줄거리까지만 보였습니다. 이 편은 그 약속을 하나씩 갚고, 아래 표가 3장에서 이미 본 것과 이 편이 더하는 것을 가릅니다. 편 전체를 묶는 물음은 다섯 가지입니다. <b>비교로 줄 세우는 일의 바닥은 정확히 어디이고, 그 바닥에 얼마나 가까이 갈 수 있는가. 바닥 밖으로 나가려면 무엇을 버려야 하는가. 퀵 정렬의 최악은 정말 피할 수 있는가, 평균은 어떤 계산으로 나오는가. 줄 세우지 않고 k 번째 하나만 찾으면 얼마나 싸지는가.</b></p>
+</div></header>
+
+<main class="wrap">
+
+<div class="card">
+  <b>먼저 읽을 장.</b> 이 편은 <a href="0004-algo03-sorting.html">3장 정렬</a>(이 편이 붙는 장)을 전제하고, 특히 <a href="0004-algo03-sorting.html#sec6">§6 병합 정렬</a>·<a href="0004-algo03-sorting.html#sec7">§7 퀵 정렬</a>·<a href="0004-algo03-sorting.html#sec8">§8 안정성</a>·<a href="0004-algo03-sorting.html#sec9">§9 하한</a>을 앞에서 배운 것으로 씁니다. 그 밖에 <a href="0002-algo01-complexity.html">1장</a>의 <a href="0002-algo01-complexity.html#sec4">§4 절반씩 버리기(로그)</a>·<a href="0002-algo01-complexity.html#sec8">§8 마스터 정리</a>, <a href="0005-algo04-search.html#sec3">4장 §3 이분 탐색의 구간</a>, <a href="0009-algo08-paradigms.html#sec7">8장 §7 점화식과 층마다 더하기</a>를 가리킵니다. 확률 계산(§10·§11)에서 쓰는 기댓값의 뜻(값 × 확률의 합)은 <a href="../../mathlab/labs/0027-math26-journey.html#sec4">수학 26장 §4 「기댓값과 분산」</a>과 같고, 기댓값을 더하는 성질은 §10 이 그 자리에서 만듭니다. 조화수의 합이 끝없이 커진다는 것은 <a href="../../mathlab/labs/0014-math13-sequences.html#sec9">수학 13장 §9 조화급수</a>에 있고, 크기가 ln n 쯤이라는 것은 §11 이 「알려진 결과」로 씁니다.
+  <b>공통 안내.</b> 읽는 법과 <b>단계 실행 상자</b> 쓰는 법은 0장의 <a href="0001-algo00-intro.html#howto">「이 실험실 읽는 법」</a>에 있습니다. 상자 안 코드는 0장에서 정한 의사코드(pseudocode)이고, 본문의 파이썬 코드는 파일 하나로 저장해 그대로 실행하는 것이며 아래의 출력은 실제로 돌려 얻은 결과입니다. 상자 코드의 줄 번호는 맨 윗줄이 0번이고, 이 편에서 「N번 줄」이라고 쓴 곳은 모두 상자에 보이는 그 번호입니다.
+  <b>학습 동선.</b> 새 용어는 모두 <b id="nTerm">0</b> 개이고 처음 나오는 자리에 굵게 표시하고 뜻을 적었습니다. 한 문단에는 새 말을 하나씩만 두었습니다. 무작위가 들어가는 입력은 같은 시작값에서 만들어 같은 입력이면 늘 같은 결과가 나옵니다. 「확인한 범위」·「알려진 결과」·「경험」 같은 칩은 그 문장이 어떤 지위인지 알려 줍니다. <b>걸음</b>은 비교하거나 칸을 읽고 쓴 횟수이고, 시간(초)은 재지 않았습니다. 단계 상자가 없는 절(§1·§2·§6·§7·§8·§11)에는 자기 실험이 있습니다. 이 편에서 정렬할 값은 모두 서로 다른 수로 둡니다(같은 값이 있는 입력은 §9 와 §6 에서 따로 다룹니다).
+</div>
+
+<h3>3장에서 본 것과 이 편이 더하는 것</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>주제</th><th class="l">3장이 한 것</th><th class="l">이 편이 더하는 것</th><th>절</th></tr>
+<tr><td>병합 정렬</td><td class="l">병합 한 번의 비교는 합친 값 m 개에 대해 많아야 m − 1 번(§6). 층 j 에 병합이 2<sup>j</sup> 번 있어 그 층의 비교는 많아야 n − 2<sup>j</sup> 번이고, n 이 2 의 거듭제곱이면 층을 모두 더해 n·log₂n − n + 1. 일반 n 의 식은 표로 확인만(§9)</td><td class="l">일반 n 의 점화식과 닫힌 식(closed form), 닫힌 식의 귀납 증명, 최악 입력을 짓는 법과 그 증명</td><td>§1</td></tr>
+<tr><td>비교 정렬의 하한</td><td class="l">서로 다른 순서는 서로 다른 잎이라 2<sup>k</sup> ≥ n!, n = 3 의 예(§9). 엄밀한 증명은 미룸</td><td class="l">잎의 수 상한의 이유, n! 을 아래에서 눌러 Ω(n log n) 에 이르는 걸음, 하한에 닿는 포드-존슨</td><td>§2·§3</td></tr>
+<tr><td>안정성</td><td class="l">안정 정렬의 뜻과 반례(§8)</td><td class="l">계수·기수 정렬이 맞는 이유의 증명</td><td>§4~§6</td></tr>
+<tr><td>퀵 정렬</td><td class="l">피벗 규칙 넷을 n = 7 에서 모든 순서로 시험, 평균은 n log n 안팎(§7)</td><td class="l">n = 256 까지의 최악 입력, 무작위 피벗, 평균의 정확한 식</td><td>§7~§11</td></tr>
+<tr><td>k 번째 찾기</td><td class="l">다루지 않음</td><td class="l">퀵 선택, 중앙값의 중앙값</td><td>§12·§13</td></tr>
+</table></div>
+
+<h3>이 편의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><th colspan="3" class="l">A · 병합 정렬 끝까지</th></tr>
+<tr><td>§1</td><td class="l">병합 정렬의 최악·최선 비교 수를 점화식과 식으로 정확히 구하고 최악 입력을 만듭니다</td><td class="l">크기 n·입력 모양</td></tr>
+<tr><th colspan="3" class="l">B · 비교 정렬의 벽 — 바닥을 증명하고 그 바닥에 닿기</th></tr>
+<tr><td>§2</td><td class="l">모든 순서를 돌려 비교 수의 분포를 보고, 하한을 증명합니다</td><td class="l">n·알고리즘</td></tr>
+<tr><td>§3</td><td class="l">포드-존슨으로 작은 n 에서 비교를 하한까지 줄입니다</td><td class="l">n, 단계 실행 상자</td></tr>
+<tr><th colspan="3" class="l">C · 비교 없이 — 바닥 밖으로</th></tr>
+<tr><td>§4</td><td class="l">값으로 칸을 세는 계수 정렬과 그 값의 범위가 키우는 비용</td><td class="l">값의 범위 k, 단계 실행 상자</td></tr>
+<tr><td>§5</td><td class="l">자리마다 계수 정렬을 거듭하는 기수 정렬과 진법의 고름</td><td class="l">진법 b, 단계 실행 상자</td></tr>
+<tr><td>§6</td><td class="l">두 정렬이 왜 맞는지를 안정성으로 증명합니다</td><td class="l">안정/불안정 패스</td></tr>
+<tr><th colspan="3" class="l">D · 퀵 정렬 끝까지 — 최악을 피하고 평균을 계산하기</th></tr>
+<tr><td>§7</td><td class="l">호출 트리로 비교 수가 노드 깊이의 합임을 봅니다</td><td class="l">입력·크기</td></tr>
+<tr><td>§8</td><td class="l">고정 규칙은 큰 n 에서도 최악을 만들 수 있는가</td><td class="l">규칙·n</td></tr>
+<tr><td>§9</td><td class="l">무작위 피벗과 같은 값이 많을 때의 세 갈래 분할</td><td class="l">n, 서로 다른 값 수, 단계 실행 상자</td></tr>
+<tr><td>§10</td><td class="l">두 값이 비교될 확률 2 ÷ (j − i + 1)</td><td class="l">n, 단계 실행 상자</td></tr>
+<tr><td>§11</td><td class="l">그 확률을 모두 더해 평균 2(n + 1)H(n) − 4n 을 얻고 병합 정렬과 견줍니다</td><td class="l">n</td></tr>
+<tr><th colspan="3" class="l">E · 선택 — 줄 세우지 않고 k 번째만</th></tr>
+<tr><td>§12</td><td class="l">퀵 선택의 평균과 최악</td><td class="l">n·k, 단계 실행 상자</td></tr>
+<tr><td>§13</td><td class="l">중앙값의 중앙값으로 최악도 선형으로</td><td class="l">묶음 크기 g, 단계 실행 상자</td></tr>
+<tr><th colspan="3" class="l">마무리 · 점검하고 매듭짓기</th></tr>
+<tr><td>§14</td><td class="l">연습 문제 열 개</td><td class="l">풀고 확인</td></tr>
+<tr><td>§15</td><td class="l">머리말의 다섯 물음으로 돌아와 한 표로 매듭을 짓습니다</td><td class="l">읽기</td></tr>
+</table></div>
+
+<h3>필수 순서 — 어느 절이 어느 절을 전제하는가</h3>
+<p>이 편은 어디서 읽기 시작해도 되지만, 아래 표의 「먼저 읽을 곳」은 그 절의 본문이 앞 절을 실제로 가리킨 곳입니다. 표에 없는 앞 절은 건너뛰어도 읽힙니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">먼저 읽을 곳</th><th class="l">그 절이 쓰는 것</th></tr>
+<tr><td>§1</td><td class="l">3장 §6</td><td class="l">병합 정렬의 층과 상한 n·log₂n − n + 1</td></tr>
+<tr><td>§2</td><td class="l">§1 + 3장 §9 + 4장 §3</td><td class="l">비교 수의 최대, 이분 탐색의 걸음</td></tr>
+<tr><td>§3</td><td class="l">§1 + §2 + 4장 §3</td><td class="l">병합 정렬의 최악, 하한, 이분 삽입</td></tr>
+<tr><td>§4</td><td class="l">§2 + 3장 §8</td><td class="l">하한이 비교에만 걸린다는 것, 안정성</td></tr>
+<tr><td>§5</td><td class="l">§4 + 3장 §8</td><td class="l">계수 정렬의 걸음, 안정성</td></tr>
+<tr><td>§6</td><td class="l">§4 + §5</td><td class="l">두 정렬의 코드</td></tr>
+<tr><td>§7</td><td class="l">3장 §7 + 8장 §7</td><td class="l">퀵 정렬의 분할, 점화식</td></tr>
+<tr><td>§8</td><td class="l">§7 + 3장 §7</td><td class="l">호출 트리, 피벗 규칙 넷</td></tr>
+<tr><td>§9</td><td class="l">§7 + §8</td><td class="l">최악 입력, 호출 트리</td></tr>
+<tr><td>§10</td><td class="l">§7 + §9 + 수학 26장 §4</td><td class="l">호출 트리, 무작위 피벗, 기댓값</td></tr>
+<tr><td>§11</td><td class="l">§1 + §10 + 수학 13장 §9</td><td class="l">병합 정렬의 최악, 쌍의 확률, 조화급수</td></tr>
+<tr><td>§12</td><td class="l">§9 + §11</td><td class="l">무작위 피벗, 기댓값을 더하는 계산</td></tr>
+<tr><td>§13</td><td class="l">§12 + 1장 §8</td><td class="l">퀵 선택, 점화식과 마스터 정리</td></tr>
+<tr><td>§14</td><td class="l">§1 + §2 + §3 + §4 + §5 + §6 + §8 + §9 + §11 + §12 + §13</td><td class="l">앞 절들의 도구</td></tr>
+<tr><td>§15</td><td class="l">§1 + §2 + §3 + §4 + §5 + §8 + §9 + §11 + §12 + §13</td><td class="l">앞 절들 전체</td></tr>
+</table></div>
+
+<div id="main">
+
+<h2 class="grp" id="grpA"><span class="no">A</span>병합 정렬 끝까지 — 걸음 수를 정확히 세기</h2>
+<p class="grplead">이 소단원의 물음: 3장은 병합 정렬의 비교 수에 상한 n·log₂n − n + 1 이 있다고 했고 n 이 2 의 거듭제곱일 때만 보였습니다. n 이 아무 수일 때 정확한 최악과 최선은 얼마이고, 그 값을 만드는 입력은 어떻게 생겼는가.</p>
+
+<section id="sec1">
+<h3 class="st"><span class="no3">§1</span>병합 정렬의 비교 수 — 최악과 최선을 정확히</h3>
+<div class="bridge">위 표의 첫 줄에서 3장은 n 이 2 의 거듭제곱일 때만 층을 모두 더해 식을 얻었습니다. n = 5 처럼 반으로 딱 나뉘지 않으면 층의 크기가 들쭉날쭉합니다. 이 절은 점화식(recurrence)으로 일반 n 의 정확한 값을 구하고, 그 값이 닫힌 식과 같음을 증명하고, 그 값을 정말 만드는 입력을 직접 짓습니다.</div>
+<p>병합 정렬이 길이 n 을 반으로 나누는 방식(3장 코드의 <code>mid = len(a) // 2</code>)에서 왼쪽은 ⌊n/2⌋ 개, 오른쪽은 ⌈n/2⌉ 개입니다. 두 줄을 합칠 때 비교는 한쪽이 다 떨어질 때까지 한 번씩 하므로, 가장 많이 하면 n − 1 번이고(한쪽이 마지막에 가서야 떨어질 때) 가장 적게 하면 짧은 쪽 길이만큼입니다(짧은 쪽이 통째로 먼저 나올 때). 그러면 <b class="term">최악 비교 수</b>(worst-case comparisons) W(n) 은 이렇게 놓입니다.</p>
+<div class="eq"><span class="eqlab">최악의 점화식과 닫힌 식(closed form)</span>
+<math display="block"><mrow><mi>W</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><mi>W</mi><mo stretchy="false">(</mo><mo stretchy="true">⌊</mo><mfrac><mi>n</mi><mn>2</mn></mfrac><mo stretchy="true">⌋</mo><mo stretchy="false">)</mo><mo>+</mo><mi>W</mi><mo stretchy="false">(</mo><mo stretchy="true">⌈</mo><mfrac><mi>n</mi><mn>2</mn></mfrac><mo stretchy="true">⌉</mo><mo stretchy="false">)</mo><mo>+</mo><mi>n</mi><mo>−</mo><mn>1</mn><mspace width="1em"/><mo>⇒</mo><mspace width="1em"/><mi>W</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo>=</mo><mi>n</mi><mo stretchy="false">⌈</mo><msub><mi>log</mi><mn>2</mn></msub><mi>n</mi><mo stretchy="false">⌉</mo><mo>−</mo><msup><mn>2</mn><mrow><mo stretchy="false">⌈</mo><msub><mi>log</mi><mn>2</mn></msub><mi>n</mi><mo stretchy="false">⌉</mo></mrow></msup><mo>+</mo><mn>1</mn></math>
+<span class="note">W(1) = 0 에서 시작합니다. 오른쪽 식은 점화식을 풀어 얻은 닫힌 식이고, n 이 2 의 거듭제곱이면 n log₂n − n + 1 로 3장의 상한과 같습니다. 최선은 B(n) = B(⌊n/2⌋) + B(⌈n/2⌉) + ⌊n/2⌋ 입니다.</span></div>
+<p>점화식을 풀었다고 쓰기 전에 닫힌 식이 맞는지부터 확인합니다. 아래 실험은 점화식으로 센 값, 닫힌 식, 그리고 <b>실제로 병합 정렬을 돌려 센 값</b> 셋을 나란히 놓습니다. 최악 입력은 어떻게 만드는가가 남았는데, 합칠 때 비교가 n − 1 번이려면 합친 결과의 맨 끝 두 값이 서로 다른 쪽에서 와야 하고, 그 아래에서도 마찬가지여야 합니다. 합친 결과 줄을 끝에서부터 오른쪽·왼쪽을 번갈아 나눠 주면 모든 병합이 이 조건을 만족합니다(<b class="term">최악 입력</b>, worst-case input). 최선은 이미 정렬된 입력입니다(왼쪽 전체가 오른쪽보다 작아 오른쪽을 비교 없이 붙임).</p>
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 병합 정렬의 비교 수 — 점화식, 닫힌 식, 실제로 돌려 센 값</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>크기 n 을 바꿔 가며 「점화식」「닫힌 식」「돌려 센 값」 세 수가 입력이 「최악 입력」일 때 늘 같은지 봅니다.</li>
+      <li>입력을 「정렬됨」으로 바꾸면 돌려 센 값이 B(n) 으로 내려가는지, 「섞임」이면 둘 사이 어디에 놓이는지 봅니다.</li>
+      <li>호출 수가 늘 2n − 1 인지 봅니다.</li>
+    </ol></div>
+  <div class="ctrl"><label for="e1n">크기 n</label><input type="range" id="e1n" min="2" max="300" step="1" value="13"><output id="e1no"></output></div>
+  <div class="btns" id="e1m" role="group" aria-label="입력 모양 고르기"></div>
+  <canvas id="c1" aria-label="최악 값, 돌려 센 값, 최선 값을 가로 막대 셋으로 견준 그림."></canvas>
+  <div class="read" id="r1"></div>
+</div>
+<p>표를 읽습니다. 최악 입력에서 돌려 센 값은 n = 5 에서 <b data-v="b1_w5"></b>, n = 8 에서 <b data-v="b1_w8"></b>, n = 100 에서 <b data-v="b1_w100"></b>, n = 1000 에서 <b data-v="b1_w1000"></b> 으로 점화식과 닫힌 식이 모두 같았고, 정렬된 입력에서는 각각 <b data-v="b1_b5"></b>, <b data-v="b1_b8"></b>, <b data-v="b1_b100"></b>, <b data-v="b1_b1000"></b> 였습니다 <span class="chip k">확인한 범위</span>. 최악 입력의 돌려 센 값이 점화식과 같음은 n = 1 부터 300 까지, 닫힌 식이 점화식과 같음은 n = 1 부터 1024 까지 확인했습니다 <span class="chip k">확인한 범위</span>. 한 걸음 더 갑니다. n ≤ 8 에서는 입력의 순서가 모두 몇 개인지 셀 수 있어서(8! = 40320) <b>모든 순서</b>를 돌렸습니다. n = 8 에서 비교 수의 최댓값은 <b data-v="b1_pmax"></b>, 최솟값은 <b data-v="b1_pmin"></b> 로 W(8) 과 B(8) 에 정확히 같았습니다 <span class="chip k">확인한 범위</span>. 병합 정렬의 비교 수는 어떤 입력에서도 이 두 값 사이입니다.</p>
+<p>확인은 증명이 아니므로, 모든 n 에서 닫힌 식이 맞는 이유를 증명합니다 <span class="chip k">증명</span>. n ≥ 2 에서 k = ⌈log₂n⌉ 라 두면 2<sup>k−1</sup> &lt; n ≤ 2<sup>k</sup> 입니다. n 보다 작은 값에서 식이 맞다고 하고(귀납), a = ⌊n/2⌋, b = ⌈n/2⌉ 의 올림 로그를 봅니다. b &gt; 2<sup>k−2</sup> 이고 b ≤ 2<sup>k−1</sup> 이므로 ⌈log₂b⌉ = k − 1 입니다. a 는 두 경우로 갈립니다.</p>
+<ol>
+<li>a &gt; 2<sup>k−2</sup> 이면 a 의 올림 로그도 k − 1 이라 W(a) + W(b) + n − 1 = (a + b)(k − 1) − 2·2<sup>k−1</sup> + 2 + n − 1 = n(k − 1) − 2<sup>k</sup> + n + 1 = nk − 2<sup>k</sup> + 1 입니다. 식과 같습니다.</li>
+<li>a ≤ 2<sup>k−2</sup> 이면, n &gt; 2<sup>k−1</sup> 이라 a = 2<sup>k−2</sup>, b = 2<sup>k−2</sup> + 1, n = 2<sup>k−1</sup> + 1 뿐입니다. 이때 ⌈log₂a⌉ = k − 2 이므로 W(a) = 2<sup>k−2</sup>(k − 3) + 1, W(b) = (2<sup>k−2</sup> + 1)(k − 1) − 2<sup>k−1</sup> + 1 이고, 둘에 n − 1 = 2<sup>k−1</sup> 을 더하면 2<sup>k−1</sup>(k − 2) + k + 1 입니다. 식에 n = 2<sup>k−1</sup> + 1 을 넣어도 (2<sup>k−1</sup> + 1)k − 2<sup>k</sup> + 1 = 2<sup>k−1</sup>(k − 2) + k + 1 로 같습니다.</li>
+</ol>
+<p>n = 1 (k = 0) 에서 식은 0 − 1 + 1 = 0 = W(1) 이라 귀납의 시작도 맞습니다. 최악 입력이 정말 W(n) 번을 만드는 이유도 한 줄입니다 <span class="chip k">증명</span>. 합친 결과의 가장 큰 값과 둘째로 큰 값이 서로 다른 줄에 있으면 마지막 값 하나를 빼고는 합칠 때마다 두 줄이 모두 남아 있어 비교를 한 번씩 하고, 그래서 n − 1 번입니다. 위 짓는 규칙은 끝에서부터 번갈아 두 줄로 나누므로 모든 병합이 이 조건을 갖추고, 두 줄 안도 같은 규칙으로 짓습니다. 점화식 W(n) = W(a) + W(b) + n − 1 이 그대로 비교 수가 됩니다.</p>
+<p class="cap">파이썬 · 병합 정렬의 비교 수와 점화식 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>from itertools import permutations
+
+def merge_sort(a, cnt):
+    """정렬한 새 리스트를 돌려주고, 비교할 때마다 cnt[0] 을 1 올린다. 같으면 왼쪽을 먼저 꺼낸다."""
+    if len(a) &lt;= 1:
+        cnt[1] += 1                                   # 호출 한 번(바닥 경우)
+        return a[:]
+    cnt[1] += 1
+    mid = len(a) // 2
+    left, right = merge_sort(a[:mid], cnt), merge_sort(a[mid:], cnt)
+    out, i, j = [], 0, 0
+    while i &lt; len(left) and j &lt; len(right):
+        cnt[0] += 1
+        if left[i] &lt;= right[j]:
+            out.append(left[i]); i += 1
+        else:
+            out.append(right[j]); j += 1
+    return out + left[i:] + right[j:]
+
+def run(a):
+    cnt = [0, 0]                                      # [비교 수, 호출 수]
+    s = merge_sort(a, cnt)
+    assert s == sorted(a)
+    return cnt[0], cnt[1]
+
+def worst_rec(n):                                     # 점화식: W(n) = W(왼쪽) + W(오른쪽) + (n - 1)
+    return 0 if n &lt;= 1 else worst_rec(n // 2) + worst_rec(n - n // 2) + n - 1
+def best_rec(n):                                      # 병합마다 비교가 (짧은 쪽 길이)뿐인 최선
+    return 0 if n &lt;= 1 else best_rec(n // 2) + best_rec(n - n // 2) + n // 2
+def closed(n):                                        # n⌈log2 n⌉ - 2^⌈log2 n⌉ + 1
+    k = (n - 1).bit_length()
+    return n * k - 2 ** k + 1
+
+def worst_input(vals):                                # 병합 결과의 뒤에서부터 오른쪽·왼쪽을 번갈아 나눈다
+    n = len(vals)
+    if n == 1:
+        return vals
+    R = set(range(n - 1, -1, -2))
+    L = [vals[i] for i in range(n) if i not in R]
+    Rr = [vals[i] for i in range(n) if i in R]
+    return worst_input(L) + worst_input(Rr)
+
+print("   n  W 점화식  W 닫힌 식  최악 입력에서 잰 값  정렬된 입력에서 잰 값  B 점화식  호출 수  2n-1")
+for n in (1, 2, 3, 5, 8, 13, 100, 1000):
+    w = run(worst_input(list(range(n))))
+    b = run(list(range(n)))
+    print(f"{n:&gt;4}{worst_rec(n):&gt;10}{closed(n):&gt;11}{w[0]:&gt;19}{b[0]:&gt;21}{best_rec(n):&gt;10}{w[1]:&gt;8}{2 * n - 1:&gt;6}")
+print("n = 1..1024 에서 점화식 = 닫힌 식:", all(worst_rec(n) == closed(n) for n in range(1, 1025)))
+print("n = 1..300 에서 만든 입력이 점화식의 최악 값을 그대로 내는가:", all(run(worst_input(list(range(n))))[0] == worst_rec(n) for n in range(1, 301)))
+for n in range(1, 9):
+    c = [run(list(p))[0] for p in permutations(range(n))]
+    print(f"n = {n}: 모든 {len(c)} 순서의 비교 수 최댓값 {max(c)} (점화식 {worst_rec(n)}) · 최솟값 {min(c)} (점화식 최선 {best_rec(n)})")
+
+def case_ok(n):                                       # 증명의 경우 나눔: a = ⌊n/2⌋ 가 2^(k-2) 이하인 것은 n = 2^(k-1) + 1 뿐
+    k = (n - 1).bit_length()
+    a = n // 2
+    small = 4 * a &lt;= 2 ** k                            # a &lt;= 2^(k-2) 를 정수로
+    return (not small) or n == 2 ** (k - 1) + 1
+print("n = 2..1024 에서 a &lt;= 2^(k-2) 인 경우는 n = 2^(k-1) + 1 뿐:", all(case_ok(n) for n in range(2, 1025)))</code></pre>
+<p class="cap">실행 결과</p>
+<pre><code>   n  W 점화식  W 닫힌 식  최악 입력에서 잰 값  정렬된 입력에서 잰 값  B 점화식  호출 수  2n-1
+   1         0          0                  0                    0         0       1     1
+   2         1          1                  1                    1         1       3     3
+   3         3          3                  3                    2         2       5     5
+   5         8          8                  8                    5         5       9     9
+   8        17         17                 17                   12        12      15    15
+  13        37         37                 37                   22        22      25    25
+ 100       573        573                573                  316       316     199   199
+1000      8977       8977               8977                 4932      4932    1999  1999
+n = 1..1024 에서 점화식 = 닫힌 식: True
+n = 1..300 에서 만든 입력이 점화식의 최악 값을 그대로 내는가: True
+n = 1: 모든 1 순서의 비교 수 최댓값 0 (점화식 0) · 최솟값 0 (점화식 최선 0)
+n = 2: 모든 2 순서의 비교 수 최댓값 1 (점화식 1) · 최솟값 1 (점화식 최선 1)
+n = 3: 모든 6 순서의 비교 수 최댓값 3 (점화식 3) · 최솟값 2 (점화식 최선 2)
+n = 4: 모든 24 순서의 비교 수 최댓값 5 (점화식 5) · 최솟값 4 (점화식 최선 4)
+n = 5: 모든 120 순서의 비교 수 최댓값 8 (점화식 8) · 최솟값 5 (점화식 최선 5)
+n = 6: 모든 720 순서의 비교 수 최댓값 11 (점화식 11) · 최솟값 7 (점화식 최선 7)
+n = 7: 모든 5040 순서의 비교 수 최댓값 14 (점화식 14) · 최솟값 9 (점화식 최선 9)
+n = 8: 모든 40320 순서의 비교 수 최댓값 17 (점화식 17) · 최솟값 12 (점화식 최선 12)
+n = 2..1024 에서 a &lt;= 2^(k-2) 인 경우는 n = 2^(k-1) + 1 뿐: True</code></pre>
+<p>나온 값을 읽습니다. 마지막 두 줄이 위 검증을 코드로 한 것입니다. 호출 수는 늘 2n − 1 이고(뿌리에서 잎까지 이진 트리의 노드 수), 비교 수와 달리 입력 모양에 상관없습니다.</p>
+<div class="key"><b class="h">이 절에서 얻은 것.</b> 병합 정렬의 비교 수는 어떤 입력에서도 B(n) 과 W(n) = n⌈log₂n⌉ − 2<sup>⌈log₂n⌉</sup> + 1 사이이고, 두 끝을 정확히 만드는 입력이 있습니다. n log₂n − n + 1 은 n 이 2 의 거듭제곱일 때만 같은 값이고, 일반 n 에서는 위 닫힌 식이 정확합니다. 다음 소단원은 비교로 줄 세우는 일에 이보다 더 적은 걸음이 있는지 묻습니다.</div>
+</section>
+
+<h2 class="grp" id="grpB"><span class="no">B</span>비교 정렬의 벽 — 바닥을 증명하고 그 바닥에 닿기</h2>
+<p class="grplead">이 소단원의 물음: 3장은 비교로 줄 세우려면 적어도 ⌈log₂ n!⌉ 번이 든다고 줄거리만 보였습니다. 그 줄거리는 어디까지 증명이 되고, 실제로 그 바닥 바로 위까지 내려간 방법은 어떻게 비교를 줄이는가.</p>
+
+<section id="sec2">
+<h3 class="st"><span class="no3">§2</span>하한 — 비교 하나는 순서를 반씩밖에 못 가른다</h3>
+<div class="bridge">§1 은 병합 정렬이 W(n) 번이면 된다는 위쪽 이야기였습니다. 이 절은 아래쪽, 어떤 알고리즘도 이보다 적게는 못 한다는 말을 증명합니다. 3장 §9 는 n = 3 의 예로 줄거리를 보이고 엄밀한 증명을 미뤘습니다. 이 절이 채우는 것은 두 걸음, 판정 트리의 잎이 많아야 2<sup>k</sup> 개라는 이유와, log₂ n! 을 아래에서 눌러 n log n 에 이르는 부분입니다.</div>
+<p>막힘부터 보겠습니다. 알고리즘이 비교만으로 줄 세운다는 것은 값을 읽을 수는 없고 두 값 중 어느 쪽이 작은지만 물을 수 있다는 뜻입니다. 이때 어떤 알고리즘이든 입력에 상관없이 같은 물음 순서를 따르지 않고, 앞 답에 따라 다음 물음을 고릅니다. 이 모든 물음과 답의 가능성을 한 그림으로 그리면 <b class="term">판정 트리</b>(decision tree)가 됩니다. 마디(노드)는 「a 가 b 보다 작은가」라는 물음 하나, 갈래는 예·아니오 둘, 끝(잎, leaf)은 「이 순서였다」는 결론입니다. 입력 순서가 n! 가지이고 알고리즘은 입력마다 결론을 하나 내야 하므로, <b>서로 다른 입력은 서로 다른 잎</b>에 닿아야 합니다(같은 잎에 둘이 닿으면 그 둘을 같은 순서로 정렬한다는 말이라, 둘 중 하나는 틀립니다).</p>
+<p>이제 계산입니다. 첫째, 깊이 k 이하인 이진 트리의 잎은 많아야 2<sup>k</sup> 개입니다 <span class="chip k">증명</span>. 깊이 0 에서는 마디 하나가 곧 잎이라 1 = 2<sup>0</sup> 개이고, 한 층 아래로 내려갈 때마다 잎 하나가 갈래 둘로 갈라져 잎이 많아야 두 배가 되기 때문입니다. 둘째, n! 개의 잎이 있으려면 2<sup>k</sup> ≥ n!, 곧 k ≥ log₂ n! 이고 k 는 정수라서 <b class="term">하한</b>(lower bound) ⌈log₂ n!⌉ 번입니다. 가장 깊은 잎까지의 길이가 그 알고리즘의 최악 비교 수이므로, 어떤 비교 정렬도 최악에 적어도 ⌈log₂ n!⌉ 번 비교합니다.</p>
+<p>남은 것은 이 하한이 n log n 만큼 크다는 말입니다. n! = n(n − 1)⋯1 을 아래에서 누릅니다 <span class="chip k">증명</span>. 앞쪽의 ⌈n/2⌉ 개 인수 n, n − 1, …, ⌊n/2⌋ + 1 은 하나하나가 n/2 이상이고(n 이 홀수여도 개수는 ⌈n/2⌉ 입니다) 나머지 인수는 1 이상이므로 n! ≥ (n/2)<sup>⌈n/2⌉</sup> ≥ (n/2)<sup>n/2</sup> 입니다(n ≥ 2 라 n/2 ≥ 1). 로그를 취하면 log₂ n! ≥ (n/2)·log₂(n/2) = (n/2)(log₂n − 1) 이고, n ≥ 4 에서는 log₂n ≥ 2 라서 log₂n − 1 ≥ ½·log₂n 이므로 log₂ n! ≥ (n/4)·log₂n 입니다.</p>
+<div class="eq"><span class="eqlab">하한은 n log n 이다 — log n! 을 아래에서 누르기 (n ≥ 4)</span>
+<math display="block"><msub><mi>log</mi><mn>2</mn></msub><mo stretchy="false">(</mo><mi>n</mi><mo>!</mo><mo stretchy="false">)</mo><mo>≥</mo><mfrac><mi>n</mi><mn>2</mn></mfrac><msub><mi>log</mi><mn>2</mn></msub><mfrac><mi>n</mi><mn>2</mn></mfrac><mo>≥</mo><mfrac><mi>n</mi><mn>4</mn></mfrac><msub><mi>log</mi><mn>2</mn></msub><mi>n</mi></math>
+<span class="note">그래서 하한은 Ω(n log n) 입니다. 더 정확하게는 스털링 근사(Stirling's approximation)로 log₂ n! ≈ n log₂ n − 1.4427 n 이고 <span class="chip e">알려진 결과</span>, 아래 표의 마지막 열이 그 값입니다.</span></div>
+<p>그러면 병합 정렬의 W(n) 이 n log₂ n 정도이니, 비교 정렬로는 점근적으로 병합 정렬을 이길 수 없다는 결론이 나옵니다. 그런데 여기서 이런 의문이 드실 겁니다. 「비교 하나가 정말 순서를 반씩밖에 못 가르는가, 조금 영리하게 물으면 더 가를 수 있지 않은가.」 못 가릅니다. 비교 한 번의 답은 예·아니오 둘뿐이라 가능한 순서의 묶음을 둘로 나누는 것이 전부이고, 둘로 나눈 두 묶음 중 큰 쪽은 절반 이상입니다. 가장 나쁜 쪽 답을 따라가면 가능한 순서가 한 번에 많아야 반으로만 줄어듭니다. 이것을 눈으로 확인합니다. 아래 실험은 n 이 작을 때 모든 순서를 알고리즘에 넣어 비교 수의 분포를 셉니다.</p>
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 모든 순서를 넣어 본 비교 수의 분포와 하한</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>n 을 바꾸고 알고리즘을 「병합 정렬」과 「이분 삽입」으로 번갈아 눌러 가장 큰 비교 수(최악)가 하한 ⌈log₂ n!⌉ 아래로 내려가는 경우가 있는지 찾습니다.</li>
+      <li>비교 수가 k 이하인 입력은 많아야 2<sup>k</sup> 개라는 줄이 실제 센 개수보다 늘 크거나 같은지 봅니다.</li>
+    </ol></div>
+  <div class="ctrl"><label for="e2n">크기 n (모든 순서를 돌립니다)</label><input type="range" id="e2n" min="2" max="8" step="1" value="4"><output id="e2no"></output></div>
+  <div class="btns" id="e2m" role="group" aria-label="알고리즘 고르기"></div>
+  <canvas id="c2" aria-label="비교 수별로 입력 순서가 몇 개인지 세로 막대로 나타낸 그림. 하한의 위치에 세로선이 있다."></canvas>
+  <div class="read" id="r2"></div>
+</div>
+<p>n = 3 에서는 순서가 6 개이고 비교 수는 2 번 또는 3 번뿐입니다. 2 번만 비교하는 알고리즘이 고를 수 있는 결론은 2<sup>2</sup> = 4 개뿐이라 6 개의 순서를 모두 맞게 정렬하지 못합니다. 이 실험의 마지막 줄은 그 반례를 실제로 만들어, 비교를 2 번만 하는 방법이 6 개 중 <b data-v="b2_two"></b> 개만 맞게 정렬함을 보입니다 <span class="chip k">확인한 범위</span>. 하한은 n 이 커지면 이렇게 자랍니다.</p>
+<div data-lbtable="1"></div>
+<p>표를 읽습니다. n = 1024 에서 하한은 <b data-v="b2_lb1024"></b> 번이고 병합 정렬의 최악 W(1024) 는 <b data-v="b2_w1024"></b> 번이어서 병합 정렬이 하한보다 <b data-v="b2_gap1024"></b> 번, 곧 <b data-v="b2_gappct"></b> 만큼만 더 씁니다. 표의 넷째 열이 위 부등식의 가운데 값이고 마지막 열은 근사입니다. 표를 만든 방법과 n = 2 부터 2000 까지의 확인은 아래 코드에 있습니다.</p>
+<p class="cap">파이썬 · 판정 트리의 잎과 하한 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>from itertools import permutations
+from math import factorial, log2, ceil
+
+def merge_sort_trace(a, trace):
+    """병합 정렬. 비교할 때마다 결과(True 면 왼쪽이 먼저)를 trace 에 이어 붙인다."""
+    if len(a) &lt;= 1:
+        return a[:]
+    mid = len(a) // 2
+    left, right = merge_sort_trace(a[:mid], trace), merge_sort_trace(a[mid:], trace)
+    out, i, j = [], 0, 0
+    while i &lt; len(left) and j &lt; len(right):
+        t = left[i] &lt;= right[j]
+        trace.append(t)
+        if t:
+            out.append(left[i]); i += 1
+        else:
+            out.append(right[j]); j += 1
+    return out + left[i:] + right[j:]
+
+for n in (3, 4):
+    leaves = {}
+    for p in permutations(range(n)):
+        tr = []
+        merge_sort_trace(list(p), tr)
+        leaves.setdefault(tuple(tr), []).append(p)
+    depth = [len(k) for k in leaves]
+    print(f"n = {n}: 순서 {factorial(n)} 가지 → 서로 다른 비교 결과 기록(잎) {len(leaves)} 개, 한 잎에 순서 둘 이상: {any(len(v) &gt; 1 for v in leaves.values())}, 잎의 깊이 {sorted(set(depth))}, 가장 깊은 잎 {max(depth)}, ⌈log2 n!⌉ = {ceil(log2(factorial(n)))}")
+
+def two_compare_sort(a):                              # n = 3 에서 비교를 딱 두 번만 하는 방법
+    x, y, z = a
+    lo, hi = (x, y) if x &lt; y else (y, x)               # 첫 번째 비교: x 와 y
+    if hi &lt; z:                                         # 두 번째 비교: 큰 쪽과 z
+        return [lo, hi, z]
+    return [lo, z, hi]                                 # z 가 lo 보다 큰지는 모르므로 큰 것으로 짐작해 낸다
+ok = [p for p in permutations(range(3)) if two_compare_sort(list(p)) == sorted(p)]
+print("비교 2 번만 하는 방법이 n = 3 의 6 가지 순서 중 맞게 정렬하는 것:", len(ok), "가지 (2^2 =", 2 ** 2, ")")
+
+print("   n  ⌈log2 n!⌉  (n/2)·log2(n/2)  n·log2 n - 1.4427·n")
+for n in (2, 4, 8, 16, 32, 64, 128, 1024):
+    print(f"{n:&gt;4}{ceil(log2(factorial(n))):&gt;10}{n / 2 * log2(n / 2):&gt;18.1f}{n * log2(n) - 1.4427 * n:&gt;22.1f}")
+print("n = 2..2000 에서 log2(n!) ≥ (n/2)·log2(n/2):", all(log2(factorial(n)) &gt;= n / 2 * log2(n / 2) - 1e-9 for n in range(2, 2001)))
+
+def leaves_ok(k):                                     # 깊이 k 이하 이진 트리의 잎은 층마다 많아야 두 배: 1, 2, 4, ... , 2^k
+    cap = 1
+    for _ in range(k):
+        cap *= 2
+    return cap == 2 ** k
+print("깊이 k = 0..30 에서 잎의 상한이 2^k:", all(leaves_ok(k) for k in range(31)))
+print("n = 2..2000 에서 n! &gt;= (n/2)^ceil(n/2) (앞쪽 ceil(n/2) 개 인수가 모두 n/2 이상):",
+      all(log2(factorial(n)) &gt;= ceil(n / 2) * log2(n / 2) - 1e-9 for n in range(2, 2001)))
+print("n = 4..2000 에서 log2(n!) &gt;= (n/4)*log2(n):", all(log2(factorial(n)) &gt;= n / 4 * log2(n) - 1e-9 for n in range(4, 2001)))</code></pre>
+<p class="cap">실행 결과</p>
+<pre><code>n = 3: 순서 6 가지 → 서로 다른 비교 결과 기록(잎) 6 개, 한 잎에 순서 둘 이상: False, 잎의 깊이 [2, 3], 가장 깊은 잎 3, ⌈log2 n!⌉ = 3
+n = 4: 순서 24 가지 → 서로 다른 비교 결과 기록(잎) 24 개, 한 잎에 순서 둘 이상: False, 잎의 깊이 [4, 5], 가장 깊은 잎 5, ⌈log2 n!⌉ = 5
+비교 2 번만 하는 방법이 n = 3 의 6 가지 순서 중 맞게 정렬하는 것: 4 가지 (2^2 = 4 )
+   n  ⌈log2 n!⌉  (n/2)·log2(n/2)  n·log2 n - 1.4427·n
+   2         1               0.0                  -0.9
+   4         5               2.0                   2.2
+   8        16               8.0                  12.5
+  16        45              24.0                  40.9
+  32       118              64.0                 113.8
+  64       296             160.0                 291.7
+ 128       717             384.0                 711.3
+1024      8770            4608.0                8762.7
+n = 2..2000 에서 log2(n!) ≥ (n/2)·log2(n/2): True
+깊이 k = 0..30 에서 잎의 상한이 2^k: True
+n = 2..2000 에서 n! &gt;= (n/2)^ceil(n/2) (앞쪽 ceil(n/2) 개 인수가 모두 n/2 이상): True
+n = 4..2000 에서 log2(n!) &gt;= (n/4)*log2(n): True</code></pre>
+<div class="key"><b class="h">이 절에서 얻은 것.</b> 비교 정렬의 판정 트리는 입력 순서 n! 개를 모두 서로 다른 잎으로 가져야 하므로 깊이가 적어도 ⌈log₂ n!⌉ 이고, 이것이 최악 비교 수의 하한입니다. 병합 정렬은 그 하한 바로 위에 있습니다. 다음 절은 병합 정렬과 하한 사이의 작은 틈을 더 메운 방법을 봅니다.</div>
+</section>
+
+<section id="sec3">
+<h3 class="st"><span class="no3">§3</span>포드-존슨 — 작은 n 에서 하한까지 비교를 줄인다</h3>
+<div class="bridge">§2 에서 병합 정렬과 하한의 차이는 작았지만 0 은 아니었습니다. 비교 횟수만 세는 문제라면 이 틈을 더 줄일 수 있는가를 이 절이 묻습니다. 답은 「n 이 작을 때는 하한까지 닿고, 커지면 조금 위에 머문다」입니다.</div>
+<p>병합 정렬은 비교를 하고 나서 그 결과를 일부러 버립니다. 한 층에서 두 줄을 합칠 때 나온 앞뒤 관계를 다음 층에서 다시 모릅니다. <b class="term">포드-존슨</b>(Ford-Johnson, 병합 삽입 정렬 merge-insertion sort)은 비교가 만든 앞뒤 정보를 더 아껴 씁니다. 먼저 기호를 정합니다. 값을 둘씩 짝지으면 짝마다 큰 쪽과 작은 쪽이 생깁니다. 큰 쪽은 줄 선 순서대로 b₁, b₂, …, 그 짝인 작은 쪽은 a₁, a₂, … 라 적고(a₁ 은 b₁ 의 짝), 상자 코드의 「큰 쪽(b)·작은 쪽(a)·a₁」과 같은 기호입니다. 순서는 다섯 걸음입니다. 1) 짝마다 한 번 비교해 큰 쪽과 작은 쪽을 나눕니다(⌊n/2⌋ 번). 2) 큰 쪽들만 같은 방법으로 재귀해 줄 세웁니다. 이것이 <b class="term">주 사슬</b>(main chain)입니다. 3) a₁ 은 자기 짝 b₁ 보다 작고 b₁ 은 주 사슬의 맨 앞이니, 비교 없이 a₁ 을 맨 앞에 둡니다. 4) 남은 a 들을 한 개씩 주 사슬에 이분 탐색으로 끼웁니다. a<sub>i</sub> 는 b<sub>i</sub> 보다 작음을 이미 아니 b<sub>i</sub> 앞쪽에서만 찾으면 됩니다(n 이 홀수이면 짝 없는 값이 a 로 하나 더 있고 b 가 없어 주 사슬 전체에서 찾습니다). 5) 끼우는 순서가 핵심입니다.</p>
+<p>이분 탐색은 구간 길이가 2<sup>t</sup> − 1 이면 정확히 t 번에 끝나고, 길이가 2<sup>t</sup> − 1 을 넘는 순간 t + 1 번이 듭니다. 그래서 구간 길이가 2<sup>t</sup> − 1 을 넘지 않게 끼우면 비교를 가장 알뜰히 씁니다. 그 순서를 주는 것이 <b class="term">야코브스탈 수</b>(Jacobsthal numbers) J(1) = 1, J(2) = 3, J(3) = 5, J(4) = 11, J(5) = 21, … (t ≥ 3 에서 J(t) = J(t − 1) + 2·J(t − 2))입니다. a 를 J(2) = 3 부터 J(1) 바로 위(2) 까지 거꾸로(3 → 2), 다음 J(3) = 5 부터 J(2) 바로 위(4) 까지 거꾸로(5 → 4), 다음 J(4) = 11 부터 J(3) 바로 위까지(11 → 10 → … → 6) 끼웁니다. 왜 그때 구간이 2<sup>t</sup> − 1 을 넘지 않는지가 증명할 곳입니다 <span class="chip k">증명</span>. J(t − 1) &lt; i ≤ J(t) 인 a<sub>i</sub> 를 끼울 때 b<sub>i</sub> 앞에 있는 값은 b₁ … b<sub>i−1</sub> 의 i − 1 개, 앞 묶음까지 끼운 a₁ … a<sub>J(t−1)</sub> 의 J(t − 1) 개(모두 자기 짝 앞이라 b<sub>i</sub> 앞), 이번 묶음에서 먼저 끼운 a<sub>i+1</sub> … a<sub>J(t)</sub> 중 많아야 J(t) − i 개입니다. 합은 많아야 J(t) + J(t − 1) − 1 이고 이웃한 두 야코브스탈 수의 합은 2<sup>t</sup>(1 + 3 = 4, 3 + 5 = 8, 5 + 11 = 16, …)이라 2<sup>t</sup> − 1 입니다. 아래 상자가 n = 8 을 한 단계씩 따라갑니다.</p>
+<div class="stepper" id="sS3" data-scene="algo_br_fordjohnson" data-title="포드-존슨 — 값 여덟 개"></div>
+<div class="read" id="rS3"></div>
+<p><b>상자가 멈추는 줄.</b> 이 상자는 <span data-stops="sS3"></span> 에서 멈춥니다. <span data-ln="sS3" data-m="쌍으로 묶어"></span>번 줄이 짝 비교이고 상자는 쌍마다 한 단계씩 멈추며 누적 비교 수를 적습니다. <span data-ln="sS3" data-m="주 사슬 ←"></span>번 줄이 큰 쪽들의 재귀 정렬, <span data-ln="sS3" data-m="주 사슬 앞에"></span>번 줄이 맨 앞 짝을 비교 없이 놓는 일, <span data-ln="sS3" data-m="야코브스탈"></span>번 줄이 나머지 작은 쪽을 끼우는 순서이고, <span data-ln="sS3" data-m="^  return"></span>번 줄에서 끝납니다. 이 상자는 짝수 n = 8 만 보이고 끼우는 순서는 <b data-v="b3_o8"></b> 한 가지입니다. 홀수 n 과 더 긴 순서는 아래 표와 실험 3 과 파이썬 코드가 다룹니다. 마지막 캡션이 총 비교를 하한과 견줍니다.</p>
+<p>순서가 길어지는 n = 11 을 손으로 따라가 봅니다. 짝이 다섯 쌍이고 짝 없는 값이 하나라 a 가 여섯 개이며, 끼우는 순서는 <b data-v="b3_o11"></b> 입니다. 표의 「구간 길이 상한」은 위 증명이 준 2<sup>t</sup> − 1 이고, 「가장 길었던 구간」은 고정 시드 입력 400 개를 실제로 돌려 본 값이라 상한을 넘은 곳이 없어야 합니다.</p>
+<div data-fjtable="1"></div>
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · 포드-존슨의 비교 수는 하한과 병합 정렬 사이 어디에 놓이는가</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>n 을 1 부터 32 까지 늘리며 포드-존슨 값 F(n) 이 하한과 같은 n 과 하한보다 1 큰 n 을 찾습니다. 처음 1 이 되는 n 이 어디인지 봅니다.</li>
+      <li>병합 정렬의 최악 W(n) 과 이분 삽입의 최악이 하한에서 얼마나 떨어져 있는지 견줍니다.</li>
+      <li>끼우는 순서 표에서 구간의 길이가 어떤 수를 넘지 않는지 봅니다.</li>
+    </ol></div>
+  <div class="ctrl"><label for="e3n">크기 n</label><input type="range" id="e3n" min="2" max="32" step="1" value="12"><output id="e3no"></output></div>
+  <canvas id="c3" aria-label="n 에 따라 하한, 포드-존슨, 병합 정렬 최악, 이분 삽입 최악의 비교 수를 선으로 그린 그림."></canvas>
+  <div class="read" id="r3"></div>
+</div>
+<p>실험 3 의 표를 읽습니다. n = 1 부터 8 까지 모든 순서를 돌려 센 비교 수의 최댓값은 0, 1, 3, 5, 7, 10, 13, 16 이고, 이것은 식 F(n) 과 하한 모두와 같았습니다 <span class="chip k">확인한 범위</span>. 식 F(n) 과 하한이 같은 n 은 1 부터 40 에서 <b data-v="b3_same"></b> 이었고, F(n) 이 하한보다 처음 1 커지는 n 은 <b data-v="b3_first"></b> 입니다(n = 12 에서 하한 <b data-v="b3_l12"></b>, F <b data-v="b3_f12"></b>, 병합 정렬 최악 <b data-v="b3_w12"></b>) <span class="chip k">확인한 범위</span>. 포드-존슨의 최악 비교 수가 식 F(n) 이라는 것은 알려진 결과이고, n = 9 이상에서는 이 편이 모든 순서를 돌려 확인한 것이 아닙니다 <span class="chip e">알려진 결과</span>. F(n) − 하한은 n = 12 부터 22 까지 <b data-v="b3_gaps"></b> 입니다(n = 12 에서 30 대 29). 이 편은 12 이상에서 하한에 닿는 다른 방법이 있는지를 확인하지 않았고, 왜 12 부터 19 에서 어긋나고 20·21 에서 다시 맞는지도 설명하지 못합니다. n ≤ 40 에서 가장 큰 차이는 n = <b data-v="b3_maxn"></b> 의 <b data-v="b3_maxgap"></b> 입니다 <span class="chip k">확인한 범위</span>.</p>
+<p class="cap">파이썬 · 포드-존슨과 하한·병합 정렬 비교 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>from itertools import permutations
+from math import factorial, log2, ceil
+
+def fj(a, cnt, spans=None):
+    """포드-존슨. 비교할 때마다 cnt[0] 을 1 올리고 정렬한 새 리스트를 돌려준다. 값은 서로 달라야 한다."""
+    n = len(a)
+    if n &lt;= 1:
+        return a[:]
+    pairs = []                                        # (큰 쪽 b, 작은 쪽 s)
+    for i in range(0, n - 1, 2):
+        cnt[0] += 1
+        x, y = a[i], a[i + 1]
+        pairs.append((x, y) if x &gt; y else (y, x))
+    odd = a[-1] if n % 2 else None                    # 짝이 없는 값은 「짝의 큰 쪽이 무한대」인 작은 쪽으로 본다
+    mate = {b: s for b, s in pairs}
+    chain = fj([b for b, s in pairs], cnt)            # 주 사슬: 큰 쪽들을 재귀로 정렬
+    m = len(chain)
+    small = [mate[b] for b in chain]                  # small[k] 는 chain[k] 의 짝
+    if odd is not None:
+        small.append(odd)
+    main = [small[0]] + chain                         # 첫 짝은 비교 없이 맨 앞
+    order, prev, jk, jprev = [], 1, 3, 1              # 야코브스탈 수 1, 3, 5, 11, 21, ... 의 끝 번호부터 거꾸로 삽입
+    total = len(small)
+    while prev &lt; total:
+        top = min(jk, total)
+        order += list(range(top, prev, -1))
+        prev, jk, jprev = top, jk + 2 * jprev, jk
+    for k in order:                                   # small[k-1] 을 chain[k-1] 보다 앞쪽에서만 찾는다
+        v = small[k - 1]
+        hi = main.index(chain[k - 1]) if k - 1 &lt; m else len(main)
+        if spans is not None:
+            spans.append((k, hi))                      # 이분 탐색 구간의 길이
+        lo = 0
+        while lo &lt; hi:
+            mid = (lo + hi) // 2
+            cnt[0] += 1
+            if v &lt; main[mid]:
+                hi = mid
+            else:
+                lo = mid + 1
+        main.insert(lo, v)
+    return main
+
+def F(n):                                             # n⌈..⌉: 알려진 식 Σ ⌈log2(3k/4)⌉
+    return sum((3 * k - 1).bit_length() - 2 for k in range(1, n + 1))
+def lower(n):
+    return ceil(log2(factorial(n)))
+def merge_worst(n):
+    k = (n - 1).bit_length()
+    return n * k - 2 ** k + 1
+def bin_ins(n):                                       # 이분 삽입 정렬의 최악
+    return sum((k - 1).bit_length() for k in range(1, n + 1))
+
+print("n=1..8 에서 모든 순서를 돌려 본 결과")
+for n in range(1, 9):
+    mx, ok = 0, True
+    for p in permutations(range(n)):
+        c = [0]
+        ok &amp;= fj(list(p), c) == sorted(p)
+        mx = max(mx, c[0])
+    print(f"  n = {n}: 정렬이 맞음 {ok} · 비교 수 최댓값 {mx} · 식 F(n) = {F(n)} · 하한 {lower(n)}")
+
+print("   n  하한  F(n)  병합 정렬 최악  이분 삽입 최악")
+for n in list(range(9, 23)):
+    print(f"{n:&gt;4}{lower(n):&gt;6}{F(n):&gt;6}{merge_worst(n):&gt;14}{bin_ins(n):&gt;14}")
+print("F(n) = 하한 인 n (1..40):", [n for n in range(1, 41) if F(n) == lower(n)])
+print("F(n) - 하한 이 처음 1 이 되는 n:", next(n for n in range(1, 100) if F(n) - lower(n) == 1))
+
+def lcg(seed):
+    s = (seed * 2654435761 + 12345) &amp; 0xFFFFFFFF          # 이어지는 시작 값이 서로 닮지 않게 한 번 섞는다
+    def nxt():
+        nonlocal s
+        s = (s * 1664525 + 1013904223) &amp; 0xFFFFFFFF
+        return s / 4294967296
+    return nxt
+bad, hit = 0, 0
+for n in range(9, 22):
+    r = lcg(100 + n)
+    for _ in range(300):
+        a = sorted(range(n), key=lambda _: r())
+        c = [0]
+        bad += fj(a, c) != sorted(a)
+        assert c[0] &lt;= F(n)
+        hit += c[0] == F(n)
+print("n = 9..21 고정 시드 표본 3900 개: 정렬이 틀린 것", bad, "· 비교 수가 F(n) 을 넘은 것 0 · F(n) 에 닿은 것", hit)
+
+jac = [0, 1, 3, 5, 11, 21, 43]
+def batch(k):
+    t = 2
+    while jac[t] &lt; k:
+        t += 1
+    return t
+mx = {}
+for sd in range(1, 401):
+    r = lcg(sd)
+    a = sorted(range(11), key=lambda _: r())
+    sp = []
+    fj(a, [0], sp)
+    for k, hi in sp[-6:]:                              # 마지막 6 개가 가장 바깥 호출(a 가 여섯 개)의 끼우기
+        mx[k] = max(mx.get(k, 0), hi)
+print("n = 11, 입력 400 개: 끼우는 순서 3, 2, 5, 4, 6 의 가장 긴 구간(번호: 길이) ", dict(sorted(mx.items())),
+      "· 상한 2^t - 1 이하:", all(mx[k] &lt;= 2 ** batch(k) - 1 for k in mx))</code></pre>
+<p class="cap">실행 결과</p>
+<pre><code>n=1..8 에서 모든 순서를 돌려 본 결과
+  n = 1: 정렬이 맞음 True · 비교 수 최댓값 0 · 식 F(n) = 0 · 하한 0
+  n = 2: 정렬이 맞음 True · 비교 수 최댓값 1 · 식 F(n) = 1 · 하한 1
+  n = 3: 정렬이 맞음 True · 비교 수 최댓값 3 · 식 F(n) = 3 · 하한 3
+  n = 4: 정렬이 맞음 True · 비교 수 최댓값 5 · 식 F(n) = 5 · 하한 5
+  n = 5: 정렬이 맞음 True · 비교 수 최댓값 7 · 식 F(n) = 7 · 하한 7
+  n = 6: 정렬이 맞음 True · 비교 수 최댓값 10 · 식 F(n) = 10 · 하한 10
+  n = 7: 정렬이 맞음 True · 비교 수 최댓값 13 · 식 F(n) = 13 · 하한 13
+  n = 8: 정렬이 맞음 True · 비교 수 최댓값 16 · 식 F(n) = 16 · 하한 16
+   n  하한  F(n)  병합 정렬 최악  이분 삽입 최악
+   9    19    19            21            21
+  10    22    22            25            25
+  11    26    26            29            29
+  12    29    30            33            33
+  13    33    34            37            37
+  14    37    38            41            41
+  15    41    42            45            45
+  16    45    46            49            49
+  17    49    50            54            54
+  18    53    54            59            59
+  19    57    58            64            64
+  20    62    62            69            69
+  21    66    66            74            74
+  22    70    71            79            79
+F(n) = 하한 인 n (1..40): [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 20, 21]
+F(n) - 하한 이 처음 1 이 되는 n: 12
+n = 9..21 고정 시드 표본 3900 개: 정렬이 틀린 것 0 · 비교 수가 F(n) 을 넘은 것 0 · F(n) 에 닿은 것 1575
+n = 11, 입력 400 개: 끼우는 순서 3, 2, 5, 4, 6 의 가장 긴 구간(번호: 길이)  {2: 3, 3: 3, 4: 7, 5: 7, 6: 10} · 상한 2^t - 1 이하: True</code></pre>
+<p>마지막 줄을 읽습니다. n = 9 부터 21 까지 고정 시드로 만든 입력 3900 개를 돌려 정렬이 틀린 것은 0 개, 비교 수가 F(n) 을 넘은 것도 0 개였고, F(n) 에 닿은 것은 <b data-v="b3_hit"></b> 개였습니다 <span class="chip k">확인한 범위</span>. 이 표본은 모든 입력이 아니므로, F(n) 이 최악이라는 것은 아래 표처럼 n 이 작은 범위에서 모든 순서를 돌려 본 것과 알려진 결과를 합쳐 말한 것입니다.</p>
+<div class="key"><b class="h">이 절에서 얻은 것.</b> 포드-존슨은 짝 비교의 결과를 주 사슬에 남기고 야코브스탈 순서로 끼워 비교 수를 식 F(n) 으로 줄이고, 이 값은 하한 ⌈log₂ n!⌉ 과 n = <b data-v="b3_samec"></b> 에서 같고(n ≤ 40) 그 밖에서는 조금 큽니다. 대가는 코드의 복잡함과 큰 상수(배열을 중간에 끼워 옮기는 일)여서, 실제로 쓰이는 정렬은 아닙니다. 이제 이 하한이 닿지 않는 곳, 곧 비교 말고 값 자체를 쓰는 정렬로 넘어갑니다.</div>
+</section>
+
+<h2 class="grp" id="grpC"><span class="no">C</span>비교 없이 — 바닥 밖으로</h2>
+<p class="grplead">이 소단원의 물음: §2 의 하한은 「비교만으로」라는 조건에 걸려 있습니다. 값의 범위를 알면 비교를 아예 하지 않고 줄 세울 수 있는가, 그럴 때 무엇을 대가로 내는가.</p>
+
+<section id="sec4">
+<h3 class="st"><span class="no3">§4</span>계수 정렬 — 값마다 칸을 하나 둔다</h3>
+<div class="bridge">§2 의 증명은 알고리즘이 값을 비교로만 안다고 놓았습니다. 값이 0 이상 k − 1 이하의 정수임을 안다면 이 가정이 깨집니다. 값을 칸 번호로 직접 쓸 수 있기 때문입니다.</div>
+<p>막힘은 이렇습니다. 값이 0 부터 5 까지라고 알면 정렬이 필요할까요, 이미 「이 값은 이 칸」이라고 정해져 있는 것은 아닐까요. 칸을 값마다 하나씩 두고 값이 나올 때마다 그 칸의 수를 하나 올리면, 입력을 한 번 읽는 것만으로 각 값이 몇 번 나왔는지 압니다. 이것이 <b class="term">계수 정렬</b>(counting sort)이고 칸 배열이 <b class="term">개수 배열</b>(count array)입니다. 그다음 개수를 앞에서부터 누적하면 「이 값 이하는 모두 몇 개」가 되고, 값 v 가 놓일 자리는 누적값이 정해 줍니다. 입력을 <b>뒤에서부터</b> 읽어 그 칸에서 하나를 빼며 자리에 놓으면 같은 값끼리 앞뒤 순서도 지켜집니다(안정 정렬, §6 에서 이유를 증명합니다).</p>
+<div class="stepper" id="sS4" data-scene="algo_br_count" data-title="계수 정렬 — 값 여덟 개, 범위 0~5"></div>
+<div class="read" id="rS4"></div>
+<p><b>상자가 멈추는 줄.</b> 이 상자는 <span data-stops="sS4"></span> 에서 멈춥니다. <span data-ln="sS4" data-m="cnt\[0\.\.k-1\] = 0"></span>번 줄이 개수 배열을 0 으로 채우는 일, <span data-ln="sS4" data-m="cnt\[A\[i\]\]\+\+"></span>번 줄이 값마다 칸을 올려 세는 일, <span data-ln="sS4" data-m="cnt\[v\]\+="></span>번 줄이 누적, <span data-ln="sS4" data-m="^    out\["></span>번 줄이 뒤에서부터 자리에 놓는 일입니다. 걸음은 각각 k, n, k − 1, n 으로 합이 2n + 2k − 1 이고, 상자의 마지막 캡션은 이것을 O(n + k) 로 적습니다.</p>
+<p>걸음 수가 2n + 2k − 1 이어서 값의 범위 k 가 입력 크기 n 에 비해 작으면 아주 쌉니다. 그런데 k 가 커지면 어떻게 되는가를 아래 실험으로 봅니다. 기준은 병합 정렬의 비교 수 W(n)(단위가 다르니 어림으로만 견주십시오: 비교 한 번과 칸 한 번은 같은 걸음이 아닙니다).</p>
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · 값의 범위 k 를 키우면 계수 정렬의 걸음은 어디서 병합 정렬을 넘는가</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>k 를 천천히 올려 계수 정렬의 걸음이 병합 정렬의 비교 수와 같아지는 지점을 찾습니다.</li>
+      <li>n 을 바꿨을 때 그 지점이 n 에 비례해 움직이는지 봅니다.</li>
+      <li>결과 창의 「정렬이 맞음」이 늘 ✓ 인지 봅니다.</li>
+    </ol></div>
+  <div class="ctrl"><label for="e4n">입력 크기 n</label><input type="range" id="e4n" min="100" max="20000" step="100" value="1000"><output id="e4no"></output></div>
+  <div class="ctrl"><label for="e4k">값의 범위 k (10 의 제곱수)</label><input type="range" id="e4k" min="1" max="7" step="0.5" value="3"><output id="e4ko"></output></div>
+  <canvas id="c4" aria-label="계수 정렬의 걸음과 병합 정렬의 비교 수를 가로 막대 둘로 견준 그림."></canvas>
+  <div class="read" id="r4"></div>
+</div>
+<p>표를 읽습니다. n = 1000 이고 k = 10 이면 계수 정렬은 <b data-v="b4_a"></b> 걸음, 같은 입력의 병합 정렬은 비교 <b data-v="b4_am"></b> 번이었고, k = 1000 이면 <b data-v="b4_b"></b> 걸음 대 <b data-v="b4_bm"></b> 번, k = 10<sup>5</sup> 이면 <b data-v="b4_c"></b> 걸음 대 <b data-v="b4_cm"></b> 번이었습니다 <span class="chip k">확인한 범위</span>. 값의 범위가 입력 개수보다 훨씬 커지면 계수 정렬이 지는 이유는 간단합니다. 값이 단 10 개뿐이어도 칸이 10<sup>7</sup> 개이면 칸을 0 으로 채우고 누적하는 데만 2·10<sup>7</sup> 걸음이 듭니다. 계수 정렬은 비교를 피하는 대신 값의 범위를 칸으로 치르는 정렬입니다.</p>
+<div class="qna" data-q="음수나 문자열도 계수 정렬로 정렬할 수 있습니까" data-label="응용 · 음수와 문자열">음수는 가장 작은 값을 모두에서 빼 0 이상으로 옮긴 뒤 같은 방법으로 정렬하면 됩니다. 값의 범위 k 는 (가장 큰 값 − 가장 작은 값 + 1) 이 됩니다. 길이가 같은 문자열은 글자 하나를 자리 하나로 보고 §5 의 기수 정렬을 마지막 글자부터 첫 글자까지 거듭하면 됩니다. 길이가 서로 다른 문자열은 짧은 쪽을 빈 글자로 채운다고 정하면 같은 방법이 됩니다.</div>
+<p class="cap">파이썬 · 계수 정렬과 병합 정렬의 걸음 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>def lcg(seed):
+    s = (seed * 2654435761 + 12345) &amp; 0xFFFFFFFF          # 이어지는 시작 값이 서로 닮지 않게 한 번 섞는다
+    def nxt():
+        nonlocal s
+        s = (s * 1664525 + 1013904223) &amp; 0xFFFFFFFF
+        return s / 4294967296
+    return nxt
+
+def counting_sort(a, k):
+    """값이 0..k-1 인 정수 리스트를 비교 없이 정렬한다. (정렬 결과, 칸을 읽거나 쓴 걸음 수)"""
+    steps = 0
+    cnt = [0] * k;               steps += k            # 1) 개수 칸을 0 으로
+    for x in a:                                         # 2) 값마다 몇 번 나왔나
+        cnt[x] += 1;             steps += 1
+    for v in range(1, k):                               # 3) 누적: cnt[v] = v 이하인 값의 수
+        cnt[v] += cnt[v - 1];    steps += 1
+    out = [None] * len(a)
+    for x in reversed(a):                               # 4) 뒤에서부터 자기 자리에 놓는다
+        cnt[x] -= 1
+        out[cnt[x]] = x;         steps += 1
+    return out, steps
+
+def merge_cmp(a):                                       # 같은 입력을 병합 정렬했을 때의 비교 수
+    if len(a) &lt;= 1:
+        return a[:], 0
+    m = len(a) // 2
+    (l, cl), (r, cr) = merge_cmp(a[:m]), merge_cmp(a[m:])
+    out, i, j, c = [], 0, 0, 0
+    while i &lt; len(l) and j &lt; len(r):
+        c += 1
+        if l[i] &lt;= r[j]:
+            out.append(l[i]); i += 1
+        else:
+            out.append(r[j]); j += 1
+    return out + l[i:] + r[j:], cl + cr + c
+
+A = [2, 5, 3, 0, 2, 3, 0, 3]
+out, st = counting_sort(A, 6)
+print(A, "→", out, "· 걸음", st, "· 식 2n + 2k - 1 =", 2 * len(A) + 2 * 6 - 1)
+print("   n        k  계수 정렬 걸음  병합 정렬 비교  계수 정렬이 맞음")
+for n, k in ((1000, 10), (1000, 1000), (1000, 100000), (1000, 10 ** 7), (20000, 20000)):
+    r = lcg(n + k)
+    a = [int(r() * k) for _ in range(n)]
+    s, st = counting_sort(a, k)
+    m, mc = merge_cmp(a)
+    print(f"{n:&gt;5}{k:&gt;9}{st:&gt;14,}{mc:&gt;14,}{str(s == sorted(a) and s == m):&gt;14}")</code></pre>
+<p class="cap">실행 결과</p>
+<pre><code>[2, 5, 3, 0, 2, 3, 0, 3] → [0, 0, 2, 2, 3, 3, 3, 5] · 걸음 27 · 식 2n + 2k - 1 = 27
+   n        k  계수 정렬 걸음  병합 정렬 비교  계수 정렬이 맞음
+ 1000       10         2,019         8,488          True
+ 1000     1000         3,999         8,711          True
+ 1000   100000       201,999         8,692          True
+ 1000 10000000    20,001,999         8,695          True
+20000    20000        79,999       260,979          True</code></pre>
+<div class="key"><b class="h">이 절에서 얻은 것.</b> 계수 정렬은 비교를 하지 않아 §2 의 하한에 걸리지 않고, 값이 0 이상 k − 1 이하의 정수일 때 2n + 2k − 1 걸음에 정렬합니다. 비용은 값의 범위 k 가 칸으로 나오는 것이고, k 가 n 보다 훨씬 크면 병합 정렬보다 느립니다. 그 큰 범위를 자릿수로 쪼개는 길이 다음 절입니다.</div>
+</section>
+
+<section id="sec5">
+<h3 class="st"><span class="no3">§5</span>기수 정렬 — 자리마다 계수 정렬을 거듭한다</h3>
+<div class="bridge">§4 는 값의 범위가 크면 칸 배열이 커서 졌습니다. 값이 10<sup>9</sup> 미만처럼 크더라도 값을 자리(digit)별로 쪼개면 자리 하나의 범위는 작아집니다.</div>
+<p>막힘부터입니다. 값이 10<sup>9</sup> 미만이면 k = 10<sup>9</sup> 칸이 필요해 계수 정렬이 못 씁니다. 그런데 값을 십진수의 자리로 나누면 자리 하나는 0 부터 9 까지뿐입니다. 가장 낮은 자리부터 계수 정렬로 줄 세우고, 그 결과를 다음 자리로 다시 줄 세우는 일을 가장 높은 자리까지 거듭하면 어떨까요. 이것이 <b class="term">기수 정렬</b>(radix sort)이고, 낮은 자리부터 도는 방식을 LSD(least significant digit first)라 부릅니다. 한 번의 자리 정렬이 <b>안정</b>이어야 합니다. 높은 자리로 올라갈 때 높은 자리가 같은 값끼리 낮은 자리의 순서가 그대로 남아야 하기 때문이고, 이 이유는 §6 에서 증명합니다.</p>
+<div class="stepper" id="sS5" data-scene="algo_br_radix" data-title="기수 정렬 — 값 여섯 개, 십진수 두 자리"></div>
+<div class="read" id="rS5"></div>
+<p><b>상자가 멈추는 줄.</b> 이 상자는 <span data-stops="sS5"></span> 에서 멈춥니다. <span data-ln="sS5" data-m="^  for d = 1"></span>번 줄이 자리 하나의 바퀴이고 첫 바퀴가 일의 자리, 둘째 바퀴가 십의 자리입니다. <span data-ln="sS5" data-m="bucket\[digit\]"></span>번 줄이 값을 자리 숫자의 칸에 넣는 일이고 <span data-ln="sS5" data-m="a ← bucket0"></span>번 줄이 칸을 앞에서부터 이어 붙이는 일입니다. 상자는 개수 배열이 아니라 칸마다 줄(큐)에 차례로 넣어 모으는 방식이고, 먼저 들어간 값이 먼저 나와 안정이라는 점에서 같은 결과를 줍니다. 마지막 캡션은 자리 수 d 개의 걸음을 O(d(n + k)) 로 적습니다.</p>
+<p>이제 새로 고를 것이 하나 생깁니다. 십진수로 쪼개야 하는가, 이진수로, 아니면 1000 진수로. <b class="term">진법</b>(base) b 를 크게 잡으면 자리 수 d 는 줄지만 개수 배열이 b 칸으로 커집니다. 걸음 수는 d·(2n + 2b − 1) 이고 d 는 b<sup>d</sup> &gt; (가장 큰 값) 인 가장 작은 수입니다. 모든 b 를 훑지 않아도 되는 이유가 하나 있습니다. 자리 수 d 가 같으면 b 가 작을수록 걸음이 적으니, d 마다 b<sup>d</sup> &gt; (가장 큰 값) 을 만족하는 가장 작은 b 하나만 견주면 모든 b 를 훑은 것과 같습니다. 최소가 되는 b 가 어디쯤인지 아래 실험에서 찾습니다.</p>
+<div class="lab" id="L5">
+  <p class="labtitle">실험 5 · 진법 b 를 바꿔 기수 정렬의 걸음이 가장 적은 곳을 찾는다</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>진법 b 를 2 에서 10<sup>6</sup> 까지 끌어 자리 수 d 가 계단처럼 줄어드는 곳과 걸음 곡선의 바닥을 찾습니다.</li>
+      <li>결과 창의 「모든 진법 중 가장 적은 걸음」과 「10 의 제곱수 중 가장 적은 걸음」이 같은지 다른지 봅니다.</li>
+      <li>n 을 바꾸면 바닥의 진법이 움직이는지, n 에 대한 비율이 일정한지 봅니다.</li>
+    </ol></div>
+  <div class="ctrl"><label for="e5n">입력 크기 n</label><input type="range" id="e5n" min="1000" max="100000" step="1000" value="20000"><output id="e5no"></output></div>
+  <div class="ctrl"><label for="e5b">진법 b (10 의 제곱수)</label><input type="range" id="e5b" min="0.3" max="6" step="0.1" value="3"><output id="e5bo"></output></div>
+  <canvas id="c5" aria-label="진법 b 에 따른 기수 정렬의 걸음 수를 가로 로그 눈금의 곡선으로 그린 그림."></canvas>
+  <div class="read" id="r5"></div>
+</div>
+<p>표를 읽습니다. n = 20000 이고 값이 10<sup>9</sup> 미만일 때 b = 10 이면 자리 수 <b data-v="b5_d10"></b> 에 걸음 <b data-v="b5_s10"></b>, b = 1000 이면 자리 수 <b data-v="b5_d1000"></b> 에 걸음 <b data-v="b5_s1000"></b>, b = 10<sup>6</sup> 이면 자리 수 2 에 걸음 <b data-v="b5_s1e6"></b> 이었습니다. 자리 수마다 가장 작은 b 를 모두 견준 가장 적은 걸음은 b = <b data-v="b5_best"></b> 에서 <b data-v="b5_bests"></b> 걸음이고, 10 의 제곱수만 쓸 때의 가장 적은 걸음은 b = <b data-v="b5_bestdec"></b> 에서 <b data-v="b5_bestdecs"></b> 걸음이라 이 n 에서는 둘이 같았습니다 <span class="chip k">확인한 범위</span>. 같은 입력의 병합 정렬은 비교 <b data-v="b5_ms"></b> 번이었습니다. 곡선이 계단처럼 꺾이는 것은 자리 수 d 가 정수 단위로만 줄어들기 때문입니다. 그런데 이 일치는 n 이 바뀌면 깨집니다. 아래 표는 값이 10<sup>9</sup> 미만인 같은 규칙에서 n 만 바꿔 두 가지 최소를 나란히 놓습니다.</p>
+<div data-radixtbl="1"></div>
+<p>표를 읽습니다. 모든 진법 중 가장 적은 b 는 n 이 커진다고 함께 커지지 않고 자리 수 d 가 한 단계 바뀌는 곳에서 뛰며, b ÷ n 도 <b data-v="b5_rr"></b> 로 일정하지 않습니다. 그래서 「n 의 몇 퍼센트」라는 규칙은 없습니다. n = 1000 에서는 <b data-v="b5_n1000"></b> 로 10 의 제곱수 안의 최소(b = 100)보다 쌌습니다. 이 표의 모든 줄에서 최소 b 는 n 보다 작았습니다 <span class="chip k">확인한 범위</span>. 이 표에서 읽히는 기준은 하나입니다. 한 바퀴의 걸음 2n + 2b − 1 에서 b 가 n 보다 훨씬 크면 개수 배열이 입력보다 커지니, b 를 n 이하로 두고 자리 수를 가장 줄이는 b 부터 견줍니다. 자리 수마다 가장 작은 b 의 걸음은 아래 코드의 표가 보입니다.</p>
+<p class="cap">파이썬 · 기수 정렬과 진법 고르기 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>def lcg(seed):
+    s = (seed * 2654435761 + 12345) &amp; 0xFFFFFFFF          # 이어지는 시작 값이 서로 닮지 않게 한 번 섞는다
+    def nxt():
+        nonlocal s
+        s = (s * 1664525 + 1013904223) &amp; 0xFFFFFFFF
+        return s / 4294967296
+    return nxt
+
+def radix_sort(a, base):
+    """음이 아닌 정수를 낮은 자리부터 base 진법 한 자리씩 안정 계수 정렬한다. (정렬 결과, 자리 수 d, 걸음 수)"""
+    steps, d, m = 0, 0, max(a)
+    div = 1
+    while m // div &gt; 0 or d == 0:
+        cnt = [0] * base;             steps += base
+        for x in a:
+            cnt[(x // div) % base] += 1;      steps += 1
+        for v in range(1, base):
+            cnt[v] += cnt[v - 1];     steps += 1
+        out = [0] * len(a)
+        for x in reversed(a):                           # 뒤에서부터라서 안정
+            dg = (x // div) % base
+            cnt[dg] -= 1
+            out[cnt[dg]] = x;         steps += 1
+        a, div, d = out, div * base, d + 1
+    return a, d, steps
+
+n, M = 20000, 10 ** 9 - 1
+r = lcg(5)
+data = [int(r() * (M + 1)) for _ in range(n)]
+print(f"n = {n:,}, 값은 0..{M:,}")
+print("진법 b      자리 수 d   걸음 d·(2n+2b-1)  정렬이 맞음")
+best = None
+for b in (2, 10, 100, 1000, 4096, 20000, 100000, 10 ** 6):
+    s, d, st = radix_sort(data, b)
+    if best is None or st &lt; best[1]:
+        best = (b, st)
+    print(f"{b:&gt;9,}{d:&gt;12}{st:&gt;20,}{str(s == sorted(data)):&gt;12}")
+print("자리 수 d 를 먼저 정하면 쓸 수 있는 가장 작은 진법 b (b**d &gt; M):")
+for d in range(2, 8):
+    b = next(b for b in range(2, 10 ** 6) if b ** d &gt; M)
+    s, dd, st = radix_sort(data, b)
+    print(f"  d = {d}: b = {b:&gt;6,} → 실제 자리 수 {dd}, 걸음 {st:,}, 정렬이 맞음 {s == sorted(data)}")
+
+def min_base(d):                                        # b**d &gt; M 인 가장 작은 b
+    b = max(2, int(M ** (1 / d)) + 1)
+    while b &gt; 2 and (b - 1) ** d &gt; M:
+        b -= 1
+    while b ** d &lt;= M:
+        b += 1
+    return b
+def digits(b):
+    d, p = 0, 1
+    while p &lt;= M:
+        p, d = p * b, d + 1
+    return d
+def cost(n, b):
+    return digits(b) * (2 * n + 2 * b - 1)
+print("n 을 바꿔 가며 값 &lt; 10^9 에서 걸음이 가장 적은 진법 (자리 수마다 가장 작은 b 만 견주면 모든 b 를 훑은 것과 같음)")
+print("      n   모든 진법 중 최소 b   d      걸음   b/n    10 의 제곱수 중 최소 b      걸음")
+for nn in (100, 1000, 10000, 20000, 100000, 10 ** 6):
+    allb = min((cost(nn, min_base(d)), min_base(d)) for d in range(1, 31))
+    dec = min((cost(nn, 10 ** e), 10 ** e) for e in range(1, 10))
+    print(f"{nn:&gt;7,}{allb[1]:&gt;20,}{digits(allb[1]):&gt;5}{allb[0]:&gt;10,}{allb[1] / nn:&gt;7.3f}{dec[1]:&gt;16,}{dec[0]:&gt;16,}")
+brute = min((cost(1000, b), b) for b in range(2, 5001))
+print("n = 1000 에서 b = 2..5000 을 모두 훑은 최소:", brute, "· 공식 d·(2n+2b-1) = 실제 센 걸음:", cost(20000, 1000) == radix_sort(data, 1000)[2])
+
+def merge_cmp(a):                                       # 같은 입력을 병합 정렬했을 때의 비교 수
+    if len(a) &lt;= 1:
+        return a[:], 0
+    m = len(a) // 2
+    (l, cl), (r, cr) = merge_cmp(a[:m]), merge_cmp(a[m:])
+    out, i, j, c = [], 0, 0, 0
+    while i &lt; len(l) and j &lt; len(r):
+        c += 1
+        if l[i] &lt;= r[j]:
+            out.append(l[i]); i += 1
+        else:
+            out.append(r[j]); j += 1
+    return out + l[i:] + r[j:], cl + cr + c
+print("같은 입력을 병합 정렬한 비교 수:", f"{merge_cmp(data)[1]:,}")</code></pre>
+<p class="cap">실행 결과</p>
+<pre><code>n = 20,000, 값은 0..999,999,999
+진법 b      자리 수 d   걸음 d·(2n+2b-1)  정렬이 맞음
+        2          30           1,200,090        True
+       10           9             360,171        True
+      100           5             200,995        True
+    1,000           3             125,997        True
+    4,096           3             144,573        True
+   20,000           3             239,997        True
+  100,000           2             479,998        True
+1,000,000           2           4,079,998        True
+자리 수 d 를 먼저 정하면 쓸 수 있는 가장 작은 진법 b (b**d &gt; M):
+  d = 2: b = 31,623 → 실제 자리 수 2, 걸음 206,490, 정렬이 맞음 True
+  d = 3: b =  1,000 → 실제 자리 수 3, 걸음 125,997, 정렬이 맞음 True
+  d = 4: b =    178 → 실제 자리 수 4, 걸음 161,420, 정렬이 맞음 True
+  d = 5: b =     64 → 실제 자리 수 5, 걸음 200,635, 정렬이 맞음 True
+  d = 6: b =     32 → 실제 자리 수 6, 걸음 240,378, 정렬이 맞음 True
+  d = 7: b =     20 → 실제 자리 수 7, 걸음 280,273, 정렬이 맞음 True
+n 을 바꿔 가며 값 &lt; 10^9 에서 걸음이 가장 적은 진법 (자리 수마다 가장 작은 b 만 견주면 모든 b 를 훑은 것과 같음)
+      n   모든 진법 중 최소 b   d      걸음   b/n    10 의 제곱수 중 최소 b      걸음
+    100                  32    6     1,578  0.320              10           1,971
+  1,000                 178    4     9,420  0.178             100          10,995
+ 10,000               1,000    3    65,997  0.100           1,000          65,997
+ 20,000               1,000    3   125,997  0.050           1,000         125,997
+100,000              31,623    2   526,490  0.316           1,000         605,997
+1,000,000              31,623    2 4,126,490  0.032         100,000       4,399,998
+n = 1000 에서 b = 2..5000 을 모두 훑은 최소: (9420, 178) · 공식 d·(2n+2b-1) = 실제 센 걸음: True
+같은 입력을 병합 정렬한 비교 수: 260,921</code></pre>
+<div class="key"><b class="h">이 절에서 얻은 것.</b> 기수 정렬은 자리마다 안정한 계수 정렬을 거듭해 d·(2n + 2b − 1) 걸음에 정렬합니다. 진법은 b 가 크면 개수 배열이, 작으면 자리 수 d 가 비용을 키우는 맞바꿈에서 고르고, 바닥의 b 는 n 에 따라 뛰고 10 의 제곱수만 보면 놓칠 수 있습니다. 이 방법이 왜 틀리지 않는지가 남았습니다.</div>
+</section>
+
+<section id="sec6">
+<h3 class="st"><span class="no3">§6</span>두 정렬이 맞는 이유 — 안정성이 자리를 이어 준다</h3>
+<div class="bridge">§4 와 §5 는 「뒤에서부터 놓으면 안정」이라고만 하고 이유를 미뤘습니다. 이 절이 그 두 가지, 계수 정렬이 왜 안정이고 기수 정렬이 왜 안정을 필요로 하는지를 증명하고 반례를 만듭니다.</div>
+<p>먼저 계수 정렬의 자리부터 봅니다. 값 v 의 누적 개수를 C(v) 라 하면 값 v 는 칸 C(v − 1) 부터 C(v) − 1 까지를 쓰도록 정해져 있습니다(앞 값들이 먼저 차지한 뒤의 칸). 입력을 뒤에서부터 읽으며 C(v) 를 하나 줄여 그 칸에 놓으면, 같은 값 중 입력의 맨 뒤 것이 그 구간의 맨 뒤 칸을 가져갑니다. 그 앞의 같은 값은 그 앞 칸을 차례로 가져가니 같은 값끼리 입력의 앞뒤가 보존됩니다. 이것이 <b class="term">안정성</b>(stability)의 이유이고, 앞에서부터 읽으며 같은 일을 하면 같은 값의 순서가 뒤집힙니다.</p>
+<p>그다음 기수 정렬이 맞는 이유입니다. 불변식(invariant)을 하나 세웁니다. 「t 번째 자리 정렬을 마친 뒤, 가장 낮은 t 개 자리만 본 값의 순서로 줄이 서 있다.」 t = 1 이면 일의 자리로 계수 정렬한 결과이니 참입니다. t 번째가 참이라고 하고 t + 1 번째 자리로 안정하게 정렬하면, 그 자리가 다른 값은 그 자리로 갈리고 그 자리가 같은 값은 안정성 덕에 직전의 순서(낮은 t 자리의 순서)가 그대로 남아 낮은 t + 1 개 자리의 순서가 됩니다. 끝까지 가면 모든 자리의 순서, 곧 값의 순서입니다. 그러니 안정하지 않은 한 패스가 들어가면 이 불변식이 깨집니다. 아래 실험이 두 경우를 모든 입력으로 돌려 확인합니다.</p>
+<div class="lab" id="L6">
+  <p class="labtitle">실험 6 · 한 자리 정렬이 안정일 때와 아닐 때, 세 자리 입력을 모두 돌려 본다</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>「안정 패스」와 「불안정 패스」를 번갈아 눌러 0 부터 8 까지(3 진법 두 자리)의 값 세 개로 이루어진 입력 729 개 가운데 틀리는 것의 개수를 비교합니다.</li>
+      <li>틀리는 입력 예에서 첫 패스와 둘째 패스 뒤의 줄이 어떻게 달라지는지 따라갑니다.</li>
+      <li>「낮은 자리 불변식」이 안정 패스에서 729 개 모두 참인지 봅니다.</li>
+    </ol></div>
+  <div class="btns" id="e6m" role="group" aria-label="패스 고르기"></div>
+  <canvas id="c6" aria-label="틀린 입력 수와 맞은 입력 수를 가로 막대 둘로 견준 그림."></canvas>
+  <div class="read" id="r6"></div>
+</div>
+<p>표를 읽습니다. 값 0 부터 8 까지의 세 값으로 이루어진 입력 729 개 가운데 안정 패스를 쓴 기수 정렬이 틀린 것은 <b data-v="b6_ws"></b> 개이고 안정하지 않은 패스를 쓴 것은 <b data-v="b6_wu"></b> 개였습니다 <span class="chip k">확인한 범위</span>. 틀린 첫 입력은 값이 서로 다른 [0, 1, 2] 이고 결과는 <b data-v="b6_ex"></b> 였습니다. 낮은 자리 불변식은 안정 패스로 한 번 돌린 뒤 729 개 입력 모두에서 참이었습니다 <span class="chip k">확인한 범위</span>. 이 확인은 자리 수가 둘, 진법이 3, 값이 세 개인 범위에서 한 것이므로 증명을 대신하지 않고, 위 불변식이 일반의 증명입니다.</p>
+<p class="cap">파이썬 · 안정과 불안정 패스, 기수 정렬 전수 확인 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>from itertools import product
+
+def pass_sort(items, key, stable=True):
+    """key(x) 로 계수 정렬 한 번. stable=False 면 뒤에서가 아니라 앞에서부터 자리를 채운다."""
+    k = 1 + max(key(x) for x in items)
+    cnt = [0] * k
+    for x in items:
+        cnt[key(x)] += 1
+    for v in range(1, k):
+        cnt[v] += cnt[v - 1]
+    out = [None] * len(items)
+    for x in (reversed(items) if stable else items):
+        cnt[key(x)] -= 1
+        out[cnt[key(x)]] = x
+    return out
+
+# 1) 계수 정렬의 자리: 누적 C[v] = (v 이하인 값의 수) 이면 값 v 는 [C[v-1], C[v]) 칸을 쓴다
+recs = [(2, "가"), (0, "나"), (2, "다"), (1, "라"), (0, "마"), (2, "바")]
+print("뒤에서부터 :", pass_sort(recs, lambda r: r[0], True))
+print("앞에서부터 :", pass_sort(recs, lambda r: r[0], False))
+C = [sum(1 for r in recs if r[0] &lt;= v) for v in range(3)]
+print(f"누적 C = {C} → 값 0 은 [0, {C[0]}) 칸, 값 1 은 [{C[0]}, {C[1]}) 칸, 값 2 는 [{C[1]}, {C[2]}) 칸")
+
+# 2) 기수 정렬: 두 자리(3진법 0..8) 수 세 개짜리 모든 입력 9^3 = 729 개로 확인
+def radix2(a, stable):
+    a = pass_sort(a, lambda x: x % 3, stable)             # 낮은 자리
+    return pass_sort(a, lambda x: x // 3, stable)          # 높은 자리
+wrong_stable = wrong_unstable = 0
+inv_ok = True
+first_bad = None
+for a in product(range(9), repeat=3):
+    a = list(a)
+    low = pass_sort(a, lambda x: x % 3, True)
+    inv_ok &amp;= all(low[i] % 3 &lt;= low[i + 1] % 3 for i in range(len(low) - 1))   # 한 번 뒤: 낮은 자리 기준 정렬
+    wrong_stable += radix2(a, True) != sorted(a)
+    u = radix2(a, False) != sorted(a)
+    wrong_unstable += u
+    if u and first_bad is None and len(set(a)) == 3:
+        first_bad = a
+print("입력 729 개 — 안정 패스로 틀린 것:", wrong_stable, "· 안정하지 않은 패스로 틀린 것:", wrong_unstable)
+print("안정하지 않은 패스가 틀린 첫 입력(값이 모두 다른 것):", first_bad, "→", radix2(first_bad, False), "(정답", sorted(first_bad), ")")
+print("낮은 자리 한 번 뒤에 낮은 자리 기준으로 정렬돼 있음(729 개 모두):", inv_ok)</code></pre>
+<p class="cap">실행 결과</p>
+<pre><code>뒤에서부터 : [(0, '나'), (0, '마'), (1, '라'), (2, '가'), (2, '다'), (2, '바')]
+앞에서부터 : [(0, '마'), (0, '나'), (1, '라'), (2, '바'), (2, '다'), (2, '가')]
+누적 C = [2, 3, 6] → 값 0 은 [0, 2) 칸, 값 1 은 [2, 3) 칸, 값 2 는 [3, 6) 칸
+입력 729 개 — 안정 패스로 틀린 것: 0 · 안정하지 않은 패스로 틀린 것: 396
+안정하지 않은 패스가 틀린 첫 입력(값이 모두 다른 것): [0, 1, 2] → [2, 1, 0] (정답 [0, 1, 2] )
+낮은 자리 한 번 뒤에 낮은 자리 기준으로 정렬돼 있음(729 개 모두): True</code></pre>
+<div class="key"><b class="h">이 소단원에서 얻은 것.</b> 계수 정렬은 뒤에서부터 놓아 안정이고, 기수 정렬은 안정한 자리 정렬을 거듭해야 낮은 자리의 순서가 이어집니다. 둘은 비교를 하지 않아 §2 의 하한 밖에 있고, 대신 값이 정수여야 하고 범위·자리 수가 비용에 들어갑니다. 이 한계를 가진 채 비교 정렬로 돌아와 퀵 정렬을 끝까지 계산합니다.</div>
+</section>
+
+<h2 class="grp" id="grpD"><span class="no">D</span>퀵 정렬 끝까지 — 최악을 피하고 평균을 계산하기</h2>
+<p class="grplead">이 소단원의 물음: 3장은 퀵 정렬의 최악이 n(n − 1) ÷ 2 이고 평균은 n log n 안팎이라고 했지만 n = 7 까지의 관찰이었습니다. 큰 n 에서도 고정된 피벗 규칙은 최악을 만나는가, 무작위로 고르면 어떻게 달라지는가, 평균의 정확한 값은 어떤 계산으로 나오는가.</p>
+
+<section id="sec7">
+<h3 class="st"><span class="no3">§7</span>호출 트리 — 퀵 정렬의 비교 수를 한 그림으로</h3>
+<div class="bridge">3장 §7 은 퀵 정렬의 걸음을 층별로 셌습니다. 이 절은 호출이 만드는 모양 자체를 그려, 비교 수가 그 모양의 어떤 양인지를 정확히 말합니다. §8 부터 그 양을 계산하는 데 쓰입니다.</div>
+<p>퀵 정렬은 피벗을 고르고 나머지를 피벗과 하나씩 비교해 작은 쪽·큰 쪽으로 가르고, 두 쪽을 각각 같은 일로 되풀이합니다. 이 호출들을 피벗이 마디(노드)인 그림으로 그리면, 뿌리는 처음 피벗이고 그 왼쪽 자식은 작은 쪽 호출의 피벗, 오른쪽 자식은 큰 쪽 호출의 피벗입니다. 이 그림이 <b class="term">호출 트리</b>(call tree)입니다. 그러면 한 가지 사실이 나옵니다. 피벗과 비교되는 값은 그 호출에 든 나머지 모두이고, 그 값들은 모두 그 피벗의 자손(descendant)입니다. 어떤 값 x 가 피벗 p 의 자손이면 p 와 한 번 비교되고, 그 비교는 p 의 호출에서만 일어납니다. 그러므로 총 비교 수 = 모든 마디가 자기 조상 수만큼 비교되는 수의 합 = <b>모든 마디의 깊이의 합</b>(뿌리의 깊이를 0 으로 놓음)입니다. 값이 3 장의 코드대로 마지막 값을 피벗으로 두는 경우를 아래에서 직접 그려 확인합니다.</p>
+<div class="lab" id="L7">
+  <p class="labtitle">실험 7 · 마지막 값을 피벗으로 한 호출 트리와 깊이의 합</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>입력을 「정렬됨」「거꾸로」「섞임」으로 바꾸며 트리의 높이가 어떻게 달라지는지 봅니다.</li>
+      <li>결과 창의 「비교 수」와 「깊이의 합」이 늘 같은지 봅니다.</li>
+      <li>마디를 왼쪽부터 오른쪽으로 읽으면(중위 순회) 값이 오름차순으로 나오는지 봅니다.</li>
+    </ol></div>
+  <div class="ctrl"><label for="e7n">크기 n</label><input type="range" id="e7n" min="3" max="15" step="1" value="7"><output id="e7no"></output></div>
+  <div class="btns" id="e7m" role="group" aria-label="입력 고르기"></div>
+  <canvas id="c7" aria-label="퀵 정렬의 호출 트리. 마디는 피벗이고 깊이가 같은 마디는 같은 높이에 있다."></canvas>
+  <div class="read" id="r7"></div>
+</div>
+<p>표를 읽습니다. 정렬된 입력 [1, …, 7] 은 비교 <b data-v="b7_s"></b> 번에 깊이의 합 <b data-v="b7_sd"></b>, 높이 <b data-v="b7_sh"></b> 이고, 거꾸로 선 입력도 같은 <b data-v="b7_r"></b> 번이고, 섞인 입력 [4, 6, 1, 7, 3, 5, 2] 는 <b data-v="b7_m"></b> 번에 높이 <b data-v="b7_mh"></b> 였습니다. 정렬된 입력의 트리는 한 줄로 늘어선 사슬이어서 마디가 깊이 0, 1, …, n − 1 을 가져 합이 n(n − 1) ÷ 2 입니다. 이 일치는 n = 1 부터 7 까지 모든 순서에서 비교 수 = 깊이의 합, 그리고 중위 순회가 오름차순인 것으로 확인했습니다(n = 7 에서 5040 개 중 <b data-v="b7_all"></b> 개) <span class="chip k">확인한 범위</span>.</p>
+<p class="cap">파이썬 · 호출 트리와 깊이의 합 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>from itertools import permutations
+
+def quick_sort(a):
+    """마지막 값을 피벗으로 쓰는 퀵 정렬(분할은 3장 §7 과 같음). (비교 수, 호출 트리) 를 돌려준다.
+    트리는 (피벗 값, 왼쪽 트리, 오른쪽 트리), 빈 조각은 None."""
+    a = a[:]
+    cnt = [0]
+    def sort(lo, hi):
+        if lo &gt; hi:
+            return None
+        pivot, i = a[hi], lo
+        for j in range(lo, hi):
+            cnt[0] += 1
+            if a[j] &lt; pivot:
+                a[i], a[j] = a[j], a[i]
+                i += 1
+        a[i], a[hi] = a[hi], a[i]
+        return (pivot, sort(lo, i - 1), sort(i + 1, hi))
+    t = sort(0, len(a) - 1)
+    assert a == sorted(a)
+    return cnt[0], t
+
+def path_len(t, d=0):                                   # 각 노드의 깊이(뿌리 0)의 합
+    return 0 if t is None else d + path_len(t[1], d + 1) + path_len(t[2], d + 1)
+def height(t):                                          # 노드 수로 센 높이
+    return 0 if t is None else 1 + max(height(t[1]), height(t[2]))
+def preorder(t):
+    return [] if t is None else [t[0]] + preorder(t[1]) + preorder(t[2])
+def inorder(t):
+    return [] if t is None else inorder(t[1]) + [t[0]] + inorder(t[2])
+
+for name, a in (("오름", list(range(1, 8))), ("내림", list(range(7, 0, -1))), ("섞임", [4, 6, 1, 7, 3, 5, 2])):
+    c, t = quick_sort(a)
+    print(f"{name} {a}: 비교 {c} · 호출 트리의 깊이 합 {path_len(t)} · 높이 {height(t)} · 피벗이 정해진 순서 {preorder(t)}")
+print("n   모든 순서의 수   비교 = 깊이 합인 순서   트리를 왼쪽부터 읽으면 정렬된 순서인 것")
+for n in range(1, 8):
+    same = ordered = total = 0
+    for p in permutations(range(n)):
+        c, t = quick_sort(list(p))
+        total += 1
+        same += c == path_len(t)
+        ordered += inorder(t) == sorted(p)
+    print(f"{n:&lt;4}{total:&gt;10}{same:&gt;20}{ordered:&gt;28}")</code></pre>
+<p class="cap">실행 결과</p>
+<pre><code>오름 [1, 2, 3, 4, 5, 6, 7]: 비교 21 · 호출 트리의 깊이 합 21 · 높이 7 · 피벗이 정해진 순서 [7, 6, 5, 4, 3, 2, 1]
+내림 [7, 6, 5, 4, 3, 2, 1]: 비교 21 · 호출 트리의 깊이 합 21 · 높이 7 · 피벗이 정해진 순서 [1, 7, 2, 6, 3, 5, 4]
+섞임 [4, 6, 1, 7, 3, 5, 2]: 비교 13 · 호출 트리의 깊이 합 13 · 높이 5 · 피벗이 정해진 순서 [2, 1, 6, 5, 3, 4, 7]
+n   모든 순서의 수   비교 = 깊이 합인 순서   트리를 왼쪽부터 읽으면 정렬된 순서인 것
+1            1                   1                           1
+2            2                   2                           2
+3            6                   6                           6
+4           24                  24                          24
+5          120                 120                         120
+6          720                 720                         720
+7         5040                5040                        5040</code></pre>
+<div class="key"><b class="h">이 절에서 얻은 것.</b> 퀵 정렬의 비교 수는 호출 트리의 마디 깊이의 합입니다. 균형이 잡힌 트리는 높이가 log n 쯤이라 합이 n log n 쯤이고, 한 줄 사슬이면 합이 n²/2 쯤입니다. 다음 절은 피벗 규칙이 사슬을 만들 수 있는지 큰 n 에서 묻습니다.</div>
+</section>
+
+<section id="sec8">
+<h3 class="st"><span class="no3">§8</span>고정 규칙은 n = 256 까지 최악을 만나는가 — 적대자</h3>
+<div class="bridge">3장 §7 은 마지막·처음·가운데·세 값의 중앙값 규칙 넷을 n = 7 에서 모든 순서로 시험했고, 앞의 셋은 n(n − 1) ÷ 2 까지 올랐으나 세 값의 중앙값은 더 낮게 막혔습니다. n = 7 은 작습니다. 이 절은 n = 256 까지 키워서 그런지를 묻습니다.</div>
+<p>n = 100 이면 순서가 100! 가지라 모두 돌려 볼 수 없습니다. 모든 순서를 돌리지 않고도 최악 입력을 짓는 길은 <b class="term">적대자</b>(adversary)입니다. 규칙이 어느 칸을 피벗으로 고를지는 값을 보고서야 정해지는 경우가 있습니다. 그래서 값을 미리 정하지 않고 두었다가, 규칙이 「이 칸을 피벗으로 한다」고 정하는 순간에 그 값을 가장 나쁜 쪽(가장 작은 값이나 가장 큰 값)으로 정해 주는 알고리즘을 둡니다. 피벗이 매번 가장 작은 값이면 한쪽은 비고 다른 쪽이 n − 1 개라 트리가 사슬이 됩니다. 이렇게 지어진 입력으로 돌려 센 값이 아래 실험입니다.</p>
+<div class="lab" id="L8">
+  <p class="labtitle">실험 8 · 규칙 넷에 맞춘 적대자 입력의 비교 수와 n(n − 1) ÷ 2</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>규칙을 「처음」「마지막」「가운데」「세 값의 중앙값」으로 바꾸며 n 을 키워 비교 수가 n(n − 1) ÷ 2 에 얼마나 가까운지 봅니다.</li>
+      <li>세 값의 중앙값의 비율(비교 수 ÷ n(n − 1) ÷ 2)이 n 이 커질수록 어떻게 변하는지 봅니다.</li>
+      <li>n = 7 이하에서 모든 순서를 돌려 센 최댓값(작은 n 에서의 확인)과 이 적대자의 값이 같은지 봅니다.</li>
+    </ol></div>
+  <div class="ctrl"><label for="e8n">크기 n (2 의 제곱수)</label><input type="range" id="e8n" min="3" max="8" step="1" value="6"><output id="e8no"></output></div>
+  <div class="btns" id="e8m" role="group" aria-label="규칙 고르기"></div>
+  <canvas id="c8" aria-label="규칙마다 n 에 따른 적대자 입력의 비교 수를 선으로 그린 그림."></canvas>
+  <div class="read" id="r8"></div>
+</div>
+<p>표를 읽습니다. 처음·마지막·가운데 규칙은 n = 8, 16, 32, 64, 128, 256 모두에서 적대자 입력의 비교 수가 정확히 n(n − 1) ÷ 2 였습니다(n = 256 에서 <b data-v="b8_full"></b>) <span class="chip k">확인한 범위</span>. 세 값의 중앙값은 같은 n 에서 <b data-v="b8_m3"></b> 번이었고 n(n − 1) ÷ 2 에 대한 비율은 <b data-v="b8_ratio"></b> 로 조금씩 내려갔습니다. 그래도 n = 256 에서 <b data-v="b8_m256"></b> 번으로 n log₂ n = <b data-v="b8_nlog"></b> 의 <b data-v="b8_times"></b> 배이고, n 이 두 배가 될 때 비교 수가 네 배쯤 되는 모습(2차)을 보입니다 <span class="chip k">확인한 범위</span>. 이 실험은 지은 입력 하나가 높은 값을 낸다는 것만 보이며, 세 값의 중앙값 규칙의 최악이 모든 n 에서 n² 쯤이라는 증명은 아닙니다. n = 8 이하에서는 세 값의 중앙값 규칙도 모든 순서를 돌려 센 최댓값(n = 8 에서 <b data-v="b8_ex8"></b>)이 적대자 입력의 값과 같음까지 확인했습니다 <span class="chip k">확인한 범위</span>.</p>
+<p class="cap">파이썬 · 적대자가 지은 입력과 모든 순서 시험 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>from itertools import permutations
+
+def pick(a, lo, hi, rule):                               # 피벗이 될 칸 번호
+    m = (lo + hi) // 2
+    if rule == "first": return lo
+    if rule == "last": return hi
+    if rule == "mid": return m
+    return sorted((lo, m, hi), key=lambda k: a[k])[1]      # med3: 처음·가운데·끝 세 값의 중앙값 자리
+
+def quick(a, rule):
+    """고정 규칙 퀵 정렬(3장 §7 과 같은 분할). 비교 수를 돌려준다."""
+    a, cnt = a[:], [0]
+    def sort(lo, hi):
+        if lo &gt;= hi:
+            return
+        p = pick(a, lo, hi, rule)
+        a[p], a[hi] = a[hi], a[p]
+        pivot, i = a[hi], lo
+        for j in range(lo, hi):
+            cnt[0] += 1
+            if a[j] &lt; pivot:
+                a[i], a[j] = a[j], a[i]; i += 1
+        a[i], a[hi] = a[hi], a[i]
+        sort(lo, i - 1); sort(i + 1, hi)
+    sort(0, len(a) - 1)
+    assert a == sorted(a)
+    return cnt[0]
+
+def adversary(n, rule):
+    """규칙이 값을 보기 전에, 값을 미루어 두었다가 규칙이 물을 때마다 가장 나쁜 쪽으로 정해 주는 입력을 만든다."""
+    a = list(range(n))                                   # 칸에 놓인 것은 「아직 값이 없는 원소」의 번호
+    val, side = {}, {}
+    nxt = {"S": 0, "B": n - 1}
+    def give(e, s):
+        val[e] = nxt[s]; side[e] = s
+        nxt[s] += 1 if s == "S" else -1
+    def less(x, y):                                      # 원소 x 가 원소 y 보다 작은가
+        if x in val and y in val: return val[x] &lt; val[y]
+        if y in val: return side[y] == "B"               # 값 없는 원소는 작은 쪽 약속(S)보다 크고 큰 쪽 약속(B)보다 작다
+        return side[x] == "S"
+    def sort(lo, hi):
+        if lo &gt; hi: return
+        if lo == hi:
+            if a[lo] not in val: give(a[lo], "S")
+            return
+        m = (lo + hi) // 2
+        if rule == "med3":                               # 세 원소 가운데 값 없는 것에 작은 값 둘, 큰 값 하나를 준다
+            trio = [a[lo], a[m], a[hi]]
+            plan = ["S", "S", "B"]
+            for e in trio:
+                if e not in val: give(e, plan.pop(0))
+        else:
+            e = a[pick(a, lo, hi, rule)]
+            if e not in val: give(e, "S")
+        p = pick([val.get(e, -1) for e in a], lo, hi, rule)       # 방금 정해 준 값으로 규칙이 고를 칸
+        a[p], a[hi] = a[hi], a[p]
+        pivot, i = a[hi], lo
+        for j in range(lo, hi):
+            if less(a[j], pivot):
+                a[i], a[j] = a[j], a[i]; i += 1
+        a[i], a[hi] = a[hi], a[i]
+        sort(lo, i - 1); sort(i + 1, hi)
+    sort(0, n - 1)
+    return [val[e] for e in range(n)]                    # 칸 e 에 놓을 값
+
+print("규칙별 : 모든 순서를 돌려 본 최악 비교 수(n = 6, 7, 8)")
+for rule in ("first", "last", "mid", "med3"):
+    row = []
+    for n in (6, 7, 8):
+        row.append(max(quick(list(p), rule) for p in permutations(range(n))))
+    print(f"  {rule:&lt;6}", row, "· n(n-1)/2 =", [n * (n - 1) // 2 for n in (6, 7, 8)])
+print("   n  n(n-1)/2   first   last    mid   med3  med3/(n(n-1)/2)   (규칙에 맞춰 만든 입력에서 잰 비교 수)")
+for n in (8, 16, 32, 64, 128, 256):
+    row = []
+    for rule in ("first", "last", "mid", "med3"):
+        x = adversary(n, rule)
+        assert sorted(x) == list(range(n))
+        row.append(quick(x, rule))
+    print(f"{n:&gt;4}{n * (n - 1) // 2:&gt;10}{row[0]:&gt;8}{row[1]:&gt;7}{row[2]:&gt;7}{row[3]:&gt;7}{row[3] / (n * (n - 1) // 2):&gt;16.3f}")
+x = adversary(16, "mid")
+print("mid 규칙을 무너뜨리는 n = 16 입력:", x)</code></pre>
+<p class="cap">실행 결과</p>
+<pre><code>규칙별 : 모든 순서를 돌려 본 최악 비교 수(n = 6, 7, 8)
+  first  [15, 21, 28] · n(n-1)/2 = [15, 21, 28]
+  last   [15, 21, 28] · n(n-1)/2 = [15, 21, 28]
+  mid    [15, 21, 28] · n(n-1)/2 = [15, 21, 28]
+  med3   [9, 12, 16] · n(n-1)/2 = [15, 21, 28]
+   n  n(n-1)/2   first   last    mid   med3  med3/(n(n-1)/2)   (규칙에 맞춰 만든 입력에서 잰 비교 수)
+   8        28      28     28     28     16           0.571
+  16       120     120    120    120     64           0.533
+  32       496     496    496    496    249           0.502
+  64      2016    2016   2016   2016    965           0.479
+ 128      8128    8128   8128   8128   3769           0.464
+ 256     32640   32640  32640  32640  14871           0.456
+mid 규칙을 무너뜨리는 n = 16 입력: [2, 10, 4, 14, 6, 12, 8, 0, 1, 3, 5, 7, 9, 11, 13, 15]</code></pre>
+<div class="key"><b class="h">이 절에서 얻은 것.</b> 처음·마지막·가운데 규칙에는 어떤 n 에서도 비교 수가 n(n − 1) ÷ 2 가 되는 입력이 있고, 세 값의 중앙값 규칙에도 n = 256 까지 n² 쪽으로 자라는 입력을 지을 수 있었습니다. 고정된 규칙은 입력을 아는 상대에게 최악을 내줍니다. 그러면 규칙을 입력이 모르게 하면 어떻게 되는가가 다음 절입니다.</div>
+</section>
+
+<section id="sec9">
+<h3 class="st"><span class="no3">§9</span>무작위 피벗과 세 갈래 분할 — 최악을 입력에서 떼어 낸다</h3>
+<div class="bridge">§8 은 입력이 규칙을 알면 최악을 만든다고 보였습니다. 피벗을 매번 무작위로 고르면 입력이 무엇이든 같은 분포가 되어, 최악은 입력의 문제가 아니라 운의 문제가 됩니다.</div>
+<p>피벗을 구간에서 아무 칸이나 같은 확률로 고르면 이것이 <b class="term">무작위 피벗</b>(random pivot)입니다. 입력이 정렬되어 있든 거꾸로이든 상관없이 비교 수는 피벗이 뽑힌 운에만 달리고, 그 평균은 §10 과 §11 이 정확히 계산합니다. 이 절에서는 먼저 같은 입력에서 시작값만 바꾼 천 번의 실행으로 분포를 봅니다. 두 번째는 다른 문제입니다. 값이 서로 달라야 한다는 가정을 깨고 같은 값이 많은 입력을 넣으면 무작위 피벗도 느려지는데, 이 경우를 고치는 분할이 <b class="term">세 갈래 분할</b>(three-way partition)이고 피벗보다 작은 쪽, 같은 쪽, 큰 쪽의 셋으로 가릅니다.</p>
+<div class="stepper" id="sS9" data-scene="algo_br_qs2" data-title="무작위 피벗 퀵 정렬 — 값 다섯 개"></div>
+<div class="read" id="rS9"></div>
+<p><b>상자가 멈추는 줄.</b> 이 상자는 <span data-stops="sS9"></span> 에서 멈춥니다. <span data-ln="sS9" data-m="^  r ←"></span>번 줄이 피벗을 무작위로 고르는 일, <span data-ln="sS9" data-m="swap\(a\[r\]"></span>번 줄이 피벗을 구간 끝으로 보내는 일, <span data-ln="sS9" data-m="^    if a\[j\]"></span>번 줄이 분할이고 <span data-ln="sS9" data-m="swap\(a\[i\], a\[hi\]\)"></span>번 줄이 피벗을 제자리에 두는 일입니다. 상자는 서로 다른 값만 다루고, 고를 피벗이 시연용으로 미리 정해져 있어 첫 구간에서는 일부러 가장 큰 값 8 이 뽑힙니다. 같은 일을 시작값만 바꿔 천 번 한 것이 아래 실험입니다.</p>
+<div class="lab" id="L9">
+  <p class="labtitle">실험 9 · 무작위 피벗의 비교 수 분포와 같은 값이 많을 때 세 갈래 분할</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>왼쪽 그림(분포)에서 거꾸로 선 입력의 천 번 실행이 평균 둘레에 몰리고, 최댓값이 고정 규칙의 최악 n(n − 1) ÷ 2 에 비해 얼마나 작은지 봅니다.</li>
+      <li>오른쪽 그림에서 서로 다른 값의 수 d 를 줄여 같은 값이 많아지게 하면 두 갈래 분할의 평균이 어떻게 변하고 세 갈래 분할은 어떻게 변하는지 봅니다.</li>
+    </ol></div>
+  <div class="ctrl"><label for="e9n">크기 n (2 의 제곱수)</label><input type="range" id="e9n" min="4" max="8" step="1" value="6"><output id="e9no"></output></div>
+  <div class="ctrl"><label for="e9d">서로 다른 값의 수 d (n = 256 개 중)</label><input type="range" id="e9d" min="1" max="6" step="1" value="3"><output id="e9do"></output></div>
+  <canvas id="c9" aria-label="무작위 피벗 퀵 정렬 천 번의 비교 수 분포를 세로 막대로 나타낸 그림."></canvas>
+  <canvas id="c9b" aria-label="같은 값이 많은 입력에서 두 갈래 분할과 세 갈래 분할의 평균 비교 수를 가로 막대 둘로 견준 그림."></canvas>
+  <div class="read" id="r9"></div>
+</div>
+<p>표를 읽습니다. 거꾸로 선 길이 64 의 입력에서 시작값 1 부터 1000 까지 천 번을 돌린 비교 수는 최솟값 <b data-v="b9_min"></b>, 평균 <b data-v="b9_mean"></b>, 최댓값 <b data-v="b9_max"></b> 였고, 고정 규칙의 최악 값 <b data-v="b9_fixed"></b> 에는 근처도 가지 못했습니다. 평균 <b data-v="b9_mean"></b> 은 표본 평균이고, 정확한 기댓값 2(n + 1)H(n) − 4n 은 <b data-v="b9_exp"></b> 입니다(§11). 천 번 가운데 n(n − 1) ÷ 4 = <b data-v="b9_half"></b> 번 이상이 된 것은 <b data-v="b9_ge"></b> 개였습니다 <span class="chip k">확인한 범위</span>. 같은 값이 64 개 모두 같으면 두 갈래 분할은 <b data-v="b9_eq2"></b> 번, 세 갈래 분할은 <b data-v="b9_eq3"></b> 번이었고, 서로 다른 값이 4 가지뿐인 256 개 입력에서 평균은 두 갈래 <b data-v="b9_d2"></b>, 세 갈래 <b data-v="b9_d3"></b> 번이었습니다 <span class="chip k">확인한 범위</span>. 같은 값이 많으면 두 갈래 분할은 같은 쪽이 한쪽에 몰려 다시 사슬이 되고, 세 갈래는 같은 값을 통째로 제외해 줄입니다.</p>
+<p class="cap">파이썬 · 무작위 피벗과 세 갈래 분할 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>def lcg(seed):
+    s = (seed * 2654435761 + 12345) &amp; 0xFFFFFFFF          # 이어지는 시작 값이 서로 닮지 않게 한 번 섞는다
+    def nxt():
+        nonlocal s
+        s = (s * 1664525 + 1013904223) &amp; 0xFFFFFFFF
+        return s / 4294967296
+    return nxt
+
+def quick_random(a, r, three_way=False):
+    """피벗을 [lo, hi] 에서 고르게 뽑는 퀵 정렬. 비교 수를 돌려준다. three_way 면 작은 | 같은 | 큰 세 구간으로 가른다."""
+    a, cnt = a[:], [0]
+    def sort(lo, hi):
+        if lo &gt;= hi:
+            return
+        p = lo + int(r() * (hi - lo + 1))
+        a[p], a[hi] = a[hi], a[p]
+        pivot = a[hi]
+        if not three_way:
+            i = lo
+            for j in range(lo, hi):
+                cnt[0] += 1
+                if a[j] &lt; pivot:
+                    a[i], a[j] = a[j], a[i]; i += 1
+            a[i], a[hi] = a[hi], a[i]
+            sort(lo, i - 1); sort(i + 1, hi)
+        else:
+            lt, gt, i = lo, hi - 1, lo                    # a[lo..lt) &lt; 피벗, a[lt..i) = 피벗, a(gt..hi) &gt; 피벗, a[hi] = 피벗
+            while i &lt;= gt:
+                cnt[0] += 1
+                if a[i] &lt; pivot:
+                    a[lt], a[i] = a[i], a[lt]; lt += 1; i += 1
+                elif a[i] &gt; pivot:
+                    a[gt], a[i] = a[i], a[gt]; gt -= 1
+                else:
+                    i += 1
+            a[gt + 1], a[hi] = a[hi], a[gt + 1]            # 피벗을 같은 구간 끝으로
+            sort(lo, lt - 1); sort(gt + 2, hi)
+    sort(0, len(a) - 1)
+    assert a == sorted(a)
+    return cnt[0]
+
+def harmonic(n):
+    return sum(1 / k for k in range(1, n + 1))
+
+n = 64
+bad = list(range(n, 0, -1))                              # 마지막 값 피벗이 n(n-1)/2 번 비교하는 입력(내림)
+runs = [quick_random(bad, lcg(s)) for s in range(1, 1001)]
+exp = 2 * (n + 1) * harmonic(n) - 4 * n
+print(f"n = {n}, 같은 입력(내림)에 무작위 피벗 퀵 정렬을 시작 값 1..1000 으로 1000 번")
+print(f"  비교 수 최솟값 {min(runs)} · 표본 평균 {sum(runs) / len(runs):.1f} · 최댓값 {max(runs)} · 고정 규칙의 최악 {n * (n - 1) // 2} · 기대값 식 2(n+1)H(n) - 4n = {exp:.1f}")
+runs2 = [quick_random(sorted(bad), lcg(s)) for s in range(1, 1001)]
+print(f"  같은 입력을 오름차순으로 바꿔도 표본 평균 {sum(runs2) / len(runs2):.1f}")
+over = sum(1 for c in runs if c &gt;= n * (n - 1) // 4)
+print(f"  n(n-1)/4 = {n * (n - 1) // 4} 이상이 나온 횟수: {over} / 1000")
+
+same = [7] * 64                                          # 값이 모두 같은 입력
+print(f"값이 모두 같은 {len(same)} 개: 두 구간 분할 {quick_random(same, lcg(1))} 번 · 세 구간 분할 {quick_random(same, lcg(1), True)} 번 (n(n-1)/2 = {64 * 63 // 2}, n-1 = 63)")
+r = lcg(11)
+dup = [int(r() * 4) for _ in range(256)]                 # 값이 네 가지뿐인 256 개
+print(f"값이 네 가지뿐인 256 개: 두 구간 분할 평균 {sum(quick_random(dup, lcg(s)) for s in range(1, 51)) / 50:.0f} · 세 구간 분할 평균 {sum(quick_random(dup, lcg(s), True) for s in range(1, 51)) / 50:.0f}")</code></pre>
+<p class="cap">실행 결과</p>
+<pre><code>n = 64, 같은 입력(내림)에 무작위 피벗 퀵 정렬을 시작 값 1..1000 으로 1000 번
+  비교 수 최솟값 293 · 표본 평균 360.4 · 최댓값 542 · 고정 규칙의 최악 2016 · 기대값 식 2(n+1)H(n) - 4n = 360.7
+  같은 입력을 오름차순으로 바꿔도 표본 평균 360.6
+  n(n-1)/4 = 1008 이상이 나온 횟수: 0 / 1000
+값이 모두 같은 64 개: 두 구간 분할 2016 번 · 세 구간 분할 63 번 (n(n-1)/2 = 2016, n-1 = 63)
+값이 네 가지뿐인 256 개: 두 구간 분할 평균 8703 · 세 구간 분할 평균 554</code></pre>
+<div class="key"><b class="h">이 절에서 얻은 것.</b> 무작위 피벗은 최악을 입력이 아니라 운의 문제로 바꿉니다. 이 실험에서는 최악의 근처에 간 실행이 하나도 없었습니다 <span class="chip k">확인한 범위</span>. 같은 값이 많으면 세 갈래 분할이 필요합니다. 그 평균이 정확히 얼마인지가 남았고, 다음 두 절이 그 계산입니다.</div>
+</section>
+
+<section id="sec10">
+<h3 class="st"><span class="no3">§10</span>평균의 첫 걸음 — 두 값이 비교될 확률</h3>
+<div class="bridge">§9 의 평균 360.4 를 정확한 식으로 만들려면 비교 수를 「비교가 일어난 값의 쌍의 수」로 바꿔 세야 합니다. 퀵 정렬은 같은 쌍을 두 번 비교하지 않으므로(한 번 비교한 쌍 중 하나는 피벗이 되어 사라집니다), 비교 수 = 비교된 쌍의 수입니다.</div>
+<p>값을 정렬한 순서로 번호 1, 2, …, n 을 붙입니다. 번호 i 와 j(i &lt; j)가 비교되는 사건에 이름을 붙입니다. 이 사건이 일어나면 1, 아니면 0 인 값을 <b class="term">지시 확률변수</b>(indicator random variable) X(i, j) 라 하고, 총 비교 수는 모든 쌍의 X 의 합입니다. 그 기댓값은 각 쌍의 확률 P(i, j 가 비교됨) 을 더하면 되는데, 여기서 막힙니다. X(i, j) 들은 서로 독립이 아닙니다(i, j 가 비교되었다는 것은 그 사이 값이 먼저 피벗이 되지 않았다는 뜻이라 다른 쌍의 사건과 얽힙니다). 독립이 아닌데 평균을 그냥 더해도 되는지부터 확인합니다.</p>
+<p>됩니다. 두 확률변수 X, Y 의 합의 평균은 E(X + Y) = Σ (x + y)·P(X = x, Y = y) 이고, 이 합을 x 를 곱한 항과 y 를 곱한 항으로 가르면 각각 E(X) 와 E(Y) 가 됩니다. 이 계산 어디에도 X 와 Y 가 독립이라는 말은 쓰지 않았습니다. 이 성질의 이름이 <b class="term">기댓값의 선형성</b>(linearity of expectation)이고 독립이 필요 없습니다. 가장 얽힌 경우가 Y = 1 − X 입니다(X 가 1 이면 Y 는 0). 그래도 E(X + Y) = E(1) = 1 이고 E(X) + E(Y) = p + (1 − p) = 1 로 같습니다. 이 편의 X 들이 정말 독립이 아니라는 것은 아래 표처럼 n = 4 의 24 가지 순서를 모두 세어 보입니다.</p>
+<div data-deptable="1"></div>
+<p>이제 확률입니다. 핵심 관찰은 이렇습니다. 값 i, i + 1, …, j (이 j − i + 1 개) 가운데 처음으로 피벗이 되는 값을 보십시오. 그 전에 이 범위 바깥의 값이 피벗으로 뽑혀도, 그 피벗은 i … j 를 모두 같은 쪽으로 보내므로 이 값들은 한 조각에 함께 남습니다. 그 조각에서 다시 피벗을 뽑는 일이 되풀이될 뿐이고, 조각 안의 피벗은 같은 확률로 뽑히므로, 이 j − i + 1 개 가운데 처음으로 뽑히는 값은 바깥이 몇 번 먼저 뽑혔든 이 개수 안에서 균등합니다. 처음 피벗이 i 나 j 이면 i 와 j 가 바로 비교됩니다. 처음 피벗이 i 와 j 사이의 값(i 와 j 를 뺀)이면 i 는 작은 쪽, j 는 큰 쪽으로 갈려 영영 비교되지 않습니다. 그래서 i 나 j 가 처음 뽑힐 확률은 2 를 j − i + 1 로 나눈 것입니다. 이 논증을 바깥 값이 먼저 뽑히는 경우까지 그대로 분수로 계산한 값이 식과 같음은 n ≤ 12 에서 확인했습니다 <span class="chip k">확인한 범위</span>(아래 파이썬의 앞 표).</p>
+<div class="eq"><span class="eqlab">두 값 i, j 가 비교될 확률</span>
+<math display="block"><mi>P</mi><mo stretchy="false">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mtext> 가 비교됨</mtext><mo stretchy="false">)</mo><mo>=</mo><mfrac><mn>2</mn><mrow><mi>j</mi><mo>−</mo><mi>i</mi><mo>+</mo><mn>1</mn></mrow></mfrac></math>
+<span class="note">이웃한 두 값(j = i + 1)은 확률 1 로 늘 비교되고, 맨 앞과 맨 뒤(i = 1, j = n)는 2 ÷ n 입니다.</span></div>
+<p>식이 무작위 피벗뿐 아니라 첫 값을 피벗으로 하는 퀵 정렬에도 맞는지는, 입력 순서가 모두 같은 확률로 섞여 있을 때에 한정해 따집니다. 그때는 분할한 뒤 각 조각 안의 순서도 모두 같은 확률이라서, 조각의 첫 값이 그 조각 안에서 균등하게 뽑힌 피벗과 같은 효과를 냅니다. 이 효과를 모든 n 에서 증명하지는 않았고, 모든 순서를 평균한 값이 식과 같음을 n ≤ 8 에서 분수로 확인했습니다 <span class="chip k">확인한 범위</span>(아래 파이썬의 뒤 표).</p>
+<div class="stepper" id="sS10" data-scene="algo_br_quicksort_avg" data-title="기대 비교 수 — 값 여섯 개"></div>
+<div class="read" id="rS10"></div>
+<p><b>상자가 멈추는 줄.</b> 이 상자는 <span data-stops="sS10"></span> 에서 멈춥니다. <span data-ln="sS10" data-m="random\(lo"></span>번 줄이 피벗을 고르는 줄이고 줄 끝 주석대로 상자가 보이는 한 번의 실행은 이 입력에서 첫 값 3 을 피벗으로 삼은 경우입니다. <span data-ln="sS10" data-m="피벗을 나머지와"></span>번 줄은 「피벗을 나머지와 한 번씩 비교해 분할한다」는 주석이고, 실제로 가르는 식은 <span data-ln="sS10" data-m="^  left"></span>번 줄(작은 쪽)과 <span data-ln="sS10" data-m="^  right"></span>번 줄(큰 쪽)입니다. 그래서 상자는 이 네 줄을 한꺼번에 강조합니다. 이 상자의 분할은 §7·§9 의 제자리 분할과 달리 집합 식으로 쓴 같은 일이고, 피벗 말고 나머지가 각각 한 번씩 비교되는 점은 같습니다. 그 실행은 비교 9 번으로 끝나고, 이어지는 네 장면이 <span data-ln="sS10" data-m="E\[비교\]"></span>번 줄에서 쌍마다 확률 2 ÷ (j − i + 1) 을 더해 평균 10.30 을 보입니다. 한 번의 실행(9 번)과 평균(10.30 번)이 다른 값이라는 점을 놓치지 마십시오. 마지막 캡션의 「합이 O(n log n)」은 이 상자가 보인 쌍 둘(확률 2/3 과 2/6)에서 나오는 결론이 아니라 §11 이 합을 닫아야 나오는 결론이고, 상자는 합 10.30 까지만 보입니다.</p>
+<div class="lab" id="L10">
+  <p class="labtitle">실험 10 · 모든 순서를 돌려 센 「i 와 j 가 비교된 비율」과 식 2 ÷ (j − i + 1)</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>n 을 바꾸고 간격 j − i 가 1 인 쌍의 비율이 늘 1 인지, 간격이 커지면 어떻게 줄어드는지 봅니다.</li>
+      <li>측정한 비율(모든 순서에서 센 값)과 식의 값이 모든 간격에서 같은지 봅니다.</li>
+      <li>모든 쌍의 비율을 더한 값이 모든 순서의 평균 비교 수와 같은지 봅니다.</li>
+    </ol></div>
+  <div class="ctrl"><label for="e10n">크기 n (모든 순서를 돌립니다)</label><input type="range" id="e10n" min="2" max="8" step="1" value="5"><output id="e10no"></output></div>
+  <canvas id="c10" aria-label="간격 j − i 마다 쌍이 비교된 비율을 가로 막대로 나타낸 그림. 측정값과 식의 값을 함께 보인다."></canvas>
+  <div class="read" id="r10"></div>
+</div>
+<p>표를 읽습니다. n = 12 이하의 모든 쌍에서 정확한 분수 계산이 2 ÷ (j − i + 1) 과 같았습니다(n = 12 에서 66 개 쌍 모두) <span class="chip k">확인한 범위</span>. 모든 순서를 돌려 구한 평균 비교 수는 n = 1 부터 8 까지 <b data-v="b10_list"></b> 로 식 2(n + 1)H(n) − 4n 과 분수까지 같았습니다 <span class="chip k">확인한 범위</span>. n = 6 에서는 <b data-v="b10_103"></b> 이고 이 값이 상자 마지막 캡션의 10.30 입니다.</p>
+<p class="cap">파이썬 · 쌍의 확률과 평균을 분수로 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>from fractions import Fraction
+from functools import lru_cache
+from itertools import permutations
+
+@lru_cache(maxsize=None)
+def p_compared(i, j, lo, hi):
+    """값이 lo..hi 인 조각에서 피벗을 하나씩 고르게 뽑을 때, 값 i 와 j (i &lt; j) 가 언젠가 직접 비교될 확률(정확한 분수).
+    피벗 v 를 뽑으면: v 가 i 또는 j 이면 비교되고, i 와 j 사이면 갈라져 영영 비교 안 되고, 바깥이면 한쪽 조각에서 다시 한다."""
+    total = Fraction(0)
+    size = hi - lo + 1
+    for v in range(lo, hi + 1):
+        if v == i or v == j:
+            total += Fraction(1, size)
+        elif i &lt; v &lt; j:
+            pass
+        elif v &lt; i:
+            total += Fraction(1, size) * p_compared(i, j, v + 1, hi)
+        else:
+            total += Fraction(1, size) * p_compared(i, j, lo, v - 1)
+    return total
+
+print("n   쌍 (i, j) 의 수   확률이 2/(j-i+1) 과 정확히 같은 쌍   이웃한 쌍 (1, 2) 의 확률 · 양 끝 쌍 (1, n) 의 확률")
+for n in range(2, 13):
+    pairs = [(i, j) for i in range(1, n + 1) for j in range(i + 1, n + 1)]
+    ok = sum(1 for i, j in pairs if p_compared(i, j, 1, n) == Fraction(2, j - i + 1))
+    print(f"{n:&lt;4}{len(pairs):&gt;10}{ok:&gt;26}   {p_compared(1, 2, 1, n)} · {p_compared(1, n, 1, n)}")
+
+def first_pivot_comparisons(p):                           # 첫 값을 피벗으로 쓰는 퀵 정렬의 비교 수(조각마다 길이 - 1)
+    if len(p) &lt;= 1:
+        return 0
+    v = p[0]
+    left = [x for x in p[1:] if x &lt; v]
+    right = [x for x in p[1:] if x &gt; v]
+    return len(p) - 1 + first_pivot_comparisons(left) + first_pivot_comparisons(right)
+def H(n):
+    return sum(Fraction(1, k) for k in range(1, n + 1))
+print("n   모든 순서의 평균 비교 수 (분수)   2(n+1)H(n) - 4n")
+for n in range(1, 9):
+    tot = sum(first_pivot_comparisons(list(p)) for p in permutations(range(n)))
+    avg = Fraction(tot, len(list(permutations(range(n)))))
+    print(f"{n:&lt;4}{str(avg):&gt;22}{str(2 * (n + 1) * H(n) - 4 * n):&gt;24}  같음 {avg == 2 * (n + 1) * H(n) - 4 * n}")
+
+print("n = 4, 마지막 값을 피벗으로 하는 퀵 정렬, 모든 순서 24 가지에서 두 쌍의 비교 여부")
+def compared_pairs(p):                                # 비교된 쌍의 집합
+    seen = set()
+    def sort(lo, hi):
+        if lo &gt;= hi:
+            return
+        pv, i = p[hi], lo
+        for j in range(lo, hi):
+            seen.add((min(p[j], pv), max(p[j], pv)))
+            if p[j] &lt; pv:
+                p[i], p[j] = p[j], p[i]; i += 1
+        p[i], p[hi] = p[hi], p[i]
+        sort(lo, i - 1); sort(i + 1, hi)
+    sort(0, len(p) - 1)
+    return seen
+rows = [compared_pairs([v + 1 for v in q]) for q in permutations(range(4))]
+x13 = sum((1, 3) in r for r in rows); x24 = sum((2, 4) in r for r in rows); both = sum((1, 3) in r and (2, 4) in r for r in rows)
+print(f"P(X13) = {Fraction(x13, 24)}, P(X24) = {Fraction(x24, 24)}, 곱 = {Fraction(x13, 24) * Fraction(x24, 24)}, P(둘 다) = {Fraction(both, 24)}  → 독립이 아님: {Fraction(both, 24) != Fraction(x13, 24) * Fraction(x24, 24)}")
+print("여섯 쌍의 확률의 합 =", sum(Fraction(sum(pr in r for r in rows), 24) for pr in [(1,2),(1,3),(1,4),(2,3),(2,4),(3,4)]), "· 24 가지의 평균 비교 수 =", Fraction(sum(len(r) for r in rows), 24))</code></pre>
+<p class="cap">실행 결과</p>
+<pre><code>n   쌍 (i, j) 의 수   확률이 2/(j-i+1) 과 정확히 같은 쌍   이웃한 쌍 (1, 2) 의 확률 · 양 끝 쌍 (1, n) 의 확률
+2            1                         1   1 · 1
+3            3                         3   1 · 2/3
+4            6                         6   1 · 1/2
+5           10                        10   1 · 2/5
+6           15                        15   1 · 1/3
+7           21                        21   1 · 2/7
+8           28                        28   1 · 1/4
+9           36                        36   1 · 2/9
+10          45                        45   1 · 1/5
+11          55                        55   1 · 2/11
+12          66                        66   1 · 1/6
+n   모든 순서의 평균 비교 수 (분수)   2(n+1)H(n) - 4n
+1                        0                       0  같음 True
+2                        1                       1  같음 True
+3                      8/3                     8/3  같음 True
+4                     29/6                    29/6  같음 True
+5                     37/5                    37/5  같음 True
+6                   103/10                  103/10  같음 True
+7                   472/35                  472/35  같음 True
+8                 2369/140                2369/140  같음 True
+n = 4, 마지막 값을 피벗으로 하는 퀵 정렬, 모든 순서 24 가지에서 두 쌍의 비교 여부
+P(X13) = 2/3, P(X24) = 2/3, 곱 = 4/9, P(둘 다) = 1/3  → 독립이 아님: True
+여섯 쌍의 확률의 합 = 29/6 · 24 가지의 평균 비교 수 = 29/6</code></pre>
+<div class="key"><b class="h">이 절에서 얻은 것.</b> 번호 i, j 가 비교될 확률은 2 ÷ (j − i + 1) 이고, 퀵 정렬의 기대 비교 수는 모든 쌍에 대해 이 확률을 더한 것입니다. 다음 절이 이 합을 한 식으로 닫습니다.</div>
+</section>
+
+<section id="sec11">
+<h3 class="st"><span class="no3">§11</span>합을 닫고 병합 정렬과 비교하기 — 2(n + 1)H(n) − 4n</h3>
+<div class="bridge">§10 이 만든 합 Σ 2 ÷ (j − i + 1) 은 쌍마다 하나씩 더하는 식이라 n² 개 항입니다. 이 절은 같은 간격의 쌍을 모아 한 번에 더해 n 개 항의 식으로 줄이고, 그 값이 병합 정렬의 최악과 얼마나 다른지 잽니다.</div>
+<p>간격이 d = j − i 인 쌍은 n − d 개이고 각각의 확률이 2 ÷ (d + 1) 이므로, 합은 d = 1 부터 n − 1 까지 (n − d)·2 ÷ (d + 1) 의 합입니다. k = d + 1 로 바꾸면 합이 k = 2 부터 n 까지 2(n + 1 − k) ÷ k 가 됩니다. 이것을 둘로 나누면 2(n + 1)·(1/2 + 1/3 + … + 1/n) 에서 2(n − 1) 을 뺀 것이고, 괄호 안의 합에 1 을 더하면 <b class="term">조화수</b>(harmonic number) H(n) = 1 + 1/2 + … + 1/n 입니다. 정리하면 아래 식입니다.</p>
+<div class="eq"><span class="eqlab">퀵 정렬의 기대 비교 수</span>
+<math display="block"><mi>E</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>2</mn></mrow><mi>n</mi></munderover><mfrac><mrow><mn>2</mn><mo stretchy="false">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>−</mo><mi>k</mi><mo stretchy="false">)</mo></mrow><mi>k</mi></mfrac><mo>=</mo><mn>2</mn><mo stretchy="false">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mi>H</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo>−</mo><mn>4</mn><mi>n</mi></math>
+<span class="note">H(n) 은 1 + 1/2 + … + 1/n 입니다. 이 합이 ln n 에 오일러 상수(Euler's constant) γ = 0.5772… 를 더한 값에 가까워진다는 것은 알려진 결과이고 <span class="chip e">알려진 결과</span>, 수학 13장 §9 는 이 합이 끝없이 커진다는 데까지만 보입니다.</span></div>
+<p>이 근사를 식에 넣으면 E(n) ≈ 2n ln n + 2(γ − 2)n = 2n ln n − 2.846n 이고, 앞 항 2n ln n 이 <b class="term">주항</b>(leading term, n 이 크면 가장 크게 자라는 항)입니다. 2n ln n = 2 ln 2 · n log₂ n 이라 주항만 보면 E(n) 은 n log₂ n 의 2 ln 2 ≈ 1.386 배이고, 이것은 n 이 한없이 클 때의 말입니다. 실제 n 에서는 −2.846n 이라는 낮은 차수의 항이 비를 깎아서 1.386 에 천천히 다가갑니다. 아래 표가 그 모습입니다.</p>
+<div data-etable="1"></div>
+<p>표를 읽습니다. n = 1000 에서 E(n) ÷ (n log₂ n) 은 <b data-v="b11_r1000e"></b>, n = 10<sup>6</sup> 에서도 <b data-v="b11_lim"></b> 로 1.386 에 못 미칩니다. 근사식으로 헤아리면 1.386 의 1 % 안에 들려면 n 이 약 2<sup>205</sup> 쯤이어야 합니다 <span class="chip e">알려진 결과</span>. 그러니 「n log₂ n 의 1.386 배」는 점근적인 말이고, n = 1000 에서 평균은 병합 정렬의 최악보다 <b data-v="b11_qpct1000"></b> 큽니다. 3장이 퀵 정렬을 쓴다고 한 것은 비교 수가 아니라 칸을 옮기는 일의 비용과 메모리 때문이고, 이 편은 비교 수만 셉니다. 아래 실험으로 비율을 n 에 따라 봅니다.</p>
+<div class="lab" id="L11">
+  <p class="labtitle">실험 11 · 기대 비교 수 E(n) 과 병합 정렬의 최악 W(n) 의 비</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>n 을 10 부터 10<sup>6</sup> 까지 올려 E(n) ÷ W(n) 이 어디로 모이는지 봅니다.</li>
+      <li>n 이 작을 때(n ≤ 40) 합을 직접 더한 값과 닫힌 식이 같은지 봅니다.</li>
+      <li>무작위 피벗을 실제로 돌린 표본 평균이 식에 가까운지 봅니다(n ≤ 1000).</li>
+    </ol></div>
+  <div class="ctrl"><label for="e11n">크기 n (10 의 제곱수)</label><input type="range" id="e11n" min="1" max="6" step="0.25" value="3"><output id="e11no"></output></div>
+  <canvas id="c11" aria-label="n 에 따른 E(n) 을 n log₂ n 으로 나눈 값의 곡선. 점근값 1.386 의 점선이 있다."></canvas>
+  <div class="read" id="r11"></div>
+</div>
+<p>표를 읽습니다. n = 10 이면 E(n) 은 <b data-v="b11_e10"></b>, 병합 정렬의 최악 W(10) 은 <b data-v="b11_w10"></b> 이고, n = 1000 이면 E(1000) 이 <b data-v="b11_e1000"></b>, W(1000) 이 <b data-v="b11_w1000"></b>, 비는 <b data-v="b11_r1000"></b> 였습니다. n = 10<sup>6</sup> 에서는 E(n) ÷ (n log₂ n) 이 <b data-v="b11_lim"></b> 로 점근값 2 ln 2 ≈ 1.386 에 다가가고 있었지만 아직 거기 닿지는 않았습니다 <span class="chip k">확인한 범위</span>. n = 1 부터 40 까지 쌍마다 더한 합, 간격별 합, 점화식, 닫힌 식이 모두 일치했습니다 <span class="chip k">확인한 범위</span>.</p>
+<p class="cap">파이썬 · 합 네 가지와 병합 정렬과의 비 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>from fractions import Fraction
+from math import log, log2
+
+def lcg(seed):
+    s = (seed * 2654435761 + 12345) &amp; 0xFFFFFFFF
+    def nxt():
+        nonlocal s
+        s = (s * 1664525 + 1013904223) &amp; 0xFFFFFFFF
+        return s / 4294967296
+    return nxt
+
+def H(n):
+    return sum(Fraction(1, k) for k in range(1, n + 1))
+def pair_sum(n):                                          # 모든 쌍 i &lt; j 의 비교 확률 2/(j-i+1) 을 그대로 더한 값
+    return sum(Fraction(2, j - i + 1) for i in range(1, n + 1) for j in range(i + 1, n + 1))
+def by_gap(n):                                            # 같은 간격 d = j - i 끼리 묶어서: (n-d) 쌍마다 2/(d+1)
+    return sum(Fraction(2 * (n - d), d + 1) for d in range(1, n))
+def recur(n, memo={0: Fraction(0), 1: Fraction(0)}):      # E(n) = (n-1) + 평균_{피벗 k} [E(k) + E(n-1-k)]
+    if n not in memo:
+        memo[n] = (n - 1) + Fraction(2, n) * sum(recur(k) for k in range(n))
+    return memo[n]
+closed = lambda n: 2 * (n + 1) * H(n) - 4 * n
+def closed_float(n):                                      # 큰 n 은 분수 대신 부동소수점으로
+    return 2 * (n + 1) * sum(1 / k for k in range(1, n + 1)) - 4 * n
+
+print("n = 1..40 에서 (쌍을 하나씩 더함) = (간격별로 묶음) = (점화식) = 2(n+1)H(n) - 4n :",
+      all(pair_sum(n) == by_gap(n) == recur(n) == closed(n) for n in range(1, 41)))
+
+def quick_random_count(a, r):
+    a, cnt = a[:], [0]
+    def sort(lo, hi):
+        if lo &gt;= hi:
+            return
+        p = lo + int(r() * (hi - lo + 1))
+        a[p], a[hi] = a[hi], a[p]
+        pivot, i = a[hi], lo
+        for j in range(lo, hi):
+            cnt[0] += 1
+            if a[j] &lt; pivot:
+                a[i], a[j] = a[j], a[i]; i += 1
+        a[i], a[hi] = a[hi], a[i]
+        sort(lo, i - 1); sort(i + 1, hi)
+    sort(0, len(a) - 1)
+    return cnt[0]
+
+def merge_worst(n):
+    k = (n - 1).bit_length()
+    return n * k - 2 ** k + 1
+print("     n   퀵 기대값 E(n)   병합 최악   E(n) ÷ 병합 최악   n·log2 n - n + 1   표본 평균(200 번)")
+for n in (10, 100, 1000, 10000):
+    e = closed_float(n)
+    if n &lt;= 1000:
+        mean = sum(quick_random_count(list(range(n)), lcg(s)) for s in range(1, 201)) / 200
+        ms = f"{mean:&gt;14.1f}"
+    else:
+        ms = f"{'(재지 않음)':&gt;14}"
+    print(f"{n:&gt;6}{e:&gt;16.1f}{merge_worst(n):&gt;12}{e / merge_worst(n):&gt;18.3f}{n * log2(n) - n + 1:&gt;19.1f}  {ms}")
+print("2·ln 2 =", round(2 * log(2), 4), "· n = 10^6 에서 E(n) ÷ (n·log2 n) =", round(closed_float(10 ** 6) / (10 ** 6 * log2(10 ** 6)), 4))
+
+print("주항 2n ln n 과 (E(n) - 2n ln n) / n  (낮은 차수 항의 계수 2(γ - 2) = -2.8456 에 다가감):")
+for n in (10, 1000, 10 ** 6):
+    e = closed_float(n)
+    print(f"  n = {n:&gt;7}: E(n) = {e:&gt;14.1f} · 2n ln n = {2 * n * log(n):&gt;14.1f} · (E - 주항)/n = {(e - 2 * n * log(n)) / n:.3f}")</code></pre>
+<p class="cap">실행 결과</p>
+<pre><code>n = 1..40 에서 (쌍을 하나씩 더함) = (간격별로 묶음) = (점화식) = 2(n+1)H(n) - 4n : True
+     n   퀵 기대값 E(n)   병합 최악   E(n) ÷ 병합 최악   n·log2 n - n + 1   표본 평균(200 번)
+    10            24.4          25             0.977               24.2            24.5
+   100           647.9         573             1.131              565.4           646.4
+  1000         10985.9        8977             1.224             8966.8         11025.9
+ 10000        155771.7      123617             1.260           122878.1         (재지 않음)
+2·ln 2 = 1.3863 · n = 10^6 에서 E(n) ÷ (n·log2 n) = 1.2435
+주항 2n ln n 과 (E(n) - 2n ln n) / n  (낮은 차수 항의 계수 2(γ - 2) = -2.8456 에 다가감):
+  n =      10: E(n) =           24.4 · 2n ln n =           46.1 · (E - 주항)/n = -2.161
+  n =    1000: E(n) =        10985.9 · 2n ln n =        13815.5 · (E - 주항)/n = -2.830
+  n = 1000000: E(n) =     24785482.2 · 2n ln n =     27631021.1 · (E - 주항)/n = -2.846</code></pre>
+<div class="key"><b class="h">이 소단원에서 얻은 것.</b> 퀵 정렬의 기대 비교 수는 2(n + 1)H(n) − 4n 이고, n 이 한없이 클 때 n log₂ n 의 1.386 배에 가까워집니다(n = 1000 에서는 <b data-v="b11_r1000e"></b> 배). 최악은 고정 규칙이면 입력이 정하고, 무작위 피벗이면 운이 정하는데 평균은 병합 정렬의 최악보다 크지만 같은 모양(n log n)입니다. 이제 줄을 세우지 않고 k 번째 값만 찾는 문제에 같은 계산을 씁니다.</div>
+</section>
+
+<h2 class="grp" id="grpE"><span class="no">E</span>선택 — 줄 세우지 않고 k 번째만</h2>
+<p class="grplead">이 소단원의 물음: 줄 전체를 세우지 않고 k 번째로 작은 값 하나만 찾으면 비교가 얼마나 줄고, 그 최악을 입력이 아닌 방법으로 막을 수 있는가.</p>
+
+<section id="sec12">
+<h3 class="st"><span class="no3">§12</span>퀵 선택 — 필요한 쪽만 다시 한다</h3>
+<div class="bridge">정렬한 뒤 k 번째를 집으면 W(n) 번쯤 듭니다. 퀵 정렬은 분할 뒤 두 쪽을 모두 다시 정렬하지만, k 번째가 어느 쪽에 있는지는 알 수 있으니 그 쪽만 다시 하면 됩니다.</div>
+<p>피벗으로 가른 뒤 피벗의 자리가 p 라 하겠습니다. p 가 찾는 k 번째의 자리와 같으면 그 값이 답이고, k 가 p 보다 작으면 왼쪽만, 크면 오른쪽만 같은 일을 되풀이합니다. 이것이 <b class="term">퀵 선택</b>(quickselect)입니다. 아래 상자가 값 일곱 개에서 다섯 번째로 작은 값을 찾습니다.</p>
+<div class="stepper" id="sS12" data-scene="algo_br_select" data-title="퀵 선택 — 값 일곱 개, 다섯 번째로 작은 값"></div>
+<div class="read" id="rS12"></div>
+<p><b>상자가 멈추는 줄.</b> 이 상자는 <span data-stops="sS12"></span> 에서 멈춥니다. <span data-ln="sS12" data-m="^  p = partition"></span>번 줄이 분할이고 상자는 칸마다 한 단계씩 멈춥니다. <span data-ln="sS12" data-m="k == p"></span>번 줄이 찾은 경우를 가려내는 비교입니다. 이 비교에서 k 가 p 보다 작으면 <span data-ln="sS12" data-m="else if \(k &lt; p\)"></span>번 줄을 거쳐 <span data-ln="sS12" data-m="왼쪽만 재귀"></span>번 줄(왼쪽만 이어 감)로, 크면 <span data-ln="sS12" data-m="^  else$"></span>번 줄을 거쳐 <span data-ln="sS12" data-m="오른쪽만 재귀"></span>번 줄(오른쪽만 이어 감)로 가서, 필요한 쪽 하나만 이어 갑니다. 상자는 마지막 값을 피벗으로 합니다. 이 상자의 k 와 p 는 0 에서 세는 번호(인덱스)라서 5 번째로 작은 값이 k = 4 입니다. §13 의 상자는 1 에서 세는 순위를 써서 기준이 다르니 그 절의 표를 보십시오.</p>
+<p>평균 걸음을 §10 과 같은 방식으로 셉니다. 크기 n 에서 k 번째를 찾는 평균 비교 수를 E(n, k) 라 하면 피벗의 자리가 p 일 때(모두 같은 확률 1/n) 비교는 n − 1 번이고, 남는 일은 k 가 있는 쪽 하나뿐이어서 E(n, k) = (n − 1) + (1/n)·Σ(p ≠ k 인 모든 p 에 대해 k 가 있는 쪽의 E) 입니다. 이 점화식을 풀면 닫힌 식이 나오고, 아래 실험이 두 값을 비교합니다. 중앙값을 찾을 때의 평균은 n 이 크면 (2 + 2 ln 2)n ≈ 3.386n 입니다. 한 번에 반씩 줄면 n + n/2 + n/4 + … = 2n 이라는 어림은 매번 정확히 반이 되는 낙관의 경우여서 평균보다 작습니다.</p>
+<div class="lab" id="L12">
+  <p class="labtitle">실험 12 · 퀵 선택의 평균 비교 수와 정렬한 뒤 집는 값</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>k 를 가장 작은 값에서 중앙값까지 끌어 평균이 어떻게 변하는지 봅니다. 가장 작은 값 쪽과 가운데 쪽 가운데 어느 쪽이 싼지 봅니다.</li>
+      <li>n 을 키우며 평균 ÷ n 이 어디로 가는지, 병합 정렬의 최악과 견주어 얼마나 싼지 봅니다.</li>
+      <li>정렬된 입력에서 처음 값을 피벗으로 하면 마지막 값을 찾는 비교가 n(n − 1) ÷ 2 가 되는지 봅니다.</li>
+    </ol></div>
+  <div class="ctrl"><label for="e12n">크기 n (홀수)</label><input type="range" id="e12n" min="11" max="401" step="10" value="101"><output id="e12no"></output></div>
+  <div class="ctrl"><label for="e12k">찾는 순위 비율 (0 = 가장 작은 값, 100 = 가장 큰 값)</label><input type="range" id="e12k" min="0" max="100" step="5" value="50"><output id="e12ko"></output></div>
+  <canvas id="c12" aria-label="퀵 선택의 평균 비교 수, 2n 어림, 병합 정렬 최악을 가로 막대 셋으로 견준 그림."></canvas>
+  <div class="read" id="r12"></div>
+</div>
+<p>표를 읽습니다. 중앙값을 찾는 평균 비교 수는 n = 11 에서 <b data-v="b12_e11"></b>(n 의 <b data-v="b12_r11"></b> 배), n = 101 에서 <b data-v="b12_e101"></b>(<b data-v="b12_r101"></b> 배), n = 401 에서 <b data-v="b12_e401"></b>(<b data-v="b12_r401"></b> 배)이고 병합 정렬의 최악은 <b data-v="b12_w401"></b> 으로 평균이 <b data-v="b12_wr"></b> 배 쌉니다. 가장 작은 값(k = 0)을 찾는 평균은 n = 401 에서 <b data-v="b12_min401"></b> 으로 n 의 약 2 배이고, 반씩 줄어드는 어림 <b data-v="b12_half"></b> 과 가깝습니다. 최악은 정렬된 입력에서 처음 값을 피벗으로 마지막 값을 찾을 때 99·100 ÷ 2 = <b data-v="b12_worst"></b> 이었습니다(n = 100) <span class="chip k">확인한 범위</span>. 닫힌 식은 n = 1 부터 40 까지 모든 k 에서 점화식의 정확한 값과 같았고, n ≤ 8 에서는 모든 순서를 돌려 센 평균과도 분수까지 같았습니다 <span class="chip k">확인한 범위</span>.</p>
+<p class="cap">파이썬 · 퀵 선택의 평균을 정확히 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>from fractions import Fraction
+from functools import lru_cache
+from itertools import permutations
+from math import log
+
+@lru_cache(maxsize=None)
+def E(n, k):
+    """크기 n 조각에서 k 번째(0 부터) 작은 값을 퀵셀렉트로 찾을 때 기대 비교 수(피벗은 고르게 뽑음)."""
+    if n &lt;= 1:
+        return Fraction(0)
+    tot = Fraction(0)
+    for p in range(n):                                    # 피벗이 p 번째로 작은 값일 확률 1/n
+        if p == k:
+            continue
+        tot += E(p, k) if k &lt; p else E(n - 1 - p, k - p - 1)
+    return (n - 1) + tot / n
+
+def select_first(a, k):                                   # 첫 값을 피벗으로 쓰는 퀵셀렉트의 비교 수
+    c = 0
+    while len(a) &gt; 1:
+        v = a[0]
+        left = [x for x in a[1:] if x &lt; v]
+        right = [x for x in a[1:] if x &gt; v]
+        c += len(a) - 1
+        if k == len(left):
+            break
+        if k &lt; len(left):
+            a = left
+        else:
+            k, a = k - len(left) - 1, right
+    return c
+
+print("n  k   모든 순서를 돌린 평균   점화식 E(n, k)   같음")
+for n, k in ((5, 0), (5, 2), (6, 3), (7, 1), (7, 3), (8, 4)):
+    tot = sum(select_first(list(p), k) for p in permutations(range(n)))
+    avg = Fraction(tot, len(list(permutations(range(n)))))
+    print(f"{n:&lt;3}{k:&lt;4}{str(avg):&gt;16}{str(E(n, k)):&gt;18}   {avg == E(n, k)}")
+
+def worst(a, k):
+    return select_first(a, k)
+print("정렬된 100 개에서 첫 값 피벗으로 맨 끝(k=99)을 찾으면:", worst(list(range(100)), 99), "= 99·100/2 =", 99 * 100 // 2)
+
+def Hf(n):
+    return sum(1 / i for i in range(1, n + 1))
+def closed(n, k):                                         # 알려진 닫힌 식(m = k + 1): 2((n+1)H(n) - (n+3-m)H(n+1-m) - (m+2)H(m) + n + 3)
+    m = k + 1
+    return 2 * ((n + 1) * Hf(n) - (n + 3 - m) * Hf(n + 1 - m) - (m + 2) * Hf(m) + n + 3)
+print("n = 1..40, 모든 k 에서 점화식 = 닫힌 식(허용 오차 1e-9):", all(abs(float(E(n, k)) - closed(n, k)) &lt; 1e-9 for n in range(1, 41) for k in range(n)))
+
+print("       n   중앙값 기대 비교 수   ÷ n   병합 정렬 최악   가장 작은 값(k=0)  n + n/2 + n/4 + ...")
+for n in (11, 101, 1001, 10001, 100001):
+    k = (n - 1).bit_length()
+    print(f"{n:&gt;8}{closed(n, n // 2):&gt;16.1f}{closed(n, n // 2) / n:&gt;9.3f}{n * k - 2 ** k + 1:&gt;14}{closed(n, 0):&gt;16.1f}{sum(n / 2 ** t for t in range(40)):&gt;20.1f}")
+print("2 + 2·ln 2 =", round(2 + 2 * log(2), 4))</code></pre>
+<p class="cap">실행 결과</p>
+<pre><code>n  k   모든 순서를 돌린 평균   점화식 E(n, k)   같음
+5  0             163/30            163/30   True
+5  2             101/15            101/15   True
+6  3             269/30            269/30   True
+7  1               72/7              72/7   True
+7  3             402/35            402/35   True
+8  4           5861/420          5861/420   True
+정렬된 100 개에서 첫 값 피벗으로 맨 끝(k=99)을 찾으면: 4950 = 99·100/2 = 4950
+n = 1..40, 모든 k 에서 점화식 = 닫힌 식(허용 오차 1e-9): True
+       n   중앙값 기대 비교 수   ÷ n   병합 정렬 최악   가장 작은 값(k=0)  n + n/2 + n/4 + ...
+      11            22.1    2.007            29            16.0                22.0
+     101           310.3    3.072           580           191.6               202.0
+    1001          3339.7    3.336          8987          1987.0              2002.0
+   10001         33798.0    3.379        123631         19982.4             20002.0
+  100001        338546.0    3.385       1568946        199977.8            200002.0
+2 + 2·ln 2 = 3.3863</code></pre>
+<div class="key"><b class="h">이 절에서 얻은 것.</b> 퀵 선택의 평균 비교 수는 중앙값에서 (2 + 2 ln 2)n 쯤, 가장 작은 값에서 2n 쯤이어서 정렬한 뒤 집는 것보다 훨씬 쌉니다. 그러나 최악은 여전히 n(n − 1) ÷ 2 입니다. 입력이 규칙을 아는 상대여도 선형 걸음을 보장하는 방법이 다음 절입니다.</div>
+</section>
+
+<section id="sec13">
+<h3 class="st"><span class="no3">§13</span>중앙값의 중앙값 — 최악도 선형으로</h3>
+<div class="bridge">§12 의 최악은 피벗이 한쪽으로 몰릴 때였습니다. 피벗이 한쪽으로 크게 치우치지 않음을 규칙으로 보장하면 최악도 막을 수 있는가를 이 절이 묻습니다.</div>
+<p>피벗을 값 하나가 아니라 훑어서 중앙값에 가깝게 고르는 방법이 <b class="term">중앙값의 중앙값</b>(median of medians)입니다. 입력을 g 개씩 묶고(g 는 홀수) 묶음마다 중앙값을 구한 뒤, 그 중앙값들의 중앙값을 같은 방법으로 재귀해 구해 피벗으로 씁니다. 상자는 g = 5 입니다.</p>
+<p>이 피벗이 가운데 근처임을 셉니다. 묶음은 m = ⌊n/g⌋ 개이고(나머지 값은 묶지 않습니다), 피벗은 m 개 중앙값 가운데 순위가 가운데인 값이라 피벗 이하인 중앙값이 적어도 ⌈m/2⌉ 개입니다. 그런 묶음마다 자기 중앙값 이하인 값이 (g + 1) ÷ 2 개(중앙값 자신 포함)이므로 피벗 이하인 값은 적어도 ((g + 1) ÷ 2)·⌈m/2⌉ 개이고, 피벗 자신을 빼면 피벗보다 작은 값이 적어도 L = ((g + 1) ÷ 2)·⌈m/2⌉ − 1 개입니다. 위쪽도 대칭이라 피벗보다 큰 값도 적어도 L 개이고, 그래서 재귀하는 쪽은 많아야 n − 1 − L 개입니다. g = 5 이면 L 이 3n/10 쯤이라 큰 쪽이 7n/10 쯤입니다. 이 「쯤」을 버림까지 포함해 세어 본 것이 아래 표이고, 오른쪽 두 열은 고정 시드 입력 300 개에서 실제로 잰 값입니다.</p>
+<div data-mmtable="1"></div>
+<div class="stepper" id="sS13" data-scene="algo_br_medians" data-title="중앙값의 중앙값 — 값 열다섯 개, 묶음 5"></div>
+<div class="read" id="rS13"></div>
+<p><b>상자가 멈추는 줄.</b> 이 상자는 <span data-stops="sS13"></span> 에서 멈춥니다. <span data-ln="sS13" data-m="^  5개씩 묶어"></span>번 줄이 묶음의 중앙값을 구하는 일이고 묶음마다 한 단계씩 멈춥니다. <span data-ln="sS13" data-m="pivot ← SELECT"></span>번 줄이 중앙값들의 중앙값을 재귀로 구하는 일, <span data-ln="sS13" data-m="p ← partition"></span>번 줄이 그 피벗으로 나누는 일입니다. 마지막 캡션은 작은 쪽 8 개와 큰 쪽 6 개를 세어 양쪽이 모두 3n/10 = 4.5 개 이상이고 7n/10 = 10.5 개 이하임을 확인합니다(n = 15 의 보장 L = 5 도 지켜졌습니다). 같은 상자의 k 와 순위는 §12 상자와 세는 기준이 달라서 아래 표에 모았습니다.</p>
+<div class="tbwrap"><table class="route"><tr><th>쓰는 곳</th><th class="l">k 와 피벗 자리를 세는 방법</th><th class="l">예</th></tr><tr><td>§12 상자</td><td class="l">0 부터 센 번호(인덱스)</td><td class="l">5 번째로 작은 값 = k 4, 피벗이 놓인 자리 p = 2</td></tr><tr><td>§13 상자</td><td class="l">1 부터 센 순위</td><td class="l">12 번째로 작은 값 = k 12, 피벗의 순위 = 9 (그래서 k 가 더 커서 큰 쪽)</td></tr><tr><td>이 편의 파이썬·실험</td><td class="l">0 부터 센 번호</td><td class="l">12 번째로 작은 값 = k 11</td></tr></table></div>
+<p>이제 총 걸음이 선형인지를 점화식으로 봅니다. 이번에는 n 앞의 계수를 어림으로 1 이라 두지 않고, 코드가 실제로 하는 비교를 셉니다. 묶음마다 삽입 정렬로 중앙값을 구하는 데 한 묶음에 많아야 g(g − 1) ÷ 2 번(g = 5 면 10 번)이라 묶음 전체로 약 n(g − 1) ÷ 2 번, 피벗으로 나누는 데 n − 1 번이고, 여기에 피벗을 구하는 재귀 T(⌊n/g⌋)와 필요한 쪽 하나를 이어 가는 재귀(많아야 n − 1 − L 개)가 더해집니다. 그래서 n 앞의 계수는 (g − 1) ÷ 2 + 1 = (g + 1) ÷ 2 입니다(g = 3 이면 2, g = 5 면 3, g = 7 이면 4). 이것이 <b class="term">최악 상계 점화식</b>(worst-case bound recurrence)입니다.</p>
+<div class="eq"><span class="eqlab">중앙값의 중앙값의 비교 수 상계</span>
+<math display="block"><mi>T</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo>≈</mo><mfrac><mrow><mi>g</mi><mo>+</mo><mn>1</mn></mrow><mn>2</mn></mfrac><mi>n</mi><mo>+</mo><mi>T</mi><mo stretchy="false">(</mo><mfrac><mi>n</mi><mi>g</mi></mfrac><mo stretchy="false">)</mo><mo>+</mo><mi>T</mi><mo stretchy="false">(</mo><mfrac><mrow><mn>3</mn><mi>g</mi><mo>−</mo><mn>1</mn></mrow><mrow><mn>4</mn><mi>g</mi></mrow></mfrac><mi>n</mi><mo stretchy="false">)</mo></math>
+<span class="note">모양을 읽기 위한 어림입니다. 아래 실험과 표의 T(n) 은 이 어림이 아니라, 묶음 정렬 ⌊n/g⌋·g(g − 1) ÷ 2 와 n − 1 번의 분할과 위 L 을 그대로 넣은 정확한 점화식(n ≤ g 이면 n(n − 1) ÷ 2)이고, 작은 n 에서는 T 가 줄기도 해서 재귀하는 쪽의 상계는 그 크기 이하에서 가장 큰 T 로 잡습니다.</span></div>
+<p>모양에서 읽는 것은 두 수입니다. 재귀 두 항의 계수의 합 s = 1/g + (3g − 1) ÷ (4g) 가 1 보다 작으면 T(n) 이 n 의 상수배로 접히고 그 상수는 계수 c = (g + 1) ÷ 2 를 써서 c ÷ (1 − s) 쯤이며, s 가 1 이면 층마다 n 씩 쌓여 n log n 이고(1장 §8 마스터 정리의 경계 경우) 1 보다 크면 n 보다 빨리 자랍니다.</p>
+<div class="lab" id="L13">
+  <p class="labtitle">실험 13 · 묶음 크기 g 를 바꿔 점화식의 합과 걸음 수를 본다</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>g 를 3, 5, 7, 9 로 바꿔 계수의 합 s 가 1 이상인지 미만인지 봅니다.</li>
+      <li>n 을 키우며 T(n) ÷ n 이 g 에 따라 어떻게 변하는지 봅니다. g = 3 에서는 계속 자라는지 봅니다.</li>
+      <li>고정 시드 입력 스무 개로 실제 중앙값 선택을 돌려 센 평균이 점화식의 상계보다 작은지 견줍니다.</li>
+    </ol></div>
+  <div class="btns" id="e13g" role="group" aria-label="묶음 크기 고르기"></div>
+  <div class="ctrl"><label for="e13n">크기 n (10 의 제곱수)</label><input type="range" id="e13n" min="2" max="6" step="0.5" value="4"><output id="e13no"></output></div>
+  <canvas id="c13" aria-label="묶음 크기마다 n 에 따른 T(n) 을 n 으로 나눈 값의 곡선."></canvas>
+  <div class="read" id="r13"></div>
+</div>
+<p>표를 읽습니다. 계수의 합 s 는 g = 3 에서 1, g = 5 에서 <b data-v="b13_s5"></b>, g = 7 에서 <b data-v="b13_s7"></b>, g = 9 에서 <b data-v="b13_s9"></b> 입니다. 그래서 상계 점화식이 만드는 T(n) ÷ n 은 n = 10<sup>2</sup> 부터 10<sup>6</sup> 까지 g = 3 은 <b data-v="b13_t3"></b> 계속 자라고, g = 5 는 <b data-v="b13_t5"></b>, g = 7 은 <b data-v="b13_t7"></b> 늘기는 하지만 g = 5 는 <b data-v="b13_lim5"></b>, g = 7 은 <b data-v="b13_lim7"></b>(= c ÷ (1 − s))에 다가가는 중이라 한없이 자라지는 않습니다 <span class="chip k">확인한 범위</span>. 이 값은 상계, 곧 이 코드가 어떤 입력에서도 넘지 못하는 값입니다. 아래 표가 g 마다 상계와 실측을 n = 1005 에서 나란히 놓습니다.</p>
+<div data-medtable="1"></div>
+<p>고정 시드 입력 스무 개에서 n = 1005 로 중앙값을 찾을 때 센 평균 비교 수는 g = 3 에서 <b data-v="b13_m3"></b>, g = 5 에서 <b data-v="b13_m5"></b>, g = 7 에서 <b data-v="b13_m7"></b> 이었고 모두 정답과 같았습니다 <span class="chip k">확인한 범위</span>. 상계가 실측보다 큰 것은 당연합니다. 상계는 가장 나쁜 입력의 길을 따라가고 실측은 섞인 입력의 평균입니다. g = 5 에서 n = 1005 의 상계는 <b data-v="b13_ub5"></b> 로 실측 평균의 <b data-v="b13_ubr5"></b> 배입니다. 상계가 실제 최악과 같은지는 이 편이 모릅니다. 선형 최악을 보장하는 대가는 큰 상수이고, 이 입력에서 퀵 선택의 평균 (3.4n 쯤)이 이보다 작았습니다.</p>
+<p class="cap">파이썬 · 중앙값의 중앙값과 점화식 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>from math import ceil
+from fractions import Fraction
+
+def lcg(seed):
+    s = (seed * 2654435761 + 12345) &amp; 0xFFFFFFFF
+    def nxt():
+        nonlocal s
+        s = (s * 1664525 + 1013904223) &amp; 0xFFFFFFFF
+        return s / 4294967296
+    return nxt
+
+def mom_select(a, k, g, cnt):
+    """중앙값의 중앙값으로 피벗을 정하는 선택. 값은 서로 달라야 한다. k 번째(0부터) 작은 값을 돌려주고 비교 수를 cnt[0] 에 쌓는다."""
+    if len(a) &lt;= g:
+        b = sorted(a)                                     # 작은 조각은 삽입 정렬로: 비교 수는 직접 센다
+        for i in range(1, len(a)):
+            j = i
+            while j &gt; 0:
+                cnt[0] += 1
+                if a[j - 1] &lt;= a[j]: break
+                a[j - 1], a[j] = a[j], a[j - 1]; j -= 1
+        return b[k]
+    meds = []
+    for t in range(0, len(a) - len(a) % g, g):            # g 개씩 묶고(남는 꼬리는 버림) 묶음마다 중앙값을 구한다
+        grp = a[t:t + g]
+        for i in range(1, g):
+            j = i
+            while j &gt; 0:
+                cnt[0] += 1
+                if grp[j - 1] &lt;= grp[j]: break
+                grp[j - 1], grp[j] = grp[j], grp[j - 1]; j -= 1
+        meds.append(grp[g // 2])
+    pivot = mom_select(meds[:], len(meds) // 2, g, cnt)   # 중앙값들의 중앙값
+    cnt[0] += len(a) - 1                                   # 피벗과 나머지를 한 번씩 비교
+    left = [x for x in a if x &lt; pivot]
+    right = [x for x in a if x &gt; pivot]
+    if k &lt; len(left):
+        return mom_select(left, k, g, cnt)
+    if k == len(left):
+        return pivot
+    return mom_select(right, k - len(left) - 1, g, cnt)
+
+def split_stats(a, g):                                     # 피벗(중앙값의 중앙값)보다 작은/큰 값의 개수
+    meds = [sorted(a[t:t + g])[g // 2] for t in range(0, len(a) - len(a) % g, g)]
+    pivot = sorted(meds)[len(meds) // 2]
+    return sum(1 for x in a if x &lt; pivot), sum(1 for x in a if x &gt; pivot)
+
+print("묶음 크기 g   큰 쪽 상한 비율 (3g-1)/(4g)   점화식 두 항의 합 1/g + (3g-1)/(4g)")
+for g in (3, 5, 7, 9):
+    big = Fraction(3 * g - 1, 4 * g)
+    print(f"{g:&gt;8}{str(big):&gt;26}{str(Fraction(1, g) + big):&gt;28}  = {float(Fraction(1, g) + big):.4f}")
+
+print("g=5, n = 5m 개를 서로 다른 고정 시드 입력 300 개씩 훑어 본 가장 나쁜 작은 쪽·큰 쪽 비율")
+for n in (15, 25, 55, 105, 505):
+    worst_small = 1.0
+    for s in range(1, 301):
+        r = lcg(n * 1000 + s)
+        a = sorted(range(n), key=lambda _: r())
+        lo_, hi_ = split_stats(a, 5)
+        worst_small = min(worst_small, lo_ / n, hi_ / n)
+    m = n // 5
+    print(f"  n = {n:&gt;3}: 가장 작았던 쪽 {worst_small:.3f} · 보장 3·⌈m/2⌉/n - 1/n = {(3 * ceil(m / 2) - 1) / n:.3f}")
+
+print("   n   g=3 비교 수   g=5 비교 수   g=7 비교 수   (고정 시드 입력 20 개 평균, k = 중앙값, 답이 정렬한 결과와 다른 경우 수)")
+for n in (105, 1005, 10005):
+    row, bad = [], 0
+    for g in (3, 5, 7):
+        tot = 0
+        for s in range(1, 21):
+            r = lcg(s + 50)
+            a = sorted(range(n), key=lambda _: r())
+            c = [0]
+            ans = mom_select(a[:], n // 2, g, c)
+            bad += ans != sorted(a)[n // 2]
+            tot += c[0]
+        row.append(tot / 20)
+    print(f"{n:&gt;6}{row[0]:&gt;12.0f}{row[1]:&gt;14.0f}{row[2]:&gt;14.0f}   틀림 {bad}")
+
+def bound_table(g, N):
+    """최악 상계 점화식. n &lt;= g 이면 T(n) = n(n-1)/2, 아니면
+    T(n) = ⌊n/g⌋·g(g-1)/2 (묶음 정렬) + (n-1) (분할) + T(⌊n/g⌋) + max(T(s) : s &lt;= n-1-L),  L = ((g+1)/2)·⌈m/2⌉ - 1,  m = ⌊n/g⌋.
+    작은 n 에서는 T 가 줄기도 하므로 재귀하는 쪽은 그 크기 이하에서 가장 큰 T 로 잡는다."""
+    T, PM = [0] * (N + 1), [0] * (N + 1)
+    for n in range(N + 1):
+        if n &lt;= g:
+            T[n] = n * (n - 1) // 2
+        else:
+            m = n // g
+            L = (g + 1) // 2 * ceil(m / 2) - 1
+            T[n] = m * (g * (g - 1) // 2) + (n - 1) + T[m] + PM[n - 1 - L]
+        PM[n] = max(PM[n - 1], T[n]) if n else T[n]
+    return T
+print("최악 상계 점화식 값 ÷ n   (n = 10^2 .. 10^6),  n 의 계수 c = (g+1)/2,  극한 c/(1-s)")
+bounds = {}
+for g in (3, 5, 7, 9):
+    T = bound_table(g, 10 ** 6)
+    bounds[g] = T
+    s_ = Fraction(1, g) + Fraction(3 * g - 1, 4 * g)
+    lim = f"{float(Fraction(g + 1, 2) / (1 - s_)):.1f}" if s_ &lt; 1 else "없음"
+    print(f"  g = {g}:", "  ".join(f"{T[10 ** e] / 10 ** e:6.2f}" for e in range(2, 7)), f"  c = {Fraction(g + 1, 2)}  극한 {lim}")
+print("n = 1005 에서 상계 ÷ n 과 실측 평균 ÷ n (입력 20 개)")
+for g in (3, 5, 7, 9):
+    tot = 0
+    for s in range(1, 21):
+        r = lcg(s + 50)
+        a = sorted(range(1005), key=lambda _: r())
+        c = [0]
+        mom_select(a[:], 1005 // 2, g, c)
+        assert c[0] &lt;= bounds[g][1005]
+        tot += c[0]
+    print(f"  g = {g}: 상계 {bounds[g][1005] / 1005:6.2f}  실측 {tot / 20 / 1005:6.2f}   (상계 {bounds[g][1005]:,} · 실측 평균 {tot / 20:,.0f})")</code></pre>
+<p class="cap">실행 결과</p>
+<pre><code>묶음 크기 g   큰 쪽 상한 비율 (3g-1)/(4g)   점화식 두 항의 합 1/g + (3g-1)/(4g)
+       3                       2/3                           1  = 1.0000
+       5                      7/10                        9/10  = 0.9000
+       7                       5/7                         6/7  = 0.8571
+       9                     13/18                         5/6  = 0.8333
+g=5, n = 5m 개를 서로 다른 고정 시드 입력 300 개씩 훑어 본 가장 나쁜 작은 쪽·큰 쪽 비율
+  n =  15: 가장 작았던 쪽 0.333 · 보장 3·⌈m/2⌉/n - 1/n = 0.333
+  n =  25: 가장 작았던 쪽 0.320 · 보장 3·⌈m/2⌉/n - 1/n = 0.320
+  n =  55: 가장 작았던 쪽 0.382 · 보장 3·⌈m/2⌉/n - 1/n = 0.309
+  n = 105: 가장 작았던 쪽 0.410 · 보장 3·⌈m/2⌉/n - 1/n = 0.305
+  n = 505: 가장 작았던 쪽 0.457 · 보장 3·⌈m/2⌉/n - 1/n = 0.301
+   n   g=3 비교 수   g=5 비교 수   g=7 비교 수   (고정 시드 입력 20 개 평균, k = 중앙값, 답이 정렬한 결과와 다른 경우 수)
+   105         610           614           666   틀림 0
+  1005        7897          6960          7918   틀림 0
+ 10005       90909         78892         81969   틀림 0
+최악 상계 점화식 값 ÷ n   (n = 10^2 .. 10^6),  n 의 계수 c = (g+1)/2,  극한 c/(1-s)
+  g = 3:  10.88   18.13   25.42   32.74   39.79   c = 2  극한 없음
+  g = 5:  12.29   17.50   21.26   24.00   25.84   c = 3  극한 30.0
+  g = 7:  14.14   19.86   23.27   25.28   26.42   c = 4  극한 28.0
+  g = 9:  15.76   22.84   26.28   28.06   28.98   c = 5  극한 30.0
+n = 1005 에서 상계 ÷ n 과 실측 평균 ÷ n (입력 20 개)
+  g = 3: 상계  18.09  실측   7.86   (상계 18,177 · 실측 평균 7,897)
+  g = 5: 상계  17.49  실측   6.93   (상계 17,581 · 실측 평균 6,960)
+  g = 7: 상계  19.80  실측   7.88   (상계 19,904 · 실측 평균 7,918)
+  g = 9: 상계  23.11  실측   8.37   (상계 23,226 · 실측 평균 8,413)</code></pre>
+<div class="key"><b class="h">이 절에서 얻은 것.</b> 중앙값의 중앙값은 피벗이 양쪽 크기를 3 ÷ 10 쯤 이상으로 지키게 해 g = 5, 7, 9 에서 최악 상계 점화식이 선형으로 접히게 합니다(g = 5 이면 상계가 n 의 <b data-v="b13_lim5"></b> 배로 다가갑니다). g = 3 은 계수의 합이 1 이라 n log n 으로 자랍니다. 선형 최악이라는 보장은 큰 상수의 값이고, 평균의 퀵 선택이 더 쌉니다.</div>
+</section>
+
+<h2 class="grp" id="grpF"><span class="no">F</span>마무리 — 점검하고 매듭짓기</h2>
+
+<section id="sec14">
+<h3 class="st"><span class="no3">§14</span>연습 — 직접 확인하기</h3>
+<div class="bridge">앞 절들의 도구를 열 문제로 점검합니다. 보기를 고르고 「확인」을 누르면 맞았는지 알려 주고, 「풀이 보기」에서 계산한 값으로 설명합니다. 보기와 풀이의 숫자는 모두 이 문서가 계산한 값입니다.</div>
+<div class="ex" id="ex1">
+  <p><b>문제 1.</b> <span id="q1t"></span></p>
+  <div class="opts" id="o1"></div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s1"></span></details>
+</div>
+<div class="ex" id="ex2">
+  <p><b>문제 2.</b> <span id="q2t"></span></p>
+  <div class="opts" id="o2"></div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s2"></span></details>
+</div>
+<div class="ex" id="ex3">
+  <p><b>문제 3.</b> <span id="q3t"></span></p>
+  <div class="opts" id="o3"></div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s3"></span></details>
+</div>
+<div class="ex" id="ex4">
+  <p><b>문제 4.</b> <span id="q4t"></span></p>
+  <div class="opts" id="o4"></div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s4"></span></details>
+</div>
+<div class="ex" id="ex5">
+  <p><b>문제 5.</b> <span id="q5t"></span></p>
+  <div class="opts" id="o5"></div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s5"></span></details>
+</div>
+<div class="ex" id="ex6">
+  <p><b>문제 6.</b> <span id="q6t"></span></p>
+  <div class="opts" id="o6"></div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s6"></span></details>
+</div>
+<div class="ex" id="ex7">
+  <p><b>문제 7.</b> <span id="q7t"></span></p>
+  <div class="opts" id="o7"></div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s7"></span></details>
+</div>
+<div class="ex" id="ex8">
+  <p><b>문제 8.</b> <span id="q8t"></span></p>
+  <div class="opts" id="o8"></div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s8"></span></details>
+</div>
+<div class="ex" id="ex9">
+  <p><b>문제 9.</b> <span id="q9t"></span></p>
+  <div class="opts" id="o9"></div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s9"></span></details>
+</div>
+<div class="ex" id="ex10">
+  <p><b>문제 10.</b> <span id="q10t"></span></p>
+  <div class="opts" id="o10"></div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s10"></span></details>
+</div>
+</section>
+
+<section id="sec15">
+<h3 class="st"><span class="no3">§15</span>머리말의 물음으로 돌아와서</h3>
+<div class="bridge">머리말은 다섯 가지를 물었습니다. 비교로 줄 세우는 일의 바닥은 어디이고 얼마나 가까이 갈 수 있는가, 바닥 밖으로 나가려면 무엇을 버리는가, 퀵 정렬의 최악은 피할 수 있고 평균은 얼마인가, 줄 세우지 않고 k 번째만 찾으면 얼마나 싼가. 아래 표가 n = 1000 에서 각 방법의 걸음을 모았습니다.</div>
+<div data-wrap="1"></div>
+<p>표를 읽는 법입니다. 단위가 같은 줄끼리만 견주십시오. 중앙값의 중앙값은 상계 점화식의 값과 입력 20 개의 평균을 따로 적었고, 기수 정렬의 진법은 자리 수마다 가장 작은 b 를 모두 견준 최소입니다. 비교 정렬 세 줄과 퀵 정렬 줄은 모두 비교 수이고, 계수 정렬·기수 정렬은 칸을 읽고 쓴 횟수라서 비교 수와 같은 걸음이 아닙니다. 선택 두 줄도 비교 수입니다. 같은 입력 크기에서 하한 <b data-v="b15_lb"></b> 번 아래로는 어떤 비교 정렬도 내려갈 수 없고, 병합 정렬의 최악이 그 위 <b data-v="b15_gap"></b> 번에 있으며, 퀵 정렬의 평균은 병합 정렬의 최악보다 <b data-v="b15_qpct"></b> 큽니다.</p>
+<p>답은 이렇게 맺습니다. <b>바닥</b>은 ⌈log₂ n!⌉ 이고 n = 1000 에서 병합 정렬의 최악이 그 바로 위에 있으며, 포드-존슨은 작은 n 에서 바닥에 닿습니다. <b>바닥 밖</b>은 비교를 버리는 길이고, 값이 정수라는 가정과 값의 범위(칸 수)를 대가로 냅니다. <b>퀵 정렬의 최악</b>은 고정 규칙이면 입력이 정하고 무작위 피벗이면 운이 정하며 평균은 2(n + 1)H(n) − 4n 입니다. <b>선택</b>은 줄 세우기보다 훨씬 싸서 평균 3.4n 쯤이고, 최악까지 선형으로 막는 방법은 상수가 큽니다(n = 1000 에서 g = 5 의 최악 상계는 <b data-v="b15_mom"></b> 걸음, 고정 시드 입력의 실측 평균은 <b data-v="b15_momm"></b> 걸음). 이 편의 모든 숫자는 위 실험과 파이썬 출력에서 나왔습니다.</p>
+<div class="key"><b class="h">이 편에서 얻은 것.</b> 비교 정렬의 바닥은 판정 트리가 요구하는 ⌈log₂ n!⌉ 이고, 병합 정렬과 포드-존슨이 그 바닥 위에 닿습니다. 비교를 버리면 바닥 밖으로 나가지만 값의 범위가 비용이 됩니다. 퀵 정렬은 최악을 운의 문제로 바꾸고 평균을 식 하나로 닫으며, 같은 틀(쌍의 확률을 더하기, 한쪽만 다시 하기)이 선택으로 이어집니다.</div>
+
+<h3>다음 편</h3>
+<p>정렬을 끝낸 다음에는 같은 줄기의 다음 주제인 <b>문자열 심화</b>(문자열 일치와 접미사 구조)로 이어집니다. 그 편은 장면형으로 <a href="../../algo.html#scene=algo4_05">문자열 심화</a>에서 볼 수 있습니다.</p>
+</section>
+
+</div>
+
+<nav class="labnav bot"><a class="ghost" href="0012-algo-deep-data-structures.html">← 이전 (심화 · 고급 자료구조)</a><a class="ghost" href="../index.html">홈으로</a><a class="ghost" href="../../algo.html#scene=algo4_05">다음 (심화 · 문자열) — 장면형으로 →</a></nav>
+</main>
+
+<script>
+/* 알고리즘 심화 4 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+/*ALGO-BEGIN*/
+/* ── 공통: 고정 난수(선형 합동 생성기). 시작 값은 한 번 섞어서 이어지는 값이 서로 닮지 않게 합니다 ── */
+function rng(seed){var s=((Math.imul(seed,2654435761)+12345)>>>0);return function(){s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};}
+function ri(r,n){return Math.floor(r()*n);}
+function shuffled(n,seed){var r=rng(seed),a=[],i,j,t;for(i=0;i<n;i++)a.push(i);for(i=n-1;i>0;i--){j=ri(r,i+1);t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function sorted0(n){var a=[],i;for(i=0;i<n;i++)a.push(i);return a;}
+function reversed0(n){return sorted0(n).reverse();}
+function ceilLog2(n){return n<=1?0:(n-1).toString(2).length;}
+function perms(n){var res=[],a=sorted0(n);function rec(k){var i,t;if(k===n){res.push(a.slice());return;}for(i=k;i<n;i++){t=a[k];a[k]=a[i];a[i]=t;rec(k+1);t=a[k];a[k]=a[i];a[i]=t;}}rec(0);return res;}
+function fact(n){var f=1n,i;for(i=2n;i<=BigInt(n);i++)f*=i;return f;}
+function lowerB(n){var f=fact(n);return f<=1n?0:(f-1n).toString(2).length;}
+function Hn(n){var s=0,i;for(i=1;i<=n;i++)s+=1/i;return s;}
+function comma(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+function f1(v){return (Math.round(v*10)/10).toFixed(1);}
+function f3(v){return (Math.round(v*1000)/1000).toFixed(3);}
+/* ── §1 병합 정렬: 비교 수·호출 수, 점화식, 닫힌 식, 최악 입력 ── */
+function msort(a,c){c.calls++;if(a.length<=1)return a.slice();var m=a.length>>1,L=msort(a.slice(0,m),c),R=msort(a.slice(m),c),o=[],i=0,j=0;
+  while(i<L.length&&j<R.length){c.cmp++;if(L[i]<=R[j])o.push(L[i++]);else o.push(R[j++]);}return o.concat(L.slice(i)).concat(R.slice(j));}
+function mrun(a){var c={cmp:0,calls:0},s=msort(a,c);return {cmp:c.cmp,calls:c.calls,ok:JSON.stringify(s)===JSON.stringify(a.slice().sort(function(x,y){return x-y;}))};}
+function Wrec(n){return n<=1?0:Wrec(n>>1)+Wrec(n-(n>>1))+n-1;}
+function Brec(n){return n<=1?0:Brec(n>>1)+Brec(n-(n>>1))+(n>>1);}
+function Wclosed(n){var k=ceilLog2(n);return n*k-Math.pow(2,k)+1;}
+function worstIn(v){var n=v.length,R={},i,L=[],Rr=[];if(n<=1)return v;for(i=n-1;i>=0;i-=2)R[i]=1;for(i=0;i<n;i++){if(R[i])Rr.push(v[i]);else L.push(v[i]);}return worstIn(L).concat(worstIn(Rr));}
+/* ── §2 아래쪽 한계: 모든 순서에서의 비교 수 분포 ── */
+function binIns(a,c){var o=[],i,lo,hi,m;for(i=0;i<a.length;i++){lo=0;hi=o.length;while(lo<hi){m=(lo+hi)>>1;c.cmp++;if(a[i]<o[m])hi=m;else lo=m+1;}o.splice(lo,0,a[i]);}return o;}
+function binInsWorst(n){var s=0,i;for(i=1;i<n;i++)s+=ceilLog2(i+1);return s;}
+/* ── §3 포드-존슨 ── */
+function fjSort(a,c){var n=a.length,i,pairs=[],odd=null,mate={},ch,sm=[],main,order=[],prev=1,jk=3,jp=1,top,tot,k,v,lo,hi,m,res=[];
+  if(n<=1)return a.slice();
+  for(i=0;i+1<n;i+=2){c.cmp++;pairs.push(a[i]>a[i+1]?[a[i],a[i+1]]:[a[i+1],a[i]]);}
+  if(n%2)odd=a[n-1];
+  pairs.forEach(function(p){mate[p[0]]=p[1];});
+  ch=fjSort(pairs.map(function(p){return p[0];}),c);
+  ch.forEach(function(b){sm.push(mate[b]);});if(odd!==null)sm.push(odd);
+  main=[sm[0]].concat(ch);tot=sm.length;
+  while(prev<tot){top=Math.min(jk,tot);for(k=top;k>prev;k--)order.push(k);var nj=jk+2*jp;prev=top;jp=jk;jk=nj;}
+  order.forEach(function(k){v=sm[k-1];hi=(k-1<ch.length)?main.indexOf(ch[k-1]):main.length;lo=0;var span=hi;
+    while(lo<hi){m=(lo+hi)>>1;c.cmp++;if(v<main[m])hi=m;else lo=m+1;}main.splice(lo,0,v);res.push([k,span]);});
+  if(c.spans)c.spans.push(res);
+  return main;}
+function fjRun(a){var c={cmp:0},s=fjSort(a,c);return {cmp:c.cmp,ok:JSON.stringify(s)===JSON.stringify(a.slice().sort(function(x,y){return x-y;}))};}
+function fjF(n){var s=0,k;for(k=1;k<=n;k++)s+=(3*k-1).toString(2).length-2;return s;}
+function fjSpans(n,seed){var a=shuffled(n,seed),c={cmp:0,spans:[]};fjSort(a,c);return c.spans[c.spans.length-1]||[];}
+/* ── §4 계수 정렬 ── */
+function countSteps(n,k){return 2*n+2*k-1;}
+function countSort(a,K){var C=[],i,o=new Array(a.length),steps=0;for(i=0;i<K;i++){C.push(0);steps++;}a.forEach(function(x){C[x]++;steps++;});for(i=1;i<K;i++){C[i]+=C[i-1];steps++;}
+  for(i=a.length-1;i>=0;i--){o[--C[a[i]]]=a[i];steps++;}return {out:o,steps:steps};}
+/* ── §5 기수 정렬 ── */
+function digitsNeed(M,b){var d=0,p=1;while(p<=M){p*=b;d++;}return Math.max(d,1);}
+function radixSteps(n,M,b){return digitsNeed(M,b)*(2*n+2*b-1);}
+function radixSort(a,b){var M=Math.max.apply(null,a),d=digitsNeed(M,b),p=1,t,steps=0,cur=a.slice(),i,C,o;
+  for(t=0;t<d;t++){C=[];for(i=0;i<b;i++)C.push(0);cur.forEach(function(x){C[Math.floor(x/p)%b]++;});for(i=1;i<b;i++)C[i]+=C[i-1];o=new Array(cur.length);
+    for(i=cur.length-1;i>=0;i--){o[--C[Math.floor(cur[i]/p)%b]]=cur[i];}cur=o;p*=b;steps+=2*a.length+2*b-1;}
+  return {out:cur,d:d,steps:steps};}
+/* ── §6 정확성: 안정/불안정 한 자리 정렬과 기수 정렬 ── */
+function passSort(items,keyf,K,stable){var C=[],i,o=new Array(items.length);for(i=0;i<K;i++)C.push(0);items.forEach(function(x){C[keyf(x)]++;});for(i=1;i<K;i++)C[i]+=C[i-1];
+  if(stable){for(i=items.length-1;i>=0;i--)o[--C[keyf(items[i])]]=items[i];}else{for(i=0;i<items.length;i++)o[--C[keyf(items[i])]]=items[i];}return o;}
+function radix2(a,stable){var cur=passSort(a,function(x){return x%3;},3,stable),mid=cur.slice();cur=passSort(cur,function(x){return Math.floor(x/3);},3,stable);return {out:cur,mid:mid};}
+function allLists3(){var res=[],i,j,k;for(i=0;i<9;i++)for(j=0;j<9;j++)for(k=0;k<9;k++)res.push([i,j,k]);return res;}
+/* ── §7~§9 퀵 정렬(고정 규칙·무작위 피벗·세 갈래) ── */
+function pickP(a,lo,hi,rule){var m=(lo+hi)>>1,t;if(rule==='first')return lo;if(rule==='last')return hi;if(rule==='mid')return m;t=[lo,m,hi].sort(function(x,y){return a[x]-a[y];});return t[1];}
+function qsFixed(a0,rule,tree){var a=a0.slice(),cmp=0,nodes=[];
+  function sort(lo,hi,d){if(lo>=hi){if(lo===hi&&tree)nodes.push({v:a[lo],d:d});return;}var p=pickP(a,lo,hi,rule),t=a[p],i=lo,j;a[p]=a[hi];a[hi]=t;var pv=a[hi];
+    for(j=lo;j<hi;j++){cmp++;if(a[j]<pv){t=a[i];a[i]=a[j];a[j]=t;i++;}}t=a[i];a[i]=a[hi];a[hi]=t;
+    sort(lo,i-1,d+1);if(tree)nodes.push({v:pv,d:d});sort(i+1,hi,d+1);}
+  sort(0,a.length-1,0);return {cmp:cmp,nodes:nodes,out:a};}
+function qsRand(a0,seed,threeWay){var a=a0.slice(),r=rng(seed),cmp=0;
+  function sort(lo,hi){if(lo>=hi)return;var p=lo+ri(r,hi-lo+1),t=a[p],i,j,lt,gt,pv;a[p]=a[hi];a[hi]=t;pv=a[hi];
+    if(!threeWay){i=lo;for(j=lo;j<hi;j++){cmp++;if(a[j]<pv){t=a[i];a[i]=a[j];a[j]=t;i++;}}t=a[i];a[i]=a[hi];a[hi]=t;sort(lo,i-1);sort(i+1,hi);}
+    else{lt=lo;gt=hi;i=lo;while(i<gt){cmp++;if(a[i]<pv){t=a[lt];a[lt]=a[i];a[i]=t;lt++;i++;}else if(a[i]>pv){gt--;t=a[gt];a[gt]=a[i];a[i]=t;}else i++;}
+      t=a[gt];a[gt]=a[hi];a[hi]=t;gt++;sort(lo,lt-1);sort(gt,hi);}}
+  sort(0,a.length-1);return {cmp:cmp,out:a};}
+function adversary(n,rule){var a=sorted0(n),val={},side={},nxt={S:0,B:n-1},res=[],i;
+  function give(e,s){val[e]=nxt[s];side[e]=s;nxt[s]+=(s==='S'?1:-1);}
+  function less(x,y){if(x in val&&y in val)return val[x]<val[y];if(y in val)return side[y]==='B';return side[x]==='S';}
+  function sort(lo,hi){if(lo>hi)return;if(lo===hi){if(!(a[lo] in val))give(a[lo],'S');return;}var m=(lo+hi)>>1,p,t,pv,k,j,plan,e;
+    if(rule==='med3'){plan=['S','S','B'];[a[lo],a[m],a[hi]].forEach(function(e){if(!(e in val))give(e,plan.shift());});}
+    else{e=a[pickP(a.map(function(x){return 0;}),lo,hi,rule)];if(!(e in val))give(e,'S');}
+    p=pickP(a.map(function(e){return (e in val)?val[e]:-1;}),lo,hi,rule);t=a[p];a[p]=a[hi];a[hi]=t;pv=a[hi];k=lo;
+    for(j=lo;j<hi;j++){if(less(a[j],pv)){t=a[k];a[k]=a[j];a[j]=t;k++;}}t=a[k];a[k]=a[hi];a[hi]=t;sort(lo,k-1);sort(k+1,hi);}
+  sort(0,n-1);for(i=0;i<n;i++)res.push(val[i]);return res;}
+/* ── §10~§11 평균: 쌍이 비교될 확률과 합 ── */
+function qsPairs(a0){var a=a0.slice(),cmpd={},n=a.length;
+  function sort(lo,hi){if(lo>=hi)return;var pv=a[hi],i=lo,j,t,x,y;for(j=lo;j<hi;j++){x=Math.min(a[j],pv);y=Math.max(a[j],pv);cmpd[x*100+y]=1;if(a[j]<pv){t=a[i];a[i]=a[j];a[j]=t;i++;}}t=a[i];a[i]=a[hi];a[hi]=t;sort(lo,i-1);sort(i+1,hi);}
+  sort(0,n-1);return cmpd;}
+function Eqs(n){return 2*(n+1)*Hn(n)-4*n;}
+function EqsPairs(n){var s=0,i,j;for(i=1;i<=n;i++)for(j=i+1;j<=n;j++)s+=2/(j-i+1);return s;}
+/* ── §12 선택: 기대 비교 수(닫힌 식)와 정확한 점화식 ── */
+function Esel(n,k){var m=k+1;return 2*((n+1)*Hn(n)-(n+3-m)*Hn(n+1-m)-(m+2)*Hn(m)+n+3);}
+function EselDP(N){var E=[],n,k,p,s;for(n=0;n<=N;n++){E.push([]);for(k=0;k<Math.max(n,1);k++){if(n<=1){E[n].push(0);continue;}s=0;for(p=0;p<n;p++){if(p===k)continue;s+=(k<p)?E[p][k]:E[n-1-p][k-p-1];}E[n].push((n-1)+s/n);}}return E;}
+function qselCount(a0,k,rule){var a=a0.slice(),lo=0,hi=a.length-1,cmp=0,p,t,pv,i,j;
+  while(true){if(lo>=hi)return {v:a[lo],cmp:cmp};p=rule==='first'?lo:hi;t=a[p];a[p]=a[hi];a[hi]=t;pv=a[hi];i=lo;
+    for(j=lo;j<hi;j++){cmp++;if(a[j]<pv){t=a[i];a[i]=a[j];a[j]=t;i++;}}t=a[i];a[i]=a[hi];a[hi]=t;
+    if(i===k)return {v:a[i],cmp:cmp};if(k<i)hi=i-1;else lo=i+1;}}
+/* ── §13 중앙값의 중앙값 ── */
+function momSel(a,k,g,c){var i,j,t,meds=[],grp,pivot,L=[],R=[],b;
+  if(a.length<=g){b=a.slice();for(i=1;i<b.length;i++){j=i;while(j>0){c.cmp++;if(b[j-1]<=b[j])break;t=b[j-1];b[j-1]=b[j];b[j]=t;j--;}}return b[k];}
+  for(i=0;i+g<=a.length;i+=g){grp=a.slice(i,i+g);for(j=1;j<g;j++){t=j;while(t>0){c.cmp++;if(grp[t-1]<=grp[t])break;var u=grp[t-1];grp[t-1]=grp[t];grp[t]=u;t--;}}meds.push(grp[g>>1]);}
+  pivot=momSel(meds.slice(),meds.length>>1,g,c);c.cmp+=a.length-1;
+  a.forEach(function(x){if(x<pivot)L.push(x);else if(x>pivot)R.push(x);});
+  if(k<L.length)return momSel(L,k,g,c);if(k===L.length)return pivot;return momSel(R,k-L.length-1,g,c);}
+function momSplit(a,g){var meds=[],i,pv,lo=0,hi=0;for(i=0;i+g<=a.length;i+=g)meds.push(a.slice(i,i+g).sort(function(x,y){return x-y;})[g>>1]);
+  pv=meds.slice().sort(function(x,y){return x-y;})[meds.length>>1];a.forEach(function(x){if(x<pv)lo++;else if(x>pv)hi++;});return {lo:lo,hi:hi,pv:pv};}
+/* 중앙값의 중앙값의 비교 수 상계: 묶음 정렬(삽입 정렬, 묶음마다 많아야 g(g-1)/2) + 분할 n-1 + 재귀 둘.
+   재귀하는 쪽의 상계는 크기 n-1-L 이하에서 가장 큰 T (작은 n 에서는 T 가 줄기도 합니다). n ≤ g 이면 삽입 정렬로 n(n-1)/2. */
+var TBC={};
+function Tbound(g){if(TBC[g])return TBC[g];var N=1000000,T=new Int32Array(N+1),PM=new Int32Array(N+1),c=g*(g-1)/2,n,m,L;
+  for(n=0;n<=N;n++){if(n<=g)T[n]=n*(n-1)/2;else{m=Math.floor(n/g);L=((g+1)>>1)*Math.ceil(m/2)-1;T[n]=m*c+(n-1)+T[m]+PM[n-1-L];}PM[n]=n?Math.max(PM[n-1],T[n]):T[n];}
+  TBC[g]=function(x){return T[x];};return TBC[g];}
+/* 기수 정렬: 자리 수마다 b^d > M 을 만족하는 가장 작은 b 만 견주면 모든 b 를 훑은 것과 같다 */
+function minBaseFor(M,d){var b=Math.max(2,Math.floor(Math.pow(M,1/d))+1);while(b>2&&Math.pow(b-1,d)>M)b--;while(Math.pow(b,d)<=M)b++;return b;}
+function bestAllB(n,M){var best=null,d,b,s;for(d=1;d<=40;d++){b=minBaseFor(M,d);s=radixSteps(n,M,b);if(!best||s<best.s)best={b:b,d:digitsNeed(M,b),s:s};}return best;}
+function bestDecB(n,M){var best=null,e,b,s;for(e=1;e<=9;e++){b=Math.pow(10,e);s=radixSteps(n,M,b);if(!best||s<best.s)best={b:b,d:digitsNeed(M,b),s:s};}return best;}
+/* 포드-존슨: 끼우는 순서와 야코브스탈 묶음 번호 */
+var JAC=[0,1,3,5,11,21,43,85,171];
+function fjOrder(tot){var order=[],prev=1,jk=3,jp=1,top,k,nj;while(prev<tot){top=Math.min(jk,tot);for(k=top;k>prev;k--)order.push(k);nj=jk+2*jp;prev=top;jp=jk;jk=nj;}return order;}
+function fjBatch(k){var t=2;while(JAC[t]<k)t++;return t;}
+function ranges(a){var o=[],i=0,j;while(i<a.length){j=i;while(j+1<a.length&&a[j+1]===a[j]+1)j++;o.push(j-i>=2?a[i]+'~'+a[j]:(j>i?a[i]+', '+a[j]:String(a[i])));i=j+1;}return o.join(', ');}
+/*ALGO-END*/
+
+/* ── 화면 도우미 ── */
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {ca:cv('--ca'),cb:cv('--cb'),cg:cv('--cg'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),good:cv('--good'),code:cv('--code'),tint:cv('--tint'),rule:cv('--rule'),accent:cv('--accent'),warn:cv('--warn')};}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function out(id,t){var e=$(id);if(e)e.textContent=t;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function ROW(a){return a.map(function(t){return '<div class="row"><span>'+t+'</span></div>';}).join('');}
+function GP(id,H){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));
+  var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:W<560,col:COL()};}
+function setV(id,t){Array.prototype.forEach.call(document.querySelectorAll('[data-v="'+id+'"]'),function(e){e.textContent=t;});}
+function mkBtns(boxId,labels,getI,onPick){var box=$(boxId);box.innerHTML='';
+  labels.forEach(function(t,i){var b=document.createElement('button');b.type='button';b.textContent=t;if(getI&&i===getI())b.className='on';
+    b.addEventListener('click',function(){if(getI){Array.prototype.forEach.call(box.querySelectorAll('button'),function(c,j){c.classList.toggle('on',j===i);});}onPick(i);});box.appendChild(b);});}
+function TX(g,s,x,y,col,al,fs){var c=g.x;c.font=(fs||12)+'px '+FONT;c.fillStyle=col||g.col.ink;c.textAlign=al||'left';c.textBaseline='middle';c.fillText(s,x,y);}
+function rrect(x,a,b,w,h,r){x.beginPath();if(x.roundRect){x.roundRect(a,b,w,h,r);}else{x.rect(a,b,w,h);}}
+function BOX(g,x,y,w,h,fill,stroke,lw){var c=g.x;c.fillStyle=fill;c.strokeStyle=stroke||g.col.rule;c.lineWidth=lw||1;rrect(c,x,y,w,h,4);c.fill();c.stroke();}
+/* 가로 막대 여럿 비교 */
+function BARS(g,items){var c=g.x,C=g.col,mx=1,x0=g.mob?100:150,aw=g.W-x0-14,bh=Math.min(34,(g.H-20)/items.length-10),y;
+  items.forEach(function(it){if(it.v>mx)mx=it.v;});
+  items.forEach(function(it,k){y=12+k*(bh+14);TX(g,it.label,6,y+bh/2,C.ink,'left',g.mob?11:12);var w=Math.max(2,aw*it.v/mx);c.fillStyle=it.col;c.fillRect(x0,y,w,bh);
+    var t=it.txt||comma(it.v);if(x0+w+6+t.length*7>g.W-4)TX(g,t,x0+w-6,y+bh/2,'#fff','right',12);else TX(g,t,x0+w+6,y+bh/2,C.ink,'left',12);});}
+/* 세로 막대(분포) — bars: [{label,v}], mark: 막대 번호(선택) */
+function HIST(g,bars,xlab,markIdx,markTxt){var c=g.x,C=g.col,pl=g.mob?36:46,pr=10,pt=18,pb=34,aw=g.W-pl-pr,ah=g.H-pt-pb,mx=1,n=bars.length,bw,k;
+  bars.forEach(function(b){if(b.v>mx)mx=b.v;});bw=aw/n;
+  c.strokeStyle=C.gr;c.lineWidth=1;c.beginPath();for(k=0;k<=3;k++){c.moveTo(pl,pt+ah*k/3);c.lineTo(pl+aw,pt+ah*k/3);}c.stroke();
+  for(k=0;k<=3;k++)TX(g,comma(Math.round(mx*(3-k)/3)),pl-5,pt+ah*k/3,C.soft,'right',11);
+  bars.forEach(function(b,i){var h=ah*b.v/mx;c.fillStyle=(i===markIdx)?C.accent:C.cb;c.fillRect(pl+i*bw+1,pt+ah-h,Math.max(1,bw-2),h);
+    if(n<=16||i%Math.ceil(n/12)===0)TX(g,b.label,pl+i*bw+bw/2,pt+ah+14,C.soft,'center',11);});
+  TX(g,xlab,pl+aw/2,g.H-6,C.soft,'center',11);
+  if(markIdx>=0&&markTxt)TX(g,markTxt,Math.min(pl+markIdx*bw+bw/2,g.W-90),pt+8,C.accent,markIdx*bw>aw*0.6?'right':'left',12);}
+/* 곡선: xs(가로 값)·ys(세로 값), 가로는 로그 눈금 */
+function CURVE(g,series,mark,xlab,ymaxIn,yfmt){var c=g.x,C=g.col,pl=g.mob?44:56,pr=12,pt=14,pb=34,aw=g.W-pl-pr,ah=g.H-pt-pb,xs=series[0].xs,x0=Math.log(xs[0]),x1=Math.log(xs[xs.length-1]),ymax=ymaxIn||0,k;
+  yfmt=yfmt||function(v){return comma(Math.round(v));};
+  if(!ymaxIn)series.forEach(function(s){s.ys.forEach(function(y){if(y>ymax)ymax=y;});});
+  function X(v){return pl+(Math.log(v)-x0)/(x1-x0)*aw;}function Y(v){return pt+ah-Math.min(v,ymax)/ymax*ah;}
+  c.strokeStyle=C.gr;c.lineWidth=1;c.beginPath();for(k=0;k<=4;k++){c.moveTo(pl,pt+ah*k/4);c.lineTo(pl+aw,pt+ah*k/4);}c.stroke();
+  for(k=0;k<=4;k++)TX(g,yfmt(ymax*(4-k)/4),pl-5,pt+ah*k/4,C.soft,'right',11);
+  xs.forEach(function(v,i){if(i%2===0||xs.length<9)TX(g,comma(v),i===xs.length-1?X(v)+4:X(v),pt+ah+14,C.soft,i===xs.length-1?'right':'center',11);});
+  TX(g,xlab,pl+aw/2,g.H-6,C.soft,'center',11);
+  series.forEach(function(s){c.strokeStyle=s.col;c.lineWidth=s.w||2;c.setLineDash(s.dash||[]);c.beginPath();s.ys.forEach(function(y,i){if(i===0)c.moveTo(X(s.xs[i]),Y(y));else c.lineTo(X(s.xs[i]),Y(y));});c.stroke();c.setLineDash([]);
+    if(!s.dash)s.ys.forEach(function(y,i){c.fillStyle=s.col;c.beginPath();c.arc(X(s.xs[i]),Y(y),2.5,0,6.2832);c.fill();});});
+  if(mark){c.strokeStyle=C.accent;c.lineWidth=1.5;c.setLineDash([4,3]);c.beginPath();c.moveTo(X(mark.x),pt);c.lineTo(X(mark.x),pt+ah);c.stroke();c.setLineDash([]);
+    c.fillStyle=C.accent;c.beginPath();c.arc(X(mark.x),Y(mark.y),5,0,6.2832);c.fill();c.font='12px '+FONT;var tw=c.measureText(mark.t).width;if(X(mark.x)+8+tw>g.W-4)TX(g,mark.t,X(mark.x)-8,Math.max(pt+10,Y(mark.y)-12),C.ink,'right',12);else TX(g,mark.t,X(mark.x)+8,Math.max(pt+10,Y(mark.y)-12),C.ink,'left',12);}
+  series.forEach(function(s,i){TX(g,s.name,pl+8,pt+10+i*15,s.col,'left',11);});}
+function gcd(a,b){return b?gcd(b,a%b):a;}
+function frac(p,q){var d=gcd(p,q);p/=d;q/=d;return q===1?String(p):p+'/'+q;}
+function lst(a){return '['+a.join(', ')+']';}
+function shufKey(n,r){var k=[],i,idx=sorted0(n);for(i=0;i<n;i++)k.push(r());idx.sort(function(a,b){return k[a]-k[b];});return idx;}
+function dataK(n,k){var r=rng(n+k),a=[],i;for(i=0;i<n;i++)a.push(Math.floor(r()*k));return a;}
+function sumNodes(nodes){var s=0;nodes.forEach(function(x){s+=x.d;});return s;}
+function inOrderSorted(nodes){var i;for(i=1;i<nodes.length;i++)if(nodes[i-1].v>nodes[i].v)return false;return true;}
+var PERM8=null;function perm8(){if(!PERM8){PERM8=perms(8).map(function(p){return mrun(p).cmp;});}return PERM8;}
+function twoCmpSort(a){var x=a[0],y=a[1],lo=Math.min(x,y),hi=Math.max(x,y),z=a[2];if(z>hi)return [lo,hi,z];return [lo,z,hi];}
+function twoCmpGood(){var g=0;perms(3).forEach(function(p){if(JSON.stringify(twoCmpSort(p))===JSON.stringify([0,1,2]))g++;});return g;}
+function stableRecs(stable){var recs=[[2,'가'],[0,'나'],[2,'다'],[1,'라'],[0,'마'],[2,'바']];return passSort(recs,function(r){return r[0];},3,stable);}
+function setQS(l){if(l.length<=1)return 0;var p=l[0],L=[],R=[];l.slice(1).forEach(function(x){if(x<p)L.push(x);else R.push(x);});return l.length-1+setQS(L)+setQS(R);}
+var MEMO={};
+function memo(key,f){if(!(key in MEMO))MEMO[key]=f();return MEMO[key];}
+function adv(n,rule){return memo('adv'+rule+n,function(){var a=adversary(n,rule);return {a:a,cmp:qsFixed(a,rule).cmp};});}
+function exact8(rule,n){return memo('ex'+rule+n,function(){var m=0;perms(n).forEach(function(p){m=Math.max(m,qsFixed(p,rule).cmp);});return m;});}
+function pairStats(n){return memo('pairs'+n,function(){var P=perms(n),cnt={},tot=0;P.forEach(function(p){var c=qsPairs(p.map(function(v){return v+1;})),k;for(k in c){cnt[k]=(cnt[k]||0)+1;tot++;}});
+  var byGap=[],d,s,i,j;for(d=1;d<n;d++){s=0;for(i=1;i+d<=n;i++)s+=(cnt[i*100+i+d]||0);byGap.push({d:d,v:s/(P.length*(n-d)),n:s,tot:P.length*(n-d)});}
+  return {gaps:byGap,total:tot,perms:P.length,minPair:cnt[102]===P.length};});}
+function msCmpFixed(n){return mrun(shufKey(n,rng(n))).cmp;}
+function randRuns(n,count,three){var arr=reversed0(n).map(function(v){return v+1;}),res=[],s;for(s=1;s<=count;s++)res.push(qsRand(arr,s,three).cmp);return res;}
+function dupStats(d){return memo('dup'+d,function(){var r=rng(11),a=[],i,t2=0,t3=0,s;for(i=0;i<256;i++)a.push(Math.floor(r()*d));for(s=1;s<=50;s++){t2+=qsRand(a,s,false).cmp;t3+=qsRand(a,s,true).cmp;}return {two:t2/50,three:t3/50};});}
+function momMeasure(g,n){return memo('mom'+g+'_'+n,function(){var t=0,s,bad=0;for(s=1;s<=20;s++){var a=shufKey(n,rng(s+50)),c={cmp:0},v=momSel(a.slice(),n>>1,g,c);if(v!==n>>1)bad++;t+=c.cmp;}return {mean:t/20,bad:bad};});}
+function selMem(n,k){return Esel(n,k);}
+function fjSample(){return memo('fjs',function(){var bad=0,hit=0,over=0,n,r,i,a,c,res;for(n=9;n<=21;n++){r=rng(100+n);for(i=0;i<300;i++){a=shufKey(n,r);res=fjRun(a);if(!res.ok)bad++;if(res.cmp>fjF(n))over++;if(res.cmp===fjF(n))hit++;}}return {bad:bad,over:over,hit:hit};});}
+function radixData(n){var r=rng(5),a=[],i;for(i=0;i<n;i++)a.push(Math.floor(r()*1000000000));return a;}
+function bestBase(n,M,bs){var best=null;bs.forEach(function(b){var s=radixSteps(n,M,b);if(!best||s<best.s)best={b:b,s:s};});return best;}
+var R5B=[2,10,100,1000,4096,20000,100000,1000000];
+
+/* ── 본문의 숫자 ── */
+function bigNums(){var c={},i,w,b;
+  [5,8,100,1000].forEach(function(n){c['b1_w'+n]=String(mrun(worstIn(sorted0(n))).cmp);c['b1_b'+n]=String(mrun(sorted0(n)).cmp);});
+  c.b1_pmax=String(Math.max.apply(null,perm8()));c.b1_pmin=String(Math.min.apply(null,perm8()));
+  c.b2_two=String(twoCmpGood());c.b2_lb1024=comma(lowerB(1024));c.b2_w1024=comma(Wclosed(1024));c.b2_gap1024=comma(Wclosed(1024)-lowerB(1024));c.b2_gappct=f1((Wclosed(1024)-lowerB(1024))/lowerB(1024)*100)+'%';
+  var same=[],first=-1;for(i=1;i<=40;i++){if(fjF(i)===lowerB(i))same.push(i);else if(first<0&&fjF(i)-lowerB(i)===1)first=i;}
+  c.b3_same=same.join(', ');c.b3_first=String(first);c.b3_l12=String(lowerB(12));c.b3_f12=String(fjF(12));c.b3_w12=String(Wclosed(12));c.b3_hit=comma(fjSample().hit);c.b3_samec=ranges(same);c.b3_o8=fjOrder(4).join(' → ');c.b3_o11=fjOrder(6).join(' → ');
+  var gp=[],mg=0,mgn=0;for(i=12;i<=22;i++)gp.push(fjF(i)-Number(lowerB(i)));c.b3_gaps=gp.join(', ');for(i=1;i<=40;i++){var gq=fjF(i)-Number(lowerB(i));if(gq>mg){mg=gq;mgn=i;}}c.b3_maxn=String(mgn);c.b3_maxgap=String(mg);
+  var nn=1000,A=dataK(nn,10),B=dataK(nn,1000),C=dataK(nn,100000);
+  c.b4_a=comma(countSort(A,10).steps);c.b4_am=comma(mrun(A).cmp);c.b4_b=comma(countSort(B,1000).steps);c.b4_bm=comma(mrun(B).cmp);c.b4_c=comma(countSort(C,100000).steps);c.b4_cm=comma(mrun(C).cmp);
+  var D=radixData(20000),M=Math.max.apply(null,D);
+  c.b5_d10=String(digitsNeed(M,10));c.b5_s10=comma(radixSteps(20000,M,10));c.b5_d1000=String(digitsNeed(M,1000));c.b5_s1000=comma(radixSteps(20000,M,1000));c.b5_s1e6=comma(radixSteps(20000,M,1000000));
+  var bb=bestAllB(20000,M),bd=bestDecB(20000,M);c.b5_best=comma(bb.b);c.b5_bests=comma(bb.s);c.b5_bestdec=comma(bd.b);c.b5_bestdecs=comma(bd.s);c.b5_ms=comma(mrun(D).cmp);
+  var rr=[],rn=[100,1000,10000,20000,100000,1000000];rn.forEach(function(q){rr.push(bestAllB(q,999999999).b/q);});c.b5_rr=f3(Math.min.apply(null,rr))+' 에서 '+f3(Math.max.apply(null,rr))+' 까지';
+  var a1=bestAllB(1000,999999999),d1=bestDecB(1000,999999999);c.b5_n1000='b = '+comma(a1.b)+' (자리 수 '+a1.d+', '+comma(a1.s)+' 걸음)';c.b5_n1000d='b = '+comma(d1.b)+' ('+comma(d1.s)+' 걸음)';
+  var wr=[0,0];[true,false].forEach(function(st,j){allLists3().forEach(function(l){if(JSON.stringify(radix2(l,st).out)!==JSON.stringify(l.slice().sort(function(x,y){return x-y;})))wr[j]++;});});
+  c.b6_ws=String(wr[0]);c.b6_wu=String(wr[1]);var ex=firstBad6();c.b6_ex=ex?lst(ex.u.out):'없음';
+  var s7=qsFixed(sorted0(7).map(function(v){return v+1;}),'last',true),r7=qsFixed(reversed0(7).map(function(v){return v+1;}),'last',true),m7=qsFixed([4,6,1,7,3,5,2],'last',true);
+  c.b7_s=String(s7.cmp);c.b7_sd=String(sumNodes(s7.nodes));c.b7_sh=String(Math.max.apply(null,s7.nodes.map(function(x){return x.d;}))+1);c.b7_r=String(r7.cmp);c.b7_m=String(m7.cmp);c.b7_mh=String(Math.max.apply(null,m7.nodes.map(function(x){return x.d;}))+1);
+  var good=0;perms(7).forEach(function(p){var q=qsFixed(p,'last',true);if(q.cmp===sumNodes(q.nodes)&&inOrderSorted(q.nodes))good++;});c.b7_all=String(good);
+  c.b8_full=comma(256*255/2);var ns=[8,16,32,64,128,256],ms=ns.map(function(n){return adv(n,'med3').cmp;});c.b8_m3=ms.map(comma).join(', ');
+  c.b8_ratio=f3(ms[0]/(8*7/2))+' 에서 '+f3(ms[5]/(256*255/2));c.b8_m256=comma(ms[5]);c.b8_nlog=comma(256*8);c.b8_times=f1(ms[5]/(256*8));c.b8_ex8=String(exact8('med3',8));
+  var runs=randRuns(64,1000,false),sum=0,mn=1e9,mx=0,ge=0;runs.forEach(function(v){sum+=v;if(v<mn)mn=v;if(v>mx)mx=v;if(v>=64*63/4)ge++;});
+  c.b9_min=String(mn);c.b9_mean=f1(sum/1000);c.b9_max=String(mx);c.b9_fixed=comma(64*63/2);c.b9_exp=f1(Eqs(64));c.b9_half=String(64*63/4);c.b9_ge=String(ge);
+  var eq=new Array(64).fill(7);c.b9_eq2=comma(qsRand(eq,1,false).cmp);c.b9_eq3=String(qsRand(eq,1,true).cmp);var ds=dupStats(4);c.b9_d2=comma(Math.round(ds.two));c.b9_d3=comma(Math.round(ds.three));
+  var al=[],tot6=0,P6=perms(6).length;for(i=1;i<=8;i++){var Pi=perms(i),t=0;Pi.forEach(function(p){t+=qsFixed(p,'last').cmp;});al.push(frac(t,Pi.length));if(i===6)tot6=t;}
+  c.b10_list=al.join(', ');
+  c.b10_103=frac(tot6,P6)+' = '+(Math.round(tot6/P6*100)/100).toFixed(2);
+  c.b11_e10=f1(Eqs(10));c.b11_w10=String(Wclosed(10));c.b11_e1000=f1(Eqs(1000));c.b11_w1000=comma(Wclosed(1000));c.b11_r1000=f3(Eqs(1000)/Wclosed(1000));c.b11_lim=f3(Eqs(1000000)/(1000000*Math.log2(1000000)));c.b11_r1000e=f3(Eqs(1000)/(1000*Math.log2(1000)))+' ';c.b11_r1000e=c.b11_r1000e.trim();c.b11_qpct1000=f1((Eqs(1000)-Wclosed(1000))/Wclosed(1000)*100)+'%';
+  c.b12_e11=f1(Esel(11,5));c.b12_r11=f3(Esel(11,5)/11);c.b12_e101=f1(Esel(101,50));c.b12_r101=f3(Esel(101,50)/101);c.b12_e401=f1(Esel(401,200));c.b12_r401=f3(Esel(401,200)/401);c.b12_w401=comma(Wclosed(401));c.b12_wr=f1(Wclosed(401)/Esel(401,200));
+  c.b12_min401=f1(Esel(401,0));c.b12_half=f1(halfSum(401));c.b12_worst=comma(qselCount(sorted0(100),99,'first').cmp);
+  [5,7,9].forEach(function(g){c['b13_s'+g]=frac(3*g+3,4*g);});
+  [3,5,7].forEach(function(g){var T=Tbound(g);c['b13_t'+g]=f1(T(100)/100)+' 에서 '+f1(T(1000000)/1000000)+' 까지';c['b13_m'+g]=comma(Math.round(momMeasure(g,1005).mean));});
+  [5,7].forEach(function(g){c['b13_lim'+g]=f1(((g+1)/2)/(1-(3*g+3)/(4*g)));});var T5=Tbound(5);c.b13_ub5=comma(T5(1005));c.b13_ubr5=f1(T5(1005)/momMeasure(5,1005).mean);c.b15_mom=comma(T5(1000));c.b15_momm=comma(Math.round(momMeasure(5,1000).mean));
+  var nl=1000,lb=lowerB(nl),wc=Wclosed(nl),qe=Eqs(nl);c.b15_lb=comma(lb);c.b15_gap=comma(wc-lb);c.b15_qpct=f1((qe-wc)/wc*100)+'%';
+  return c;}
+function halfSum(n){var s=0,t;for(t=0;t<60;t++)s+=n/Math.pow(2,t);return s;}
+function firstBad6(){var res=null;allLists3().some(function(l){var u=radix2(l,false),sd=l.slice().sort(function(x,y){return x-y;});if(JSON.stringify(u.out)!==JSON.stringify(sd)&&l[0]!==l[1]&&l[1]!==l[2]&&l[0]!==l[2]){res={l:l,u:u,s:radix2(l,true)};return true;}return false;});return res;}
+var CACHE=null;function nums(){if(!CACHE)CACHE=bigNums();return CACHE;}
+function fillLb(){Array.prototype.forEach.call(document.querySelectorAll('[data-lbtable]'),function(e){var h='<div class="tbwrap"><table class="route"><tr><th>n</th><th class="l">하한 ⌈log₂ n!⌉</th><th class="l">병합 정렬 최악 W(n)</th><th class="l">(n/2)·log₂(n/2)</th><th class="l">n·log₂n − 1.4427·n (근사)</th></tr>';
+  [4,8,16,64,256,1024].forEach(function(n){h+='<tr><td>'+n+'</td><td class="l">'+comma(lowerB(n))+'</td><td class="l">'+comma(Wclosed(n))+'</td><td class="l">'+f1(n/2*Math.log2(n/2))+'</td><td class="l">'+f1(n*Math.log2(n)-1.4427*n)+'</td></tr>';});
+  e.innerHTML=h+'</table></div>';});}
+function fillWrap(){var n=1000,M=999999999,bb=bestAllB(n,M),T5=Tbound(5);
+  var rows=[['하한 ⌈log₂ n!⌉','비교',lowerB(n),'§2'],['병합 정렬 최악 W(n)','비교',Wclosed(n),'§1'],['이분 삽입 최악','비교',binInsWorst(n),'§3'],['포드-존슨 F(n)','비교',fjF(n),'§3'],
+    ['퀵 정렬 평균(무작위 피벗) E(n)','비교',Math.round(Eqs(n)),'§11'],['퀵 정렬 최악(고정 규칙)','비교',n*(n-1)/2,'§8'],
+    ['계수 정렬(값의 범위 k = n)','칸 걸음',countSteps(n,n),'§4'],['기수 정렬(값 &lt; 10<sup>9</sup>, 모든 진법 중 최소 b = '+comma(bb.b)+')','칸 걸음',bb.s,'§5'],
+    ['퀵 선택 평균(중앙값)','비교',Math.round(Esel(n,n>>1)),'§12'],['퀵 선택 최악','비교',n*(n-1)/2,'§12'],['중앙값의 중앙값(g = 5) 최악 상계 점화식','비교',T5(n),'§13'],['중앙값의 중앙값(g = 5) 입력 20 개의 평균','비교',Math.round(momMeasure(5,n).mean),'§13']];
+  var h='<div class="tbwrap"><table class="route"><tr><th>방법</th><th class="l">단위</th><th class="l">n = 1000 에서의 걸음</th><th class="l">절</th></tr>';
+  rows.forEach(function(r){h+='<tr><td>'+r[0]+'</td><td class="l">'+r[1]+'</td><td class="l">'+comma(r[2])+'</td><td class="l">'+r[3]+'</td></tr>';});
+  Array.prototype.forEach.call(document.querySelectorAll('[data-wrap]'),function(e){e.innerHTML=h+'</table></div>';});}
+
+/* ── 표를 채우는 함수들(본문의 data-... 자리) ── */
+function tbl(head,rows){var h='<div class="tbwrap"><table class="route"><tr>'+head.map(function(t){return '<th class="l">'+t+'</th>';}).join('')+'</tr>';rows.forEach(function(r){h+='<tr>'+r.map(function(t,i){return '<td'+(i?' class="l"':'')+'>'+t+'</td>';}).join('')+'</tr>';});return h+'</table></div>';}
+function fillTables(){
+  Array.prototype.forEach.call(document.querySelectorAll('[data-radixtbl]'),function(e){var M=999999999,rows=[];[100,1000,10000,20000,100000,1000000].forEach(function(n){var a=bestAllB(n,M),d=bestDecB(n,M);rows.push([comma(n),comma(a.b),String(a.d),comma(a.s),f3(a.b/n),comma(d.b),comma(d.s)]);});
+    e.innerHTML=tbl(['n','모든 진법 중 최소 b','자리 수 d','걸음','b ÷ n','10 의 제곱수 중 최소 b','걸음'],rows);});
+  Array.prototype.forEach.call(document.querySelectorAll('[data-fjtable]'),function(e){var n=11,tot=6,order=fjOrder(tot),mx={},sd,rows=[];
+    for(sd=1;sd<=400;sd++){fjSpans(n,sd).forEach(function(p){mx[p[0]]=Math.max(mx[p[0]]||0,p[1]);});}
+    order.forEach(function(k,ix){var t=fjBatch(k),nb=(k<=5);rows.push([String(ix+1),'a'+(k<10?['','₁','₂','₃','₄','₅','₆','₇','₈','₉'][k]:k)+(nb?'':' (짝 없는 값)'),String(t),String(Math.pow(2,t)-1),String(mx[k]),String(t)]);});
+    var ok2=order.every(function(k){return mx[k]<=Math.pow(2,fjBatch(k))-1;});
+    e.innerHTML=tbl(['끼우는 차례','끼우는 값','묶음 t (J(t − 1) &lt; i ≤ J(t))','구간 길이 상한 2<sup>t</sup> − 1','가장 길었던 구간','비교 상한 t'],rows)+'<p class="cap">n = 11, 고정 시드 입력 400 개. 가장 길었던 구간이 상한 이하 '+ok(ok2)+'</p>';});
+  Array.prototype.forEach.call(document.querySelectorAll('[data-deptable]'),function(e){var P=perms(4).map(function(p){return p.map(function(v){return v+1;});}),keys=[[1,2],[1,3],[1,4],[2,3],[2,4],[3,4]],rows=[],cnt=keys.map(function(){return 0;}),tot=0,both=0,x13=0,x24=0;
+    P.forEach(function(p){var c=qsPairs(p),f=keys.map(function(k){return c[k[0]*100+k[1]]?1:0;});f.forEach(function(v,i){cnt[i]+=v;tot+=v;});x13+=f[1];x24+=f[4];if(f[1]&&f[4])both++;});
+    keys.forEach(function(k,i){rows.push(['X('+k[0]+', '+k[1]+')',frac(cnt[i],24),frac(2,k[1]-k[0]+1)]);});
+    e.innerHTML=tbl(['쌍','24 가지 순서 중 비교된 비율','식 2 ÷ (j − i + 1)'],rows)+'<p class="read">n = 4 (마지막 값을 피벗으로 하는 퀵 정렬, 모든 순서 24 가지). 서로 독립이라면 X(1, 3) 과 X(2, 4) 가 모두 1 일 확률은 곱 '+frac(x13,24)+' × '+frac(x24,24)+' = '+frac(x13*x24,576)+' 이어야 하는데 실제로 센 값은 <b>'+frac(both,24)+'</b> 입니다 '+ok(both*24!==x13*x24)+'(독립이 아님). 그래도 여섯 확률의 합 <b>'+frac(tot,24)+'</b> 은 24 가지 순서의 평균 비교 수 '+frac(P.reduce(function(s,p){return s+qsFixed(p,'last').cmp;},0),24)+' 와 같습니다 '+ok(tot===P.reduce(function(s,p){return s+qsFixed(p,'last').cmp;},0))+'.</p>';});
+  Array.prototype.forEach.call(document.querySelectorAll('[data-etable]'),function(e){var g=0.5772156649015329,rows=[];[10,1000,1000000].forEach(function(n){var E=Eqs(n),lead=2*n*Math.log(n);rows.push([comma(n),comma(Math.round(E*10)/10),comma(Math.round(lead*10)/10),f3((E-lead)/n),f3(E/(n*Math.log2(n)))]);});
+    e.innerHTML=tbl(['n','E(n) = 2(n + 1)H(n) − 4n','주항 2n ln n','(E(n) − 주항) ÷ n','E(n) ÷ (n log₂n)'],rows)+'<p class="cap">근사로 헤아린 낮은 차수 항의 계수 2(γ − 2) = '+f3(2*(g-2))+', 극한 2 ln 2 = '+f3(2*Math.log(2))+'</p>';});
+  Array.prototype.forEach.call(document.querySelectorAll('[data-mmtable]'),function(e){var rows=[],okAll=true;[15,25,55,105,505].forEach(function(n){var m=Math.floor(n/5),h=Math.ceil(m/2),L=3*h-1,lo=1e9,hi=0,sd;
+    for(sd=1;sd<=300;sd++){var a=shufKey(n,rng(n*1000+sd)),q=momSplit(a,5);lo=Math.min(lo,q.lo,q.hi);hi=Math.max(hi,q.lo,q.hi);}
+    if(lo<L||hi>n-1-L)okAll=false;rows.push([String(n),String(m),String(h),String(L),f1(3*n/10),String(n-1-L),String(lo),String(hi)]);});
+    e.innerHTML=tbl(['n','묶음 수 m = ⌊n/5⌋','⌈m/2⌉','보장 L = 3·⌈m/2⌉ − 1','어림 3n/10','재귀하는 쪽 상한 n − 1 − L','입력 300 개에서 가장 작았던 쪽','가장 컸던 쪽'],rows)+'<p class="cap">가장 작았던 쪽이 L 이상이고 가장 컸던 쪽이 n − 1 − L 이하 '+ok(okAll)+'</p>';});
+  Array.prototype.forEach.call(document.querySelectorAll('[data-medtable]'),function(e){var rows=[];[3,5,7,9].forEach(function(g){var T=Tbound(g),s=(3*g+3)/(4*g),c=(g+1)/2,mm=momMeasure(g,1005);
+    rows.push(['g = '+g,frac(g+1,2),frac(3*g+3,4*g),s<1?f1(c/(1-s)):'없음 (n log n)',f1(T(1005)/1005),f1(mm.mean/1005)]);});
+    e.innerHTML=tbl(['묶음 크기','n 의 계수 c = (g + 1) ÷ 2','계수의 합 s','n → 한없이 클 때 상계 c ÷ (1 − s)','n = 1005 의 상계 ÷ n','n = 1005 의 실측 평균 ÷ n (입력 20 개)'],rows);});
+}
+/* ── 실험 1 ── */
+var M1=0;
+function in1(n){return M1===0?worstIn(sorted0(n)):(M1===1?sorted0(n):shufKey(n,rng(n+7)));}
+function L1draw(){var n=Math.round(val('e1n'));out('e1no',String(n));var a=in1(n),r=mrun(a),W=Wrec(n),Wc=Wclosed(n),B=Brec(n),g=GP('c1',140);
+  BARS(g,[{label:'최악 W(n)',v:W,col:g.col.cb},{label:'돌려 센 값',v:r.cmp,col:g.col.ca},{label:'최선 B(n)',v:B,col:g.col.cg}]);
+  var nm=['최악 입력','정렬된 입력','섞인 입력'][M1];
+  rd('r1',ROW(['입력: <b>'+nm+'</b> · n = <b>'+n+'</b> · ⌈log₂n⌉ = <b>'+ceilLog2(n)+'</b>','점화식 W(n) = <b>'+W+'</b> · 닫힌 식 n⌈log₂n⌉ − 2<sup>⌈log₂n⌉</sup> + 1 = <b>'+Wc+'</b> '+ok(W===Wc),
+    '실제로 돌려 센 비교 수 <b>'+r.cmp+'</b> · 최선 B(n) = <b>'+B+'</b> · 최악과의 차 '+(W-r.cmp)+' '+ok(B<=r.cmp&&r.cmp<=W),
+    '호출 수 <b>'+r.calls+'</b> = 2n − 1 = '+(2*n-1)+' '+ok(r.calls===2*n-1),'정렬이 맞음 '+ok(r.ok)+(M1===0?' · 최악 입력의 돌려 센 값 = W(n) '+ok(r.cmp===W):'')]));}
+/* ── 실험 2 ── */
+var M2=0;
+function L2draw(){var n=Math.round(val('e2n'));out('e2no',String(n));var key='h'+M2+'_'+n,h=memo(key,function(){var cnt={},mx=0,mn=1e9;perms(n).forEach(function(p){var c;if(M2===0)c=mrun(p).cmp;else{var q={cmp:0};binIns(p,q);c=q.cmp;}cnt[c]=(cnt[c]||0)+1;if(c>mx)mx=c;if(c<mn)mn=c;});return {cnt:cnt,mx:mx,mn:mn};});
+  var lb=lowerB(n),bars=[],k,cum=0,okAll=true,rows=[],f=Number(fact(n));
+  for(k=h.mn;k<=h.mx;k++)bars.push({label:String(k),v:h.cnt[k]||0});
+  var g=GP('c2',170),mi=lb-h.mn;HIST(g,bars,'비교 수(막대 높이 = 그 비교 수로 끝난 입력 순서의 개수)',mi>=0&&mi<bars.length?mi:-1,'하한 '+lb);
+  for(k=h.mn;k<=h.mx;k++){cum+=h.cnt[k]||0;if(cum>Math.pow(2,k))okAll=false;}
+  rd('r2',ROW(['n = <b>'+n+'</b> · 모든 순서 n! = <b>'+comma(f)+'</b> 개 · 알고리즘 <b>'+(M2===0?'병합 정렬':'이분 삽입')+'</b>','하한 ⌈log₂ n!⌉ = <b>'+lb+'</b> · 돌려 센 최댓값 <b>'+h.mx+'</b> '+ok(h.mx>=lb)+' · 최솟값 '+h.mn,
+    '비교 수 k 이하로 끝난 입력은 많아야 2<sup>k</sup> 개 — 모든 k 에서 '+ok(okAll),'비교 수가 하한 아래인 입력 수 <b>'+(function(){var s=0,j;for(j=h.mn;j<lb;j++)s+=h.cnt[j]||0;return s;})()+'</b> 개 (이 알고리즘의 최악은 병합 정렬 W(n) = '+Wclosed(n)+', 이분 삽입 = '+binInsWorst(n)+')']));}
+/* ── 실험 3 ── */
+function L3draw(){var n=Math.round(val('e3n'));out('e3no',String(n));var xs=[],y1=[],y2=[],y3=[],i,lb=lowerB(n),F=fjF(n),W=Wclosed(n),Bi=binInsWorst(n);
+  for(i=2;i<=32;i++){xs.push(i);y1.push(fjF(i)-lowerB(i));y2.push(Wclosed(i)-lowerB(i));y3.push(binInsWorst(i)-lowerB(i));}
+  var g=GP('c3',190),C=g.col;CURVE(g,[{name:'병합 정렬 최악 − 하한',xs:xs,ys:y2,col:C.ca},{name:'이분 삽입 최악 − 하한',xs:xs,ys:y3,col:C.cg},{name:'포드-존슨 − 하한',xs:xs,ys:y1,col:C.cb}],{x:n,y:F-lb,t:'n = '+n+' · 포드-존슨 − 하한 = '+(F-lb)},'n (하한을 넘는 비교 수를 그림)',null,function(v){return String(Math.round(v*10)/10);});
+  var sp=fjSpans(n,n),bad=0,pw=0;sp.forEach(function(s){if(((s[1]+1)&s[1])===0)pw++;});
+  var samp=0,smax=0,r=rng(300+n);for(i=0;i<200;i++){var q=fjRun(shufKey(n,r));if(!q.ok)bad++;if(q.cmp>smax)smax=q.cmp;}
+  var exh=n<=8?memo('fjx'+n,function(){var m=0;perms(n).forEach(function(p){m=Math.max(m,fjRun(p).cmp);});return m;}):null;
+  rd('r3',ROW(['n = <b>'+n+'</b> · 하한 ⌈log₂ n!⌉ = <b>'+lb+'</b> · 포드-존슨 F(n) = <b>'+F+'</b> (하한 + '+(F-lb)+') · 병합 정렬 최악 <b>'+W+'</b> (+'+(W-lb)+') · 이분 삽입 최악 <b>'+Bi+'</b> (+'+(Bi-lb)+')',
+    '고정 시드 입력 200 개를 돌려 센 최댓값 <b>'+smax+'</b> ≤ F(n) '+ok(smax<=F)+' · 정렬이 틀린 것 '+bad+' 개 '+ok(bad===0)+(exh!==null?' · 모든 순서의 최댓값 <b>'+exh+'</b> = F(n) '+ok(exh===F):''),
+    '끼우는 순서(번호 k : 찾을 구간의 길이): '+sp.map(function(s){return s[0]+' : '+s[1];}).join(' · ')+' — 구간 길이가 2<sup>t</sup> − 1 꼴인 삽입 <b>'+pw+'</b> / '+sp.length]));}
+/* ── 실험 4 ── */
+function L4draw(){var n=Math.round(val('e4n')),ke=val('e4k'),k=Math.max(2,Math.round(Math.pow(10,ke)));out('e4no',comma(n));out('e4ko',comma(k));var a=dataK(n,k),ms=mrun(a),st=countSteps(n,k),run=null;
+  if(k<=100000){run=countSort(a,k);}
+  var g=GP('c4',110);BARS(g,[{label:'계수 정렬 걸음',v:st,col:g.col.ca},{label:'병합 정렬 비교',v:ms.cmp,col:g.col.cb}]);
+  var kstar=Math.floor((ms.cmp-2*n+1)/2)+1;
+  rd('r4',ROW(['n = <b>'+comma(n)+'</b> · 값의 범위 k = <b>'+comma(k)+'</b> · 식 2n + 2k − 1 = <b>'+comma(st)+'</b> 걸음'+(run?' · 돌려 센 걸음 <b>'+comma(run.steps)+'</b> '+ok(run.steps===st)+' · 정렬이 맞음 '+ok(JSON.stringify(run.out)===JSON.stringify(a.slice().sort(function(x,y){return x-y;}))):' · (칸이 10<sup>5</sup> 개를 넘어 식으로만 셈)'),
+    '같은 입력의 병합 정렬 비교 수 <b>'+comma(ms.cmp)+'</b> → '+(st<ms.cmp?'계수 정렬 걸음이 더 적음':'병합 정렬이 더 적음'),'이 입력에서 계수 정렬이 병합 정렬을 넘는 값의 범위는 k ≈ <b>'+comma(Math.max(kstar,0))+'</b> 부터 (단위가 달라 어림)']));}
+/* ── 실험 5 ── */
+function L5draw(){var n=Math.round(val('e5n')),be=val('e5b'),b=Math.max(2,Math.round(Math.pow(10,be)));out('e5no',comma(n));out('e5bo',comma(b));var D=radixData(n),M=Math.max.apply(null,D),xs=[],ys=[],e;
+  for(e=0.3;e<=6.001;e+=0.3){xs.push(Math.round(Math.pow(10,e)));ys.push(radixSteps(n,M,xs[xs.length-1]));}
+  var g=GP('c5',200),C=g.col,st=radixSteps(n,M,b),d=digitsNeed(M,b),run=(b<=100000)?radixSort(D,b):null,ba=bestAllB(n,M),bd=bestDecB(n,M);
+  CURVE(g,[{name:'걸음 d·(2n + 2b − 1)',xs:xs,ys:ys,col:C.ca}],{x:b,y:st,t:'b = '+comma(b)+' · 걸음 '+comma(st)},'진법 b (로그 눈금)');
+  rd('r5',ROW(['n = <b>'+comma(n)+'</b> · 가장 큰 값 '+comma(M)+' · 진법 b = <b>'+comma(b)+'</b> → 자리 수 d = <b>'+d+'</b>','걸음 d·(2n + 2b − 1) = <b>'+comma(st)+'</b>'+(run?' · 돌려 센 걸음 <b>'+comma(run.steps)+'</b> '+ok(run.steps===st)+' · 정렬이 맞음 '+ok(JSON.stringify(run.out)===JSON.stringify(D.slice().sort(function(x,y){return x-y;}))):' · (칸이 많아 식으로만 셈)'),
+    '모든 진법 중 가장 적은 걸음 b = <b>'+comma(ba.b)+'</b> (자리 수 '+ba.d+', 걸음 '+comma(ba.s)+', b ÷ n = '+f3(ba.b/n)+') · 10 의 제곱수 중 가장 적은 걸음 b = <b>'+comma(bd.b)+'</b> (걸음 '+comma(bd.s)+') '+(ba.s===bd.s?'같음':'달라서 10 의 제곱수만으로는 놓침'),'같은 입력의 병합 정렬 비교 수 <b>'+comma(mrun(D).cmp)+'</b>']));}
+/* ── 실험 6 ── */
+var M6=0;
+function L6draw(){var st=M6===0,wr=0,inv=true,tot=allLists3();tot.forEach(function(l){var o=radix2(l,st);if(JSON.stringify(o.out)!==JSON.stringify(l.slice().sort(function(x,y){return x-y;})))wr++;if(st){var m=o.mid,i;for(i=1;i<m.length;i++)if(m[i-1]%3>m[i]%3)inv=false;}});
+  var g=GP('c6',100);BARS(g,[{label:'틀린 입력',v:wr,col:g.col.bad},{label:'맞은 입력',v:tot.length-wr,col:g.col.good}]);
+  var ex=firstBad6(),sr=stableRecs(true),ur=stableRecs(false),nm=function(a){return a.map(function(r){return r[0]+r[1];}).join(' ');};
+  rd('r6',ROW(['패스: <b>'+(st?'안정(뒤에서부터 놓기)':'불안정(앞에서부터 놓기)')+'</b> · 입력 <b>'+tot.length+'</b> 개 중 기수 정렬이 틀린 것 <b>'+wr+'</b> 개',
+    st?'낮은 자리 불변식(한 패스 뒤 3 진법 일의 자리 순서) 729 개 모두 '+ok(inv):'안정 패스에서는 틀린 입력이 0 개입니다. 위 단추로 바꿔 비교하십시오.',
+    '틀린 첫 입력 '+lst(ex.l)+' → 첫 패스 뒤 '+lst((st?ex.s:ex.u).mid)+' → 둘째 패스 뒤 <b>'+lst((st?ex.s:ex.u).out)+'</b> (정답 '+lst(ex.l.slice().sort(function(x,y){return x-y;}))+')',
+    '키가 같은 값의 순서 (가·다·바 가 키 2): 뒤에서부터 <b>'+nm(sr)+'</b> · 앞에서부터 <b>'+nm(ur)+'</b>']));}
+/* ── 실험 7 ── */
+var M7=0;
+function in7(n){return (M7===0?sorted0(n):(M7===1?reversed0(n):(n===7?[4,6,1,7,3,5,2].map(function(v){return v-1;}):shufKey(n,rng(n+3))))).map(function(v){return v+1;});}
+function parents(nodes){var p=[],i,l,r;for(i=0;i<nodes.length;i++){l=i-1;while(l>=0&&nodes[l].d>=nodes[i].d)l--;r=i+1;while(r<nodes.length&&nodes[r].d>=nodes[i].d)r++;
+  if(l<0&&r>=nodes.length)p.push(-1);else if(l<0)p.push(r);else if(r>=nodes.length)p.push(l);else p.push(nodes[l].d>=nodes[r].d?l:r);}return p;}
+function L7draw(){var n=Math.round(val('e7n'));out('e7no',String(n));var a=in7(n),q=qsFixed(a,'last',true),nd=q.nodes,P=parents(nd),mxd=0;nd.forEach(function(x){if(x.d>mxd)mxd=x.d;});
+  var g=GP('c7',Math.max(150,50+(mxd+1)*34)),c=g.x,C=g.col,pl=24,aw=g.W-pl*2,X=function(i){return pl+aw*(i+0.5)/nd.length;},Y=function(d){return 28+d*34;},r=Math.min(13,aw/nd.length/2-1);
+  nd.forEach(function(x,i){if(P[i]>=0){c.strokeStyle=C.rule;c.lineWidth=1.5;c.beginPath();c.moveTo(X(i),Y(x.d));c.lineTo(X(P[i]),Y(nd[P[i]].d));c.stroke();}});
+  nd.forEach(function(x,i){c.fillStyle=C.tint;c.strokeStyle=C.accent;c.lineWidth=1.5;c.beginPath();c.arc(X(i),Y(x.d),Math.max(r,8),0,6.2832);c.fill();c.stroke();TX(g,String(x.v),X(i),Y(x.d),C.ink,'center',11);});
+  TX(g,'깊이 0 (뿌리)',6,10,C.soft,'left',11);
+  var ds=sumNodes(nd),srt=inOrderSorted(nd);
+  rd('r7',ROW(['입력 '+lst(a)+' (마지막 값이 피벗)','비교 수 <b>'+q.cmp+'</b> = 마디 깊이의 합 <b>'+ds+'</b> '+ok(q.cmp===ds)+' · 마디 수 '+nd.length+' = n '+ok(nd.length===n),'트리 높이(층 수) <b>'+(mxd+1)+'</b> · 정렬된 사슬이라면 n(n − 1) ÷ 2 = '+(n*(n-1)/2)+' · 균형이라면 층 수 ⌈log₂(n + 1)⌉ = '+ceilLog2(n+1),'마디를 왼쪽에서 오른쪽으로 읽은 값이 오름차순 '+ok(srt)]));}
+/* ── 실험 8 ── */
+var M8=0,RULES=['first','last','mid','med3'],RN=['처음','마지막','가운데','세 값의 중앙값'];
+function L8draw(){var e=Math.round(val('e8n')),n=Math.pow(2,e),rule=RULES[M8];out('e8no',String(n));var xs=[],ys=[],ys2=[],ys3=[],i,ns=[8,16,32,64,128,256];
+  ns.forEach(function(m){xs.push(m);ys.push(adv(m,rule).cmp);ys2.push(m*(m-1)/2);ys3.push(m*Math.log2(m));});
+  var g=GP('c8',200),C=g.col,cur=adv(n,rule).cmp;CURVE(g,[{name:'n(n − 1) ÷ 2',xs:xs,ys:ys2,col:C.bad,dash:[5,4]},{name:RN[M8]+' 규칙, 적대자 입력',xs:xs,ys:ys,col:C.cb},{name:'n·log₂n',xs:xs,ys:ys3,col:C.cg,dash:[2,3]}],{x:n,y:cur,t:'n = '+n+' · '+comma(cur)},'n');
+  var ex=n<=8?exact8(rule,n):null,ratio=cur/(n*(n-1)/2);
+  rd('r8',ROW(['규칙 <b>'+RN[M8]+'</b> · n = <b>'+n+'</b> · 적대자 입력에서 돌려 센 비교 수 <b>'+comma(cur)+'</b>','n(n − 1) ÷ 2 = <b>'+comma(n*(n-1)/2)+'</b> · 비율 <b>'+f3(ratio)+'</b> · n·log₂n = '+comma(n*Math.log2(n)),
+    ex!==null?'모든 순서를 돌려 센 최댓값 <b>'+ex+'</b> = 적대자의 값 '+ok(ex===cur):'n = 8 이하에서만 모든 순서를 돌립니다(40320 개). n 을 8 로 줄여 확인하십시오.','적대자가 지은 입력(처음 12 칸): '+lst(adv(n,rule).a.slice(0,12))+(n>12?' …':'')]));}
+/* ── 실험 9 ── */
+var DV=[1,2,4,16,64,256];
+function L9draw(){var e=Math.round(val('e9n')),n=Math.pow(2,e),di=Math.round(val('e9d')),d=DV[di-1];out('e9no',String(n));out('e9do',String(d));var runs=memo('rr'+n,function(){return randRuns(n,1000,false);}),mn=Math.min.apply(null,runs),mx=Math.max.apply(null,runs),sum=0,bins=[],B=16,i,w=(mx-mn)/B||1;
+  runs.forEach(function(v){sum+=v;});for(i=0;i<B;i++)bins.push({label:String(Math.round(mn+w*i)),v:0});runs.forEach(function(v){var j=Math.min(B-1,Math.floor((v-mn)/w));bins[j].v++;});
+  var mean=sum/1000,mi=Math.min(B-1,Math.floor((mean-mn)/w)),g=GP('c9',160);HIST(g,bins,'비교 수(천 번의 실행, 막대 = 그 구간에 든 실행 수)',mi,'표본 평균 '+f1(mean));
+  var ds=dupStats(d),g2=GP('c9b',110);BARS(g2,[{label:'두 갈래 분할',v:ds.two,col:g2.col.ca,txt:comma(Math.round(ds.two))},{label:'세 갈래 분할',v:ds.three,col:g2.col.cb,txt:comma(Math.round(ds.three))}]);
+  rd('r9',ROW(['거꾸로 선 길이 <b>'+n+'</b> 입력 · 시작값 1 … 1000 · 최솟값 <b>'+mn+'</b> · 표본 평균 <b>'+f1(mean)+'</b> · 최댓값 <b>'+mx+'</b>','정확한 기댓값 2(n + 1)H(n) − 4n = <b>'+f1(Eqs(n))+'</b> · 고정 규칙의 최악 n(n − 1) ÷ 2 = <b>'+comma(n*(n-1)/2)+'</b> · 최댓값이 최악의 <b>'+f1(mx/(n*(n-1)/2)*100)+'%</b>',
+    '길이 256 에 서로 다른 값 <b>'+d+'</b> 가지 · 시작값 1 … 50 의 평균 — 두 갈래 <b>'+comma(Math.round(ds.two))+'</b> · 세 갈래 <b>'+comma(Math.round(ds.three))+'</b> · 정렬이 맞음 '+ok(JSON.stringify(qsRand(dataK(256,1),1,true).out)===JSON.stringify(new Array(256).fill(0)))]));}
+/* ── 실험 10 ── */
+function L10draw(){var n=Math.round(val('e10n'));out('e10no',String(n));var S=pairStats(n),bars=[],g=GP('c10',Math.max(120,40+S.gaps.length*38)),c=g.x,C=g.col,x0=g.mob?60:90,aw=g.W-x0-140,i,eq=true;
+  S.gaps.forEach(function(s,k){var y=12+k*38,t=2/(s.d+1);TX(g,'간격 '+s.d,6,y+10,C.ink,'left',11);c.fillStyle=C.ca;c.fillRect(x0,y,aw*s.v,13);c.fillStyle=C.cb;c.fillRect(x0,y+15,aw*t,9);TX(g,f3(s.v)+' · 식 '+f3(t),x0+aw*s.v+5,y+8,C.ink,'left',11);if(Math.abs(s.v-t)>1e-12)eq=false;});
+  var avg=S.total/S.perms,fr=frac(S.total,S.perms);
+  rd('r10',ROW(['n = <b>'+n+'</b> · 모든 순서 <b>'+comma(S.perms)+'</b> 개 · 위 막대 = 그 간격의 쌍이 비교된 비율(측정), 아래 막대 = 식 2 ÷ (j − i + 1)','모든 간격에서 측정 = 식 '+ok(eq)+' · 이웃한 쌍(간격 1)의 비율 <b>'+f3(S.gaps[0].v)+'</b>',
+    '비교된 쌍의 총수 ÷ 순서 수 = 평균 비교 수 <b>'+fr+'</b> = '+f3(avg)+' · 식 2(n + 1)H(n) − 4n = '+f3(Eqs(n))+' '+ok(Math.abs(avg-Eqs(n))<1e-9)+' · 쌍의 합 Σ 2 ÷ (j − i + 1) = '+f3(EqsPairs(n))+' '+ok(Math.abs(EqsPairs(n)-Eqs(n))<1e-9)]));}
+/* ── 실험 11 ── */
+function L11draw(){var e=val('e11n'),n=Math.max(2,Math.round(Math.pow(10,e)));out('e11no',comma(n));var xs=[],y1=[],y2=[],y3=[],q,lim=2*Math.log(2);
+  for(q=1;q<=6.001;q+=0.5){var m=Math.round(Math.pow(10,q));xs.push(m);y1.push(Eqs(m)/(m*Math.log2(m)));y2.push(Eqs(m)/Wclosed(m));y3.push(lim);}
+  var g=GP('c11',200),C=g.col;CURVE(g,[{name:'E(n) ÷ (n·log₂n)',xs:xs,ys:y1,col:C.cb},{name:'E(n) ÷ W(n)',xs:xs,ys:y2,col:C.ca},{name:'극한 2 ln 2 = 1.386',xs:xs,ys:y3,col:C.bad,dash:[5,4]}],{x:n,y:Eqs(n)/(n*Math.log2(n)),t:'n = '+comma(n)},'n (로그 눈금)',1.6,function(v){return f1(v);});
+  var E=Eqs(n),W=Wclosed(n),rows=['n = <b>'+comma(n)+'</b> · 기대 비교 수 E(n) = 2(n + 1)H(n) − 4n = <b>'+comma(Math.round(E*10)/10)+'</b> · 병합 정렬 최악 W(n) = <b>'+comma(W)+'</b> · 비 <b>'+f3(E/W)+'</b>','E(n) ÷ (n·log₂n) = <b>'+f3(E/(n*Math.log2(n)))+'</b> → 극한 2 ln 2 = '+f3(lim)+' 까지 아직 '+f3(lim-E/(n*Math.log2(n)))+' 남음'];
+  if(n<=40)rows.push('쌍마다 더한 합 '+f3(EqsPairs(n))+' = 닫힌 식 '+f3(E)+' '+ok(Math.abs(EqsPairs(n)-E)<1e-9));else rows.push('쌍마다 더한 합은 n ≤ 40 에서만 직접 셉니다(항이 n² 개).');
+  if(n<=1000){var t=0,s;for(s=1;s<=200;s++)t+=qsRand(sorted0(n),s,false).cmp;rows.push('무작위 피벗을 시작값 1 … 200 으로 돌린 표본 평균 <b>'+f1(t/200)+'</b> (식 '+f1(E)+')');}
+  rd('r11',ROW(rows));}
+/* ── 실험 12 ── */
+function L12draw(){var n=Math.round(val('e12n')),pc=Math.round(val('e12k')),k=Math.round(pc/100*(n-1));out('e12no',String(n));out('e12ko',pc+'% → k = '+k);var E=Esel(n,k),W=Wclosed(n),h=halfSum(n),g=GP('c12',130);
+  BARS(g,[{label:'퀵 선택 평균',v:E,col:g.col.cb,txt:f1(E)},{label:'반씩 줄면(어림)',v:h,col:g.col.cg,txt:f1(h)},{label:'정렬 뒤 집기',v:W,col:g.col.ca,txt:comma(W)}]);
+  var D=memo('dp40',function(){return EselDP(40);}),bad=0,i,j;for(i=1;i<=40;i++)for(j=0;j<i;j++)if(Math.abs(D[i][j]-Esel(i,j))>1e-9)bad++;
+  var wc=qselCount(sorted0(n),n-1,'first').cmp;
+  rd('r12',ROW(['n = <b>'+n+'</b> · 찾는 순위 k = <b>'+k+'</b> (0 에서 셈) · 평균 비교 수 E(n, k) = <b>'+f1(E)+'</b> = n 의 <b>'+f3(E/n)+'</b> 배','정렬한 뒤 집는 병합 정렬 최악 <b>'+comma(W)+'</b> · 평균이 <b>'+f1(W/E)+'</b> 배 쌈 · 반씩 줄어든다는 어림 n + n/2 + n/4 + … = <b>'+f1(h)+'</b>',
+    '정렬된 입력에서 처음 값을 피벗으로 마지막 값을 찾는 비교 수 <b>'+comma(wc)+'</b> = n(n − 1) ÷ 2 '+ok(wc===n*(n-1)/2),'닫힌 식이 n = 1 … 40 의 모든 k 에서 점화식의 정확한 값과 다른 경우 <b>'+bad+'</b> 개 '+ok(bad===0)]));}
+/* ── 실험 13 ── */
+var M13=1,GS=[3,5,7,9];
+function L13draw(){var g=GS[M13],n=Math.max(100,Math.round(Math.pow(10,val('e13n'))));out('e13no',comma(n));var xs=[],ys={},q,gi;
+  for(q=2;q<=6.001;q+=0.5)xs.push(Math.round(Math.pow(10,q)));
+  var cols=['ca','cg','cb','warn'];var series=GS.map(function(gg,ix){var T=Tbound(gg);return {name:'g = '+gg,xs:xs,ys:xs.map(function(v){return T(v)/v;}),col:null,gg:gg};});
+  var gp=GP('c13',200),C=gp.col;series.forEach(function(s,ix){s.col=C[cols[ix]];s.w=(s.gg===g?3:1.5);});
+  var T=Tbound(g);CURVE(gp,series,{x:n,y:T(n)/n,t:'g = '+g+' · T(n) ÷ n = '+f1(T(n)/n)},'n (로그 눈금)',null,function(v){return f1(v);});
+  var sum=(3*g+3)/(4*g),big=(3*g-1)/(4*g),mm=momMeasure(g,1005);
+  rd('r13',ROW(['묶음 크기 g = <b>'+g+'</b> · 큰 쪽의 상한 (3g − 1) ÷ (4g) = <b>'+frac(3*g-1,4*g)+'</b> n · 점화식 계수의 합 <b>'+frac(3*g+3,4*g)+'</b> = '+f3(sum)+(sum<1?' (1 보다 작아 선형)':' (1 이어서 n log n 으로 자람)'),
+    '최악 상계 점화식 T(n) = ⌊n/g⌋·g(g − 1) ÷ 2 + (n − 1) + T(⌊n/g⌋) + T(큰 쪽 상한) 의 값 <b>'+comma(T(n))+'</b> · T(n) ÷ n = <b>'+f1(T(n)/n)+'</b> · n 의 계수 c = '+frac(g+1,2)+(sum<1?' · 극한 c ÷ (1 − 합) = <b>'+f1(((g+1)/2)/(1-sum))+'</b>':''),
+    '고정 시드 입력 20 개(n = 1005)의 중앙값 찾기에서 돌려 센 평균 비교 수 <b>'+comma(Math.round(mm.mean))+'</b> (n 의 '+f1(mm.mean/1005)+' 배) · 답이 틀린 것 <b>'+mm.bad+'</b> 개 '+ok(mm.bad===0)]));}
+/*CHK-BEGIN*/
+function ARR(a){return JSON.stringify(a);}
+function last(fr){return fr[fr.length-1];}
+var CHK={
+  sS3:function(fr){var L=last(fr),r=fjRun([8,3,11,1,6,9,4,2]);return {ok:L.cmp===r.cmp&&ARR(L.chain)===ARR([1,2,3,4,6,8,9,11])&&r.ok,t:'상자의 총 비교 <b>'+L.cmp+'</b> = 계산한 포드-존슨의 비교 '+r.cmp+' = 식 F(8) '+fjF(8)+' = 하한 '+lowerB(8)};},
+  sS4:function(fr){var L=last(fr),r=countSort([2,5,3,0,2,3,0,3],6),st=[0,2,2,4,7,7];return {ok:ARR(L.out)===ARR(r.out)&&ARR(L.cnt)===ARR(st)&&r.steps===countSteps(8,6),t:'상자의 결과 '+ARR(L.out)+' = 계산 '+ARR(r.out)+' · 자리 시작 칸 '+ARR(L.cnt)+' · 걸음 <b>'+r.steps+'</b> = 2n + 2k − 1 = '+countSteps(8,6)};},
+  sS5:function(fr){var L=last(fr),r=radixSort([66,45,75,90,2,24],10);return {ok:ARR(L.arr)===ARR(r.out)&&r.d===2,t:'상자의 결과 '+ARR(L.arr)+' = 계산한 기수 정렬 '+ARR(r.out)+' (자리 수 '+r.d+')'};},
+  sS9:function(fr){var L=last(fr),f=fr[0],srt=f.arr.slice().sort(function(a,b){return a-b;});return {ok:ARR(L.arr)===ARR(srt),t:'상자의 결과 '+ARR(L.arr)+' = 입력 '+ARR(f.arr)+' 를 정렬한 값'};},
+  sS10:function(fr){var L=last(fr),A=[3,6,1,5,2,4],c=setQS(A);return {ok:L.cmp===c&&Math.abs(L.Eval-EqsPairs(6))<1e-9&&Math.abs(L.Eval-Eqs(6))<1e-9,t:'상자의 한 번의 실행 비교 <b>'+L.cmp+'</b> = 첫 값을 피벗으로 나눈 계산 '+c+' · 평균 <b>'+f3(L.Eval)+'</b> = Σ 2 ÷ (j − i + 1) '+f3(EqsPairs(6))+' = 2(n + 1)H(n) − 4n '+f3(Eqs(6))};},
+  sS12:function(fr){var L=last(fr),A=[7,2,9,4,1,6,3],r=qselCount(A,4,'last'),cmp=0;fr.forEach(function(f){if(/^a\[\d+\]=/.test(f.cap))cmp++;});return {ok:L.a[L.found]===r.v&&r.v===A.slice().sort(function(x,y){return x-y;})[4]&&cmp===r.cmp,t:'상자의 답 <b>'+L.a[L.found]+'</b> = 계산 '+r.v+' = 정렬한 5 번째 · 상자가 한 칸씩 비교한 횟수 '+cmp+' = 계산 '+r.cmp};},
+  sS13:function(fr){var L=last(fr),sp=momSplit(L.arr,5),c={cmp:0},v=momSel(L.arr.slice(),11,5,c);return {ok:sp.pv===L.pivot&&sp.lo===L.smaller&&sp.hi===L.larger&&ARR(sp.lo+sp.hi+1)===ARR(15)&&v===L.arr.slice().sort(function(a,b){return a-b;})[11],t:'상자의 피벗 <b>'+L.pivot+'</b> = 계산 '+sp.pv+' · 작은 쪽 '+L.smaller+' 개, 큰 쪽 '+L.larger+' 개 = 계산 '+sp.lo+', '+sp.hi+' · 12 번째로 작은 값 '+v+' (이 입력 전체의 선택 비교 '+c.cmp+' 번)'};}
+};
+/*CHK-END*/
+function BX(id){var e=$(id),i=e&&e.__stpInst;return (i&&i.ready&&i.frames&&i.frames.length)?i:null;}
+function lines(f){return [].concat(f.line);}
+function stopsOf(inst){var u={};inst.frames.forEach(function(f){lines(f).forEach(function(l){u[l]=1;});});var used=[],un=[],k,L=inst.sc&&inst.sc.code?inst.sc.code.length:0;for(k=0;k<L;k++){(u[k]?used:un).push(k);}return {used:used,un:un};}
+function fillStops(){Array.prototype.forEach.call(document.querySelectorAll('[data-stops]'),function(e){var inst=BX(e.getAttribute('data-stops'));if(!inst){e.textContent='(상자를 불러오는 중)';return;}var s=stopsOf(inst);e.textContent=s.used.join(', ')+'번 줄'+(s.un.length?'(이 예제에서 멈추지 않는 줄: '+s.un.join(', ')+'번)':'');});}
+function lnOf(inst,re){var code=inst.sc&&inst.sc.code||[],k,r=new RegExp(re);for(k=0;k<code.length;k++)if(r.test(code[k]))return k;return -1;}
+function fillLn(){Array.prototype.forEach.call(document.querySelectorAll('[data-ln]'),function(e){var inst=BX(e.getAttribute('data-ln'));if(!inst){e.textContent='?';return;}var k=lnOf(inst,e.getAttribute('data-m'));e.textContent=k<0?'?':String(k);});}
+var WAIT='<div class="row"><span>상자를 불러오는 중입니다.</span></div>';
+function fillBoxes(){fillLn();fillStops();Object.keys(CHK).forEach(function(id){var n=id.slice(2),inst=BX(id);if(!inst){rd('rS'+n,WAIT);return;}var r;try{r=CHK[id](inst.frames);}catch(err){r={ok:false,t:'비교 중 오류: '+err.message};}
+  rd('rS'+n,'<div class="row"><span>'+r.t+' '+ok(r.ok)+' · 단계 <b>'+inst.frames.length+'</b> 개</span></div>');});}
+var WRAPIDS=Object.keys(CHK);
+function wrapBoxes(){WRAPIDS.forEach(function(id){var el=$(id),inst=el&&el.__stpInst;if(!inst||!inst.ready||inst.__wrapped)return;var sc=inst.sc,ob=sc.build,od=sc.draw;
+  sc.build=function(V){var fr=ob.call(sc,V)||[],n=fr.length;return fr.map(function(f,i){var g={},k;for(k in f)g[k]=f[k];g.__k=i+1;g.__n=n;return g;});};
+  sc.draw=function(V,f){od.call(sc,V,f);if(!f||!f.__n)return;var c=V.ctx,t=(f.__k===1?'시작 전 · ':'')+'단계 '+f.__k+' / '+f.__n,w;
+    c.save();c.font='600 12px sans-serif';c.textAlign='left';c.textBaseline='middle';w=c.measureText(t).width+18;c.fillStyle='rgba(16,19,27,0.92)';c.strokeStyle='#4a5670';c.lineWidth=1;rrect(c,V.W-w-8,6,w,22,6);c.fill();c.stroke();c.fillStyle='#b9c8dc';c.fillText(t,V.W-w-8+9,17);c.restore();};
+  inst.__wrapped=true;inst.rebuild();inst.i=0;inst.paint();});}
+function startBoxes(){if(window.EduStepper&&window.EduStepper.startAll){window.EduStepper.startAll().then(function(){wrapBoxes();fillBoxes();setTimeout(fillBoxes,300);});}else setTimeout(startBoxes,100);}
+function fillText(){var c=nums(),k;for(k in c)setV(k,c[k]);fillLb();fillWrap();fillTables();}
+
+/* ── 연습 문제: 보기와 풀이의 숫자는 모두 계산에서 옵니다 ── */
+function mkOpts(id,correct,wrongs,pos,fmt){fmt=fmt||String;var w=[],i;wrongs.forEach(function(x){if(x!==correct&&w.indexOf(x)<0)w.push(x);});w=w.slice(0,3);
+  var list=w.slice();list.splice(pos,0,correct);var box=$('o'+id);box.innerHTML='';
+  list.forEach(function(v,i){var lab=document.createElement('label');var r=document.createElement('input');r.type='radio';r.name='q'+id;r.value=String(i);lab.appendChild(r);lab.appendChild(document.createTextNode(' '+fmt(v)));box.appendChild(lab);});
+  $('ex'+id).setAttribute('data-a',String(pos));return w;}
+function buildEx(){
+  /* 1: 병합 정렬의 최악 */
+  var n1=13,c1=Wrec(n1);
+  $('q1t').innerHTML='길이 '+n1+' 인 줄을 병합 정렬(왼쪽 ⌊n/2⌋, 오른쪽 ⌈n/2⌉)할 때 가장 나쁜 입력의 비교 수는 얼마입니까?';
+  mkOpts(1,c1,[n1*ceilLog2(n1)-n1+1,Wrec(n1-1),Math.round(n1*Math.log2(n1))],2);
+  rd('s1','W(n) = W(⌊n/2⌋) + W(⌈n/2⌉) + n − 1 로 W(13) = W(6) + W(7) + 12 = '+Wrec(6)+' + '+Wrec(7)+' + 12 = <b>'+c1+'</b> 이고 닫힌 식 n⌈log₂n⌉ − 2<sup>⌈log₂n⌉</sup> + 1 = 13 × 4 − 16 + 1 = '+Wclosed(13)+' 과 같습니다. n log₂ n − n + 1 (= '+(n1*ceilLog2(n1)-n1+1)+') 은 4 를 ⌈log₂ n⌉ 대신 쓴 값으로 n 이 2 의 거듭제곱일 때만 맞습니다(§1).');
+  /* 2: 하한 */
+  var n2=7,c2=lowerB(n2);
+  $('q2t').innerHTML='값 '+n2+' 개를 비교만으로 줄 세우는 알고리즘이 최악에 적어도 몇 번 비교해야 합니까?';
+  mkOpts(2,c2,[c2-1,c2+1,n2*ceilLog2(n2)],0);
+  rd('s2',n2+'! = '+comma(fact(n2))+' 이고 2<sup>'+(c2-1)+'</sup> = '+Math.pow(2,c2-1)+' &lt; '+n2+'! ≤ 2<sup>'+c2+'</sup> = '+Math.pow(2,c2)+' 이므로 판정 트리의 깊이는 적어도 <b>'+c2+'</b> 입니다. '+n2+' × ⌈log₂ '+n2+'⌉ = '+(n2*ceilLog2(n2))+' 은 병합 정렬식의 어림이어서 하한이 아닙니다(§2).');
+  /* 3: 잎의 수 */
+  var n3=6,f3v=Number(fact(n3)),c3=ceilLog2(f3v);
+  $('q3t').innerHTML='값 '+n3+' 개의 모든 순서를 서로 다른 잎으로 가지려면 판정 트리의 깊이는 적어도 얼마여야 합니까? (깊이 k 인 이진 트리의 잎은 많아야 2<sup>k</sup> 개)';
+  mkOpts(3,c3,[c3-1,c3+2,n3*2],3);
+  rd('s3',n3+'! = '+f3v+' 개의 잎이 필요하고 2<sup>'+(c3-1)+'</sup> = '+Math.pow(2,c3-1)+' 개로는 모자라 2<sup>'+c3+'</sup> = '+Math.pow(2,c3)+' 개가 되는 깊이 <b>'+c3+'</b> 가 필요합니다. 깊이 '+(c3-1)+' 이면 최대 '+Math.pow(2,c3-1)+' 개 &lt; '+f3v+' 개라 두 순서가 같은 잎에 닿습니다(§2).');
+  /* 4: 포드-존슨 */
+  var n4=13,c4=fjF(n4);
+  $('q4t').innerHTML='포드-존슨으로 값 '+n4+' 개를 줄 세울 때 최악 비교 수 F('+n4+') = Σ ⌈log₂(3k ÷ 4)⌉ (k = 1 … '+n4+') 는 얼마입니까?';
+  mkOpts(4,c4,[lowerB(n4),Wclosed(n4),c4+2],1);
+  var terms=[],k4;for(k4=1;k4<=n4;k4++)terms.push((3*k4-1).toString(2).length-2);
+  rd('s4','항을 하나씩 구하면 '+terms.join(' + ')+' = <b>'+c4+'</b> 입니다. 하한 ⌈log₂ '+n4+'!⌉ = '+lowerB(n4)+' 은 포드-존슨이 이보다 '+(c4-lowerB(n4))+' 큰 값이고, 병합 정렬의 최악은 '+Wclosed(n4)+' 입니다(§3).');
+  /* 5: 계수 정렬 */
+  var n5=500,k5=300,c5=countSteps(n5,k5);
+  $('q5t').innerHTML='값이 0 이상 '+(k5-1)+' 이하인 정수 '+n5+' 개를 계수 정렬하는 걸음은 얼마입니까? (칸 하나를 읽거나 쓰는 것이 한 걸음)';
+  mkOpts(5,c5,[n5+k5,2*n5+2*k5,n5*k5],0,comma);
+  rd('s5','개수 배열을 채우고(k = '+k5+'), 값마다 세고(n = '+n5+'), 누적하고(k − 1 = '+(k5-1)+'), 뒤에서부터 놓는(n = '+n5+') 걸음을 합하면 2n + 2k − 1 = <b>'+comma(c5)+'</b> 입니다. 2n + 2k = '+comma(2*n5+2*k5)+' 은 누적 걸음에서 1 을 놓친 값입니다(§4).');
+  /* 6: 기수 정렬 */
+  var n6=1000,b6=100,M6=999999,d6=digitsNeed(M6,b6),c6=radixSteps(n6,M6,b6);
+  $('q6t').innerHTML='n = '+n6+' 개, 값이 10<sup>6</sup> 미만인 정수를 진법 '+b6+' 로 기수 정렬하는 걸음 d·(2n + 2b − 1) 은 얼마입니까?';
+  mkOpts(6,c6,[radixSteps(n6,M6,10),d6*(2*n6+b6),(d6+1)*(2*n6+2*b6-1)],1,comma);
+  rd('s6','자리 수 d 는 '+b6+'<sup>d</sup> &gt; '+comma(M6)+' 인 가장 작은 수 <b>'+d6+'</b> 이고, 한 자리의 걸음은 2n + 2b − 1 = '+(2*n6+2*b6-1)+' 이어서 '+d6+' × '+(2*n6+2*b6-1)+' = <b>'+comma(c6)+'</b> 입니다. 개수 배열의 칸 수는 2b 가 아니라 b 이니 그 자리를 b 로만 세어야 합니다(§5).');
+  /* 7: 안정성 */
+  var sr=stableRecs(true),ur=stableRecs(false),nm=function(a){return a.filter(function(r){return r[0]===2;}).map(function(r){return r[1];}).join(' ');},c7=nm(sr);
+  $('q7t').innerHTML='(키, 이름) = (2, 가), (0, 나), (2, 다), (1, 라), (0, 마), (2, 바) 를 키로 계수 정렬합니다. 입력을 뒤에서부터 자리에 놓을 때 키 2 인 세 이름은 어떤 순서가 됩니까?';
+  mkOpts(7,c7,[nm(ur),'다 가 바','바 가 다'],2);
+  rd('s7','키 2 의 자리는 누적 개수가 정해 주는 구간의 끝 칸부터 채워지고, 입력의 맨 뒤 바 가 구간의 맨 뒤 칸을 가져가고 그 앞의 다, 가 가 차례로 앞 칸을 가져가서 입력의 앞뒤 그대로 <b>'+c7+'</b> 입니다. 앞에서부터 놓으면 같은 키의 순서가 뒤집혀 '+nm(ur)+' 이 되고, 이 때문에 기수 정렬이 틀립니다(§6).');
+  /* 8: 호출 트리 */
+  var n8=9,q8=qsFixed(sorted0(n8).map(function(v){return v+1;}),'last',true),c8=q8.cmp;
+  $('q8t').innerHTML='정렬된 길이 '+n8+' 입력을 마지막 값을 피벗으로 퀵 정렬하면 비교는 모두 몇 번입니까?';
+  mkOpts(8,c8,[n8*(n8+1)/2,Math.round(n8*Math.log2(n8)),n8-1],3);
+  rd('s8','호출 트리가 한 줄 사슬이어서 마디의 깊이가 0, 1, …, '+(n8-1)+' 이고 합이 n(n − 1) ÷ 2 = '+n8+' × '+(n8-1)+' ÷ 2 = <b>'+c8+'</b> 입니다. 돌려 센 값도 '+c8+' 이고 마디 깊이의 합 '+sumNodes(q8.nodes)+' 과 같습니다(§7).');
+  /* 9: 평균 */
+  var n9=10,c9=f1(Eqs(n9));
+  $('q9t').innerHTML='무작위 피벗 퀵 정렬로 값 '+n9+' 개를 줄 세울 때 기대 비교 수 2(n + 1)H(n) − 4n 은 얼마입니까? (소수 첫째 자리)';
+  mkOpts(9,c9,[f1(Wrec(n9)),f1(n9*(n9-1)/2),f1(n9*Math.log2(n9))],0);
+  rd('s9','H(10) = 1 + 1/2 + … + 1/10 = '+(Math.round(Hn(10)*10000)/10000)+' 이고 2 × 11 × '+(Math.round(Hn(10)*10000)/10000)+' − 40 = <b>'+c9+'</b> 입니다. 병합 정렬의 최악 '+Wrec(n9)+' 보다 조금 작고, n(n − 1) ÷ 2 = '+(n9*(n9-1)/2)+' 는 고정 규칙의 최악입니다(§11).');
+  /* 10: 계수의 합 */
+  var g10=7,c10=frac(3*g10+3,4*g10);
+  $('q10t').innerHTML='중앙값의 중앙값에서 묶음 크기가 g = '+g10+' 일 때 점화식 T(n) ≈ (g + 1) ÷ 2 · n + T(n/g) + T(큰 쪽) 의 재귀 두 항의 계수의 합 1/g + (3g − 1) ÷ (4g) 는 얼마입니까?';
+  mkOpts(10,c10,['1',frac(3*5+3,4*5),frac(3*g10+5,4*g10)],1);
+  rd('s10','(3g + 3) ÷ (4g) = (21 + 3) ÷ 28 = '+frac(24,28)+' 이고, 1/g = 1/7 과 (3g − 1) ÷ (4g) = 20/28 = 5/7 을 더한 값과 같은 <b>'+c10+'</b> 입니다. 1 보다 작아서 T(n) 이 n 의 상수배로 접히고, g = 3 이면 합이 정확히 1 이어서 n log n 으로 자랍니다(§13).');
+  Array.prototype.forEach.call(document.querySelectorAll('.ex'),function(ex){var btn=ex.querySelector('.chk'),fd=ex.querySelector('.fdb');
+    btn.addEventListener('click',function(){var sel=ex.querySelector('input[type=radio]:checked');if(!sel){fd.innerHTML='먼저 보기를 하나 고르십시오.';return;}
+      var good=sel.value===ex.getAttribute('data-a');fd.innerHTML=good?'<span class="ok">맞았습니다.</span> 「풀이 보기」에서 계산을 확인하십시오.':'<span class="no">아닙니다.</span> 「풀이 보기」에서 어디서 갈렸는지 확인하십시오.';});});}
+function cntTerms(){var seen={},c=0,root=$('main');if(!root)return 0;Array.prototype.forEach.call(root.querySelectorAll('b.term'),function(e){var t=e.textContent.trim();if(!seen[t]){seen[t]=1;c++;}});return c;}
+
+/* ── 시작 ── */
+mkBtns('e1m',['최악 입력','정렬된 입력','섞인 입력'],function(){return M1;},function(i){M1=i;L1draw();});
+mkBtns('e2m',['병합 정렬','이분 삽입'],function(){return M2;},function(i){M2=i;L2draw();});
+mkBtns('e6m',['안정 패스','불안정 패스'],function(){return M6;},function(i){M6=i;L6draw();});
+mkBtns('e7m',['정렬됨','거꾸로','섞임'],function(){return M7;},function(i){M7=i;L7draw();});
+mkBtns('e8m',RN,function(){return M8;},function(i){M8=i;L8draw();});
+mkBtns('e13g',['g = 3','g = 5','g = 7','g = 9'],function(){return M13;},function(i){M13=i;L13draw();});
+[['e1n',L1draw],['e2n',L2draw],['e3n',L3draw],['e4n',L4draw],['e4k',L4draw],['e5n',L5draw],['e5b',L5draw],['e7n',L7draw],['e8n',L8draw],['e9n',L9draw],['e9d',L9draw],['e10n',L10draw],['e11n',L11draw],['e12n',L12draw],['e12k',L12draw],['e13n',L13draw]].forEach(function(p){$(p[0]).addEventListener('input',p[1]);});
+startBoxes();
+function drawAll(){L1draw();L2draw();L3draw();L4draw();L5draw();L6draw();L7draw();L8draw();L9draw();L10draw();L11draw();L12draw();L13draw();fillText();if(!buildEx.done){buildEx();buildEx.done=true;}out('nTerm',String(cntTerms()));fillBoxes();}
+window.addEventListener('resize',drawAll);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+drawAll();
+window.ALGOTRACE={CHK:CHK};
+
+})();
+</script>
+<script src="../stepper.js"></script>
+<script src="../../adp/tutor.js"></script>
+</body></html>
