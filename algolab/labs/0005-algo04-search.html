@@ -1,0 +1,1909 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>알고리즘 — 탐색: 찾는 값 하나에 몇 번 비교하는가 · 4장 · 알고리즘 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="선형 탐색과 이분 탐색이 비교를 몇 번 하는지 직접 세어 보고, 이분 탐색이 쉽게 틀리는 곳과 구간·불변식으로 바로잡는 법, 하한·상한 위치와 답을 이분 탐색하는 틀, 두 방법의 비교와 탐색 전략을 배우는 4장.">
+<meta name="theme-color" content="#1d5a9a">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#1d5a9a; --accent2:#2f6fb3; --accent-ink:#ffffff;
+  --ink:#14212e; --soft:#4f6578; --paper:#f5f8fc; --card:#ffffff;
+  --rule:#d6e3ee; --code:#eaf1f8; --tint:#e3eef8;
+  --good:#17855e; --warn:#a8641a; --bad:#c4415a;
+  --ca:#c25b1d; --cb:#2f6fd0; --cg:#17855e; --ax:#7d8fa1; --gr:#d9e5f0;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#7ab8ff; --accent2:#4f93d6; --accent-ink:#06182b;
+  --ink:#e6eef5; --soft:#9db2c4; --paper:#0e131a; --card:#161d25;
+  --rule:#26384a; --code:#0b1016; --tint:#14212e;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --ca:#ffb27a; --cb:#7ab8ff; --cg:#8fe3b5; --ax:#8aa0b4; --gr:#1c2d3d;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#7ab8ff; --accent2:#4f93d6; --accent-ink:#06182b;
+  --ink:#e6eef5; --soft:#9db2c4; --paper:#0e131a; --card:#161d25;
+  --rule:#26384a; --code:#0b1016; --tint:#14212e;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --ca:#ffb27a; --cb:#7ab8ff; --cg:#8fe3b5; --ax:#8aa0b4; --gr:#1c2d3d;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,#123f6b,#1d5a9a);color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+:root[data-theme="dark"] .hero{background:linear-gradient(135deg,#7ab8ff,#4f93d6)}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.14);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+h2.part{font-size:1.5rem;margin-top:2.8rem;border-bottom:3px solid var(--accent)}
+.partlead{color:var(--soft);margin:.3rem 0 1rem}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+b.term{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.wrap a{color:var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+.ctrl{display:grid;grid-template-columns:190px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.btns button.on{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 코드 블록 */
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.7rem .85rem;margin:.7rem 0;overflow-x:auto;font-size:.84rem;line-height:1.55}
+code{overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+pre code{font-size:inherit}
+pre.out{border-left:4px solid var(--good);margin-top:-.3rem}
+.cap{font-size:.84rem;font-weight:800;color:var(--accent);margin:.7rem 0 .1rem}
+.chip{display:inline-block;font-size:.76rem;font-weight:800;padding:.05rem .5rem;border-radius:999px;border:1px solid var(--accent);color:var(--accent);margin:0 .2rem 0 0;vertical-align:.05em;white-space:nowrap}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}.lab{padding:.75rem}}
+
+/* 수식(MathML) */
+math{font-size:1.25rem;color:var(--ink)}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.8rem 0;
+  overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:.3rem;text-wrap:balance;word-break:keep-all;line-height:1.45}
+.eq .note{display:block;font-size:.86rem;color:var(--soft);margin-top:.35rem;word-break:keep-all;overflow-wrap:break-word;text-align:left}
+.eq math[display="block"]{margin:.6rem 0}
+.eq math~.eqlab{margin-top:.9rem}
+.note math{font-size:1.3em}
+.read math,.look math,.bridge math,.key math,.ex math{font-size:1.3em}
+p math,li math,td math,th math,.where math,.fdb math,.sol math,.opts math,.qna math{font-size:1.12em}
+@media(max-width:520px){math{font-size:1.12rem}}
+.read sup,td sup,p sup{font-size:.75em;line-height:0}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">알고리즘 4장 · 탐색</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">ALGORITHM LAB · 4장 탐색</p>
+  <h1>탐색 — 찾는 값 하나에 몇 번 비교하는가</h1>
+  <p class="goal">3장에서 값을 줄 세웠습니다. 이 장은 그 목록에서 찾는 값 하나가 어느 칸에 있는지를 묻습니다. 일은 하나입니다. 찾는 값과 목록의 한 칸을 비교하는 일입니다. 이 비교를 몇 번 해야 답이 나오는지를 방법마다 직접 세어, 줄 서 있지 않은 목록에서 쓰는 선형 탐색(§2)과 줄 서 있을 때 쓰는 이분 탐색(§3)을 나란히 놓습니다. 이분 탐색은 1장에서 원리를 보았으니, 여기서는 구간과 종료 조건을 한 칸도 틀리지 않게 쓰는 법(§3), 같은 값이 여럿일 때 첫 칸과 끝 칸을 찾는 법(§4), 목록이 없는 문제에 같은 틀을 쓰는 법(§5)으로 깊이 들어갑니다. 그다음 두 방법을 같은 목록에서 비교하고(§6), 값이 계속 들어올 때 정렬해 두는 값어치를 따지고(§7), 어떤 그릇에서 무엇으로 찾을지 한 표로 모읍니다(§8). 이 장은 두 부분입니다. <b>1부</b>는 본 줄기이고, <b>2부</b>는 선택으로 투 포인터·슬라이딩 윈도우·삼분 탐색·뉴턴법·병렬 이분 탐색·다수결 투표를 따로 모았습니다.</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="card">
+  <b>이 편의 선수 지식.</b> 0장부터 3장까지 읽으셨다면 충분합니다. <b>비교·단계 수·의사코드·인덱스</b>(0장), <b>이분 탐색·정렬된 목록·최악의 경우·최선의 경우·평균의 경우·⌊log₂ n⌋ + 1</b>(1장 §4~§5), <b>배열의 칸 밀기</b>(2장 §1), <b>해시 테이블·<code>set</code>·<code>dict</code></b>(2장 §6~§7), <b>정렬·불변식</b>(3장 §1~§2), <b>정렬해 두는 값어치와 손익분기</b>(3장 §10)는 앞 장에서 정의했으므로 다시 정의하지 않고 이어서 씁니다. 1장 §8(마스터 정리)과 3장의 2부는 선택이라 이 편은 전제하지 않습니다. 새 용어(개념 이름)는 <b>1부에 <span id="nTerm1"></span>개, 2부에 <span id="nTerm2"></span>개</b>이고, 처음 나오는 자리에서 뜻을 적습니다. 코드에 처음 나오는 이름과 기호(<code>bisect_left</code>, <code>insort</code>, <code>set</code>, <code>assert</code> 등)는 이 개수에 넣지 않고 나오는 자리에서 한 줄씩 뜻을 적습니다.<br>
+  <b>공통 안내.</b> 읽는 법과 <b>단계 실행 상자</b> 쓰는 법은 0장의 <a href="0001-algo00-intro.html#howto">「이 실험실 읽는 법」</a>에 있습니다. 이 장은 단계를 하나로 합쳐 세지 않고 <b>비교 수</b>(찾는 값과 한 칸을 비교한 횟수)만 셉니다. 한 번의 비교로 &lsquo;같은지·작은지&rsquo;를 함께 가린다고 보는 1장 §4 의 약속을 그대로 씁니다.<br>
+  <b>학습 동선.</b> <b>1부만 읽어도 5장(트리) 이후가 읽힙니다.</b> 2부는 선택이라, 1부를 읽은 뒤 필요해질 때 돌아와 읽으시면 됩니다. 2부 소절마다 첫 줄에 먼저 읽어야 할 1부 절을 적어 두었습니다. 문자열 탐색은 1부 끝의 「이 장의 심화」에서 고르실 수 있습니다.
+</div>
+
+<h3>이 편의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><th colspan="3" class="l">1부 · 본 줄기 (5장 이후를 읽는 데 필요한 전부)</th></tr>
+<tr><td>§1</td><td class="l">탐색이 무엇을 묻고 이 장이 무엇을 세는지를 정합니다</td><td class="l">읽기만</td></tr>
+<tr><td>§2</td><td class="l">줄 서 있지 않아도 되는 선형 탐색의 비교 수를 성공·실패로 나누어 세고 평균을 계산합니다</td><td class="l">단계 실행 상자, 칸 수·있을 확률 슬라이더</td></tr>
+<tr><td>§3</td><td class="l">이분 탐색이 왜 쉽게 틀리는지 고장 난 판 넷을 돌려 보고, 구간과 불변식으로 틀리지 않는 판을 세웁니다</td><td class="l">고장 고르기·슬라이더 둘, 단계 실행 상자</td></tr>
+<tr><td>§4</td><td class="l">같은 값이 여럿일 때 첫 칸·끝 칸(하한·상한 위치)과 개수, 끼워 넣을 자리를 구합니다</td><td class="l">단계 실행 상자, 예제 고르기</td></tr>
+<tr><td>§5</td><td class="l">목록이 없는 문제에서 조건이 거짓…참으로 바뀌는 자리를 이분 탐색으로 찾습니다</td><td class="l">시간 조건 고르기, 단계 실행 상자</td></tr>
+<tr><td>§6</td><td class="l">선형과 이분을 같은 목록·같은 질문에서 비교 수로 겨룹니다</td><td class="l">칸 수·찾는 값 슬라이더</td></tr>
+<tr><td>§7</td><td class="l">값이 계속 들어올 때 줄 세워 두는 값어치가 언제부터인지 셉니다</td><td class="l">처음 칸 수 고르기, 찾는 횟수 슬라이더</td></tr>
+<tr><td>§8</td><td class="l">어떤 그릇에서 무엇으로 찾을지 한 표에 모읍니다</td><td class="l">n 고르기</td></tr>
+<tr><td>§9</td><td class="l">연습 문제를 풉니다</td><td class="l">보기 고르기</td></tr>
+<tr><td>§10</td><td class="l">1부를 돌아보고, 심화 장면으로 가는 링크를 모읍니다</td><td class="l">읽기만</td></tr>
+<tr><th colspan="3" class="l">2부 · 더 나아가기 (선택 · 소절마다 먼저 읽을 1부 절을 적어 둠)</th></tr>
+<tr><td>A</td><td class="l">양 끝에서 좁히는 투 포인터 (먼저: 1부 §3)</td><td class="l">단계 실행 상자, n 고르기</td></tr>
+<tr><td>B</td><td class="l">앞 계산을 재사용하는 슬라이딩 윈도우 (먼저: 1부 §2)</td><td class="l">단계 실행 상자</td></tr>
+<tr><td>C</td><td class="l">이분 탐색이 못 하는 봉우리 찾기, 삼분 탐색 (먼저: 1부 §3·§5)</td><td class="l">단계 실행 상자</td></tr>
+<tr><td>D</td><td class="l">접선을 타고 근으로 건너뛰는 뉴턴법 (먼저: 1부 §5)</td><td class="l">단계 실행 상자</td></tr>
+<tr><td>E</td><td class="l">질의 여럿을 한꺼번에 이분 탐색하는 병렬 이분 탐색 (먼저: 1부 §5)</td><td class="l">단계 실행 상자</td></tr>
+<tr><td>F</td><td class="l">한 번 훑어 과반 값을 찾는 다수결 투표 (먼저: 1부 §2)</td><td class="l">단계 실행 상자</td></tr>
+</table></div>
+
+<div id="part1">
+<h2 class="part" id="part1h">1부 · 본 줄기</h2>
+<p class="partlead">선형 탐색과 이분 탐색이 비교를 몇 번 하는지 세는 줄기입니다. 5장(트리) 이후는 이 1부만으로 읽힙니다.</p>
+
+<section id="sec1">
+<h2><span class="no">1</span>찾는다는 것 — 무엇을 묻고 무엇을 세는가</h2>
+<div class="bridge">3장은 뒤죽박죽 들어온 값을 줄 세우는 데 드는 비용을 셌습니다. 0장은 &lsquo;절반씩 버리며 찾기&rsquo;를 미리 맛보이며 정식으로는 4장에서 다룬다고 미뤘고, 1장 §4 는 그 방법의 원리와 비교 수 ⌊log₂ n⌋ + 1 을 처음 코드로 보였습니다. 이 장이 0장의 약속을 지킵니다.</div>
+<p>목록 <code>a</code> 와 찾는 값 <code>x</code> 가 주어졌을 때, <code>x</code> 가 몇 번 칸에 있는지 알아내고 없으면 &lsquo;없음&rsquo;이라고 답하는 일을 <b class="term">탐색</b>(search)이라 합니다. 이 장이 세는 것은 <b>비교 수</b>, 곧 찾는 값 <code>x</code> 와 목록의 한 칸을 비교한 횟수입니다. 0장에서 비교를 단계의 단위로 삼았던 것과 같습니다.</p>
+<p>세기 전에 낱말 둘을 갈라 둡니다. 목록에서 <code>x</code> 를 찾아내면 <b class="term">성공한 탐색</b>(successful search), 끝까지 가도 없다고 답하게 되면 <b class="term">실패한 탐색</b>(unsuccessful search)이라 합니다. 두 경우는 드는 비교 수가 다르니 따로 셉니다. &lsquo;없음&rsquo;도 확인하려면 어디까지 보았는지가 중요하고, 그래서 실패한 탐색이 최악의 경우가 되는 일이 잦습니다.</p>
+<p>이 장의 물음은 하나입니다. <b>같은 목록에서 같은 값을 찾는 데, 방법에 따라 비교가 몇 번 드는가.</b> 먼저 아무 전제 없이 쓸 수 있는 방법(§2)에서 시작해, 줄 서 있다는 전제를 쓰면 무엇이 달라지는지(§3)로 갑니다.</p>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>처음부터 하나씩 — 선형 탐색</h2>
+<div class="bridge">3장의 정렬은 비용을 치러야 얻는 상태였습니다. 먼저 그 상태가 없을 때, 곧 줄 서 있지 않은 목록에서 할 수 있는 일을 봅니다.</div>
+<p>목록이 줄 서 있지 않으면 1장 §4 의 반례 <code>[9, 2, 7, 1, 5]</code> 처럼 &lsquo;가운데보다 작으니 왼쪽에 있다&rsquo;는 판단이 틀립니다. 어떤 칸에도 정보가 없으니 할 수 있는 일은 하나, 앞에서부터 한 칸씩 보며 <code>x</code> 와 같은 칸을 만날 때까지 가는 것입니다. 이 방법이 <b class="term">선형 탐색</b>(linear search)입니다. 같은 값이 여럿이면 처음 만나는 칸에서 멈춥니다.</p>
+<p>비교 수는 쉽게 셉니다. 칸 번호는 0 부터 세므로 i 번 칸에서 찾으면 i + 1 번 비교했고, 끝까지 없으면 n 번 비교했습니다. 그러니 최선은 1 번(첫 칸), 최악은 n 번(맨 끝 칸이거나 없는 값)입니다. 그런데 &lsquo;보통은 몇 번인가&rsquo;라는 물음에는 가정이 필요합니다. 1장 §5 의 <b>평균의 경우</b>를 구하려면 찾는 값이 어느 칸에 있을지에 대한 가정이 있어야 합니다. 아래에서는 <b>찾는 값은 목록의 n 칸 중 한 칸에 있고, 어느 칸이든 같은 확률이다</b>라고 가정합니다. 그러면 비교 수 1, 2, …, n 이 같은 확률로 나오니 평균은 (1 + 2 + … + n) ÷ n = (n + 1) ÷ 2 입니다. 찾는 값이 목록에 없을 수도 있다면, 있을 확률을 p 라 하고 나머지 1 − p 의 확률로 n 번이 든다고 더합니다.</p>
+<div class="eq"><span class="eqlab">선형 탐색의 평균 비교 수 (가정: 있으면 모든 칸이 같은 확률)</span>
+<math display="block"><mrow><mi>p</mi><mo>·</mo><mfrac><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow><mn>2</mn></mfrac><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false">)</mo><mo>·</mo><mi>n</mi></mrow></math>
+<span class="note">p = 1 이면 (n + 1) ÷ 2, p = 0 이면 n 입니다. 두 가정(있을 확률 p, 있을 때 칸마다 같은 확률)이 깨지면 이 값도 달라집니다. 예를 들어 자주 찾는 값이 앞쪽에 몰려 있다면 평균은 훨씬 작아집니다.</span></div>
+<p>같은 규칙을 파이썬으로 적어 센 값과 맞춥니다. <code>a.index(x)</code> 는 <code>x</code> 가 처음 나오는 칸 번호를 알려 주고 없으면 오류를 내며, <code>x in a</code> 는 있는지만 <code>True</code>·<code>False</code> 로 답합니다. 둘 다 안에서는 앞에서부터 하나씩 훑는 선형 탐색입니다.</p>
+<p class="cap">파이썬 · 선형 탐색과 비교 수 세기 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>def linear_search(a, x):
+    """x 가 처음 나오는 칸 번호와 비교 수를 돌려준다. 없으면 (-1, 비교 수)."""
+    compares = 0
+    for i in range(len(a)):
+        compares += 1                  # a[i] 와 x 를 비교하는 일을 1 번으로 센다
+        if a[i] == x:
+            return i, compares
+    return -1, compares
+
+
+a = [42, 17, 8, 99, 23, 4, 61]
+for x in (42, 23, 61, 50):
+    print(x, linear_search(a, x))
+print(linear_search([7, 3, 9, 3, 5], 3))
+
+# 있는 값 7 개를 하나씩 찾았을 때 비교 수의 평균 (모든 칸이 같은 확률이라는 가정)
+n = len(a)
+print(sum(linear_search(a, v)[1] for v in a) / n, (n + 1) / 2)
+
+# 찾는 값이 목록에 있을 확률이 p 일 때의 평균 비교 수: p·(n+1)/2 + (1-p)·n
+n = 1000
+for p in (1, 0.75, 0.5, 0):
+    print(p, p * (n + 1) / 2 + (1 - p) * n)
+
+# 파이썬 내장: in 은 있는지만, index 는 칸 번호 (없으면 오류)
+print(23 in a, 50 in a, a.index(23))</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>42 (0, 1)
+23 (4, 5)
+61 (6, 7)
+50 (-1, 7)
+(1, 2)
+4.0 4.0
+1 500.5
+0.75 625.375
+0.5 750.25
+0 1000.0
+True False 4</code></pre>
+<p>첫 네 줄은 맨 앞 값 42 는 1 번, 가운데쯤의 23 은 4 번 칸에서 5 번, 맨 끝 61 은 7 번, 없는 50 은 7 번(= n) 비교했다는 뜻입니다(<code>(칸 번호, 비교 수)</code> 이고 없으면 칸 번호가 <code>-1</code>). 다섯째 줄은 3 이 두 번 나오는 <code>[7, 3, 9, 3, 5]</code> 에서 처음 만나는 1 번 칸에서 2 번 만에 멈춘 것입니다. 있는 값 7 개를 하나씩 찾아 센 평균 <code>4.0</code> 은 (7 + 1) ÷ 2 = <code>4.0</code> 과 같습니다(한 줄에 같은 값이 두 번 찍힙니다). 칸이 1000 개일 때 평균은 있을 확률 p 에 따라 500.5(p = 1), 625.375, 750.25, 1000.0(p = 0)이 되고, 마지막 줄 <code>True False 4</code> 는 <code>23 in a</code> 가 <code>True</code>, <code>50 in a</code> 가 <code>False</code>, <code>a.index(23)</code> 가 4 라는 뜻입니다. 이제 같은 일을 코드 줄과 함께 한 단계씩 따라갑니다.</p>
+<p><b>상자가 멈추는 줄.</b> 지금 고른 예제에서 상자가 멈추는 줄은 <span data-stops="sL"></span> 입니다. 처음에 0번 줄(함수 머리 줄), 칸마다 2번 줄(비교), 찾으면 3번 줄, 끝까지 없으면 4번 줄에서 멈춥니다. 한 예제에서는 3번과 4번 중 한 줄에서만 멈춥니다. 1번 줄(<code>for</code>)과 5번 줄(<code>}</code>)은 반복의 틀이라 따로 멈추지 않고, 2번 줄이 나온 횟수가 곧 비교 수입니다.</p>
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 선형 탐색을 한 단계씩</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>다음 ▸ 을 누르며 주황 칸(지금 비교하는 칸)이 오른쪽으로 한 칸씩 가고, 지나온 칸이 회색이 되는 것을 봅니다. 2번 줄이 나올 때마다 비교가 한 번 늘어납니다.</li>
+      <li>예제를 「없는 값 50 찾기」로 바꾸면 끝까지 가서 4번 줄에서 멈춥니다. 비교 수가 칸 수와 같은지 결과 창에서 확인합니다.</li>
+      <li>「같은 값이 둘」로 바꾸면 두 번째 3 은 보지도 않고 멈춥니다.</li>
+    </ol></div>
+  <div class="btns" id="lpre" role="group" aria-label="예제 고르기"></div>
+  <div class="stepper" id="sL" data-scene="algo4_doc_linear" data-title="선형 탐색 — 처음부터 하나씩"></div>
+  <div class="read" id="rL"></div>
+  <p class="where">첫 예제는 장면형 화면의 4장 선형 탐색(algo4_01)과 같은 입력이고, 상자의 줄과 설명도 같습니다. 나머지는 같은 알고리즘을 다른 입력으로 다시 돌린 것입니다.</p>
+</div>
+<p>위 식이 정말 평균인지도 직접 확인합니다. 아래 실험은 칸 수 n 과 있을 확률 p 를 바꾸며, 모든 칸의 값을 하나씩 찾아 센 평균을 식과 맞춥니다.</p>
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 선형 탐색의 평균 비교 수</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>있을 확률 p 를 100 % 로 두고 칸 수를 늘려, 평균(파랑)이 최악(빨강)의 절반 언저리에 머무는 것을 봅니다.</li>
+      <li>p 를 0 % 로 내리면 평균이 최악과 같아집니다. 없는 값은 끝까지 보아야 하기 때문입니다.</li>
+      <li>결과 창의 두 줄에서 식으로 구한 값과 센 값이 같다는 표시(✓)를 확인합니다.</li>
+    </ol></div>
+  <canvas id="c2" aria-label="선형 탐색의 비교 수를 가장 빠를 때, 있는 값의 평균, 있을 확률을 반영한 평균, 가장 느릴 때의 네 가로 막대로 비교하는 그림."></canvas>
+  <div class="ctrl"><label for="e2n">칸 수 n</label><input type="range" id="e2n" min="1" max="1000" step="1" value="200"><output id="e2no"></output></div>
+  <div class="ctrl"><label for="e2p">찾는 값이 목록에 있을 확률 p</label><input type="range" id="e2p" min="0" max="100" step="5" value="100"><output id="e2po"></output></div>
+  <div class="read" id="r2"></div>
+</div>
+<p>선형 탐색은 줄 서 있다는 전제가 필요 없고 배열이든 연결 리스트든 어디서나 쓸 수 있지만, 칸이 늘면 비교도 같은 비율로 늡니다. 목록이 이미 줄 서 있다면 이 방법은 그 정보를 버리는 셈입니다. 다음 절은 그 정보를 쓰는 방법을 정확히 만듭니다.</p>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>절반씩 버리기를 한 칸도 틀리지 않게 — 구간과 불변식</h2>
+<div class="bridge">1장 §4 는 이분 탐색의 원리와 비교 수 ⌊log₂ n⌋ + 1 을 보였습니다. 이 절은 그 원리를 코드로 옮길 때 어디서 틀리는지를 먼저 돌려 보고, 틀리지 않게 쓰는 법을 하나로 정합니다.</div>
+<p>1장 §4 의 판을 이 장에서는 <b class="term">닫힌 판</b>(closed-interval version)이라 부릅니다. 구간 <code>[lo, hi]</code> 의 양 끝 칸을 모두 후보로 두고, 가운데 칸이 <code>x</code> 와 같으면 곧바로 멈추는 판입니다. 이 판은 &lsquo;있나 없나&rsquo;에는 충분합니다. 막히는 곳은 물음이 한 걸음만 더 나갈 때입니다. 같은 값이 여럿인 <code>[1, 3, 3, 3, 5, 7]</code> 에서 3 의 첫 칸을 물으면, 닫힌 판은 가운데에서 처음 걸린 3 에서 멈추니 어느 3 이 나올지는 목록의 모양이 정하고, 그 앞에 3 이 더 있는지는 알려 주지 않습니다. 없는 값 4 를 물으면 &lsquo;없음&rsquo;만 돌려주니, 줄을 유지한 채 4 를 끼워 넣을 자리는 알 수 없습니다. 같은 두 물음을 이 절에서 세울 판(곧 나오는 반열린 판)과 나란히 놓으면 이렇습니다.</p>
+<div class="tbwrap"><table class="route"><thead><tr><th class="l">물음 (<code>[1, 3, 3, 3, 5, 7]</code>)</th><th>1장 §4 의 닫힌 판</th><th>이 절의 반열린 판</th></tr></thead><tbody id="t3A"></tbody></table></div>
+<p>닫힌 판의 약점은 두 가지입니다. 하나는 같은 값이 여럿일 때 찾았다고 멈추니 &lsquo;가장 앞 칸&rsquo;이라는 약속을 못 한다는 것이고, 다른 하나는 없을 때 &lsquo;어디쯤에서 없어졌는가&rsquo;를 버린다는 것입니다. 그러니 같은 값이 나와도 멈추지 않고 &lsquo;x 이상&rsquo;인 쪽으로 계속 좁혀서, <b>x 보다 작은 칸과 x 이상인 칸이 갈리는 경계</b>를 찾는 판으로 바꿉니다. 그 경계가 곧 첫 칸이면서 끼워 넣을 자리입니다. 대가는 표의 마지막 줄입니다. 찾아도 구간이 빌 때까지 좁히니 성공한 탐색의 평균 비교 수가 한 번쯤 늘고, 최대는 같습니다(§6 에서 n 을 바꿔 가며 셉니다).</p>
+<div class="qna" data-q="닫힌 구간에도 불변식을 세울 수 있지 않나요? 왜 굳이 반열린인가요?">세울 수 있습니다. 닫힌 판도 &lsquo;왼쪽 <code>[0, lo)</code> 는 모두 x 보다 작고, 오른쪽 <code>(hi, n)</code> 은 모두 x 보다 크다&rsquo;는 불변식을 지킵니다. 다만 &lsquo;같으면 멈춘다&rsquo;가 있어서 같은 칸을 어느 쪽에도 넣지 않습니다. 같을 때도 계속 좁히려면 <code>mid</code> 칸을 후보로 남겨야 하는데(<code>hi = mid</code>), 닫힌 구간에서는 구간이 칸 하나로 줄어든 뒤에도 더 안 줄어 <code>while lo &lt; hi</code> 로 바꿔야 하고, &lsquo;모든 값이 x 보다 작아 첫 칸이 칸 밖(n)&rsquo;인 경우를 닫힌 구간 <code>[0, n − 1]</code> 로는 쓸 수 없어 <code>hi</code> 를 <code>n</code> 으로 잡게 됩니다. 그렇게 고치다 보면 결국 <code>[lo, hi)</code> 와 같은 판이 됩니다. 반열린 구간은 그 결과를 처음부터 한 문장으로 쓰는 길입니다.</div>
+<p>원리는 한 줄입니다. 줄 서 있는 목록에서 가운데 칸을 보고, 거기에 맞춰 한쪽 절반을 통째로 버립니다. 그런데 이 한 줄을 코드로 쓰려면 세 가지를 정해야 합니다. 1) 처음 구간을 어디서 어디까지로 잡나, 2) 언제 반복을 그만두나, 3) 가운데 칸을 본 뒤 구간을 어떻게 줄이나. 하나만 한 칸 어긋나도 틀립니다. 이렇게 경계가 한 칸 어긋나 생기는 오류를 <b class="term">한 칸 어긋남 오류</b>(off-by-one error)라 합니다.</p>
+<p>말로는 와닿지 않으니 실제로 어긋나게 써서 돌려 봅니다. 아래 코드는 기준이 되는 <code>correct</code>(1장 §4 의 닫힌 판, 양 끝 칸을 모두 포함하는 구간 <code>[lo, hi]</code>)와 어긋난 판 넷을 만듭니다. 넷은 모두 한 곳만 어긋났지만, 어긋난 곳을 재는 기준은 판마다 다릅니다. 앞의 셋은 닫힌 판에서, 마지막 하나는 반열린 구간 규칙(처음 <code>hi = len(a)</code>, <code>while lo &lt; hi</code>)으로 쓰다가 갱신 한 줄만 닫힌 판의 습관(<code>hi = mid - 1</code>)을 가져온 것입니다.</p>
+<div class="tbwrap"><table class="route"><thead><tr><th class="l">판</th><th class="l">기준</th><th class="l">바꾼 한 곳</th></tr></thead><tbody>
+<tr><td class="l"><code>keep_mid</code></td><td class="l">닫힌 판</td><td class="l"><code>lo = mid + 1</code> 을 <code>lo = mid</code> 로</td></tr>
+<tr><td class="l"><code>stop_early</code></td><td class="l">닫힌 판</td><td class="l"><code>while lo &lt;= hi</code> 를 <code>while lo &lt; hi</code> 로</td></tr>
+<tr><td class="l"><code>hi_is_n</code></td><td class="l">닫힌 판</td><td class="l">처음 <code>hi = len(a) - 1</code> 을 <code>hi = len(a)</code> 로(<code>while lo &lt;= hi</code> 는 그대로)</td></tr>
+<tr><td class="l"><code>half_open_minus</code></td><td class="l">반열린 규칙</td><td class="l"><code>hi = mid</code> 를 <code>hi = mid - 1</code> 로(처음 <code>hi = len(a)</code> 와 <code>while lo &lt; hi</code> 는 반열린 그대로)</td></tr>
+</tbody></table></div>
+<p>어긋난 판은 영원히 돌 수도 있으니 반복에 <b class="term">걸음 수 한도</b>(step cap), 곧 정해 둔 반복 횟수(여기서는 60 번)를 넘기면 &lsquo;멈추지 않는 것&rsquo;으로 보고 끊는 장치를 답니다. <code>class Stuck(Exception)</code> 은 그 신호로 쓰는 오류 이름이고, <code>raise Stuck</code> 은 그 오류를 일부러 일으키는 문장입니다. 각 판을 칸 수 1 부터 16 까지, 있는 값과 없는 값(칸 사이와 양 끝 바깥) 모두에 시험해 틀린 답·멈추지 않음·오류를 셉니다.</p>
+<p class="cap">파이썬 · 고장 난 이분 탐색 넷을 걸음 수 한도로 시험 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>LIMIT = 60                           # 한 번 찾는 데 허용하는 반복 수. 넘기면 멈추지 않는 것으로 본다.
+
+
+class Stuck(Exception):
+    pass
+
+
+def correct(a, x):                   # 기준: 1장 §4 의 닫힌 구간 [lo, hi] 판
+    lo, hi, steps = 0, len(a) - 1, 0
+    while lo &lt;= hi:
+        steps += 1
+        if steps &gt; LIMIT:
+            raise Stuck
+        mid = (lo + hi) // 2
+        if a[mid] == x:
+            return mid
+        if a[mid] &lt; x:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return -1
+
+
+def keep_mid(a, x):                  # 고장 1: lo = mid (mid 를 버리지 않음)
+    lo, hi, steps = 0, len(a) - 1, 0
+    while lo &lt;= hi:
+        steps += 1
+        if steps &gt; LIMIT:
+            raise Stuck
+        mid = (lo + hi) // 2
+        if a[mid] == x:
+            return mid
+        if a[mid] &lt; x:
+            lo = mid
+        else:
+            hi = mid - 1
+    return -1
+
+
+def stop_early(a, x):                # 고장 2: 닫힌 구간인데 while lo &lt; hi
+    lo, hi, steps = 0, len(a) - 1, 0
+    while lo &lt; hi:
+        steps += 1
+        if steps &gt; LIMIT:
+            raise Stuck
+        mid = (lo + hi) // 2
+        if a[mid] == x:
+            return mid
+        if a[mid] &lt; x:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return -1
+
+
+def hi_is_n(a, x):                   # 고장 3: hi = len(a) 로 시작했는데 닫힌 구간처럼 while lo &lt;= hi
+    lo, hi, steps = 0, len(a), 0
+    while lo &lt;= hi:
+        steps += 1
+        if steps &gt; LIMIT:
+            raise Stuck
+        mid = (lo + hi) // 2
+        if a[mid] == x:
+            return mid
+        if a[mid] &lt; x:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return -1
+
+
+def half_open_minus(a, x):           # 고장 4: 반열린 [lo, hi) 규칙(hi = len(a), while lo &lt; hi)인데 갱신만 hi = mid - 1
+    lo, hi, steps = 0, len(a), 0
+    while lo &lt; hi:
+        steps += 1
+        if steps &gt; LIMIT:
+            raise Stuck
+        mid = (lo + hi) // 2
+        if a[mid] == x:
+            return mid
+        if a[mid] &lt; x:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return -1
+
+
+def judge(f):
+    """n = 1 ~ 16 에서, 모든 있는 값과 없는 값(칸 사이·양 끝 바깥)을 찾아 틀린 답·멈추지 않음·오류를 센다."""
+    asked = wrong = stuck = error = 0
+    first = None
+    for n in range(1, 17):
+        a = [2 * i for i in range(n)]
+        for x in range(-1, 2 * n + 1):
+            asked += 1
+            want = x // 2 if x % 2 == 0 and 0 &lt;= x &lt; 2 * n else -1
+            try:
+                got = f(a, x)
+            except Stuck:
+                stuck += 1
+                bad = "멈추지 않음"
+            except IndexError:
+                error += 1
+                bad = "IndexError"
+            else:
+                if got == want:
+                    continue
+                wrong += 1
+                bad = "답 %d (맞는 답 %d)" % (got, want)
+            if first is None:
+                first = (n, x, bad)
+    return asked, wrong, stuck, error, first
+
+
+for name, f in [("correct", correct), ("keep_mid", keep_mid), ("stop_early", stop_early),
+                ("hi_is_n", hi_is_n), ("half_open_minus", half_open_minus)]:
+    asked, wrong, stuck, error, first = judge(f)
+    print(name, asked, wrong, stuck, error)
+    print("   처음 걸린 질문:", first)</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>correct 304 0 0 0
+   처음 걸린 질문: None
+keep_mid 304 0 197 0
+   처음 걸린 질문: (1, 1, '멈추지 않음')
+stop_early 304 65 0 0
+   처음 걸린 질문: (1, 0, '답 -1 (맞는 답 0)')
+hi_is_n 304 0 0 32
+   처음 걸린 질문: (1, 1, 'IndexError')
+half_open_minus 304 56 0 0
+   처음 걸린 질문: (2, 0, '답 -1 (맞는 답 0)')</code></pre>
+<p>기준이 되는 <code>correct</code> 는 질문 <b data-v="j_asked"></b> 개 모두 맞았습니다. 나머지는 하나씩 어긋났을 뿐인데 이렇게 갈립니다. <code>keep_mid</code>(<code>lo = mid</code>, 가운데 칸을 버리지 않음)는 <b data-v="j_keep_stuck"></b> 개에서 멈추지 않았습니다. 구간에 칸이 하나나 둘 남았을 때 <code>mid</code> 가 <code>lo</code> 와 같아 <code>lo</code> 가 그대로이니, 같은 상태가 한도까지 되풀이됩니다. <code>stop_early</code>(닫힌 구간인데 <code>while lo &lt; hi</code>)는 <b data-v="j_stop_wrong"></b> 개에서 있는 값을 없다고 답했습니다. 마지막 한 칸이 남은 채 반복이 끝나 그 칸을 보지 못하기 때문입니다. <code>hi_is_n</code>(<code>hi = len(a)</code> 인데 닫힌 구간 규칙)은 답이 틀리지는 않지만 <b data-v="j_hin_err"></b> 개에서 존재하지 않는 칸을 읽어 <code>IndexError</code> 가 났고, <code>half_open_minus</code>(반열린 구간인데 <code>hi = mid - 1</code>)는 <b data-v="j_hom_wrong"></b> 개에서 틀렸습니다. 각 판의 &lsquo;처음 걸린 질문&rsquo;(칸 수가 가장 작은 질문부터 훑었을 때 처음 만난 실패)이 가장 작은 반례입니다. 아래 실험에서 고장과 질문을 직접 고릅니다.</p>
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · 고장 난 이분 탐색을 따라가기</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>고장 <code>keep_mid</code> 를 고르고 칸 수 1, 찾는 값 1 로 두면 같은 구간이 되풀이되다 한도에서 끊깁니다. 표가 한 줄 늘 때마다 lo·hi 가 그대로인지 봅니다.</li>
+      <li><code>stop_early</code> 에서 칸 수를 1 로 하고 찾는 값을 0 으로 두면, 반복이 한 번도 돌지 않고 끝나 있는 값을 없다고 답합니다.</li>
+      <li>아래 표(모든 질문의 집계)가 위 파이썬 실행 결과와 같은 수인지 확인합니다.</li>
+    </ol></div>
+  <div class="btns" id="vpre" role="group" aria-label="고장 고르기"></div>
+  <div class="ctrl"><label for="e3n">칸 수 n (목록 = 0, 2, 4, …)</label><input type="range" id="e3n" min="1" max="16" step="1" value="1"><output id="e3no"></output></div>
+  <div class="ctrl"><label for="e3x">찾는 값 x</label><input type="range" id="e3x" min="-1" max="2" step="1" value="1"><output id="e3xo"></output></div>
+  <div class="tbwrap"><table class="route"><thead><tr><th>반복</th><th>lo</th><th>hi</th><th>mid</th><th>a[mid]</th></tr></thead><tbody id="t3B"></tbody></table></div>
+  <div class="read" id="r3"></div>
+  <div class="tbwrap"><table class="route"><thead><tr><th class="l">판</th><th>질문 수</th><th>틀린 답</th><th>멈추지 않음</th><th>오류</th><th class="l">처음 걸린 질문</th></tr></thead><tbody id="t3J"></tbody></table></div>
+</div>
+<p>고장을 고치는 길은 어긋난 곳을 하나씩 더듬는 것이 아니라, <b>구간이 무슨 뜻인지를 한 문장으로 정하는 것</b>입니다. 이 장은 구간을 <b class="term">반열린 구간</b>(half-open interval) <code>[lo, hi)</code> 로 씁니다. <code>lo</code> 칸은 포함하고 <code>hi</code> 칸은 포함하지 않는 구간이라, 길이가 hi − lo 이고 비어 있으면 lo = hi 입니다. 그리고 3장 §2 에서 정의한 불변식(반복이 돌아도 변하지 않고 참인 성질)을 이렇게 세웁니다. 찾는 값 <code>x</code> 에 대해,</p>
+<div class="key"><b class="h">불변식.</b> 왼쪽 <code>[0, lo)</code> 의 값은 모두 <code>x</code> 보다 작고, 오른쪽 <code>[hi, n)</code> 의 값은 모두 <code>x</code> 이상입니다. 아직 모르는 칸은 가운데 <code>[lo, hi)</code> 뿐입니다.</div>
+<p>세 결정은 이 문장 하나에서 따라 나옵니다. <b>1) 처음 구간.</b> 아무것도 모르니 왼쪽·오른쪽이 모두 비어 있어야 하고, 그래서 <code>lo = 0, hi = n</code> 입니다. <b>2) 계속 돌 조건.</b> 모르는 칸이 남아 있는 동안, 곧 <code>lo &lt; hi</code> 인 동안입니다. <b>3) 구간 줄이기.</b> 가운데 칸 <code>mid</code> 를 보고 불변식이 깨지지 않게 합니다. <code>a[mid] &lt; x</code> 이면 목록이 줄 서 있으니 <code>mid</code> 와 그 왼쪽이 모두 <code>x</code> 보다 작습니다. 그러니 왼쪽을 mid 까지 넓혀 <code>lo = mid + 1</code> 입니다. 그렇지 않으면 <code>mid</code> 와 그 오른쪽이 모두 <code>x</code> 이상이니 <code>hi = mid</code> 입니다. 두 경우 모두 불변식이 그대로 참입니다.</p>
+<p>눈여겨볼 곳은 <code>a[mid] == x</code> 인 경우도 &lsquo;그렇지 않으면&rsquo;에 들어간다는 점입니다. 1장 판처럼 찾았다고 멈추지 않고 <code>x</code> 이상인 쪽으로 보내 <code>hi = mid</code> 로 계속 좁히니, 같은 값이 여럿이어도 끝에는 가장 앞의 것에서 멈춥니다. 반대로 &lsquo;x 이하 / x 보다 큼&rsquo;으로 가르면 같은 값이 왼쪽으로 가서 같은 값들의 <b>바로 뒤</b>가 경계가 됩니다. 이 경계가 §4 의 상한 위치이고, 이 장의 판에서 비교 하나만 바꾸면 나옵니다.</p>
+<p>반복이 반드시 끝나는 것도 한 줄이면 보입니다. <code>lo &lt; hi</code> 이면 <code>lo ≤ mid &lt; hi</code> 이고, 새 구간은 <code>[mid + 1, hi)</code> 이거나 <code>[lo, mid)</code> 라 길이가 hi − lo 보다 반드시 줄어듭니다. 길이는 자연수라 0 에서 멈춥니다. 위의 <code>keep_mid</code> 는 <code>lo = mid</code> 라 길이가 안 줄어드는 경우가 생겨 이 논증이 깨진 것이고, <code>half_open_minus</code> 는 <code>hi = mid - 1</code> 이 <code>mid - 1</code> 칸을 &lsquo;x 이상&rsquo;이라고 주장하는 셈인데 그 칸은 아직 모르는 칸이어서 불변식이 깨진 것입니다.</p>
+<p>멈추었을 때 <code>lo = hi</code> 이면 모르는 칸이 없으니, 왼쪽 전부는 <code>x</code> 보다 작고 오른쪽 전부는 <code>x</code> 이상입니다. 곧 <code>lo</code> 는 <b>x 이상인 값이 처음 나오는 칸</b>이고(전부 작으면 n), <code>x</code> 가 목록에 있다면 그 칸이 바로 <code>x</code> 의 첫 칸입니다. 그러므로 <code>lo &lt; n</code> 이고 <code>a[lo] == x</code> 인지 한 번 확인하면 &lsquo;찾음·없음&rsquo;이 갈립니다. 이 판은 비교로 <code>a[mid] &lt; x</code> 하나만 쓰고, 찾았다고 일찍 멈추는 갈래가 없습니다. 아래 파이썬으로 이 판을 쓰고 불변식을 <code>assert</code>(조건이 거짓이면 오류를 내는 문장)로 매 반복 확인합니다. 값이 0~3 이고 길이가 0~6 인 모든 오름차순 목록(<b>210</b> 개)에서 <code>bisect_left</code>(파이썬 표준 라이브러리 <code>bisect</code> 의 함수로 같은 일을 하는 &lsquo;x 이상이 처음 나오는 칸&rsquo; 찾기)와 같은지, 그리고 <code>x in a</code> 와 같은 답을 내는지도 전부 비교합니다.</p>
+<p class="cap">파이썬 · 반열린 구간 이분 탐색과 불변식 확인 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>from bisect import bisect_left
+
+
+def lower_bound(a, x):
+    """a 는 오름차순. a[i] &gt;= x 인 가장 작은 i 를 돌려준다. 없으면 len(a)."""
+    lo, hi = 0, len(a)               # 아직 정해지지 않은 칸은 [lo, hi)
+    steps = 0
+    while lo &lt; hi:
+        # 불변식: 왼쪽 [0, lo) 는 모두 x 보다 작고, 오른쪽 [hi, n) 은 모두 x 이상이다
+        assert all(v &lt; x for v in a[:lo]) and all(v &gt;= x for v in a[hi:])
+        steps += 1
+        mid = (lo + hi) // 2
+        if a[mid] &lt; x:
+            lo = mid + 1
+        else:
+            hi = mid
+    return lo, steps
+
+
+def find(a, x):
+    i, steps = lower_bound(a, x)
+    return (i if i &lt; len(a) and a[i] == x else -1), steps
+
+
+a = [4, 8, 17, 23, 42, 55, 61, 99]
+print(find(a, 23), find(a, 99), find(a, 50), find(a, 1), find(a, 100))
+
+# 값이 0~3 인 모든 오름차순 목록(길이 0~6)에서 bisect_left 와 같은지, in 과 같은지 전부 확인
+from itertools import combinations_with_replacement
+
+lists = checked = 0
+for n in range(7):
+    for a in combinations_with_replacement(range(4), n):
+        a = list(a)
+        lists += 1
+        for x in range(-1, 5):
+            checked += 1
+            assert lower_bound(a, x)[0] == bisect_left(a, x)
+            assert (find(a, x)[0] != -1) == (x in a)
+print(lists, checked)
+
+# 반복 수: n 칸에서 있는 값·없는 값을 모두 찾아 가장 적은·가장 많은 반복 수
+for n in (1, 2, 3, 7, 8, 1000, 1024):
+    a = list(range(0, 2 * n, 2))
+    all_steps = [lower_bound(a, x)[1] for x in range(-1, 2 * n + 1)]
+    print(n, min(all_steps), max(all_steps), n.bit_length())</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>(3, 3) (7, 3) (-1, 3) (-1, 4) (-1, 3)
+210 1260
+1 1 1 1
+2 1 2 2
+3 2 2 2
+7 3 3 3
+8 3 4 4
+1000 9 10 10
+1024 10 11 11</code></pre>
+<p>첫 줄의 <code>(3, 3)</code> 은 &lsquo;23 은 3 번 칸에 있고 반복 3 번&rsquo;, <code>(-1, 3)</code> 은 50 이 없다는 뜻입니다. 둘째 줄은 210 개 목록과 1260 개 질문에서 <code>assert</code> 가 한 번도 걸리지 않았다는 보고입니다. 마지막 표의 열은 칸 수, 가장 적게 돈 반복 수, 가장 많이 돈 반복 수, <code>n.bit_length()</code>(n 을 이진수로 쓴 자릿수 = ⌊log₂ n⌋ + 1)입니다. 가장 많이 돈 수는 모든 행에서 ⌊log₂ n⌋ + 1 과 같고, 어떤 질문은 한 번 덜 돕니다. 1장의 판은 찾으면 곧바로 멈추어 성공한 탐색이 일찍 끝나지만, 이 판은 항상 구간이 빌 때까지 좁히니 성공·실패의 반복 수가 비슷합니다. 둘의 차이는 §6 에서 숫자로 봅니다.</p>
+<div class="qna" data-q="가운데 칸을 (lo + hi) // 2 로 구하면 합이 넘치지 않나요?">파이썬의 정수는 크기에 한계가 없어 합이 넘치지 않습니다. 다만 칸의 값을 32 비트 정수로 다루는 언어(C++·Java 등)에서는 lo + hi 가 한계를 넘어 음수로 뒤집힐 수 있어, <code>lo + (hi - lo) // 2</code> 로 쓰는 것이 관례입니다. 두 식은 같은 수입니다. 이 장의 코드는 파이썬이라 앞의 식을 그대로 씁니다.</div>
+<p><b>상자가 멈추는 줄.</b> 지금 고른 예제에서 상자가 멈추는 줄은 <span data-stops="sB"></span> 입니다. 어느 예제든 순서는 같습니다. 처음에 1번 줄(§2 의 상자는 함수 머리 줄인 0번에서 시작했지만, 이 상자는 머리 줄을 건너뛰고 <code>lo</code>·<code>hi</code> 를 정하는 1번 줄에서 시작합니다), 반복마다 3번 줄(가운데를 정하고 비교)과 4번 또는 5번 줄(구간 줄이기), 반복이 끝나면 2번 줄, 마지막에 <b>찾으면 7번 줄, 없으면 8번 줄</b>에서 멈춥니다. 한 예제에서는 둘 중 한 줄에서만 멈추니, 위 목록에서 8번이 빠져 있으면 지금 예제가 찾는 경우라는 뜻입니다. 0번 줄(머리 줄)과 6번·9번 줄(<code>}</code>)은 틀이라 멈추지 않습니다. 3번 줄이 나온 횟수가 반복 수입니다. 코드의 <code>/</code> 는 소수점을 버리는 정수 나눗셈이고, <code>NIL</code> 은 &lsquo;없음&rsquo;을 뜻합니다.</p>
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · 반열린 구간 이분 탐색을 한 단계씩</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>다음 ▸ 을 누르며 초록 칸(왼쪽, x 보다 작다고 확정)과 분홍 칸(오른쪽, x 이상이라고 확정)이 늘고 파란 칸(아직 모름)이 줄어드는 것을 봅니다. 설명 글에 매번 왼쪽·오른쪽 값이 적히니 불변식이 지켜지는지 눈으로 확인합니다.</li>
+      <li>끝에서 lo = hi 가 되어 2번 줄에서 멈추는 것을 보고, 7번 줄(찾음)·8번 줄(없음) 중 어디로 가는지 봅니다.</li>
+      <li>예제를 「같은 값이 셋 · 3 찾기」로 두면 찾은 칸이 가장 앞 칸(1)입니다. 「모두보다 작음」·「모두보다 큼」은 lo 가 0 과 n 에서 끝납니다.</li>
+    </ol></div>
+  <div class="btns" id="bpre" role="group" aria-label="예제 고르기"></div>
+  <div class="stepper" id="sB" data-scene="algo4_doc_bisect" data-title="이분 탐색 — 반열린 구간 [lo, hi)"></div>
+  <div class="read" id="rB"></div>
+  <p class="where">첫 예제는 장면형 화면의 lower/upper_bound(algo_br_lowerbound)와 같은 입력이고, lo·hi·mid 가 변하는 순서가 같습니다. 이 상자는 거기에 찾았는지를 확인하는 7·8번 줄이 더해진 것입니다.</p>
+</div>
+<p>반열린 구간과 불변식으로 판을 세웠으니, 이제 &lsquo;있나 없나&rsquo;보다 한 걸음 더 나아갈 수 있습니다. 같은 값이 여럿일 때 첫 칸은 알았는데 끝 칸은 어디일까요.</p>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>같은 값이 여럿일 때 — 첫 칸과 끝 칸, 그리고 개수</h2>
+<div class="bridge">§3 의 판이 끝났을 때 lo 는 &lsquo;x 이상이 처음 나오는 칸&rsquo;이었습니다. 이 칸이 이름을 얻고, 짝이 생깁니다.</div>
+<p>목록 <code>[1, 3, 3, 3, 5, 7]</code> 에서 3 은 세 번 나옵니다. &lsquo;3 이 있나&rsquo;만으로는 부족한 물음이 있습니다. 3 은 몇 개인가, 3 의 다음 칸은 어디인가, 4 를 줄을 유지하며 끼워 넣으려면 어느 칸 앞에 넣어야 하나, 3 이상 5 이하의 값은 몇 개인가. 이 물음들은 모두 &lsquo;경계가 어디인가&rsquo;로 바뀝니다. §3 에서 얻은 칸, 곧 <code>x</code> 이상이 처음 나오는 칸을 <b class="term">하한 위치</b>(lower bound)라 하고, 짝으로 <code>x</code> 보다 큰 값이 처음 나오는 칸을 <b class="term">상한 위치</b>(upper bound)라 합니다.</p>
+<p>이름은 &lsquo;<code>x</code> 를 끼워 넣어도 줄이 유지되는 자리&rsquo;에서 왔습니다. <code>x</code> 가 이미 여러 번 있으면 그런 자리가 같은 값들의 앞에서 뒤까지 여러 곳입니다. 그중 가장 왼쪽(같은 값들의 바로 앞)이 하한 위치, 가장 오른쪽(같은 값들의 바로 뒤)이 상한 위치입니다. 곧 <code>x</code> 가 차지한 칸들의 아래 경계와 위 경계입니다. 여기서 조심할 것이 하나 있습니다. 상한 위치는 <code>x</code> 가 있는 마지막 칸이 아니라 <b>그 다음 칸</b>입니다. 그래서 <code>x</code> 가 있다면 <b>첫 칸 = 하한 위치, 끝 칸 = 상한 위치 − 1</b> 입니다(상한 위치는 칸 밖 <code>n</code> 일 수도 있습니다). 상한 위치는 §3 과 같은 코드에서 비교만 <code>a[mid] &lt; x</code> 대신 <code>a[mid] &lt;= x</code> 로 바꾸면 나옵니다. 불변식도 &lsquo;왼쪽은 모두 x 이하, 오른쪽은 모두 x 초과&rsquo;로 바뀔 뿐 논증은 §3 과 같습니다.</p>
+<div class="tbwrap"><table class="route"><thead><tr><th class="l">찾는 값 (<code>[1, 3, 3, 3, 5, 7]</code>)</th><th>하한 위치</th><th>상한 위치</th><th>첫 칸</th><th>끝 칸 (상한 − 1)</th><th>개수 (상한 − 하한)</th></tr></thead><tbody id="t4B"></tbody></table></div>
+<p>두 위치의 차이가 곧 개수입니다. 하한 위치 앞은 모두 x 보다 작고 상한 위치부터는 모두 x 보다 크니, 둘 사이의 칸이 모두 x 입니다. 그 칸 수는 상한 위치 − 하한 위치입니다. x 가 없으면 위 표의 4 처럼 두 위치가 같아 개수는 0 이고, 첫 칸·끝 칸이 없는 대신 그 위치가 곧 x 를 줄을 유지하며 끼워 넣을 자리입니다. 3 이상 5 이하의 개수도 &lsquo;5 의 상한 위치 − 3 의 하한 위치&rsquo;로, 이분 탐색 두 번에 끝납니다. 이렇게 값 하나가 아니라 구간에 대해 묻는 물음을 <b class="term">범위 질문</b>(range query)이라 합니다.</p>
+<p>아래 파이썬은 두 함수를 직접 쓰고, 파이썬 표준 라이브러리의 <code>bisect.bisect_left</code>(하한 위치)·<code>bisect.bisect_right</code>(상한 위치)·<code>bisect.insort</code>(줄을 유지하며 끼우기)와 같은 답을 내는지 값이 0~3, 길이 0~6 인 모든 오름차순 목록 210 개에서 전부 비교합니다. <code>list.count(x)</code> 는 리스트에서 x 의 개수를 센 값입니다.</p>
+<p class="cap">파이썬 · 하한·상한 위치와 개수 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>import bisect
+
+
+def lower_bound(a, x):               # a[i] &gt;= x 인 첫 칸
+    lo, hi = 0, len(a)
+    while lo &lt; hi:
+        mid = (lo + hi) // 2
+        if a[mid] &lt; x:
+            lo = mid + 1
+        else:
+            hi = mid
+    return lo
+
+
+def upper_bound(a, x):               # a[i] &gt; x 인 첫 칸 (비교만 &lt;= 로 바뀐다)
+    lo, hi = 0, len(a)
+    while lo &lt; hi:
+        mid = (lo + hi) // 2
+        if a[mid] &lt;= x:
+            lo = mid + 1
+        else:
+            hi = mid
+    return lo
+
+
+a = [1, 3, 3, 3, 5, 7]
+for x in (3, 4, 0, 9):
+    lo, hi = lower_bound(a, x), upper_bound(a, x)
+    print(x, lo, hi, "개수", hi - lo)
+
+# 정렬을 유지하며 넣을 자리, 범위 안의 개수
+print(bisect.bisect_left(a, 4), bisect.bisect_right(a, 3))
+b = a[:]
+bisect.insort(b, 4)
+print(b)
+print("3 이상 5 이하:", upper_bound(a, 5) - lower_bound(a, 3))
+
+# 직접 쓴 두 함수가 bisect 와 같은지: 값이 0~3 인 모든 오름차순 목록(길이 0~6)
+from itertools import combinations_with_replacement
+
+checked = 0
+for n in range(7):
+    for t in combinations_with_replacement(range(4), n):
+        t = list(t)
+        for x in range(-1, 5):
+            checked += 1
+            assert lower_bound(t, x) == bisect.bisect_left(t, x)
+            assert upper_bound(t, x) == bisect.bisect_right(t, x)
+            assert upper_bound(t, x) - lower_bound(t, x) == t.count(x)
+print(checked)</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>3 1 4 개수 3
+4 4 4 개수 0
+0 0 0 개수 0
+9 6 6 개수 0
+4 4
+[1, 3, 3, 3, 4, 5, 7]
+3 이상 5 이하: 4
+1260</code></pre>
+<p>첫 네 줄은 <code>(찾는 값, 하한, 상한, 개수)</code> 입니다. 3 은 하한 1·상한 4 로 3 개, 없는 4 는 하한과 상한이 4 로 같아 0 개이고(끼울 자리 4), 모든 값보다 작은 0 은 둘 다 0, 모든 값보다 큰 9 는 둘 다 6(= n)입니다. 그다음 줄 <code>4 4</code> 는 <code>bisect_left(a, 4)</code> 와 <code>bisect_right(a, 3)</code> 가 둘 다 4 라는 뜻이고, <code>insort</code> 로 4 를 넣으면 <code>[1, 3, 3, 3, 4, 5, 7]</code> 이며, <code>3 이상 5 이하: 4</code> 는 5 의 상한 위치 5 에서 3 의 하한 위치 1 을 뺀 4 개입니다. 마지막 줄 <code>1260</code> 은 직접 쓴 두 함수가 모든 질문에서 <code>bisect</code> 와 같고 개수도 <code>count</code> 와 같았다는 뜻입니다. 해시로 찾는 <code>set</code> 은 &lsquo;3 이상 5 이하가 몇 개인가&rsquo;를 값을 하나씩 모두 보지 않고는 답하지 못합니다(2장 §7).</p>
+<p><b>상자가 멈추는 줄.</b> 지금 고른 예제에서 상자가 멈추는 줄은 <span data-stops="sU"></span> 입니다. §3 의 상자와 같은 틀이고, 비교가 <code>&lt;=</code> 이며 끝에 7번 줄(상한 위치를 돌려줌)에서 멈춥니다.</p>
+<div class="lab" id="L5">
+  <p class="labtitle">실험 5 · 상한 위치를 한 단계씩</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>예제 「3 의 상한 위치」에서 초록 칸에 3 들이 들어가는 것을 봅니다. §3 의 하한 위치 때는 3 들이 분홍(오른쪽)이었습니다. 비교 하나가 3 들을 어느 쪽에 넣느냐를 가릅니다.</li>
+      <li>결과 창에서 하한 위치와 상한 위치의 차이가 3 의 개수와 같은지 확인합니다.</li>
+      <li>「4 의 상한 위치(없는 값)」는 하한·상한이 같아 개수가 0 이고, 그 칸이 4 를 끼워 넣을 자리입니다.</li>
+    </ol></div>
+  <div class="btns" id="upre" role="group" aria-label="예제 고르기"></div>
+  <div class="stepper" id="sU" data-scene="algo4_doc_upper" data-title="상한 위치 — x 보다 큰 첫 칸"></div>
+  <div class="read" id="rU"></div>
+</div>
+<p>지금까지는 칸에 값이 들어 있는 목록을 찾았습니다. 다음 절은 목록이 아예 없는 문제에 같은 틀을 씁니다.</p>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>답을 이분 탐색 — 조건이 거짓…거짓 참…참일 때</h2>
+<div class="bridge">§3~§4 의 판은 &lsquo;<code>a[mid] &lt; x</code>&rsquo;라는 거짓·참 판정이 칸 순서대로 거짓…거짓 참…참으로 바뀌는 자리를 찾았습니다. 이 틀은 칸에 값이 들어 있지 않아도 판정만 있으면 쓸 수 있습니다.</div>
+<p>문제를 하나 봅니다. 사과 더미가 4 개 있고 크기는 3·6·7·11 개입니다. 한 시간에 한 더미에서만 먹을 수 있고, 한 시간에 최대 k 개를 먹습니다(더미에 k 개보다 적게 남아 있으면 그 시간에 그만큼만 먹음). 8 시간 안에 다 먹으려면 k 는 최소 몇 개여야 할까요? 이 문제에는 정렬된 목록도 찾을 값도 없습니다. 후보는 k = 1, 2, 3, … 이고, 더미 p 개를 k 개씩 먹으면 ⌈p ÷ k⌉ 시간(올림)이 드니 k 에서 걸리는 총 시간은 각 더미의 올림을 더한 값입니다. 그 시간이 8 이하인지가 후보마다 참·거짓으로 정해집니다.</p>
+<p>여기서 이분 탐색의 틀이 보이려면 후보 k 를 칸으로 보고, 칸마다 참·거짓이 붙은 줄을 생각하면 됩니다. 이 줄이 &lsquo;거짓…거짓 참…참&rsquo;이라면 처음 참인 자리를 이분 탐색으로 찾을 수 있습니다. 후보 k 를 받아 참·거짓을 돌려주는 규칙을 <b class="term">판정 함수</b>(predicate)라 하고, 참·거짓이 한 번 바뀐 뒤 되돌아오지 않는 성질을 <b class="term">단조</b>(monotone)라 합니다. 여기서 단조인 까닭은 k 가 커질수록 각 더미의 ⌈p ÷ k⌉ 가 줄거나 그대로이기 때문이고, 그러면 총 시간도 줄거나 그대로이니 &lsquo;시간 ≤ H&rsquo;는 한 번 참이 되면 계속 참입니다. 이렇게 판정이 단조라는 사실 하나로, 답의 후보 줄을 칸으로 삼아 판정이 처음 참이 되는 자리를 하한 위치와 같은 틀로 찾는 일을 <b class="term">매개변수 탐색</b>(parametric search)이라 합니다. 틀은 §3 과 같고 &lsquo;a[mid] &lt; x 이면 lo = mid + 1&rsquo;의 자리에 &lsquo;판정이 거짓이면 lo = mid + 1, 참이면 hi = mid&rsquo;가 들어갑니다. 후보의 범위도 정해야 합니다. 가장 작은 후보는 1 이고, 가장 큰 후보는 가장 큰 더미 <b data-v="pmax"></b> 개입니다. k 가 그 이상이면 어느 더미든 한 시간에 끝나 총 시간이 더미 수인 <b data-v="pcnt"></b> 시간에서 더는 줄지 않으니, 그보다 큰 k 를 시험해 봐야 얻을 것이 없기 때문입니다. 그래서 <code>hi</code> 는 가장 큰 후보 + 1 로 두는데, 이 칸은 실제 후보가 아니라 &lsquo;모든 후보가 거짓이면 이 자리가 답&rsquo;이라는 <b>없음 자리</b>입니다(§3 에서 칸 밖 <code>n</code> 이 하던 일과 같습니다).</p>
+<p>아래 파이썬은 총 시간을 표로 보이고, 단조임을 확인하고, 네 가지 시간 조건에서 답과 조건을 계산한 횟수를 찍습니다. 끝의 두 부분은 이 틀의 한계와 규모입니다. 단조가 아닌 조건(짝수일 때만 참)에 같은 틀을 쓰면 틀린 답이 나오고, 더미가 1000 개일 때는 이분 탐색이 조건을 부른 횟수가 하나씩 훑는 횟수보다 훨씬 적습니다.</p>
+<p class="cap">파이썬 · 답을 이분 탐색 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>piles = [3, 6, 7, 11]
+
+
+def hours(k):
+    """한 시간에 k 개씩 먹을 때 걸리는 시간: 더미마다 올림(p / k)."""
+    return sum((p + k - 1) // k for p in piles)
+
+
+for k in range(1, 12):
+    print(k, hours(k), hours(k) &lt;= 8)
+
+# 단조: k 가 커지면 걸리는 시간은 줄거나 그대로
+print(all(hours(k) &gt;= hours(k + 1) for k in range(1, 200)))
+
+
+def first_true(lo, hi, ok):
+    """[lo, hi) 에서 ok 가 처음 참인 k. 없으면 hi. ok 는 거짓…거짓 참…참 이어야 한다."""
+    calls = 0
+    while lo &lt; hi:
+        mid = (lo + hi) // 2
+        calls += 1
+        if ok(mid):
+            hi = mid
+        else:
+            lo = mid + 1
+    return lo, calls
+
+
+for H in (8, 6, 4, 3):
+    k, calls = first_true(1, max(piles) + 1, lambda k: hours(k) &lt;= H)
+    print(H, k if k &lt;= max(piles) else "없음", calls)
+
+# 단조가 아닌 조건에는 쓸 수 없다: 짝수일 때만 참
+k, _ = first_true(1, 12, lambda k: k % 2 == 0)
+print(k, [k for k in range(1, 12) if k % 2 == 0][0])
+
+# 더미 1000 개: 이분 탐색이 조건을 부른 횟수와 1 부터 하나씩 훑을 때의 횟수
+piles = [(i * 37) % 91 + 5 for i in range(1000)]
+H = 3000
+k, calls = first_true(1, max(piles) + 1, lambda k: hours(k) &lt;= H)
+scan = next(c for c in range(1, max(piles) + 2) if hours(c) &lt;= H)
+print(max(piles), k, calls, scan)</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>1 27 False
+2 15 False
+3 10 False
+4 8 True
+5 8 True
+6 6 True
+7 5 True
+8 5 True
+9 5 True
+10 5 True
+11 4 True
+True
+8 4 4
+6 6 3
+4 11 4
+3 없음 3
+6 2
+95 20 7 20</code></pre>
+<p>앞 열한 줄은 <code>(k, 걸리는 시간, 8 시간 이하인가)</code> 입니다. k 가 1 이면 27 시간이고 4 에서 처음 8 시간이 되며 그 뒤로 계속 참이니, 거짓…거짓 참…참 꼴입니다. 열두째 줄 <code>True</code> 는 k 가 1~199 인 모든 곳에서 시간이 줄거나 그대로임을 확인한 것입니다. 이어서 시간 조건 H 마다 <code>(H, 답, 조건을 계산한 횟수)</code> 입니다. 8 시간이면 k = 4(4 번 계산), 4 시간이면 k = 11(4 번), 3 시간이면 더미가 4 개라 아무리 k 를 키워도 4 시간은 걸려 &lsquo;없음&rsquo;입니다. 짝수일 때만 참인 조건에서 이분 탐색은 <b data-v="even_got"></b> 을 돌려주었지만 가장 작은 참은 2 입니다. 어디서 어긋났는지는 바로 아래 표에서 한 걸음씩 따라갑니다. 더미 1000 개(가장 큰 더미 <b data-v="big_max"></b> 개)에서 3000 시간 안에 끝내는 가장 작은 k 는 <b data-v="big_ans"></b> 이고, 이분 탐색은 조건을 <b data-v="big_calls"></b> 번, 1 부터 하나씩 훑으면 <b data-v="big_scan"></b> 번 계산합니다. 조건 한 번이 더미 1000 개를 모두 보는 일이라, 계산 횟수를 줄이는 것이 곧 비용을 줄이는 것입니다.</p>
+<p>단조가 아닌 조건을 같은 틀에 넣고 걸음마다 따라가 봅니다. 후보는 1 부터 11 이고 <code>hi</code> 는 없음 자리 12 로 시작하며, 조건은 &lsquo;k 가 짝수이다&rsquo;입니다. 이분 탐색은 &lsquo;참이면 <code>hi = mid</code> (mid 와 그 오른쪽은 모두 참), 거짓이면 <code>lo = mid + 1</code> (mid 와 그 왼쪽은 모두 거짓)&rsquo;이라고 <b>믿고</b> 구간을 줄입니다.</p>
+<div class="tbwrap"><table class="route"><thead><tr><th>반복</th><th>lo</th><th>hi</th><th>mid</th><th>mid 에서 조건</th><th class="l">이분 탐색이 믿은 것</th></tr></thead><tbody id="t5E"></tbody></table></div>
+<div class="read" id="r5E"></div>
+<p>단조인 조건은 한 번 참이 되면 그 오른쪽이 전부 참이라 이 믿음이 맞습니다. 짝수 조건은 참·거짓이 번갈아 나와 믿음이 틀리고, 틀린 믿음 위에서 구간을 줄이니 답도 틀립니다. 그래서 이 틀을 쓰기 전에 &lsquo;판정이 단조인가&rsquo;를 먼저 확인합니다. 아래 실험 6 에서 같은 일을 상자로 직접 해 볼 수 있습니다.</p>
+<div class="lab" id="L6">
+  <p class="labtitle">실험 6 · 시간 조건이 정하는 답</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>표의 「시간 ≤ H」 열이 위에서 아래로 거짓…거짓 참…참으로 바뀌는 자리를 찾습니다. 그 자리가 곧 답입니다.</li>
+      <li>시간 조건을 8 → 6 → 4 로 바꾸며 그 자리가 아래로 내려가고, 「계산함」 칸이 몇 개인지 봅니다. 이분 탐색은 표의 모든 칸을 계산하지 않습니다.</li>
+      <li>「3 시간 안에」는 표의 모든 칸이 거짓이라 상자가 「없음」 자리에서 끝납니다.</li>
+      <li>「단조 아님 · 짝수일 때만 참」을 고르면 표의 조건 열이 거짓·참을 번갈아 나옵니다. 상자를 끝까지 넘기면 답이 가장 작은 참(2)이 아닌 값에서 끝나고, 결과 창의 불변식 검사가 ✗ 로 바뀝니다.</li>
+    </ol></div>
+  <div class="btns" id="hpre" role="group" aria-label="시간 조건 고르기"></div>
+  <div class="tbwrap"><table class="route"><thead><tr><th>k</th><th id="t6h1">걸리는 시간</th><th id="t6h2">시간 ≤ H</th><th>이분 탐색이 계산했나</th></tr></thead><tbody id="t6B"></tbody></table></div>
+  <p><b>상자가 멈추는 줄.</b> 지금 고른 예제에서 상자가 멈추는 줄은 <span data-stops="sP"></span> 입니다. 처음 1번 줄, 반복마다 3번 줄(가운데 k 를 정함)과 4번 또는 5번 줄, 끝에서 2번 줄, 마지막에 7번 줄(답이든 「없음」이든)에서 멈춥니다.</p>
+  <div class="stepper" id="sP" data-scene="algo4_doc_param" data-title="답을 이분 탐색 — 조건이 처음 참인 k"></div>
+  <div class="read" id="rP"></div>
+  <div class="read" id="r6"></div>
+</div>
+<p>이 틀은 &lsquo;최소 얼마면 되는가·최대 얼마까지 되는가&rsquo;를 묻는 많은 문제에 그대로 옮겨 쓰입니다. 후보에 순서가 있고 판정이 단조라는 두 조건만 확인하면 됩니다. 이제 §2 의 선형 탐색과 §3 의 이분 탐색을 같은 목록에서 정면으로 겨루게 합니다.</p>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>선형과 이분 — 같은 목록에서 비교 수로 겨루기</h2>
+<div class="bridge">§2 는 앞에서부터 훑는 방법, §3 은 절반씩 버리는 방법을 따로 세었습니다. 이 절은 같은 목록과 같은 질문에서 두 방법의 비교 수를 나란히 놓습니다.</div>
+<p>1장은 선형이 O(n), 이분이 O(log n) 이라고 했습니다. 하지만 점근 표기는 &lsquo;n 이 크면 어느 쪽이 늘 낫다&rsquo;만 말하고, 지금 이 목록에서 몇 번 차이가 나는지는 말하지 않습니다. 막힘은 두 가지입니다. 하나는 찾는 값이 어느 칸에 있느냐에 따라 비교 수가 달라진다는 것이고, 다른 하나는 §3 의 새 판이 1장의 판과 비교 수가 같은지 모른다는 것입니다. 그래서 목록 <code>[0, 2, 4, …, 2(n − 1)]</code> 에서 있는 값 n 개와 없는 값(칸 사이와 양 끝 바깥 n + 1 곳)을 전부 찾아, 세 방법의 평균과 최대를 셉니다. 세 방법은 선형 탐색, 1장의 <b>닫힌 판</b>(찾으면 곧바로 멈춤), 이 장의 <b>반열린 판</b>(구간이 빌 때까지 좁힘)입니다. 성공 평균은 &lsquo;모든 칸이 같은 확률&rsquo;이라는 §2 의 가정 아래의 값입니다.</p>
+<p class="cap">파이썬 · 세 방법의 평균·최대 비교 수 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>def linear(a, x):
+    c = 0
+    for v in a:
+        c += 1
+        if v == x:
+            break
+    return c
+
+
+def closed(a, x):                    # 1장 §4 의 판(닫힌 구간, 찾으면 바로 멈춤)
+    lo, hi, c = 0, len(a) - 1, 0
+    while lo &lt;= hi:
+        c += 1
+        mid = (lo + hi) // 2
+        if a[mid] == x:
+            break
+        if a[mid] &lt; x:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return c
+
+
+def half_open(a, x):                 # 이 편의 반열린 구간 판(끝까지 좁힘)
+    lo, hi, c = 0, len(a), 0
+    while lo &lt; hi:
+        c += 1
+        mid = (lo + hi) // 2
+        if a[mid] &lt; x:
+            lo = mid + 1
+        else:
+            hi = mid
+    return c
+
+
+for n in (8, 100, 1000, 1024):
+    a = list(range(0, 2 * n, 2))
+    have = a                                    # 있는 값 n 개
+    miss = list(range(-1, 2 * n + 1, 2))        # 없는 값 n + 1 개 (칸 사이와 양 끝 바깥)
+    row = []
+    for f in (linear, closed, half_open):
+        row.append((sum(f(a, x) for x in have) / n, max(f(a, x) for x in have),
+                    sum(f(a, x) for x in miss) / len(miss), max(f(a, x) for x in miss)))
+    print(n)
+    for name, r in zip(("선형", "닫힌", "반열린"), row):
+        print("  %-4s 있을 때 평균 %.3f 최대 %d | 없을 때 평균 %.3f 최대 %d" % ((name,) + r))
+
+n = 10 ** 6
+print(n, n.bit_length(), n // n.bit_length())</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>8
+  선형   있을 때 평균 4.500 최대 8 | 없을 때 평균 8.000 최대 8
+  닫힌   있을 때 평균 2.625 최대 4 | 없을 때 평균 3.222 최대 4
+  반열린  있을 때 평균 3.250 최대 4 | 없을 때 평균 3.222 최대 4
+100
+  선형   있을 때 평균 50.500 최대 100 | 없을 때 평균 100.000 최대 100
+  닫힌   있을 때 평균 5.800 최대 7 | 없을 때 평균 6.733 최대 7
+  반열린  있을 때 평균 6.740 최대 7 | 없을 때 평균 6.733 최대 7
+1000
+  선형   있을 때 평균 500.500 최대 1000 | 없을 때 평균 1000.000 최대 1000
+  닫힌   있을 때 평균 8.987 최대 10 | 없을 때 평균 9.977 최대 10
+  반열린  있을 때 평균 9.978 최대 10 | 없을 때 평균 9.977 최대 10
+1024
+  선형   있을 때 평균 512.500 최대 1024 | 없을 때 평균 1024.000 최대 1024
+  닫힌   있을 때 평균 9.012 최대 11 | 없을 때 평균 10.002 최대 11
+  반열린  있을 때 평균 10.002 최대 11 | 없을 때 평균 10.002 최대 11
+1000000 20 50000</code></pre>
+<p>n = 1000 을 보면 선형은 성공 평균이 500.5 이고 실패는 1000 이며 최대도 1000 입니다. 닫힌 판은 성공 평균 8.987, 실패 평균 9.977, 최대 10 이고, 반열린 판은 성공 평균 9.978, 실패 평균 9.977, 최대 10 입니다. 두 이분 탐색 모두 최대가 ⌊log₂ 1000⌋ + 1 = 10 으로 같습니다. 차이는 성공할 때뿐입니다. 닫힌 판은 가운데에 걸리면 일찍 멈추어 평균이 1 번쯤 적고, 반열린 판은 항상 구간이 빌 때까지 가서 성공과 실패의 비교 수가 거의 같습니다(n = 8 에서 닫힌 2.625 대 반열린 3.25 처럼 n 이 작으면 그 차이가 상대적으로 큽니다). 마지막 줄은 n = 10<sup>6</sup> 에서 최대 비교가 선형 1000000, 이분 <b data-v="bits_1e6"></b> 이라 약 <b data-v="ratio_1e6"></b> 배 차이임을 보입니다(= 1000000 ÷ 20).</p>
+<div class="lab" id="L7">
+  <p class="labtitle">실험 7 · 같은 질문에 세 방법이 쓰는 비교 수</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>찾는 값 슬라이더를 왼쪽에서 오른쪽으로 끌며, 위 그림의 빨간 선(선형)이 대각선으로 올라가는 동안 아래 그림의 두 이분 선은 몇 단계 안에서만 오르내리는 것을 봅니다. 노란 점선이 지금 찾는 값입니다.</li>
+      <li>칸 수 n 을 8 → 1000 → 1024 로 바꾸며 아래 그림의 세로 눈금(⌊log₂ n⌋ + 1)이 거의 안 변하는 것을 봅니다. 1000 과 1024 는 눈금이 10 과 11 로 한 칸 다릅니다.</li>
+      <li>표의 반복마다 lo·hi 사이 길이(hi − lo)가 반으로 줄어드는 것을 봅니다.</li>
+    </ol></div>
+  <canvas id="c7" aria-label="위쪽에는 찾는 값에 따른 선형 탐색의 비교 수가 대각선으로, 아래쪽에는 닫힌 판과 반열린 판 이분 탐색의 비교 수가 낮은 계단으로 그려진 그림."></canvas>
+  <div class="ctrl"><label for="e7n">칸 수 n</label><input type="range" id="e7n" min="1" max="1024" step="1" value="1000"><output id="e7no"></output></div>
+  <div class="ctrl"><label for="e7x">찾는 값 x (목록은 0, 2, 4, …)</label><input type="range" id="e7x" min="-1" max="2000" step="1" value="1000"><output id="e7xo"></output></div>
+  <div class="tbwrap"><table class="route"><thead><tr><th>반복</th><th>lo</th><th>hi</th><th>구간 길이</th><th>mid</th><th>비교</th></tr></thead><tbody id="t7B"></tbody></table></div>
+  <div class="read" id="r7"></div>
+</div>
+<p>정리하면 두 방법의 차이는 찾는 값의 위치에 거의 기대지 않는 이분 탐색의 &lsquo;칸 수의 로그&rsquo;와 위치에 정비례하는 선형의 &lsquo;칸 수&rsquo;입니다. 그 대가가 줄 서 있다는 전제입니다. 그 전제를 만드는 비용은 3장 §10 에서 한 번 정렬해 두고 q 번 찾는 경우로 이미 셌습니다. 거기서 빠진 것이 하나 있습니다. 값이 계속 들어오면 줄을 유지하는 비용이 따로 듭니다.</p>
+</section>
+
+<section id="sec7">
+<h2><span class="no">7</span>정렬해 두는 값어치 다시 — 값이 계속 들어올 때</h2>
+<div class="bridge">3장 §10 은 &lsquo;목록은 그대로이고 찾기만 q 번&rsquo;일 때 정렬해 두는 쪽이 언제 이득인지 셌습니다. 이 절은 목록에 값이 계속 들어오는 경우를 더합니다.</div>
+<p>막힘은 이렇습니다. 줄 세워 둔 목록에 값을 하나 더 넣으려면, 줄이 흐트러지지 않게 끼울 자리를 찾아야 하고(이분 탐색 한 번, §4 의 하한 위치), 그 칸부터 뒤의 값을 한 칸씩 밀어야 합니다(2장 §1 의 칸 밀기). 반면 줄 세우지 않은 목록은 맨 끝에 덧붙이면 그만이지만, 찾을 때마다 처음부터 훑어야 합니다. 그러니 넣기가 많고 찾기가 적으면 줄 세워 두는 쪽이 오히려 손해일 수 있습니다. 어디서 뒤집히는지를 센 값으로 가립니다.</p>
+<p>가정을 먼저 밝히고, 각 가정이 어느 쪽에 유리한지도 적습니다. <b>A</b>(줄 세우지 않음)는 덧붙이기에 비용을 세지 않습니다(A 에게 <b>유리한</b> 가정). 찾기는 최악으로, 곧 현재 칸 수만큼 비교한다고 셉니다(A 에게 <b>불리한</b> 가정이라 §2 의 평균 (칸 수 + 1) ÷ 2 로 세면 절반쯤입니다. 아래에서 그 경우도 따로 셉니다). <b>B</b>(줄 세워 둠)는 넣을 때 끼울 자리를 찾는 비교(⌊log₂ 칸 수⌋ + 1)에 뒤 칸을 미는 이동 수를 더하고, 찾기는 최악으로 ⌊log₂ 칸 수⌋ + 1 번 비교합니다(평균은 이보다 한 번쯤 적어 차이가 작습니다). 비교와 이동을 같은 한 번으로 더합니다. 처음에 줄 서 있는 1000 칸에서 시작해 값을 250 번 넣고, 찾기 q 번은 넣기 사이에 고르게 나눕니다. 넣는 값은 곱셈과 나머지만으로 만든 고정된 수열이라 어디서 돌려도 같습니다.</p>
+<p class="cap">파이썬 · 넣기와 찾기가 섞인 일의 비용 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>import bisect
+
+
+def lcg(seed):
+    while True:
+        seed = seed * 48271 % 2147483647
+        yield seed
+
+
+def run(n0, m, q, avg=False):
+    """정렬된 n0 칸 목록에 값을 m 번 넣고, 그 사이에 q 번 찾는다(넣기 사이에 고르게 나눔).
+    A: 줄 세우지 않고 맨 끝에 덧붙이기(비용 0) + 훑어 찾기(최악: 현재 칸 수).
+    B: 줄 세워 두고 끼우기(자리 찾는 비교 + 뒤 칸 이동) + 이분 탐색으로 찾기(최악 ⌊log2 칸 수⌋ + 1)."""
+    g = lcg(12345)
+    b = sorted(next(g) % 100000 for _ in range(n0))
+    cost_a = cost_b = 0
+    for t in range(1, m + 1):
+        v = next(g) % 100000
+        pos = bisect.bisect_left(b, v)
+        cost_b += len(b).bit_length() + (len(b) - pos)
+        bisect.insort(b, v)
+        for _ in range(t * q // m - (t - 1) * q // m):
+            cost_a += (len(b) + 1) / 2 if avg else len(b)   # avg: §2 의 평균 (칸 수 + 1) ÷ 2
+            cost_b += len(b).bit_length()
+    return cost_a, cost_b
+
+
+n0, m = 1000, 250
+print("처음", n0, "칸, 넣기", m, "번")
+for q in (0, 50, 100, 150, 250, 1000):
+    a, b = run(n0, m, q)
+    print(q, a, b, "B 가 적다" if b &lt; a else "A 가 적다")
+best = next(q for q in range(0, 2000) if run(n0, m, q)[1] &lt; run(n0, m, q)[0])
+print("B 가 처음 적어지는 q =", best)
+best_avg = next(q for q in range(0, 4000) if run(n0, m, q, True)[1] &lt; run(n0, m, q, True)[0])
+print("A 의 찾기를 평균으로 세면 B 가 처음 적어지는 q =", best_avg)</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>처음 1000 칸, 넣기 250 번
+0 0 145315 A 가 적다
+50 56375 145861 A 가 적다
+100 112650 146406 A 가 적다
+150 168925 146952 B 가 적다
+250 281375 148042 B 가 적다
+1000 1125500 156223 B 가 적다
+B 가 처음 적어지는 q = 131
+A 의 찾기를 평균으로 세면 B 가 처음 적어지는 q = 263</code></pre>
+<p>찾기가 0 번이면 A 는 비용이 없고 B 는 145315 이 듭니다(끼울 자리 찾기와 칸 밀기만으로). q 가 100 이면 A 112650 대 B 146406 으로 아직 A 가 적지만, q 가 150 이면 A 168925 대 B 146952 로 뒤집힙니다. 처음 뒤집히는 q 는 <b data-v="mix_be"></b> 입니다. 넣기가 <b data-v="mix_m"></b> 번이니 <b>넣기 한 번에 찾기를 약 반 번</b> 하면 이미 줄 세워 두는 쪽이 이득입니다. 찾기 한 번이 칸 수만큼 비싸고 넣기 한 번의 칸 밀기가 평균 칸 수의 절반쯤이기 때문입니다. 이 숫자는 &lsquo;A 의 찾기를 최악으로 센다&rsquo;는 가정에서 나온 값입니다. A 의 찾기를 평균으로 세면 A 의 비용이 줄어 뒤집히는 시점이 늦어지고, 위 파이썬의 마지막 줄이 그 값입니다. 두 가정을 나란히 놓습니다.</p>
+<div class="tbwrap"><table class="route"><thead><tr><th class="l">A 의 찾기를 어떻게 세나</th><th>B 가 처음 적어지는 q</th><th>넣기 한 번에 찾기</th></tr></thead><tbody id="t7A"></tbody></table></div>
+<p>실제 값은 두 줄 사이에 있습니다. 어느 쪽으로 세든 넣기 한 번에 찾기가 반 번에서 한 번 남짓이면 줄 세워 두는 쪽이 이득이라는 결론은 같습니다.</p>
+<div class="lab" id="L8">
+  <p class="labtitle">실험 8 · 넣기 사이의 찾기 횟수</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>찾기 횟수 q 를 0 에서 올리며 줄 세워 두는 쪽(초록)은 거의 안 늘고 훑는 쪽(빨강)은 q 에 정비례해 늘어 어느 순간 뒤집히는 것을 봅니다.</li>
+      <li>처음 칸 수를 250 → 1000 → 4000 으로 바꾸며 뒤집히는 q 가 넣기 횟수(처음 칸 수의 4 분의 1)에 대해 거의 같은 비율(최악으로 세면 약 반 번, 평균으로 세면 한 번 남짓)인지 결과 창의 두 줄에서 봅니다.</li>
+      <li>위 파이썬의 처음 1000 칸·넣기 250 번 줄과 같은 수가 나오는지 확인합니다.</li>
+    </ol></div>
+  <div class="btns" id="n8" role="group" aria-label="처음 칸 수 고르기"></div>
+  <canvas id="c8" aria-label="줄 세우지 않고 훑는 쪽과 줄 세워 두고 이분 탐색하는 쪽의 총 비교·이동 수를 두 가로 막대로 비교하는 그림."></canvas>
+  <div class="ctrl"><label for="e8q">찾기 횟수 q</label><input type="range" id="e8q" min="0" max="1000" step="1" value="0"><output id="e8qo"></output></div>
+  <div class="read" id="r8"></div>
+</div>
+<p>이 비교는 &lsquo;정렬을 유지하며 값을 넣고 이분 탐색으로 찾는&rsquo; 배열 그릇의 약점을 보여 줍니다. 칸을 미는 값이 비싸니, 넣기·빼기가 잦으면서 순서도 지켜야 할 때는 5장의 이진 탐색 트리가 이 비용을 줄여 줍니다. 이제 지금까지 본 방법을 한 표로 모읍니다.</p>
+</section>
+
+<section id="sec8">
+<h2><span class="no">8</span>어느 그릇에서 무엇으로 찾을까 — 탐색 전략 한 표</h2>
+<div class="bridge">3장 끝은 &lsquo;줄 세운 목록이 이분 탐색과 다른 탐색 전략을 비교하는 바탕이 된다&rsquo;고 했고, 2장 끝은 &lsquo;줄 선 배열의 이분 탐색과 해시 탐색을 다시 비교한다&rsquo;고 했습니다. 이 절이 그 약속을 모읍니다.</div>
+<p>막힘은 방법이 여럿이 되니 어느 것을 쓸지 정할 기준이 있어야 한다는 점입니다. 기준은 세 가지 물음으로 모입니다. 1) 목록이 줄 서 있나(또는 줄 세워 둘 값어치가 있나), 2) 같은 키를 정확히 찾는가 아니면 순서·범위를 묻는가, 3) 값이 계속 들어오고 나가는가. 파이썬에서 같은 &lsquo;있나&rsquo;를 세 가지 방법으로 물을 수 있으니 직접 셉니다. 아래 코드의 <code>Counted</code> 는 비교될 때마다 횟수를 세는 값 상자(클래스)이고, <code>__eq__</code>·<code>__lt__</code>·<code>__hash__</code> 는 같은지·작은지·해시값을 정하는 약속된 이름입니다. <code>x in items</code> 는 리스트를, <code>x in s</code> 는 <code>set</code> 을 훑거나 해시로 찾고, <code>bisect.bisect_left</code> 는 줄 선 리스트에서 §3 의 방법으로 찾습니다.</p>
+<p class="cap">파이썬 · 같은 질문을 세 가지 방법으로 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>import bisect
+
+
+class Counted:
+    """비교할 때마다 센다."""
+    eq = 0
+    lt = 0
+
+    def __init__(self, v):
+        self.v = v
+
+    def __eq__(self, other):
+        Counted.eq += 1
+        return self.v == other.v
+
+    def __lt__(self, other):
+        Counted.lt += 1
+        return self.v &lt; other.v
+
+    def __hash__(self):
+        return hash(self.v)
+
+
+def reset():
+    Counted.eq = Counted.lt = 0
+
+
+n = 1000
+items = [Counted(i) for i in range(n)]
+s = set(items)
+
+for label, key in (("맨 끝 값", n - 1), ("가운데 값", n // 2), ("없는 값", -1)):
+    x = Counted(key)
+    reset(); r1 = x in items; c1 = Counted.eq          # 리스트 in: 앞에서부터 훑기
+    reset(); i = bisect.bisect_left(items, x); r2 = i &lt; n and items[i].v == key; c2 = Counted.lt   # bisect
+    reset(); r3 = x in s; c3 = Counted.eq               # set in
+    print("%-6s 훑기 %4d  bisect %2d  set %d  (같은 답: %s)" % (label, c1, c2, c3, r1 == r2 == r3))
+
+# 범위 질문: 3 이상 7 이하의 값이 몇 개인가
+nums = list(range(0, 2000, 2))
+hit = bisect.bisect_right(nums, 7) - bisect.bisect_left(nums, 3)
+scan = sum(1 for v in nums if 3 &lt;= v &lt;= 7)             # 줄 세우지 않았거나 set 이면 모두 보아야 한다
+print(hit, scan, len(nums))</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>맨 끝 값  훑기 1000  bisect 10  set 1  (같은 답: True)
+가운데 값  훑기  501  bisect  9  set 1  (같은 답: True)
+없는 값   훑기 1000  bisect 10  set 0  (같은 답: True)
+2 2 1000</code></pre>
+<p>1000 개에서 맨 끝 값을 리스트로 훑으면 비교가 1000 번, 가운데 값은 501 번, 없는 값은 1000 번입니다. 줄 서 있다면 <code>bisect</code> 는 10 번·9 번·10 번이고, <code>set</code> 은 1 번·1 번·0 번입니다(<span class="chip">파이썬 3.x 구현</span> — <code>set</code> 은 해시로 번호를 계산해 그 버킷만 보므로, 같은지 비교한 횟수가 해시 충돌이 있느냐에 달려 있어 상수 언저리입니다. 2장 §6). 세 방법이 같은 답을 냈다는 <code>True</code> 도 확인됩니다. 마지막 줄 <code>2 2 1000</code> 은 범위 질문(3 이상 7 이하의 값이 몇 개인가)의 답이 2 개이고, 줄 선 목록은 이분 탐색 두 번으로 구했지만 줄 세우지 않았거나 <code>set</code> 이면 값 1000 개를 모두 보아야 한다는 뜻입니다.</p>
+<div class="lab" id="L9">
+  <p class="labtitle">실험 9 · 같은 n 에서 센 비교 수</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>n 을 64 → 1000 → 10000 으로 올리며 훑기 열은 n 과 같은 비율로 늘고 이분 열은 거의 안 느는 것을 봅니다.</li>
+      <li>범위 질문 행에서 훑기는 n 번을 모두 보지만 이분은 두 번의 탐색만 한 것을 확인합니다.</li>
+      <li>결과 창의 개수 확인이 ✓ 인지 봅니다.</li>
+    </ol></div>
+  <div class="btns" id="n9" role="group" aria-label="n 고르기"></div>
+  <div class="tbwrap"><table class="route"><thead><tr><th class="l">질문 (목록 = 0, 2, 4, …)</th><th>줄 세우지 않고 훑기</th><th>줄 세운 뒤 이분 탐색</th></tr></thead><tbody id="t9B"></tbody></table></div>
+  <div class="read" id="r9"></div>
+  <p class="where">이 표의 훑기 열은 처음부터 그 값을 만날 때까지(또는 없음을 확인할 때까지)의 비교이고, 범위 질문의 훑기는 모든 값이 범위에 드는지 한 번씩 보는 수입니다. 줄 세우는 비용은 3장 §10 과 이 장 §7 에서 따로 셌습니다.</p>
+</div>
+<div class="tbwrap"><table class="route">
+<tr><th class="l">상황</th><th class="l">쓰는 방법</th><th class="l">까닭</th></tr>
+<tr><td class="l">줄 서 있지 않고 가끔 한 번 찾는다</td><td class="l">선형 탐색 (§2)</td><td class="l">줄 세우는 비용(3장 §10)이 한 번의 훑기보다 크기 때문입니다. 줄 서 있어야 할 전제도 없습니다.</td></tr>
+<tr><td class="l">줄 서 있고(또는 줄 세워 둘 만큼 자주 찾고) 자리·개수·범위를 묻는다</td><td class="l">이분 탐색과 <code>bisect</code> (§3~§5)</td><td class="l">비교가 ⌊log₂ n⌋ + 1 번이고, 하한·상한 위치로 개수와 범위까지 답합니다. 해시로는 못 하는 질문입니다.</td></tr>
+<tr><td class="l">같은 키를 정확히 자주 찾는다</td><td class="l">해시 테이블(<code>set</code>·<code>dict</code>, 2장 §6)</td><td class="l">비교가 상수에 가깝습니다. 대신 순서·범위를 모르고(2장 §7), 충돌이 몰리면 느려집니다.</td></tr>
+<tr><td class="l">값이 계속 들어오고 나가며 순서도 지켜야 한다</td><td class="l"><a href="../../algo.html#scene=algo5_01">5장의 이진 탐색 트리</a></td><td class="l">줄 세운 배열은 끼울 때 칸을 밀어야 해서 비쌉니다(§7).</td></tr>
+<tr><td class="l">찾을 값이 아니라 조건이 단조로운 답을 찾는다</td><td class="l">매개변수 탐색 (§5)</td><td class="l">후보의 참·거짓이 거짓…참으로 한 번만 바뀌기 때문입니다.</td></tr>
+</table></div>
+<p>한 줄로 줄이면 <b>줄 서 있느냐, 정확한 키냐 범위냐, 값이 움직이느냐</b>가 고릅니다. 알고리즘은 따로가 아니라 그릇과 함께 고릅니다.</p>
+</section>
+
+<section id="sec9">
+<h2><span class="no">9</span>연습</h2>
+<p>앞의 실험에서 직접 따라가 본 것만으로 풀 수 있는 문제입니다.</p>
+
+<div class="ex" data-a="1">
+  <p><b>문제 1.</b> 줄 서 있지 않은 값 1000 개에서, 찾는 값이 반드시 목록 안에 있고 어느 칸이든 같은 확률일 때 선형 탐색의 평균 비교 수는 몇 번입니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q1" value="0"> 500 번</label>
+    <label><input type="radio" name="q1" value="1"> 500.5 번</label>
+    <label><input type="radio" name="q1" value="2"> 1000 번</label>
+    <label><input type="radio" name="q1" value="3"> 10 번</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s1"></span></details>
+</div>
+
+<div class="ex" data-a="1">
+  <p><b>문제 2.</b> §3 의 반열린 구간 이분 탐색이 줄 서 있는 값 1000 개에서 어떤 값을 찾든 비교(반복)를 가장 많이 하는 횟수는 몇 번입니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q2" value="0"> 9 번</label>
+    <label><input type="radio" name="q2" value="1"> 10 번</label>
+    <label><input type="radio" name="q2" value="2"> 11 번</label>
+    <label><input type="radio" name="q2" value="3"> 500 번</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s2"></span></details>
+</div>
+
+<div class="ex" data-a="1">
+  <p><b>문제 3.</b> 줄 서 있는 <code>[2, 4, 4, 4, 4, 9]</code> 에서 4 의 (하한 위치, 상한 위치)는 무엇입니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q3" value="0"> (1, 4)</label>
+    <label><input type="radio" name="q3" value="1"> (1, 5)</label>
+    <label><input type="radio" name="q3" value="2"> (2, 5)</label>
+    <label><input type="radio" name="q3" value="3"> (4, 5)</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s3"></span></details>
+</div>
+
+<div class="ex" data-a="1">
+  <p><b>문제 4.</b> 반열린 구간 이분 탐색에서 <code>a[mid] &lt; x</code> 일 때 <code>lo = mid + 1</code> 대신 <code>lo = mid</code> 로 쓰면 어떻게 됩니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q4" value="0"> 답이 한 칸 어긋날 뿐 반드시 끝납니다.</label>
+    <label><input type="radio" name="q4" value="1"> 구간이 줄지 않는 경우가 생겨 멈추지 않을 수 있습니다.</label>
+    <label><input type="radio" name="q4" value="2"> 비교 수가 반으로 줄어듭니다.</label>
+    <label><input type="radio" name="q4" value="3"> 항상 IndexError 가 납니다.</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s4"></span></details>
+</div>
+
+<div class="ex" data-a="0">
+  <p><b>문제 5.</b> 다음 중 &lsquo;처음 참이 되는 자리&rsquo;를 이분 탐색으로 찾을 수 있는 조건은 무엇입니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q5" value="0"> 걸리는 시간 ≤ H (k 가 클수록 시간이 줄거나 그대로)</label>
+    <label><input type="radio" name="q5" value="1"> k 가 짝수일 때만 참</label>
+    <label><input type="radio" name="q5" value="2"> k 가 3 의 배수일 때만 참</label>
+    <label><input type="radio" name="q5" value="3"> k 가 소수일 때만 참</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s5"></span></details>
+</div>
+
+<div class="ex" data-a="1">
+  <p><b>문제 6.</b> 줄 서 있는 1000 칸에 값을 250 번 넣기만 하고 찾기는 한 번도 하지 않을 때(§7 의 가정), 비교와 이동이 더 적은 쪽은 어느 쪽입니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q6" value="0"> 줄 세워 두는 쪽(B)</label>
+    <label><input type="radio" name="q6" value="1"> 줄 세우지 않고 덧붙이는 쪽(A)</label>
+    <label><input type="radio" name="q6" value="2"> 같습니다.</label>
+    <label><input type="radio" name="q6" value="3"> 알 수 없습니다.</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s6"></span></details>
+</div>
+</section>
+
+<section id="sec10">
+<h2><span class="no">10</span>1부 마무리 — 막힐 때마다 방법이 하나씩 생겼다</h2>
+<p>이 장은 &lsquo;찾는 값 하나에 몇 번 비교하는가&rsquo;를 물으며 출발했습니다. 줄 서 있지 않으면 쓸 정보가 없어 앞에서부터 훑는 <b>선형 탐색</b>(§2)뿐이었고, 그 평균은 있을 확률과 칸의 확률에 대한 가정 아래서 계산됐습니다. 줄 서 있는 정보를 쓰려는 길에서 이분 탐색이 쉽게 어긋난다는 막힘이 나왔고, 고장 난 판 넷을 걸음 수 한도로 돌려 본 끝에 <b>반열린 구간과 불변식</b>(§3)이 세 결정을 한꺼번에 정했습니다. 같은 값이 여럿이거나 개수·범위를 물을 때는 <b>하한·상한 위치</b>(§4)가 나왔고, 목록이 없는 문제에는 판정이 단조라는 조건 하나로 같은 틀을 쓰는 <b>매개변수 탐색</b>(§5)이 되었습니다. 두 방법을 같은 목록에서 비교 수로 겨루고(§6), 값이 계속 들어올 때 줄 세워 두는 값어치가 넣기 한 번에 찾기 약 반 번(A 의 찾기를 최악으로 셀 때)에서 한 번 남짓(평균으로 셀 때) 사이에서 뒤집힌다는 것(§7), 어느 그릇에서 무엇으로 찾을지(§8)로 마쳤습니다.</p>
+<p>처음 물음의 답은 이렇습니다. 줄 서 있지 않으면 비교가 칸 수 n 에 비례하고, 줄 서 있으면 ⌊log₂ n⌋ + 1 이하이며, 그 둘을 가르는 것은 줄을 세워 두는 값(§7)과 키를 정확히 찾느냐 범위를 묻느냐(§8)입니다. 2부는 이 줄기 위에 얹는 선택 읽기라, 5장을 먼저 읽고 돌아오셔도 됩니다.</p>
+
+<h3>이 장의 심화</h3>
+<p>이 장의 내용을 더 깊이 파고드는 선택 읽기입니다. 장면형 화면으로 열립니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th>심화</th><th class="l">주제</th></tr>
+<tr><td>문자열 탐색</td><td class="l"><a href="../../algo.html#scene=algo4_05">문자열 알고리즘 지도</a> · <a href="../../algo.html#scene=algo_br_strhash">문자열 해싱</a> · <a href="../../algo.html#scene=algo_br_kmp">KMP</a> · <a href="../../algo.html#scene=algo_br_zfunc">Z 함수</a> · <a href="../../algo.html#scene=algo_br_ahocorasick">아호-코라식</a> · <a href="../../algo.html#scene=algo_br_suffixarray">접미사 배열</a> · <a href="../../algo.html#scene=algo_br_manacher">매내처</a> · <a href="../../algo.html#scene=algo_br_sam">접미사 오토마톤</a></td></tr>
+<tr><td>이분 탐색의 변형</td><td class="l"><a href="../../algo.html#scene=algo_br_sternbrocot">Stern-Brocot 트리</a> · <a href="../../algo.html#scene=algo_br_contfrac">연분수</a> (실수·분수를 이분 탐색으로 다루는 수론 쪽 주제)</td></tr>
+<tr><td>한 번 훑기</td><td class="l"><a href="../../algo.html#scene=algo_br_reservoir">저수지 샘플링</a> (끝을 모르는 스트림에서 공정하게 뽑기, 난수가 필요한 주제)</td></tr>
+</table></div>
+<div class="labnav bot" style="margin:1.6rem 0 .4rem"><a href="../../algo.html#scene=algo5_01">다음 (5장) — 장면형으로 →</a></div>
+</section>
+</div>
+
+<div id="part2">
+<h2 class="part" id="part2h">2부 · 더 나아가기 (선택)</h2>
+<p class="partlead">1부만으로 5장 이후가 읽힙니다. 여기서부터는 필요할 때 돌아와 읽는 소절들이고, 소절마다 첫 줄에 먼저 읽어야 할 1부 절을 적어 두었습니다. 이 소절들의 상자는 장면형 화면의 고정된 예제를 그대로 따라갑니다.</p>
+
+<section id="secA">
+<h2><span class="no">A</span>양 끝에서 좁히기 — 투 포인터</h2>
+<p class="where">이 소절에 필요한 것: 1부 §3 (불변식으로 &lsquo;버려도 안전한가&rsquo;를 따지는 방식)</p>
+<div class="bridge">§3 의 이분 탐색은 정렬된 정보로 후보를 절반씩 버렸습니다. 같은 정렬 정보를 다른 모양으로 쓰는 방법입니다.</div>
+<p>줄 서 있는 목록에서 합이 목표값 t 인 서로 다른 두 칸을 찾는다고 합니다. 모든 쌍을 보면 n(n − 1) ÷ 2 쌍이라 칸이 늘면 제곱으로 늡니다. 정렬 정보를 쓸 수 있을까요. 목록의 양 끝에 위치 <code>lo</code>(맨 왼쪽)·<code>hi</code>(맨 오른쪽)를 두고 합 <code>s = a[lo] + a[hi]</code> 를 봅니다. <code>s &lt; t</code> 이면 <code>a[lo]</code> 는 남은 값 중 가장 큰 <code>a[hi]</code> 와 더해도 t 에 모자라니 어떤 짝으로도 쓸 수 없어 <code>lo</code> 를 올리고, <code>s &gt; t</code> 이면 <code>a[hi]</code> 가 가장 작은 <code>a[lo]</code> 와 더해도 넘치니 <code>hi</code> 를 내립니다. 한 걸음에 한 칸씩 버려 최대 n − 1 걸음입니다. 두 위치를 양 끝에서 안쪽으로 좁히는 이 방법을 <b class="term">투 포인터</b>(two pointers)라 합니다. 버려도 안전한 까닭이 §3 의 불변식과 같은 모양입니다. 버리는 칸은 &lsquo;어떤 짝으로도 답이 될 수 없다&rsquo;고 확정된 칸뿐입니다.</p>
+<p class="cap">파이썬 · 투 포인터와 모든 쌍 훑기 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>from itertools import combinations, product
+
+
+def two_sum_sorted(a, target):
+    """오름차순 a 에서 합이 target 인 서로 다른 두 칸 (lo, hi). 없으면 None. 걸음 수도 돌려준다."""
+    lo, hi, steps = 0, len(a) - 1, 0
+    while lo &lt; hi:
+        steps += 1
+        s = a[lo] + a[hi]
+        if s == target:
+            return (lo, hi), steps
+        if s &lt; target:
+            lo += 1
+        else:
+            hi -= 1
+    return None, steps
+
+
+def brute(a, target):
+    pairs = 0
+    for i, j in combinations(range(len(a)), 2):
+        pairs += 1
+        if a[i] + a[j] == target:
+            return (i, j), pairs
+    return None, pairs
+
+
+a = [1, 3, 4, 6, 8, 11]
+print(two_sum_sorted(a, 10), brute(a, 10))
+
+# 합이 없는 목표: 포인터가 훑는 걸음 수 대 모든 쌍을 보는 수
+for n in (10, 100, 1000):
+    a = list(range(0, 2 * n, 2))          # 짝수만 있어서 합이 홀수인 쌍은 없다
+    print(n, two_sum_sorted(a, 1)[1], two_sum_sorted(a, 2 * n + 1)[1], brute(a, 1)[1])
+
+# 값이 0~4, 길이 0~6 인 모든 오름차순 목록과 모든 목표에서 있는지 없는지가 같은지
+checked = 0
+for n in range(7):
+    for t in product(range(5), repeat=n):
+        if list(t) != sorted(t):
+            continue
+        a = list(t)
+        for target in range(-1, 10):
+            checked += 1
+            assert (two_sum_sorted(a, target)[0] is None) == (brute(a, target)[0] is None)
+            r = two_sum_sorted(a, target)[0]
+            if r:
+                assert r[0] &lt; r[1] and a[r[0]] + a[r[1]] == target
+print(checked)</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>((2, 3), 5) ((2, 3), 10)
+10 9 9 45
+100 99 99 4950
+1000 999 999 499500
+5082</code></pre>
+<p>첫 줄은 <code>[1, 3, 4, 6, 8, 11]</code> 에서 합 10 인 쌍이 <code>(2, 3)</code>(값 4 와 6)이고, 투 포인터는 5 걸음, 모든 쌍을 순서대로 보면 10 쌍째에 찾았다는 뜻입니다. 이어지는 세 줄은 합이 없는 목표에서 투 포인터가 <code>n − 1</code> 걸음(9·99·999)이고 모든 쌍은 45·4950·499500 쌍이라는 것입니다. 마지막 <code>5082</code> 는 값이 0~4, 길이 0~6 인 모든 오름차순 목록과 모든 목표에서 투 포인터가 모든 쌍 훑기와 같은 답을 냈다는 확인입니다.</p>
+<div class="lab" id="LA">
+  <p class="labtitle">실험 A · 합이 없는 목표에서의 걸음 수</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>n 을 10 → 100 → 1000 으로 올려 포인터 걸음이 n − 1 로 늘고, 모든 쌍은 n(n − 1) ÷ 2 로 늘어나는 차이를 봅니다.</li>
+      <li>아래 상자에서 <code>lo</code>(주황)와 <code>hi</code>(분홍)가 한 방향으로만 움직이는 것을 봅니다.</li>
+    </ol></div>
+  <div class="btns" id="nA" role="group" aria-label="n 고르기"></div>
+  <div class="read" id="rA"></div>
+  <p><b>상자가 멈추는 줄.</b> 상자가 멈추는 줄은 <span data-stops="sT"></span> 입니다.</p>
+  <div class="stepper" id="sT" data-scene="algo_br_twoptr" data-title="투 포인터 — 양 끝에서 좁히기"></div>
+  <div class="read" id="rT"></div>
+</div>
+</section>
+
+<section id="secB">
+<h2><span class="no">B</span>앞 계산을 버리지 않기 — 슬라이딩 윈도우</h2>
+<p class="where">이 소절에 필요한 것: 1부 §2 (앞에서부터 한 번 훑는 틀)</p>
+<div class="bridge">선형 탐색은 한 번 훑으며 칸마다 하나를 봤습니다. 연속한 구간을 물을 때는 훑는 동안 앞의 계산을 이어 쓸 수 있습니다.</div>
+<p>크기가 k 인 연속한 구간(창)의 합이 가장 큰 곳을 찾는다고 합니다. 창마다 k 개를 다시 더하면 k(n − k + 1) 번의 덧셈입니다. 막힘은 이웃한 창이 k − 1 칸이나 겹치는데 그 겹친 합을 매번 버린다는 점입니다. 창을 한 칸 밀 때 새로 들어온 값을 더하고 빠진 값을 빼면 합이 한 번에 갱신됩니다. 이렇게 창을 밀며 앞 창의 결과를 재사용하는 방법을 <b class="term">슬라이딩 윈도우</b>(sliding window)라 합니다.</p>
+<p class="cap">파이썬 · 창마다 다시 더하기와 밀기 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>def best_naive(a, k):
+    best, adds = None, 0
+    for L in range(len(a) - k + 1):
+        s = 0
+        for v in a[L:L + k]:
+            s += v
+            adds += 1
+        best = s if best is None or s &gt; best else best
+    return best, adds
+
+
+def best_window(a, k):
+    s = sum(a[:k])
+    adds = k                          # 첫 창은 k 번 더한다
+    best = s
+    for i in range(k, len(a)):
+        s += a[i] - a[i - k]          # 들어온 값을 더하고 나간 값을 뺀다
+        adds += 2
+        best = max(best, s)
+    return best, adds
+
+
+a = [2, 1, 5, 1, 3, 2]
+print(best_naive(a, 3), best_window(a, 3))
+for n, k in ((100, 10), (1000, 100), (1000, 500)):
+    a = [(i * 37) % 91 for i in range(n)]
+    x, y = best_naive(a, k), best_window(a, k)
+    print(n, k, x[0] == y[0], x[1], y[1])</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>(9, 12) (9, 9)
+100 10 True 910 190
+1000 100 True 90100 1900
+1000 500 True 250500 1500</code></pre>
+<p>첫 줄은 <code>[2, 1, 5, 1, 3, 2]</code> 에서 크기 3 창의 최대합이 9 이고, 다시 더하면 덧셈 12 번, 밀면 9 번(첫 창 3 번 + 창을 세 번 밀며 더하고 빼기 6 번)이라는 뜻입니다. 이어지는 줄은 세 크기에서 두 방법의 답이 같고(<code>True</code>), 덧셈이 910 대 190, 90100 대 1900, 250500 대 1500 번임을 보입니다. 다시 더하는 쪽은 k 에 비례해 커지고 미는 쪽은 k 와 무관하게 n 의 두 배쯤입니다.</p>
+<div class="lab" id="LB">
+  <p class="labtitle">실험 B · 창을 밀며 합 갱신</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>다음 ▸ 으로 4번 줄이 나올 때마다 주황 창이 한 칸 오른쪽으로 가고, 합이 +새 값 −옛 값으로 바뀌는 것을 봅니다.</li>
+      <li>결과 창의 4번 줄 횟수가 n − k 와 같은지 확인합니다.</li>
+    </ol></div>
+  <p><b>상자가 멈추는 줄.</b> 상자가 멈추는 줄은 <span data-stops="sW"></span> 입니다.</p>
+  <div class="stepper" id="sW" data-scene="algo_br_window" data-title="슬라이딩 윈도우 — 창을 밀며 재사용"></div>
+  <div class="read" id="rW"></div>
+</div>
+</section>
+
+<section id="secC">
+<h2><span class="no">C</span>이분 탐색이 못 하는 봉우리 — 삼분 탐색</h2>
+<p class="where">이 소절에 필요한 것: 1부 §3 (불변식), §5 (단조)</p>
+<div class="bridge">§5 의 이분 탐색은 판정이 거짓…거짓 참…참으로 단조로울 때만 썼습니다. 값이 올라갔다 내려오는 모양은 단조가 아닙니다.</div>
+<p>꼭대기 하나를 가진 함수나 목록에서 가장 큰 값의 자리를 찾는다고 합니다. 올라가다 한 번 꺾여 내려가는 이런 모양을 <b class="term">단봉</b>(unimodal)이라 하고, 엄격히 올라가다 엄격히 내려갈 때를 &lsquo;엄격한 단봉&rsquo;이라 합니다. 한 점의 값만 봐서는 꼭대기가 어느 쪽에 있는지 모릅니다. 두 점을 봅니다. 구간을 세 토막으로 나눠 두 경계 <code>m1 &lt; m2</code> 를 잡고 값을 비교합니다. <code>f(m1) &lt; f(m2)</code> 이면 꼭대기는 <code>m1</code> 오른쪽입니다. 꼭대기가 <code>m1</code> 이하라면 <code>m1</code> 과 <code>m2</code> 는 내려가는 쪽(또는 꼭대기)에 있어 <code>f(m1) ≥ f(m2)</code> 여야 하기 때문입니다. 그러니 <code>m1</code> 과 그 왼쪽을 버립니다. 반대로 <code>f(m1) &gt; f(m2)</code> 이면 <code>m2</code> 와 그 오른쪽을 버립니다. 이 방법이 <b class="term">삼분 탐색</b>(ternary search)입니다.</p>
+<p>정확히 맞는 것은 엄격한 단봉일 때뿐입니다. 평평한 구간이 끼면 두 점의 값이 같아 어느 쪽을 버릴지 모르고, 아래 마지막 예처럼 꼭대기를 놓칩니다. 아래 파이썬은 정수 칸의 단봉 목록에서 모든 엄격한 단봉(길이 1~8 순열 중 255 개)이 맞는지, 평평한 구간이 끼면 어떻게 되는지, 연속한 구간에서 7 라운드 줄이면 꼭대기가 어디까지 좁혀지는지를 셉니다.</p>
+<p class="cap">파이썬 · 삼분 탐색과 평평한 구간의 함정 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>from itertools import permutations
+
+
+def ternary_max(a):
+    """봉우리가 하나인 a 에서 가장 큰 값의 칸. 값을 읽은 횟수도 돌려준다."""
+    lo, hi, reads = 0, len(a) - 1, 0
+    while hi - lo &gt; 2:
+        m1 = lo + (hi - lo) // 3
+        m2 = hi - (hi - lo) // 3
+        reads += 2
+        if a[m1] &lt; a[m2]:
+            lo = m1 + 1
+        else:
+            hi = m2 - 1 if a[m1] &gt; a[m2] else m2   # 같으면 두 점 사이에 봉우리가 있다
+    best = max(range(lo, hi + 1), key=lambda i: a[i])
+    return best, reads + (hi - lo + 1)
+
+
+def unimodal(p):
+    i = p.index(max(p))
+    return all(p[j] &lt; p[j + 1] for j in range(i)) and all(p[j] &gt; p[j + 1] for j in range(i, len(p) - 1))
+
+
+a = [1, 4, 9, 12, 14, 13, 8, 5, 2]
+print(ternary_max(a), a.index(max(a)))
+
+checked = bad = 0
+for n in range(1, 9):
+    for p in permutations(range(n)):
+        if unimodal(p):
+            checked += 1
+            if ternary_max(list(p))[0] != p.index(n - 1):
+                bad += 1
+print(checked, bad)
+
+# 평평한 구간이 끼면 놓친다: 5 가 이어진 구간 뒤에 봉우리 9 가 있는 목록
+flat = [0, 5, 5, 5, 5, 5, 5, 9, 0]
+print(ternary_max(flat), flat.index(max(flat)))
+
+# 연속한 구간 [0, 10] 에서 f(x) = -(x - 6.2)² + 20 의 꼭대기: 7 라운드까지 구간을 2/3 로 줄인다
+def f(x):
+    return -(x - 6.2) ** 2 + 20
+
+
+lo, hi = 0.0, 10.0
+for r in range(1, 8):
+    if hi - lo &lt;= 0.35:
+        break
+    m1, m2 = lo + (hi - lo) / 3, hi - (hi - lo) / 3
+    if f(m1) &lt; f(m2):
+        lo = m1
+    else:
+        hi = m2
+    print(r, round(lo, 3), round(hi, 3), round(hi - lo, 3))
+print(round((lo + hi) / 2, 3))</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>(4, 8) 4
+255 0
+(1, 11) 7
+1 3.333 10.0 6.667
+2 3.333 7.778 4.444
+3 4.815 7.778 2.963
+4 4.815 6.79 1.975
+5 5.473 6.79 1.317
+6 5.912 6.79 0.878
+7 5.912 6.497 0.585
+6.205</code></pre>
+<p>첫 줄은 <code>[1, 4, 9, 12, 14, 13, 8, 5, 2]</code> 의 꼭대기가 4 번 칸이고, 값을 8 번 읽어 찾았다는 뜻입니다. 둘째 줄은 엄격한 단봉 255 개 중 틀린 것이 0 개라는 확인입니다. 셋째 줄 <code>(1, 11) 7</code> 은 <code>[0, 5, 5, 5, 5, 5, 5, 9, 0]</code> 에서 5 가 이어진 평평한 구간 때문에 1 번 칸이라고 답했지만(맞는 답은 7 번 칸의 9) 틀렸다는 뜻입니다. 이어지는 표는 연속한 구간 [0, 10] 에서 f(x) = −(x − 6.2)² + 20 의 꼭대기를 찾는 7 라운드입니다. 구간의 폭이 10 에서 2/3 씩 줄어 0.585 가 되고, 마지막 근삿값이 6.205 로 참값 6.2 에 가까워집니다.</p>
+<div class="lab" id="LC">
+  <p class="labtitle">실험 C · 삼분 탐색을 한 단계씩</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>두 경계 m1·m2 의 값을 비교해 한쪽 1/3 을 버리는 것을 봅니다. 라운드마다 구간이 2/3 로 줄어듭니다.</li>
+      <li>결과 창에서 라운드 수 7 과 마지막 구간이 위 파이썬의 표와 같은지 확인합니다.</li>
+    </ol></div>
+  <p><b>상자가 멈추는 줄.</b> 상자가 멈추는 줄은 <span data-stops="sTe"></span> 입니다.</p>
+  <div class="stepper" id="sTe" data-scene="algo_br_ternary" data-title="삼분 탐색 — 단봉 함수의 꼭대기"></div>
+  <div class="read" id="rTe"></div>
+</div>
+</section>
+
+<section id="secD">
+<h2><span class="no">D</span>접선을 타고 건너뛰기 — 뉴턴법</h2>
+<p class="where">이 소절에 필요한 것: 1부 §5 (조건이 바뀌는 자리를 좁혀 가는 틀)</p>
+<div class="bridge">이분 탐색은 구간을 매번 반으로 줄여 한 번에 이진수 한 자리만큼 정확해집니다. 곡선의 기울기까지 쓸 수 있다면 훨씬 빠릅니다.</div>
+<p>방정식 f(x) = 0 의 근을 찾는다고 합니다. 현재 추정 x 에서 곡선에 접선을 긋고, 그 접선이 x 축과 만나는 점을 다음 추정으로 삼으면 곡선을 직선으로 바꿔 근으로 건너뛰는 셈입니다. 이 방법이 <b class="term">뉴턴법</b>(Newton&#39;s method)이고, 갱신식은 새 추정 = x − f(x) ÷ f&#39;(x) 입니다(f&#39;(x) 는 그 점에서 곡선의 기울기). √10 은 f(x) = x² − 10, f&#39;(x) = 2x 이니 새 추정 = x − (x² − 10) ÷ (2x) = (x + 10 ÷ x) ÷ 2 로 정리됩니다. 근 가까이에서는 맞는 자릿수가 한 번에 대략 두 배가 되며, 이런 빠르기를 <b class="term">이차 수렴</b>(quadratic convergence)이라 합니다.</p>
+<p>아래 파이썬은 소수점 아래 60 자리까지 계산하는 <code>decimal</code> 로 √10 을 8 에서 시작해 뉴턴법으로 6 번 반복하며 맞은 소수 자릿수를 세고, 같은 일을 구간 [0, 8] 의 이분 탐색으로 30 번 한 결과와 비교합니다.</p>
+<p class="cap">파이썬 · 뉴턴법과 이분 탐색의 맞은 자릿수 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>from decimal import Decimal, getcontext
+
+getcontext().prec = 60
+root = Decimal(10).sqrt()                      # √10 = 3.16227766…
+
+
+def digits(err):
+    """오차가 10 의 −d 제곱보다 작은 가장 큰 d (소수점 아래 맞은 자릿수)."""
+    return int(-err.log10()) if err &gt; 0 else 99
+
+
+x = Decimal(8)
+print("뉴턴법 x₀ = 8")
+for i in range(1, 7):
+    x = x - (x * x - 10) / (2 * x)             # 접선이 x 축과 만나는 곳
+    print(i, round(float(x), 4), digits(abs(x - root)))
+
+lo, hi = Decimal(0), Decimal(8)
+print("이분 탐색 [0, 8]")
+for i in range(1, 31):
+    mid = (lo + hi) / 2
+    if mid * mid &lt; 10:
+        lo = mid
+    else:
+        hi = mid
+    if i in (1, 5, 10, 20, 30):
+        print(i, digits(abs((lo + hi) / 2 - root)))</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>뉴턴법 x₀ = 8
+1 4.625 0
+2 3.3936 0
+3 3.1702 2
+4 3.1623 5
+5 3.1623 10
+6 3.1623 22
+이분 탐색 [0, 8]
+1 0
+5 1
+10 2
+20 5
+30 8</code></pre>
+<p>뉴턴법은 4.625, 3.3936, 3.1702, 3.1623 …로 다가가며 맞은 자릿수가 0, 0, 2, 5, 10, 22 로 근처에 오면 두 배씩 늘어납니다. 이분 탐색은 30 번을 해도 8 자리입니다. 한계도 있습니다. 시작이 나쁘거나 기울기 f&#39;(x) 가 0 이면 엉뚱한 곳으로 가거나 퍼질 수 있어서, 안전이 중요하면 이분 탐색으로 구간을 잡아 두고 그 안에서 뉴턴법을 쓰는 식으로 둘을 합칩니다.</p>
+<div class="lab" id="LD">
+  <p class="labtitle">실험 D · 접선을 타고 √10 으로</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>접선이 x 축과 만나는 점으로 건너뛸 때마다 추정이 3.16… 에 빠르게 다가가는 것을 봅니다.</li>
+      <li>결과 창의 추정값 흐름이 위 파이썬의 4.625, 3.3936, … 과 같은지 확인합니다.</li>
+    </ol></div>
+  <p><b>상자가 멈추는 줄.</b> 상자가 멈추는 줄은 <span data-stops="sN"></span> 입니다.</p>
+  <div class="stepper" id="sN" data-scene="algo_br_newton" data-title="뉴턴법 — 접선을 타고 근으로"></div>
+  <div class="read" id="rN"></div>
+</div>
+</section>
+
+<section id="secE">
+<h2><span class="no">E</span>질의 여럿을 한꺼번에 — 병렬 이분 탐색</h2>
+<p class="where">이 소절에 필요한 것: 1부 §5 (판정이 단조일 때 처음 참인 자리 찾기)</p>
+<div class="bridge">§5 의 틀은 질문 하나에 한 번의 이분 탐색이었습니다. 질문이 수백 개이고 판정마다 값비싼 준비가 필요하면 그 준비를 질문끼리 나눠 써야 합니다.</div>
+<p>시각 1 부터 T 까지 이벤트가 하나씩 일어나 합이 쌓이고, 질의 하나는 &lsquo;합이 X 이상이 되는 가장 이른 시각&rsquo;을 묻습니다. 질의마다 시각에 대해 이분 탐색을 하면 되지만, 판정 한 번마다 이벤트를 처음부터 mid 번째까지 다시 적용해야 한다고 합니다(실제 문제에서는 이 자리에 유니온 파인드 같은 자료구조의 갱신이 들어갑니다). 질의가 500 개이면 같은 이벤트를 수천만 번 되풀이합니다. 막힘은 질의들의 mid 가 다 달라도 이벤트는 같은 순서로 쌓인다는 점을 못 쓴다는 것입니다. 한 라운드에서 모든 질의가 각자의 mid 를 정해 두고, 시간을 1 에서 T 로 한 번만 흘리며 누적이 어떤 질의의 mid 에 닿을 때 그 질의를 판정합니다. 이렇게 질의 여럿의 이분 탐색을 한 시간 축 위에서 동시에 진행하는 방법을 <b class="term">병렬 이분 탐색</b>(parallel binary search)이라 합니다. 라운드는 ⌈log₂ T⌉ 번쯤이고, 한 라운드의 이벤트 적용은 T 번입니다.</p>
+<p class="cap">파이썬 · 질의마다 따로와 한꺼번에 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>T = 1000
+add = [(i * 7) % 5 + 1 for i in range(T)]         # 시각 1..T 에 더해지는 값
+S = [0]
+for v in add:
+    S.append(S[-1] + v)                            # S[t]: t 시각까지의 합 (단조 증가)
+queries = [(i * 997) % S[T] + 1 for i in range(500)]   # "합이 X 이상이 되는 가장 이른 시각"
+
+
+def alone(X):
+    """질의 하나를 이분 탐색한다. 판정마다 이벤트를 처음부터 mid 번 적용한다고 센다."""
+    lo, hi, applied = 1, T, 0
+    while lo &lt; hi:
+        mid = (lo + hi) // 2
+        applied += mid
+        if S[mid] &gt;= X:
+            hi = mid
+        else:
+            lo = mid + 1
+    return lo, applied
+
+
+def together():
+    """모든 질의를 한꺼번에: 라운드마다 시간을 1 → T 로 한 번만 훑으며 각자 자기 mid 에서 판정한다."""
+    lo = [1] * len(queries)
+    hi = [T] * len(queries)
+    applied = rounds = 0
+    while any(lo[i] &lt; hi[i] for i in range(len(queries))):
+        rounds += 1
+        want = {}
+        for i in range(len(queries)):
+            if lo[i] &lt; hi[i]:
+                want.setdefault((lo[i] + hi[i]) // 2, []).append(i)
+        total = 0
+        for t in range(1, T + 1):
+            total += add[t - 1]                    # 이벤트 하나 적용
+            applied += 1
+            for i in want.get(t, []):
+                if total &gt;= queries[i]:
+                    hi[i] = t
+                else:
+                    lo[i] = t + 1
+    return lo, applied, rounds
+
+
+res = [alone(X) for X in queries]
+lo, applied, rounds = together()
+print(all(res[i][0] == lo[i] for i in range(len(queries))))
+print("따로:", sum(r[1] for r in res), " 한꺼번에:", applied, " 라운드:", rounds)</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>True
+따로: 2615951  한꺼번에: 10000  라운드: 10</code></pre>
+<p>이벤트 1000 개·질의 500 개에서 두 방법의 답이 모두 같고(<code>True</code>), 이벤트 적용은 질의마다 따로 하면 2615951 번, 한꺼번에 하면 10 라운드 × 1000 = 10000 번입니다. 판정 한 번의 비용을 이벤트 한 번 적용으로 센 값이라, 실제 자료구조에서는 비율이 달라집니다.</p>
+<div class="lab" id="LE">
+  <p class="labtitle">실험 E · 라운드마다 시간을 한 번만 흘리기</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>상자에서 질의 셋(X = 5, 11, 17)이 같은 시간 축 위에서 각자 mid 를 갖고, 한 라운드에 한 번 훑으며 판정하는 것을 봅니다.</li>
+      <li>결과 창에서 이벤트 1000 개·질의 500 개의 두 비용이 위 파이썬과 같은지 확인합니다.</li>
+    </ol></div>
+  <p><b>상자가 멈추는 줄.</b> 상자가 멈추는 줄은 <span data-stops="sQ"></span> 입니다.</p>
+  <div class="stepper" id="sQ" data-scene="algo_br_parallelbs" data-title="병렬 이분 탐색 — 질의 여럿을 한꺼번에"></div>
+  <div class="read" id="rQ"></div>
+</div>
+</section>
+
+<section id="secF">
+<h2><span class="no">F</span>한 번 훑어 과반 찾기 — 다수결 투표</h2>
+<p class="where">이 소절에 필요한 것: 1부 §2 (한 번 훑으며 칸마다 보는 틀)</p>
+<div class="bridge">선형 탐색은 값 하나의 위치를 찾았습니다. 이번에는 한 번 훑으면서 &lsquo;절반을 넘게 나오는 값&rsquo;이 무엇인지를 찾습니다.</div>
+<p>목록에서 전체의 절반을 넘게 나오는 값을 <b class="term">과반 원소</b>(majority element)라 합니다. 없을 수도 있습니다. 센다면 값마다 카운터가 필요해 값 종류가 많으면 메모리가 늡니다. 후보 하나와 카운터 하나로 할 수 있을까요. 훑으며 카운터가 0 이면 지금 값을 새 후보로 삼고, 지금 값이 후보와 같으면 카운터를 올리고 다르면 내립니다. 다른 두 값이 서로를 하나씩 지우는 이 계산을 <b class="term">짝소거</b>(pair cancellation)라 하고, 방법 전체를 보이어-무어 다수결 투표라 부릅니다. 과반 원소는 나머지 전부와 짝지어 지워도 절반을 넘으니 반드시 남습니다. 단 과반이 없을 수도 있으면 남은 후보가 정말 과반인지 한 번 더 훑어 세어야 합니다.</p>
+<p class="cap">파이썬 · 다수결 투표와 확인 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>from itertools import product
+
+
+def candidate(a):
+    cand, cnt = None, 0
+    for x in a:
+        if cnt == 0:
+            cand, cnt = x, 1
+        elif x == cand:
+            cnt += 1
+        else:
+            cnt -= 1
+    return cand
+
+
+def majority(a):
+    c = candidate(a)
+    return c if a.count(c) * 2 &gt; len(a) else None      # 2 차 통과: 정말 과반인지 센다
+
+
+print(candidate([3, 3, 4, 2, 3, 3, 2, 3, 3]), candidate([1, 2, 3]), majority([1, 2, 3]))
+
+checked = real = 0
+for n in range(1, 8):
+    for a in product(range(3), repeat=n):
+        a = list(a)
+        truth = next((v for v in range(3) if a.count(v) * 2 &gt; n), None)
+        checked += 1
+        real += truth is not None
+        assert majority(a) == truth
+        if truth is not None:
+            assert candidate(a) == truth                # 과반이 있으면 후보가 곧 그 값
+print(checked, real)
+
+# 과반이 없는 입력에서 후보만 믿으면 틀린다
+bad = sum(1 for a in product(range(3), repeat=5)
+          if all(list(a).count(v) * 2 &lt;= 5 for v in range(3)))
+print(bad)</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>3 3 None
+3279 1563
+90</code></pre>
+<p>첫 줄은 <code>[3, 3, 4, 2, 3, 3, 2, 3, 3]</code> 의 후보가 3 이고, 과반이 없는 <code>[1, 2, 3]</code> 에도 후보 3 이 남지만 확인 단계에서 <code>None</code>(없음)으로 걸러진다는 뜻입니다. 둘째 줄은 값이 0~2 이고 길이 1~7 인 모든 목록 3279 개 중 과반이 있는 1563 개에서 후보가 곧 그 값이었고, 확인까지 하면 3279 개 모두 정답이었다는 확인입니다. 마지막 <code>90</code> 은 길이 5 인 243 개 중 과반이 없는 목록 수로, 그 90 개에서 후보만 믿으면 틀립니다.</p>
+<div class="lab" id="LF">
+  <p class="labtitle">실험 F · 카운터가 오르내리는 것</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>같은 편이면 카운터가 오르고 다른 값이면 내리다가 0 이 되면 후보가 바뀌는 것을 봅니다. 첫 배열은 3 이 끝까지 남습니다.</li>
+      <li>둘째 배열(과반 없음)에서도 후보가 남지만 2차 확인에서 걸러지는 것을 봅니다.</li>
+    </ol></div>
+  <p><b>상자가 멈추는 줄.</b> 상자가 멈추는 줄은 <span data-stops="sBm"></span> 입니다.</p>
+  <div class="stepper" id="sBm" data-scene="algo_br_boyermoore" data-title="다수결 투표 — 후보 하나, 카운터 하나"></div>
+  <div class="read" id="rBm"></div>
+</div>
+</section>
+</div>
+
+<nav class="labnav bot"><a class="ghost" href="0004-algo03-sorting.html">← 이전 (3장)</a><a class="ghost" href="../index.html">홈으로</a><a class="ghost" href="../../algo.html#scene=algo5_01">다음 (5장) — 장면형으로 →</a></nav>
+
+</main>
+<script>
+/* 알고리즘 실험실 4 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {ca:cv('--ca'),cb:cv('--cb'),cg:cv('--cg'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),good:cv('--good'),code:cv('--code'),tint:cv('--tint'),rule:cv('--rule'),accent:cv('--accent'),warn:cv('--warn')};}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function out(id,t){var e=$(id);if(e)e.textContent=t;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function comma(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+function GP(id,H){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));
+  var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:W<560,col:COL()};}
+function rrect(x,a,b,w,h,r){x.beginPath();if(x.roundRect){x.roundRect(a,b,w,h,r);}else{x.rect(a,b,w,h);}}
+function f2(v){return (Math.round(v*100)/100).toFixed(2);}
+function f3(v){return (Math.round(v*1000)/1000).toFixed(3);}
+
+/*ALGO-BEGIN*/
+/* 탐색 함수들(본문 파이썬과 같은 규칙). 비교 한 번 = 찾는 값과 한 칸을 비교하는 일 */
+function bitsOf(n){var k=0;while(n>0){k++;n=Math.floor(n/2);}return k;}   /* ⌊log₂ n⌋ + 1 (n ≥ 1) */
+function linearS(a,x){var c=0,i;for(i=0;i<a.length;i++){c++;if(a[i]===x)return {pos:i,c:c};}return {pos:-1,c:c};}
+function closedS(a,x){var lo=0,hi=a.length-1,c=0,mid;while(lo<=hi){c++;mid=Math.floor((lo+hi)/2);if(a[mid]===x)return c;if(a[mid]<x)lo=mid+1;else hi=mid-1;}return c;}
+function closedPos(a,x){var lo=0,hi=a.length-1,c=0,mid;while(lo<=hi){c++;mid=Math.floor((lo+hi)/2);if(a[mid]===x)return {pos:mid,c:c};if(a[mid]<x)lo=mid+1;else hi=mid-1;}return {pos:-1,c:c};}
+function boundS(a,x,strict){var lo=0,hi=a.length,steps=0,tr=[],mid,go;
+  while(lo<hi){steps++;mid=Math.floor((lo+hi)/2);go=strict?(a[mid]<=x):(a[mid]<x);tr.push({lo:lo,hi:hi,mid:mid,v:a[mid],go:go});if(go)lo=mid+1;else hi=mid;}
+  return {pos:lo,steps:steps,trace:tr};}
+function lowerB(a,x){return boundS(a,x,false);}
+function upperB(a,x){return boundS(a,x,true);}
+function findS(a,x){var r=lowerB(a,x);return {pos:(r.pos<a.length&&a[r.pos]===x)?r.pos:-1,steps:r.steps,trace:r.trace};}
+function evenList(n){var a=[],i;for(i=0;i<n;i++)a.push(2*i);return a;}
+function queryVal(n,x){return (x%2===0&&x>=0&&x<2*n)?x/2:-1;}
+/* 고장 난 이분 탐색 넷과 걸음 수 한도 */
+var LIMIT=60;
+var VARS=[['keep_mid','lo = mid (mid 를 버리지 않음)'],['stop_early','닫힌 구간인데 while lo &lt; hi'],['hi_is_n','hi = len(a) 로 시작했는데 while lo &lt;= hi'],['half_open_minus','반열린 구간인데 hi = mid − 1']];
+function bsVariant(kind,a,x){var n=a.length,lo=0,hi=(kind==='hi_is_n'||kind==='half_open_minus')?n:n-1,steps=0,tr=[],mid,go;
+  for(;;){go=(kind==='stop_early'||kind==='half_open_minus')?(lo<hi):(lo<=hi);
+    if(!go)return {k:'ok',pos:-1,tr:tr};
+    steps++;if(steps>LIMIT)return {k:'stuck',tr:tr};
+    mid=Math.floor((lo+hi)/2);
+    if(mid>=n){tr.push({lo:lo,hi:hi,mid:mid,v:null});return {k:'err',tr:tr};}
+    tr.push({lo:lo,hi:hi,mid:mid,v:a[mid]});
+    if(a[mid]===x)return {k:'ok',pos:mid,tr:tr};
+    if(a[mid]<x)lo=(kind==='keep_mid')?mid:mid+1;else hi=mid-1;}}
+function judge(kind){var asked=0,wrong=0,stuck=0,err=0,first=null,n,x,a,want,r,bad;
+  for(n=1;n<=16;n++){a=evenList(n);for(x=-1;x<=2*n;x++){asked++;want=queryVal(n,x);r=bsVariant(kind,a,x);bad=null;
+    if(r.k==='stuck'){stuck++;bad='멈추지 않음';}else if(r.k==='err'){err++;bad='IndexError';}else if(r.pos!==want){wrong++;bad='답 '+r.pos+' (맞는 답 '+want+')';}
+    if(bad&&!first)first={n:n,x:x,bad:bad};}}
+  return {asked:asked,wrong:wrong,stuck:stuck,err:err,first:first};}
+/* 답을 이분 탐색 */
+var PILES=[3,6,7,11];
+function hoursOf(piles,k){var h=0,i;for(i=0;i<piles.length;i++)h+=Math.floor((piles[i]+k-1)/k);return h;}
+function firstTrue(lo,hi,okf){var calls=0,mid,seen=[];while(lo<hi){mid=Math.floor((lo+hi)/2);calls++;var r=okf(mid);seen.push({k:mid,ok:r});if(r)hi=mid;else lo=mid+1;}return {k:lo,calls:calls,seen:seen};}
+/* 단조가 아닌 조건(짝수일 때만 참)을 같은 틀로 돌린 자취 */
+function evenTrace(){var lo=1,hi=12,tr=[],mid,r;while(lo<hi){mid=Math.floor((lo+hi)/2);r=(mid%2===0);tr.push({lo:lo,hi:hi,mid:mid,ok:r});if(r)hi=mid;else lo=mid+1;}return {k:lo,tr:tr};}
+function bigPiles(){var p=[],i;for(i=0;i<1000;i++)p.push((i*37)%91+5);return p;}
+/* 넣기와 찾기가 섞일 때 */
+function lcgGen(seed){var s=seed;return function(){s=(s*48271)%2147483647;return s;};}
+function bisectLeft(b,v){var lo=0,hi=b.length,mid;while(lo<hi){mid=Math.floor((lo+hi)/2);if(b[mid]<v)lo=mid+1;else hi=mid;}return lo;}
+var MIXC={};
+function mixPre(n0,m){var key=n0+'_'+m;if(MIXC[key])return MIXC[key];
+  var g=lcgGen(12345),b=[],i,t,v,pos,base=0,lens=[];
+  for(i=0;i<n0;i++)b.push(g()%100000);b.sort(function(p,q){return p-q;});
+  for(t=1;t<=m;t++){v=g()%100000;pos=bisectLeft(b,v);base+=bitsOf(b.length)+(b.length-pos);b.splice(pos,0,v);lens.push(b.length);}
+  return MIXC[key]={base:base,lens:lens};}
+function mixCost(n0,m,q){var P=mixPre(n0,m),A=0,A2=0,B=P.base,t,s,L;
+  for(t=1;t<=m;t++){s=Math.floor(t*q/m)-Math.floor((t-1)*q/m);L=P.lens[t-1];A+=s*L;A2+=s*(L+1);B+=s*bitsOf(L);}
+  return {A:A,B:B,A2:A2};}
+function mixBreak(n0,m){var q;for(q=0;q<2000*Math.ceil(m/250);q++){var c=mixCost(n0,m,q);if(c.B<c.A)return q;}return -1;}
+function mixBreakAvg(n0,m){var q;for(q=0;q<4000*Math.ceil(m/250);q++){var c=mixCost(n0,m,q);if(2*c.B<c.A2)return q;}return -1;}
+/* 2부 */
+function twoSum(a,t){var lo=0,hi=a.length-1,steps=0,s;while(lo<hi){steps++;s=a[lo]+a[hi];if(s===t)return {pair:[lo,hi],steps:steps};if(s<t)lo++;else hi--;}return {pair:null,steps:steps};}
+function bruteSum(a,t){var i,j,c=0;for(i=0;i<a.length;i++)for(j=i+1;j<a.length;j++){c++;if(a[i]+a[j]===t)return {pair:[i,j],pairs:c};}return {pair:null,pairs:c};}
+function windowAdds(n,k){return {naive:k*(n-k+1),win:k+2*(n-k)};}
+function candidateOf(a){var c=null,k=0,i;for(i=0;i<a.length;i++){if(k===0){c=a[i];k=1;}else if(a[i]===c)k++;else k--;}return c;}
+function parallelBS(){var T=1000,add=[],S=[0],i,Q=[],alone=0,res=[],lo=[],hi=[],rounds=0,applied=0,same=true;
+  for(i=0;i<T;i++){add.push((i*7)%5+1);S.push(S[S.length-1]+add[i]);}
+  for(i=0;i<500;i++)Q.push((i*997)%S[T]+1);
+  Q.forEach(function(X){var l=1,h=T,ap=0,mid;while(l<h){mid=Math.floor((l+h)/2);ap+=mid;if(S[mid]>=X)h=mid;else l=mid+1;}res.push(l);alone+=ap;});
+  for(i=0;i<Q.length;i++){lo.push(1);hi.push(T);}
+  function pending(){for(var j=0;j<Q.length;j++)if(lo[j]<hi[j])return true;return false;}
+  while(pending()){rounds++;var want={},j,t,total=0;
+    for(j=0;j<Q.length;j++)if(lo[j]<hi[j]){var m=Math.floor((lo[j]+hi[j])/2);(want[m]=want[m]||[]).push(j);}
+    for(t=1;t<=T;t++){total+=add[t-1];applied++;(want[t]||[]).forEach(function(q){if(total>=Q[q])hi[q]=t;else lo[q]=t+1;});}}
+  for(i=0;i<Q.length;i++)if(res[i]!==lo[i])same=false;
+  return {alone:alone,together:applied,rounds:rounds,same:same};}
+/*ALGO-END*/
+
+/* ── 단계 실행 상자에 쓰이는 장면(원래 장면은 입력이 하나뿐이라 이 문서에 등록: 같은 알고리즘, 같은 단계 기록) ── */
+var SC_BLU='#7ab8ff',SC_ORA='#ffb27a',SC_GRN='#8fe3b5',SC_PNK='#f4a0c0',SC_DIM='#6f6e7a';
+function rng(a,from,to){return to>from?'['+a.slice(from,to).join(', ')+']':'(비어 있음)';}
+
+/* 선형 탐색 — 원래 장면(algo4_01)과 같은 코드·같은 기록 */
+var LIN_CODE=['LINEAR-SEARCH(A, n, x) {','  for (i = 0; i < n; i++)','    if (A[i] == x)','      return i      // 찾음','  return NIL        // 끝까지 없음','}'];
+var LP=[{t:'원래 예제 · 23 찾기',a:[42,17,8,99,23,4,61],x:23},{t:'맨 끝 값 61 찾기',a:[42,17,8,99,23,4,61],x:61},{t:'없는 값 50 찾기',a:[42,17,8,99,23,4,61],x:50},{t:'같은 값이 둘 · 3 찾기',a:[7,3,9,3,5],x:3}],LI=0;
+function linInput(P){return 'A = [ '+P.a.join(', ')+' ] ,  찾는 값 x = '+P.x+'  (정렬 안 됨)';}
+function linBuild(P){var A=P.a.slice(),x=P.x,st=[],i;
+  st.push({line:0,cap:'정렬 안 된 배열에서 <b>'+x+'</b> 을 찾습니다(처음부터 하나씩).',A:A,i:-1,x:x});
+  for(i=0;i<A.length;i++){
+    st.push({line:2,cap:'A['+i+']=<b>'+A[i]+'</b> 이 '+x+' 인가?',A:A,i:i,x:x});
+    if(A[i]===x){st.push({line:3,cap:'일치! 위치 <b>'+i+'</b> 반환 ('+(i+1)+'번 확인). 최악 O(n).',A:A,i:i,found:i,x:x});return st;}}
+  st.push({line:4,cap:'끝까지 없음 → NIL. 정렬 불필요하지만 최악 n번(O(n)).',A:A,i:A.length,done:true,x:x});
+  return st;}
+function linDraw(V,f){if(!f)return;var ctx=V.ctx;
+  ctx.textAlign='center';ctx.fillStyle='#dfeefb';ctx.font='600 16px sans-serif';
+  ctx.fillText('정렬 안 된 배열에서  찾는 값 x = '+f.x+'  탐색',V.W/2,V.H*0.20);
+  ctx.fillStyle='#8a8893';ctx.font='13px sans-serif';
+  ctx.fillText('처음부터 하나씩 비교 (주황 = 확인 중, 회색 = 이미 지나침)',V.W/2,V.H*0.20+22);
+  AV.arr(V,f.A,{y:V.H*0.42,bw:64,gap:10,idx:true,hl:function(k){
+    if(k===f.found)return {fill:'rgba(143,227,181,0.35)',stroke:SC_GRN,text:SC_GRN,tag:'찾음!'};
+    if(k===f.i&&f.found==null)return {fill:'rgba(255,178,122,0.3)',stroke:SC_ORA,text:SC_ORA,tag:'확인'};
+    if(k<f.i)return {fill:'rgba(255,255,255,0.04)',stroke:'rgba(255,255,255,0.2)',text:SC_DIM};return null;}});}
+
+/* 이분 탐색(반열린 구간) — find 와 upper 둘이 같은 틀 */
+var BIS_CODE=['FIND(a, x) {                  // a 는 오름차순','  lo = 0;  hi = n              // 아직 모르는 칸은 [lo, hi)','  while (lo < hi) {','    mid = (lo + hi) / 2        // 소수점은 버림','    if (a[mid] < x)  lo = mid + 1   // mid 와 왼쪽은 모두 x 보다 작다','    else             hi = mid       // mid 와 오른쪽은 모두 x 이상이다','  }','  if (lo < n && a[lo] == x) return lo','  return NIL','}'];
+var UPP_CODE=['UPPER(a, x) {                 // a 는 오름차순','  lo = 0;  hi = n              // 아직 모르는 칸은 [lo, hi)','  while (lo < hi) {','    mid = (lo + hi) / 2        // 소수점은 버림','    if (a[mid] <= x) lo = mid + 1   // mid 와 왼쪽은 모두 x 이하다','    else             hi = mid       // mid 와 오른쪽은 모두 x 초과다','  }','  return lo                    // x 보다 큰 값이 처음 나오는 칸','}'];
+var A8=[4,8,17,23,42,55,61,99];
+var BP=[{t:'같은 값이 셋 · 3 찾기',a:[1,3,3,3,5,7],x:3},{t:'8칸 · 23 찾기',a:A8,x:23},{t:'8칸 · 99 찾기(맨 끝)',a:A8,x:99},{t:'8칸 · 50 찾기(없음)',a:A8,x:50},{t:'8칸 · 1 찾기(모두보다 작음)',a:A8,x:1},{t:'8칸 · 100 찾기(모두보다 큼)',a:A8,x:100}],BI=0;
+var UP=[{t:'3 의 상한 위치',a:[1,3,3,3,5,7],x:3},{t:'4 의 상한 위치(없는 값)',a:[1,3,3,3,5,7],x:4},{t:'0 의 상한 위치(모두보다 작음)',a:[1,3,3,3,5,7],x:0},{t:'9 의 상한 위치(모두보다 큼)',a:[1,3,3,3,5,7],x:9}],UI=0;
+function bisInput(P){return 'a = [ '+P.a.join(', ')+' ] ,  x = '+P.x+'  (오름차순)';}
+function bisBuild(P,strict){var a=P.a,n=a.length,x=P.x,lo=0,hi=n,st=[],mid,go,cmp=strict?' ≤ ':' < ',
+    lw=strict?'이하':'보다 작은 값',rw=strict?'초과':'이상';
+  function S(line,cap,extra){var f={line:line,cap:cap,a:a,x:x,lo:lo,hi:hi,mid:-1,phase:'run',res:-1,strict:!!strict},k;if(extra)for(k in extra)f[k]=extra[k];st.push(f);}
+  S(1,'아직 모르는 칸을 [lo, hi) = [0, '+n+') 로 둡니다. 왼쪽 [0, 0) 과 오른쪽 ['+n+', '+n+') 은 비어 있으니 불변식은 처음에 지켜집니다.');
+  while(lo<hi){mid=Math.floor((lo+hi)/2);
+    S(3,'mid = ('+lo+' + '+hi+') ÷ 2 = <b>'+mid+'</b>. a['+mid+'] = <b>'+a[mid]+'</b> 을 x = '+x+' 와 비교합니다.',{mid:mid});
+    go=strict?(a[mid]<=x):(a[mid]<x);
+    if(go){lo=mid+1;S(4,'a['+mid+'] = '+a[mid]+cmp+x+' 이므로 mid 와 그 왼쪽은 모두 x '+(strict?'이하':'보다 작습니다')+' → <b>lo = '+lo+'</b>. 왼쪽 [0, '+lo+') = '+rng(a,0,lo)+' 은 모두 x '+(strict?'이하':'보다 작습니다')+'.',{mid:mid});}
+    else{hi=mid;S(5,'a['+mid+'] = '+a[mid]+(strict?' > ':' ≥ ')+x+' 이므로 mid 와 그 오른쪽은 모두 x '+rw+' → <b>hi = '+hi+'</b>. 오른쪽 ['+hi+', '+n+') = '+rng(a,hi,n)+' 은 모두 x '+rw+'입니다.',{mid:mid});}}
+  S(2,'lo = hi = <b>'+lo+'</b> 이라 아직 모르는 칸이 없습니다. 왼쪽 ['+0+', '+lo+') 은 모두 x '+(strict?'이하':'보다 작고')+', 오른쪽 ['+lo+', '+n+') 은 모두 x '+rw+'입니다.',{phase:'end'});
+  if(strict){S(7,'x = '+x+' 보다 큰 값이 처음 나오는 칸은 <b>'+lo+'</b> 입니다'+(lo<n?' (a['+lo+'] = '+a[lo]+').':' (끝 칸 다음 — 모두 x 이하입니다).'),{phase:'done',res:lo});}
+  else if(lo<n&&a[lo]===x){S(7,'a['+lo+'] = <b>'+a[lo]+'</b> 이 x 와 같으니 <b>'+lo+'</b> 번 칸에서 찾았습니다. 같은 값이 여럿이어도 가장 앞 칸입니다.',{phase:'found',res:lo,mid:lo});}
+  else{S(8,(lo<n?'a['+lo+'] = '+a[lo]+' 은 x 와 다르니 ':'x 이상인 값이 없으니 ')+'<b>없음</b>입니다. x 를 끼워 넣을 자리는 '+lo+' 번 칸 앞입니다.',{phase:'absent',res:lo});}
+  return st;}
+function bisDraw(V,f){if(!f)return;var ctx=V.ctx,W=V.W,H=V.H,a=f.a,n=a.length,i;
+  var cw=Math.min(74,(W*0.88)/n),x0=(W-cw*n)/2,y0=H*0.36,ch=cw*0.82;
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='600 16px sans-serif';ctx.fillStyle='#dfeefb';
+  ctx.fillText('찾는 값  x = '+f.x+(f.strict?'   (x 보다 큰 첫 칸)':'   (x 이상인 첫 칸)'),W/2,H*0.14);
+  for(i=0;i<n;i++){var cx=x0+i*cw,isMid=(i===f.mid&&(f.phase==='run')),isRes=(i===f.res&&(f.phase==='found'));
+    var fill,stroke,tcol;
+    if(isRes){fill='rgba(143,227,181,0.40)';stroke=SC_GRN;tcol=SC_GRN;}
+    else if(isMid){fill='rgba(255,178,122,0.28)';stroke=SC_ORA;tcol=SC_ORA;}
+    else if(i<f.lo){fill='rgba(143,227,181,0.12)';stroke='#4f9d7a';tcol='#bfe9d2';}
+    else if(i>=f.hi){fill='rgba(244,160,192,0.12)';stroke='#b0708a';tcol='#f1c3d4';}
+    else{fill='rgba(122,184,255,0.16)';stroke=SC_BLU;tcol='#dfeefb';}
+    ctx.fillStyle=fill;ctx.strokeStyle=stroke;ctx.lineWidth=(isMid||isRes)?2.6:1.6;
+    if(ctx.roundRect){ctx.beginPath();ctx.roundRect(cx+3,y0,cw-6,ch,7);ctx.fill();ctx.stroke();}else{ctx.fillRect(cx+3,y0,cw-6,ch);ctx.strokeRect(cx+3,y0,cw-6,ch);}
+    ctx.fillStyle=tcol;ctx.font='600 '+Math.max(14,Math.round(cw*0.3))+'px sans-serif';ctx.fillText(a[i],cx+cw/2,y0+ch/2);
+    ctx.fillStyle='#8a8f9c';ctx.font='12px monospace';ctx.fillText(i,cx+cw/2,y0+ch+14);}
+  function tick(idx,lab,col,dy){var px=x0+idx*cw;ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px,y0-8-dy);ctx.lineTo(px,y0+ch+2);ctx.stroke();ctx.fillStyle=col;ctx.font='600 12px sans-serif';ctx.fillText(lab,px,y0-18-dy);}
+  if(f.lo===f.hi){tick(f.lo,'lo = hi = '+f.lo,'#ffd27a',0);}else{tick(f.lo,'lo = '+f.lo,SC_GRN,0);tick(f.hi,'hi = '+f.hi,SC_PNK,0);}
+  var segs=[[SC_GRN,'[0, lo) '+(f.strict?'모두 x 이하':'모두 x 보다 작음')],[SC_BLU,'[lo, hi) 아직 모름'],[SC_PNK,'[hi, n) '+(f.strict?'모두 x 초과':'모두 x 이상')]];
+  ctx.font='12px sans-serif';ctx.textAlign='left';ctx.textBaseline='alphabetic';
+  var tot=0,gap=14,sw=12,wd=segs.map(function(g){var t=ctx.measureText(g[1]).width;tot+=sw+5+t;return t;});tot+=gap*(segs.length-1);
+  var lx=Math.max(8,W/2-tot/2),ly=H*0.84,rows=1;
+  if(tot>W-16){rows=3;}
+  segs.forEach(function(g,q){var yy=rows===1?ly:ly-14+q*18,xx=rows===1?lx:Math.max(8,W/2-(sw+5+wd[q])/2);ctx.fillStyle=g[0];ctx.fillRect(xx,yy-10,sw,sw);ctx.fillStyle='#9b99a3';ctx.fillText(g[1],xx+sw+5,yy);if(rows===1)lx+=sw+5+wd[q]+gap;});
+  ctx.textBaseline='alphabetic';}
+
+/* 답을 이분 탐색 */
+var PAR_CODE=['FIRST-TRUE(ok) {                // ok(k) 는 거짓…거짓 참…참','  lo = 1;  hi = 최댓값 + 1       // 답은 [lo, hi) 안, hi 는 「없음」 자리','  while (lo < hi) {','    mid = (lo + hi) / 2','    if (ok(mid))  hi = mid         // mid 가 참이면 답은 mid 이하','    else          lo = mid + 1     // mid 가 거짓이면 mid 와 왼쪽은 모두 거짓','  }','  return lo                     // lo 가 최댓값 + 1 이면 답 없음','}'];
+var HP=[{t:'8 시간 안에',H:8},{t:'6 시간 안에',H:6},{t:'4 시간 안에',H:4},{t:'3 시간 안에',H:3},{t:'단조 아님 · 짝수일 때만 참',H:0,even:true}],HI=0;
+function parOk(P,k){return P.even?(k%2===0):(hoursOf(PILES,k)<=P.H);}
+function parFirstTrue(P){var K=Math.max.apply(null,PILES),k;for(k=1;k<=K;k++)if(parOk(P,k))return k;return K+1;}
+function parInput(P){if(P.even)return '후보 k = 1 ~ '+Math.max.apply(null,PILES)+' ,  조건: k 가 짝수일 때만 참  (단조가 아니라서 이분 탐색의 전제가 깨짐)';return '더미 [ '+PILES.join(', ')+' ] ,  '+P.H+' 시간 안에 다 먹는 가장 작은 k';}
+function parBuild(P){var K=Math.max.apply(null,PILES),lo=1,hi=K+1,st=[],mid,r,ev=[],H=P.H,EV=!!P.even,cond=EV?'k 가 짝수':'걸리는 시간 ≤ '+H;
+  function S(line,cap,extra){var f={line:line,cap:cap,K:K,H:H,even:EV,lo:lo,hi:hi,mid:-1,ev:ev.slice(),phase:'run',res:-1},k;if(extra)for(k in extra)f[k]=extra[k];st.push(f);}
+  S(1,'k 의 후보는 1 부터 '+K+' 까지이고 '+(K+1)+' 은 「없음」 자리입니다. 답은 [lo, hi) = [1, '+(K+1)+') 안에 있습니다. 조건은 ok(k) = '+cond+(EV?' 입니다. 이 조건은 참·거짓이 번갈아 나오니 단조가 아닙니다.':' 입니다.'));
+  while(lo<hi){mid=Math.floor((lo+hi)/2);
+    S(3,'mid = ('+lo+' + '+hi+') ÷ 2 = <b>'+mid+'</b>. '+(EV?'이 k 가 짝수인지 처음 계산합니다.':'이 k 에서 걸리는 시간을 처음 계산합니다.'),{mid:mid});
+    r=parOk(P,mid);ev.push({k:mid,h:EV?(mid%2===0?'짝':'홀'):hoursOf(PILES,mid),ok:r});
+    if(r){hi=mid;S(4,EV?'k = '+mid+' 은 짝수 → <b>참</b>. mid 와 그 오른쪽이 모두 참이라 믿고 <b>hi = '+hi+'</b>.':'k = '+mid+' 에서 '+hoursOf(PILES,mid)+' 시간 ≤ '+H+' → <b>참</b>. 답은 '+mid+' 이하이니 <b>hi = '+hi+'</b>.',{mid:mid});}
+    else{var wrong=false,kk;if(EV){for(kk=1;kk<=mid;kk++)if(parOk(P,kk))wrong=true;}
+      lo=mid+1;S(5,EV?'k = '+mid+' 은 홀수 → <b>거짓</b>. mid 와 그 왼쪽이 모두 거짓이라 믿고 <b>lo = '+lo+'</b>.'+(wrong?' 그런데 그 왼쪽에 참인 k = '+parFirstTrue(P)+' 이 있습니다. 믿음이 틀렸습니다.':''):'k = '+mid+' 에서 '+hoursOf(PILES,mid)+' 시간 &gt; '+H+' → <b>거짓</b>. mid 와 그 왼쪽은 모두 거짓이니 <b>lo = '+lo+'</b>.',{mid:mid});}}
+  S(2,'lo = hi = <b>'+lo+'</b>. '+(EV?'구간이 비었습니다. 조건을 계산한 횟수는 <b>'+ev.length+'</b> 번입니다.':'조건이 처음 참이 되는 자리가 정해졌습니다. 조건을 계산한 횟수는 <b>'+ev.length+'</b> 번입니다.'),{phase:'end'});
+  if(EV)S(7,'이분 탐색의 답: <b>'+lo+'</b>. 그러나 가장 작은 참은 <b>'+parFirstTrue(P)+'</b> 입니다. 조건이 단조가 아니면 이 틀은 틀린 답을 냅니다.',{phase:'done',res:lo});
+  else S(7,lo<=K?'답: 한 시간에 <b>'+lo+'</b> 개씩 먹으면 '+hoursOf(PILES,lo)+' 시간에 끝납니다.':'답: <b>없음</b>. k 를 최댓값 '+K+' 로 올려도 '+hoursOf(PILES,K)+' 시간이 걸려 '+H+' 시간을 넘습니다.',{phase:'done',res:lo});
+  return st;}
+function parDraw(V,f){if(!f)return;var ctx=V.ctx,W=V.W,H=V.H,K=f.K,N=K+1,i;
+  var cw=Math.min(62,(W*0.92)/N),x0=(W-cw*N)/2,y0=H*0.34,ch=cw*0.8;
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='600 16px sans-serif';ctx.fillStyle='#dfeefb';
+  ctx.fillText(f.even?'후보 k = 1 ~ '+K+' · 조건: k 가 짝수일 때만 참 (단조 아님)':'더미 '+PILES.join(', ')+' · 조건: 걸리는 시간 ≤ '+f.H+' 시간',W/2,H*0.12);
+  ctx.font='12px sans-serif';ctx.fillStyle='#8a8f9c';ctx.fillText(f.even?'칸 위 숫자 = 후보 k   ·   칸 아래 = 계산한 칸의 짝·홀(짝이면 참)':'칸 위 숫자 = 한 시간에 먹는 개수 k   ·   칸 아래 = 그 k 에서 걸리는 시간(계산한 칸만)',W/2,H*0.12+20);
+  var evm={};f.ev.forEach(function(e){evm[e.k]=e;});
+  for(i=0;i<N;i++){var k=i+1,cx=x0+i*cw,isMid=(k===f.mid&&f.phase==='run'),isRes=(k===f.res&&f.phase==='done'),e=evm[k],none=(k===K+1);
+    var fill,stroke,tcol;
+    if(isRes){fill='rgba(143,227,181,0.40)';stroke=SC_GRN;tcol=SC_GRN;}
+    else if(isMid){fill='rgba(255,178,122,0.28)';stroke=SC_ORA;tcol=SC_ORA;}
+    else if(k<f.lo){fill='rgba(143,227,181,0.12)';stroke='#4f9d7a';tcol='#bfe9d2';}
+    else if(k>=f.hi){fill='rgba(244,160,192,0.12)';stroke='#b0708a';tcol='#f1c3d4';}
+    else{fill='rgba(122,184,255,0.16)';stroke=SC_BLU;tcol='#dfeefb';}
+    ctx.fillStyle=fill;ctx.strokeStyle=stroke;ctx.lineWidth=(isMid||isRes)?2.6:1.6;
+    if(none)ctx.setLineDash([4,3]);
+    if(ctx.roundRect){ctx.beginPath();ctx.roundRect(cx+2,y0,cw-4,ch,6);ctx.fill();ctx.stroke();}else{ctx.fillRect(cx+2,y0,cw-4,ch);ctx.strokeRect(cx+2,y0,cw-4,ch);}
+    ctx.setLineDash([]);
+    ctx.fillStyle=tcol;ctx.font='600 '+(none?12:Math.max(14,Math.round(cw*0.34)))+'px sans-serif';ctx.fillText(none?'없음':k,cx+cw/2,y0+ch/2);
+    if(e){ctx.fillStyle=e.ok?SC_GRN:SC_PNK;ctx.font='600 13px sans-serif';ctx.fillText(e.h+(e.ok?' ✓':' ✗'),cx+cw/2,y0+ch+16);}}
+  function tick(pos,lab,col){var px=x0+(pos-1)*cw;ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px,y0-8);ctx.lineTo(px,y0+ch+2);ctx.stroke();ctx.fillStyle=col;ctx.font='600 12px sans-serif';ctx.fillText(lab,px,y0-18);}
+  if(f.lo===f.hi)tick(f.lo,'lo = hi = '+f.lo,'#ffd27a');else{tick(f.lo,'lo = '+f.lo,SC_GRN);tick(f.hi,'hi = '+f.hi,SC_PNK);}
+  ctx.textBaseline='alphabetic';ctx.textAlign='center';ctx.font='12px sans-serif';ctx.fillStyle='#9b99a3';
+  ctx.fillText('초록 = 거짓으로 확정  ·  분홍 = 참(또는 없음)으로 확정  ·  파랑 = 아직 모름  ·  주황 = 지금 계산하는 k',W/2,H*0.86);}
+
+window.ALGO_DOC_SCENES=window.ALGO_DOC_SCENES={
+  algo4_doc_linear:{id:'algo4_doc_linear',code:LIN_CODE,input:linInput(LP[0]),build:function(V){return linBuild(LP[LI]);},draw:linDraw},
+  algo4_doc_bisect:{id:'algo4_doc_bisect',code:BIS_CODE,input:bisInput(BP[0]),build:function(V){return bisBuild(BP[BI],false);},draw:bisDraw},
+  algo4_doc_upper:{id:'algo4_doc_upper',code:UPP_CODE,input:bisInput(UP[0]),build:function(V){return bisBuild(UP[UI],true);},draw:bisDraw},
+  algo4_doc_param:{id:'algo4_doc_param',code:PAR_CODE,input:parInput(HP[0]),build:function(V){return parBuild(HP[HI]);},draw:parDraw}
+};
+
+/* ── 상자 공통 ── */
+function BX(id){var e=$(id),i=e&&e.__stpInst;return (i&&i.ready&&i.frames&&i.frames.length)?i:null;}
+function lines(f){return [].concat(f.line);}
+function cntLine(inst,l){var n=0;inst.frames.forEach(function(f){if(lines(f).indexOf(l)>=0)n++;});return n;}
+function stopsOf(inst){var u={};inst.frames.forEach(function(f){lines(f).forEach(function(l){u[l]=1;});});
+  var used=[],un=[],k,L=inst.sc&&inst.sc.code?inst.sc.code.length:0;
+  for(k=0;k<L;k++){(u[k]?used:un).push(k);}
+  return {used:used,un:un};}
+function fillStops(){Array.prototype.forEach.call(document.querySelectorAll('[data-stops]'),function(e){
+  var inst=BX(e.getAttribute('data-stops'));if(!inst){e.textContent='(상자를 불러오는 중)';return;}
+  var s=stopsOf(inst);e.textContent=s.used.join(', ')+'번 줄'+(s.un.length?'(이 예제에서 멈추지 않는 줄: '+s.un.join(', ')+'번)':'');});}
+var WAIT='<div class="row"><span>상자를 불러오는 중입니다.</span></div>';
+function drawBars(id,rows){var bh=26,gap=12,H=rows.length*(bh+gap)+12;var g=GP(id,H),x=g.x,W=g.W,C=g.col,mob=g.mob;
+  var lw=mob?Math.min(128,Math.round(W*0.38)):Math.min(230,Math.round(W*0.3)),vw=mob?70:96,bl=12+lw,bw=Math.max(40,W-bl-vw-8);
+  var mx=0;rows.forEach(function(r){if(r.v!=null&&r.v>mx)mx=r.v;});if(mx<=0)mx=1;
+  x.textBaseline='middle';
+  rows.forEach(function(r,k){var y=8+k*(bh+gap);
+    x.font='700 '+(mob?12:13)+'px '+FONT;x.fillStyle=C.soft;x.textAlign='left';x.fillText(r.lab,12,y+bh/2);
+    x.fillStyle=C.gr;rrect(x,bl,y,bw,bh,6);x.fill();
+    x.fillStyle=r.col;rrect(x,bl,y,Math.max(3,bw*r.v/mx),bh,6);x.fill();x.fillStyle=C.ink;x.fillText(r.txt!=null?r.txt:comma(r.v),bl+bw+8,y+bh/2);});
+  return g;}
+function mkBtns(boxId,labels,getI,onPick){var box=$(boxId);box.innerHTML='';
+  labels.forEach(function(t,i){var b=document.createElement('button');b.type='button';b.textContent=t;if(i===getI())b.className='on';
+    b.addEventListener('click',function(){Array.prototype.forEach.call(box.querySelectorAll('button'),function(c,j){c.classList.toggle('on',j===i);});onPick(i);});box.appendChild(b);});}
+
+/* ── 실험 2 : 선형 탐색의 평균 ── */
+function L2draw(){var n=val('e2n'),pp=val('e2p');out('e2no',String(n));out('e2po',pp+' %');var C=COL(),a=[],i,sum=0;
+  for(i=0;i<n;i++)a.push(i);
+  for(i=0;i<n;i++)sum+=linearS(a,i).c;
+  var hit=sum/n,miss=linearS(a,-1).c,p=pp/100,mixed=p*hit+(1-p)*miss,form=p*(n+1)/2+(1-p)*n;
+  drawBars('c2',[{lab:'가장 빠를 때(첫 칸)',v:1,col:C.cg},{lab:'있는 값의 평균',v:hit,col:C.cb,txt:f2(hit)},{lab:'있을 확률 '+pp+' % 의 평균',v:mixed,col:C.ca,txt:f2(mixed)},{lab:'가장 느릴 때(없는 값)',v:miss,col:C.bad}]);
+  rd('r2','<div class="row"><span>칸 수 n = <b>'+n+'</b> · 있는 값 n 개를 하나씩 찾아 센 평균 <b>'+f2(hit)+'</b> · (n + 1) ÷ 2 = <b>'+f2((n+1)/2)+'</b> '+ok(Math.abs(hit-(n+1)/2)<1e-9)+'</span></div>'
+   +'<div class="row"><span>없는 값을 찾으면 <b>'+miss+'</b> 번 = n '+ok(miss===n)+' · 있을 확률 '+pp+' % 일 때 p·(n + 1)÷2 + (1 − p)·n = <b>'+f2(form)+'</b> '+ok(Math.abs(form-mixed)<1e-9)+'</span></div>');}
+
+/* ── 실험 3 : 고장 난 판 ── */
+var VK=0;
+function L3judge(){var rows=['correct'].concat(VARS.map(function(v){return v[0];})),tb=[];
+  rows.forEach(function(k){var J=judge(k);tb.push('<tr><td class="l"><code>'+k+'</code></td><td>'+J.asked+'</td><td>'+J.wrong+'</td><td>'+J.stuck+'</td><td>'+J.err+'</td><td class="l">'+(J.first?'n = '+J.first.n+', x = '+J.first.x+' → '+J.first.bad:'없음')+'</td></tr>');});
+  rd('t3J',tb.join(''));}
+function L3draw(){var kind=VARS[VK][0],n=val('e3n'),xs=$('e3x');xs.max=String(2*n);if(+xs.value>2*n)xs.value=2*n;
+  var x=val('e3x');out('e3no',String(n));out('e3xo',String(x));
+  var a=evenList(n),r=bsVariant(kind,a,x),want=queryVal(n,x),rows=r.tr.slice(0,10).map(function(t,i){return '<tr><td>'+(i+1)+'</td><td>'+t.lo+'</td><td>'+t.hi+'</td><td>'+t.mid+'</td><td>'+(t.v==null?'(없는 칸)':t.v)+'</td></tr>';});
+  if(r.tr.length>10)rows.push('<tr><td colspan="5" class="l">… '+r.tr.length+' 번째까지 계속 (한도 '+LIMIT+' 번)</td></tr>');
+  rd('t3B',rows.join(''));
+  var verdict;
+  if(r.k==='stuck')verdict='<span class="no">멈추지 않습니다</span> — '+LIMIT+' 번을 넘겨 걸음 수 한도에서 끊었습니다. 마지막 구간 lo = '+r.tr[r.tr.length-1].lo+', hi = '+r.tr[r.tr.length-1].hi+' 이 반복됩니다.';
+  else if(r.k==='err')verdict='<span class="no">IndexError</span> — 존재하지 않는 칸 a['+r.tr[r.tr.length-1].mid+'] 을 읽으려 했습니다(칸은 0 ~ '+(n-1)+').';
+  else verdict=(r.pos===want?'<span class="ok">맞는 답</span>':'<span class="no">틀린 답</span>')+' — 답 '+r.pos+' · 맞는 답 '+want;
+  rd('r3','<div class="row"><span>고장: <b>'+VARS[VK][1]+'</b></span><span>a = [ '+(n<=12?a.join(', '):a.slice(0,5).join(', ')+', …, '+a[n-1])+' ] · 찾는 값 x = <b>'+x+'</b></span></div><div class="row"><span>'+verdict+'</span></div>');}
+
+/* ── 실험 7 : 선형 대 이분 ── */
+var CMPC={};
+function cmpData(n){if(CMPC[n])return CMPC[n];var a=evenList(n),L=[],C=[],Hh=[],x;
+  for(x=-1;x<=2*n;x++){L.push(linearS(a,x).c);C.push(closedS(a,x));Hh.push(lowerB(a,x).steps);}
+  return CMPC[n]={a:a,L:L,C:C,H:Hh};}
+function avgOf(arr,pred){var s=0,c=0,i;for(i=0;i<arr.length;i++){if(pred(i-1)){s+=arr[i];c++;}}return c?s/c:0;}
+function maxOf(arr,pred){var m=0,i;for(i=0;i<arr.length;i++){if(pred(i-1)&&arr[i]>m)m=arr[i];}return m;}
+function L7draw(){var n=val('e7n'),xs=$('e7x');xs.max=String(2*n);if(+xs.value>2*n)xs.value=2*n;var x=val('e7x');out('e7no',String(n));out('e7xo',String(x));
+  var D=cmpData(n),idx=x+1,g=GP('c7',270),c=g.x,W=g.W,C=g.col,M=D.L.length,bt=bitsOf(n);
+  var px0=46,px1=W-14;function X(i){return px0+(px1-px0)*i/(M-1);}
+  function plot(y0,y1,ymax,ser,lab){c.strokeStyle=C.rule;c.lineWidth=1;c.beginPath();c.moveTo(px0,y1);c.lineTo(px1,y1);c.moveTo(px0,y0);c.lineTo(px0,y1);c.stroke();
+    c.fillStyle=C.soft;c.font='12px '+FONT;c.textAlign='right';c.textBaseline='middle';c.fillText(String(ymax),px0-6,y0);c.fillText('0',px0-6,y1);
+    c.textAlign='left';c.textBaseline='alphabetic';c.fillText(lab,px0+4,y0-6);
+    ser.forEach(function(s){c.strokeStyle=s.col;c.lineWidth=2;c.beginPath();for(var i=0;i<M;i++){var yy=y1-(y1-y0)*s.d[i]/ymax;if(i===0)c.moveTo(X(i),yy);else c.lineTo(X(i),yy);}c.stroke();});
+    c.strokeStyle=C.warn;c.lineWidth=1.5;c.setLineDash([4,3]);c.beginPath();c.moveTo(X(idx),y0);c.lineTo(X(idx),y1);c.stroke();c.setLineDash([]);
+    ser.forEach(function(s){var yy=y1-(y1-y0)*s.d[idx]/ymax;c.fillStyle=s.col;c.beginPath();c.arc(X(idx),yy,4,0,6.2832);c.fill();});}
+  plot(26,118,n,[{d:D.L,col:C.bad}],'선형 탐색의 비교 수 (세로 눈금 0 ~ '+n+')');
+  plot(156,246,bt,[{d:D.C,col:C.cb},{d:D.H,col:C.cg}],'이분 탐색의 비교 수 (세로 눈금 0 ~ '+bt+') · 파랑 = 닫힌 판, 초록 = 반열린 판');
+  c.fillStyle=C.soft;c.font='12px '+FONT;c.textAlign='center';c.fillText('찾는 값 −1 → '+(2*n)+' (왼쪽에서 오른쪽으로)',(px0+px1)/2,264);
+  var T=lowerB(D.a,x).trace,rows=T.map(function(t,i){return '<tr><td>'+(i+1)+'</td><td>'+t.lo+'</td><td>'+t.hi+'</td><td>'+(t.hi-t.lo)+'</td><td>'+t.mid+'</td><td>'+t.v+(t.go?' &lt; ':' ≥ ')+x+'</td></tr>';});
+  rd('t7B',rows.join(''));
+  var have=function(v){return v>=0&&v<2*n&&v%2===0;},miss=function(v){return !have(v);},ex=have(x);
+  rd('r7','<div class="row"><span>n = <b>'+n+'</b> · 찾는 값 x = <b>'+x+'</b> ('+(ex?'성공: '+(x/2)+' 번 칸':'실패: 목록에 없음')+')</span></div>'
+   +'<div class="row"><span>선형 <b>'+D.L[idx]+'</b> 번 · 닫힌 판 <b>'+D.C[idx]+'</b> 번 · 반열린 판 <b>'+D.H[idx]+'</b> 번 (⌊log₂ n⌋ + 1 = <b>'+bt+'</b>)</span></div>'
+   +'<div class="row"><span>성공 평균(모든 칸이 같은 확률): 선형 <b>'+f2(avgOf(D.L,have))+'</b> · 닫힌 <b>'+f2(avgOf(D.C,have))+'</b> · 반열린 <b>'+f2(avgOf(D.H,have))+'</b></span></div>'
+   +'<div class="row"><span>실패 평균(칸 사이·양 끝 바깥 '+(n+1)+' 곳): 선형 <b>'+f2(avgOf(D.L,miss))+'</b> · 닫힌 <b>'+f2(avgOf(D.C,miss))+'</b> · 반열린 <b>'+f2(avgOf(D.H,miss))+'</b></span></div>'
+   +'<div class="row"><span>가장 많이 든 비교 수: 선형 <b>'+maxOf(D.L,function(){return true;})+'</b> · 닫힌 <b>'+maxOf(D.C,function(){return true;})+'</b> · 반열린 <b>'+maxOf(D.H,function(){return true;})+'</b> · 반열린 판의 반복 수가 ⌊log₂ n⌋ + 1 이하인가 '+ok(maxOf(D.H,function(){return true;})<=bt)+'</span></div>');}
+
+/* ── 실험 8 : 넣기와 찾기가 섞일 때 ── */
+var N8=1000;
+function L8draw(){var n0=N8,m=n0/4,sl=$('e8q');sl.max=String(m*4);if(+sl.value>m*4)sl.value=m*4;var q=val('e8q');out('e8qo',String(q));
+  var C=COL(),c=mixCost(n0,m,q),be=mixBreak(n0,m),c0=mixCost(n0,m,0);
+  drawBars('c8',[{lab:'줄 세우지 않고 훑기(A)',v:c.A,col:C.bad},{lab:'줄 세워 두고 이분 탐색(B)',v:c.B,col:C.cg}]);
+  rd('r8','<div class="row"><span>처음 <b>'+n0+'</b> 칸 · 넣기 <b>'+m+'</b> 번 · 찾기 q = <b>'+q+'</b> 번 (넣기 사이에 고르게 나눔)</span></div>'
+   +'<div class="row"><span>A 는 <b>'+comma(c.A)+'</b> 번, B 는 <b>'+comma(c.B)+'</b> 번 → <b>'+(c.B<c.A?'B 가 적습니다':'A 가 적습니다')+'</b></span></div>'
+   +'<div class="row"><span>B 가 넣기에만 쓰는 비용(찾기 0 번) <b>'+comma(c0.B)+'</b> · 손익분기: q 가 <b>'+be+'</b> 번 이상이면 B 가 적습니다 (넣기 1 번당 찾기 약 <b>'+f2(be/m)+'</b> 번)</span></div>'
+   +'<div class="row"><span>A 의 찾기를 평균 (칸 수 + 1) ÷ 2 로 세면 손익분기 q = <b>'+mixBreakAvg(n0,m)+'</b> (넣기 1 번당 찾기 약 <b>'+f2(mixBreakAvg(n0,m)/m)+'</b> 번)</span></div>');}
+
+/* ── 실험 9 : 탐색 전략 표 ── */
+var N9=1000;
+function L9draw(){var n=N9,a=evenList(n),rows=[['맨 끝 값',a[n-1]],['가운데 값',a[n>>1]],['없는 값',-1]],tb=[],i;
+  rows.forEach(function(r){var L=linearS(a,r[1]).c,B=lowerB(a,r[1]).steps;tb.push('<tr><td class="l">'+r[0]+' 하나 찾기</td><td>'+comma(L)+'</td><td>'+B+'</td></tr>');});
+  var x1=2*(n>>2),x2=2*(n>>1),cnt=upperB(a,x2).pos-lowerB(a,x1).pos,bs=upperB(a,x2).steps+lowerB(a,x1).steps;
+  tb.push('<tr><td class="l">값 '+x1+' 이상 '+x2+' 이하가 몇 개인지</td><td>'+comma(n)+'</td><td>'+bs+'</td></tr>');
+  rd('t9B',tb.join(''));
+  rd('r9','<div class="row"><span>n = <b>'+comma(n)+'</b> · ⌊log₂ n⌋ + 1 = <b>'+bitsOf(n)+'</b> · 범위 안의 개수 = 상한 위치 − 하한 위치 = <b>'+cnt+'</b> '+ok(cnt===(n>>1)-(n>>2)+1)+'</span></div>'
+   +'<div class="row"><span>줄 세운 뒤 이분 탐색의 반복 수가 모두 ⌊log₂ n⌋ + 1 이하인가 '+ok(lowerB(a,a[n-1]).steps<=bitsOf(n)&&lowerB(a,-1).steps<=bitsOf(n)&&lowerB(a,a[n>>1]).steps<=bitsOf(n))+'</span></div>');}
+
+/* ── 실험 6 : 답을 이분 탐색, 조건 표 ── */
+function L6draw(){var P=HP[HI],H=P.H,K=Math.max.apply(null,PILES),r=firstTrue(1,K+1,function(k){return parOk(P,k);}),seen={},tb=[],k,mono=true,flip=false;
+  r.seen.forEach(function(s){seen[s.k]=true;});
+  out('t6h1',P.even?'짝수인가':'걸리는 시간');out('t6h2',P.even?'조건 (짝수일 때만 참)':'시간 ≤ H');
+  for(k=1;k<=K;k++){if(k<K&&(P.even?(parOk(P,k)&&!parOk(P,k+1)):(hoursOf(PILES,k)<hoursOf(PILES,k+1))))mono=false;
+    tb.push('<tr><td>'+k+'</td><td>'+(P.even?(k%2===0?'짝수':'홀수'):hoursOf(PILES,k))+'</td><td>'+(parOk(P,k)?'참':'거짓')+'</td><td>'+(seen[k]?'계산함':'—')+'</td></tr>');}
+  rd('t6B',tb.join(''));
+  var lin=0;for(k=1;k<=K+1;k++){lin++;if(k<=K&&parOk(P,k))break;}
+  if(P.even){rd('r6','<div class="row"><span>후보 <b>1 ~ '+K+'</b> · 조건: k 가 짝수일 때만 참</span><span>조건이 거짓…거짓 참…참 꼴인가(단조) '+ok(mono)+'</span></div>'
+   +'<div class="row"><span>이분 탐색의 답 <b>'+r.k+'</b> · 가장 작은 참 <b>'+parFirstTrue(P)+'</b> '+ok(r.k===parFirstTrue(P))+' · 조건을 계산한 횟수 <b>'+r.calls+'</b></span></div>');return;}
+  rd('r6','<div class="row"><span>더미 <b>'+PILES.join(', ')+'</b> · 조건: 걸리는 시간 ≤ <b>'+H+'</b></span><span>시간이 k 에 따라 줄거나 그대로인가(단조) '+ok(mono)+'</span></div>'
+   +'<div class="row"><span>답 <b>'+(r.k<=K?r.k:'없음')+'</b> · 이분 탐색이 조건을 계산한 횟수 <b>'+r.calls+'</b> · 1 부터 하나씩 훑으면 <b>'+lin+'</b> 번</span></div>');}
+
+/* ── 2부 A : 투 포인터 걸음 수 ── */
+var NA=100;
+function LAdraw(){var n=NA,a=evenList(n),t1=twoSum(a,1),t2=twoSum(a,2*n+1),b=bruteSum(a,1),pairs=n*(n-1)/2;
+  rd('rA','<div class="row"><span>n = <b>'+n+'</b> · 목표 합 1 (짝수끼리의 합이라 없음): 포인터 <b>'+t1.steps+'</b> 걸음 · 모든 쌍 <b>'+comma(b.pairs)+'</b> 쌍</span></div>'
+   +'<div class="row"><span>목표 합 '+(2*n+1)+' 도 없음: 포인터 <b>'+t2.steps+'</b> 걸음 · n − 1 = <b>'+(n-1)+'</b> '+ok(t1.steps===n-1&&t2.steps===n-1)+' · 모든 쌍의 수 n(n − 1) ÷ 2 = <b>'+comma(pairs)+'</b> '+ok(b.pairs===pairs)+'</span></div>');}
+
+/* ── 단계 실행 상자 결과 창 ── */
+function leftOk(a,lo,x,strict){for(var i=0;i<lo;i++){if(strict?!(a[i]<=x):!(a[i]<x))return false;}return true;}
+function rightOk(a,hi,x,strict){for(var i=hi;i<a.length;i++){if(strict?!(a[i]>x):!(a[i]>=x))return false;}return true;}
+function fillL(){var inst=BX('sL');if(!inst){rd('rL',WAIT);return;}var P=LP[LI],c2=cntLine(inst,2),ref=linearS(P.a,P.x),last=inst.frames[inst.frames.length-1],pos=(last.found!=null)?last.found:-1;
+  rd('rL','<div class="row"><span>예제: <b>'+esc(P.t)+'</b></span><span>상자가 기록한 전체 단계 <b>'+inst.frames.length+'</b></span></div>'
+   +'<div class="row"><span>2번 줄이 나온 횟수(비교) <b>'+c2+'</b> · 파이썬 함수의 (칸, 비교 수) = <b>('+ref.pos+', '+ref.c+')</b> '+ok(ref.c===c2&&ref.pos===pos)+'</span></div>'
+   +'<div class="row"><span>'+(pos>=0?'찾은 칸 <b>'+pos+'</b> → 성공한 탐색, 비교 수 = 칸 번호 + 1 = <b>'+(pos+1)+'</b> '+ok(c2===pos+1):'없음 → 실패한 탐색, 비교 수 = n = <b>'+P.a.length+'</b> '+ok(c2===P.a.length))+'</span></div>');}
+function fillBis(){var inst=BX('sB');if(!inst){rd('rB',WAIT);return;}var P=BP[BI],c3=cntLine(inst,3),ref=findS(P.a,P.x),last=inst.frames[inst.frames.length-1],okInv=true;
+  inst.frames.forEach(function(f){if(!leftOk(f.a,f.lo,f.x,false)||!rightOk(f.a,f.hi,f.x,false))okInv=false;});
+  var pos=(last.phase==='found')?last.res:-1;
+  rd('rB','<div class="row"><span>예제: <b>'+esc(P.t)+'</b></span><span>상자가 기록한 전체 단계 <b>'+inst.frames.length+'</b></span></div>'
+   +'<div class="row"><span>3번 줄이 나온 횟수(반복) <b>'+c3+'</b> · 파이썬 함수의 (칸, 반복 수) = <b>('+ref.pos+', '+ref.steps+')</b> '+ok(ref.steps===c3&&ref.pos===pos)+' · ⌊log₂ n⌋ + 1 = <b>'+bitsOf(P.a.length)+'</b> 이하 '+ok(c3<=bitsOf(P.a.length))+'</span></div>'
+   +'<div class="row"><span>모든 단계에서 왼쪽 [0, lo) 가 전부 x 보다 작고 오른쪽 [hi, n) 이 전부 x 이상인가(불변식) '+ok(okInv)+' · 끝난 구간 lo = hi = <b>'+last.lo+'</b> '+ok(last.lo===last.hi)+'</span></div>');}
+function fillUp(){var inst=BX('sU');if(!inst){rd('rU',WAIT);return;}var P=UP[UI],c3=cntLine(inst,3),ref=upperB(P.a,P.x),lo=lowerB(P.a,P.x),last=inst.frames[inst.frames.length-1],okInv=true,py=P.a.filter(function(v){return v===P.x;}).length;
+  inst.frames.forEach(function(f){if(!leftOk(f.a,f.lo,f.x,true)||!rightOk(f.a,f.hi,f.x,true))okInv=false;});
+  rd('rU','<div class="row"><span>예제: <b>'+esc(P.t)+'</b></span><span>상자가 기록한 전체 단계 <b>'+inst.frames.length+'</b></span></div>'
+   +'<div class="row"><span>상한 위치 <b>'+last.res+'</b> · 파이썬 함수 <b>'+ref.pos+'</b> '+ok(ref.pos===last.res&&ref.steps===c3)+' · 같은 입력의 하한 위치 <b>'+lo.pos+'</b></span></div>'
+   +'<div class="row"><span>x = '+P.x+' 의 개수 = 상한 − 하한 = '+ref.pos+' − '+lo.pos+' = <b>'+(ref.pos-lo.pos)+'</b> · 세어 본 개수 <b>'+py+'</b> '+ok(ref.pos-lo.pos===py)+' · 끼워 넣을 자리(하한 위치) <b>'+lo.pos+'</b> · 모든 단계의 불변식 '+ok(okInv)+'</span></div>');}
+function fillPar(){var inst=BX('sP');if(!inst){rd('rP',WAIT);return;}var P=HP[HI],K=Math.max.apply(null,PILES),c3=cntLine(inst,3),ref=firstTrue(1,K+1,function(k){return parOk(P,k);}),last=inst.frames[inst.frames.length-1],okInv=true;
+  inst.frames.forEach(function(f){var k;for(k=1;k<f.lo;k++)if(parOk(P,k))okInv=false;for(k=f.hi;k<=K;k++)if(!parOk(P,k)&&k<=K)okInv=false;});
+  rd('rP','<div class="row"><span>예제: <b>'+esc(P.t)+'</b></span><span>상자가 기록한 전체 단계 <b>'+inst.frames.length+'</b></span></div>'
+   +'<div class="row"><span>3번 줄이 나온 횟수(조건 계산) <b>'+c3+'</b> · 파이썬 함수의 (답, 계산 횟수) = <b>('+(ref.k<=K?ref.k:'없음')+', '+ref.calls+')</b> '+ok(ref.calls===c3&&ref.k===last.res)+'</span></div>'
+   +'<div class="row"><span>모든 단계에서 lo 왼쪽은 전부 거짓이고 hi 와 그 오른쪽은 전부 참인가 '+ok(okInv)+(P.even?' · 단조가 아니라서 깨졌습니다(가장 작은 참 <b>'+parFirstTrue(P)+'</b> 이 lo 의 왼쪽에 들어갔습니다)':'')+'</span></div>');}
+function fillT(){var inst=BX('sT');if(!inst){rd('rT',WAIT);return;}var a=[1,3,4,6,8,11],c3=cntLine(inst,3),ref=twoSum(a,10),b=bruteSum(a,10),last=inst.frames[inst.frames.length-1];
+  rd('rT','<div class="row"><span>상자가 기록한 전체 단계 <b>'+inst.frames.length+'</b> · 3번 줄이 나온 횟수(합을 만든 횟수) <b>'+c3+'</b> · 파이썬 함수의 걸음 수 <b>'+ref.steps+'</b> '+ok(c3===ref.steps)+'</span></div>'
+   +'<div class="row"><span>찾은 두 칸 <b>'+(last.found?last.found.join(', '):'없음')+'</b> · 파이썬 <b>'+(ref.pair?ref.pair.join(', '):'없음')+'</b> '+ok(!!last.found&&last.found.join()===ref.pair.join())+' · 같은 일을 모든 쌍으로 하면 <b>'+b.pairs+'</b> 쌍을 봅니다</span></div>');}
+function fillW(){var inst=BX('sW');if(!inst){rd('rW',WAIT);return;}var a=[2,1,5,1,3,2],k=3,c4=cntLine(inst,4),ad=windowAdds(a.length,k),best=0,L,s,last=inst.frames[inst.frames.length-1];
+  for(L=0;L+k<=a.length;L++){s=0;for(var j=0;j<k;j++)s+=a[L+j];if(s>best)best=s;}
+  rd('rW','<div class="row"><span>상자가 기록한 전체 단계 <b>'+inst.frames.length+'</b> · 4번 줄(창을 한 칸 밂)이 나온 횟수 <b>'+c4+'</b> = n − k = <b>'+(a.length-k)+'</b> '+ok(c4===a.length-k)+'</span></div>'
+   +'<div class="row"><span>더하기·빼기 횟수: 창마다 다시 더하면 <b>'+ad.naive+'</b> 번, 밀면서 갱신하면 <b>'+ad.win+'</b> 번 · 최대합 <b>'+last.best+'</b> = 직접 구한 <b>'+best+'</b> '+ok(last.best===best)+'</span></div>');}
+function ternRef(){var lo=0,hi=10,r,m1,m2,f=function(x){return -(x-6.2)*(x-6.2)+20;};for(r=0;r<7&&hi-lo>0.35;r++){m1=lo+(hi-lo)/3;m2=hi-(hi-lo)/3;if(f(m1)<f(m2))lo=m1;else hi=m2;}return {lo:lo,hi:hi,rounds:r};}
+function fillTe(){var inst=BX('sTe');if(!inst){rd('rTe',WAIT);return;}var R=ternRef(),c2=cntLine(inst,2),last=inst.frames[inst.frames.length-1],ans=(R.lo+R.hi)/2;
+  rd('rTe','<div class="row"><span>상자가 기록한 전체 단계 <b>'+inst.frames.length+'</b> · 라운드(2번 줄) <b>'+c2+'</b> · 다시 계산한 라운드 <b>'+R.rounds+'</b> '+ok(c2===R.rounds)+'</span></div>'
+   +'<div class="row"><span>끝난 구간 ['+f3(last.lo)+', '+f3(last.hi)+'] · 다시 계산한 구간 ['+f3(R.lo)+', '+f3(R.hi)+'] '+ok(Math.abs(last.lo-R.lo)<1e-9&&Math.abs(last.hi-R.hi)<1e-9)+' · 정점의 어림 <b>'+f3(ans)+'</b> (참값 6.2, 구간의 폭 <b>'+f3(R.hi-R.lo)+'</b>)</span></div>');}
+function newtonRef(){var x=8,xs=[x],i;for(i=0;i<6;i++){var nx=x-(x*x-10)/(2*x);xs.push(nx);if(Math.abs(nx-x)<1e-7){x=nx;break;}x=nx;}return {x:x,xs:xs};}
+function fillN(){var inst=BX('sN');if(!inst){rd('rN',WAIT);return;}var R=newtonRef(),c3=cntLine(inst,3),last=inst.frames[inst.frames.length-1];
+  rd('rN','<div class="row"><span>상자가 기록한 전체 단계 <b>'+inst.frames.length+'</b> · 반복(3번 줄) <b>'+c3+'</b> 번 · 다시 계산한 반복 <b>'+(R.xs.length-1)+'</b> 번 '+ok(c3===R.xs.length-1)+'</span></div>'
+   +'<div class="row"><span>추정값의 흐름 <b>'+R.xs.map(function(v){return f2(v*100)==='0.00'?'0':(Math.round(v*10000)/10000);}).join(' → ')+'</b> · 상자의 마지막 값 <b>'+(Math.round(last.x*10000)/10000)+'</b> '+ok(Math.abs(last.x-R.x)<1e-9)+' · √10 = <b>'+(Math.round(Math.sqrt(10)*10000)/10000)+'</b></span></div>');}
+var PB=null;
+function fillE(){var inst=BX('sQ');if(!inst){rd('rQ',WAIT);return;}if(!PB)PB=parallelBS();var c2=cntLine(inst,2);
+  rd('rQ','<div class="row"><span>상자(이벤트 8 개 · 질의 3 개)가 기록한 전체 단계 <b>'+inst.frames.length+'</b> · 라운드(2번 줄) <b>'+c2+'</b></span></div>'
+   +'<div class="row"><span>이벤트 1000 개 · 질의 500 개: 질의마다 따로 하면 이벤트를 <b>'+comma(PB.alone)+'</b> 번, 한꺼번에 하면 <b>'+comma(PB.together)+'</b> 번(라운드 <b>'+PB.rounds+'</b>) 적용 · 두 방법의 답이 모두 같은가 '+ok(PB.same)+'</span></div>');}
+function fillF(){var inst=BX('sBm');if(!inst){rd('rBm',WAIT);return;}var fin=inst.frames.filter(function(f){return f.act==='fin'||f.act==='finbad';}),r1=[3,3,4,2,3,3,2,3,3],r2=[1,2,3];
+  rd('rBm','<div class="row"><span>상자가 기록한 전체 단계 <b>'+inst.frames.length+'</b></span></div>'
+   +'<div class="row"><span>첫째 배열의 후보 <b>'+(fin[0]?fin[0].cand:'?')+'</b> · 파이썬 함수 <b>'+candidateOf(r1)+'</b> '+ok(fin[0]&&fin[0].cand===candidateOf(r1))+' · 둘째 배열의 후보 <b>'+(fin[1]?fin[1].cand:'?')+'</b> · 파이썬 함수 <b>'+candidateOf(r2)+'</b> '+ok(fin[1]&&fin[1].cand===candidateOf(r2))+'</span></div>');}
+function fillBoxes(){fillL();fillBis();fillUp();fillPar();fillT();fillW();fillTe();fillN();fillE();fillF();fillStops();}
+
+/* ── 본문 속 수치와 연습 풀이 ── */
+function fillV(){var J={};['correct','keep_mid','stop_early','hi_is_n','half_open_minus'].forEach(function(k){J[k]=judge(k);});
+  var set=function(id,t){Array.prototype.forEach.call(document.querySelectorAll('[data-v="'+id+'"]'),function(e){e.textContent=t;});};
+  set('j_keep_stuck',J.keep_mid.stuck);set('j_stop_wrong',J.stop_early.wrong);set('j_hin_err',J.hi_is_n.err);set('j_hom_wrong',J.half_open_minus.wrong);set('j_asked',J.correct.asked);
+  var mid=mixBreak(1000,250);set('mix_be',mid);set('mix_m',250);
+  var k10=bitsOf(1000000);set('bits_1e6',k10);set('ratio_1e6',comma(Math.round(1000000/k10)));
+  var big=bigPiles(),bk=Math.max.apply(null,big),r=firstTrue(1,bk+1,function(k){return hoursOf(big,k)<=3000;});
+  set('big_max',bk);set('big_ans',r.k);set('big_calls',r.calls);
+  var lin=0,k;for(k=1;k<=bk+1;k++){lin++;if(hoursOf(big,k)<=3000)break;}set('big_scan',lin);
+  var ev=firstTrue(1,12,function(k){return k%2===0;});set('even_got',ev.k);
+  set('pmax',Math.max.apply(null,PILES));set('pcnt',PILES.length);
+  var be=mixBreak(1000,250),ba=mixBreakAvg(1000,250);set('mix_ratio_w',f2(be/250));set('mix_ratio_a',f2(ba/250));
+  rd('t7A','<tr><td class="l">최악 (칸 수 전체)</td><td>'+be+'</td><td>약 '+f2(be/250)+' 번</td></tr><tr><td class="l">평균 ((칸 수 + 1) ÷ 2)</td><td>'+ba+'</td><td>약 '+f2(ba/250)+' 번</td></tr>');
+  var a6=[1,3,3,3,5,7],c3=closedPos(a6,3),f3p=findS(a6,3),c4=closedPos(a6,4),l4=lowerB(a6,4),D=cmpData(1000),hv=function(v){return v>=0&&v<2000&&v%2===0;};
+  rd('t3A','<tr><td class="l">3 은 몇 번 칸에서 찾는가</td><td>'+c3.pos+' 번 칸 ('+c3.c+' 번 비교, 가운데에서 처음 걸린 3)</td><td>'+f3p.pos+' 번 칸 ('+f3p.steps+' 번 비교, 가장 앞 칸)</td></tr>'
+   +'<tr><td class="l">4 를 줄을 유지하며 끼워 넣을 자리</td><td>'+(c4.pos<0?'없음 (자리는 알 수 없음)':c4.pos)+'</td><td>'+l4.pos+' 번 칸 앞</td></tr>'
+   +'<tr><td class="l">성공한 탐색의 평균 비교 수 (n = 1000, 칸마다 같은 확률)</td><td>'+f3(avgOf(D.C,hv))+'</td><td>'+f3(avgOf(D.H,hv))+'</td></tr>');
+  var tb4=[];[3,4,0,9].forEach(function(x){var L=lowerB(a6,x).pos,U=upperB(a6,x).pos,ct=U-L;tb4.push('<tr><td class="l">'+x+(ct?'':' (없는 값)')+'</td><td>'+L+'</td><td>'+U+'</td><td>'+(ct?L:'없음')+'</td><td>'+(ct?U-1:'없음')+'</td><td>'+ct+'</td></tr>');});
+  rd('t4B',tb4.join(''));
+  var et=evenTrace(),rows5=[],bad=null,m2=parFirstTrue(HP[HP.length-1]);
+  et.tr.forEach(function(s,i){var wrong=false,k;if(!s.ok){for(k=1;k<=s.mid;k++)if(k%2===0)wrong=true;}if(wrong&&!bad)bad={i:i+1,mid:s.mid};
+    rows5.push('<tr><td>'+(i+1)+'</td><td>'+s.lo+'</td><td>'+s.hi+'</td><td>'+s.mid+'</td><td>'+(s.ok?'참':'거짓')+'</td><td class="l">'+(s.ok?'mid 와 그 오른쪽이 모두 참 → hi = '+s.mid:'mid 와 그 왼쪽이 모두 거짓 → lo = '+(s.mid+1))+'</td></tr>');});
+  rd('t5E',rows5.join(''));
+  rd('r5E','<div class="row"><span>'+(bad?'반복 '+bad.i+' 에서 k = '+bad.mid+' 이 거짓이라 그 왼쪽(1 ~ '+bad.mid+')이 모두 거짓이라고 믿었지만, 그 안의 k = '+m2+' 는 참입니다. 이 믿음이 틀린 채로 구간이 줄어 이분 탐색은 <b>'+et.k+'</b> 에서 끝났고, 가장 작은 참은 <b>'+m2+'</b> 입니다.':'')+'</span></div>');}
+(function(){var q4a=evenList(1000);
+  rd('s1','칸이 1000 개이고 모든 칸이 같은 확률이면 평균은 (1000 + 1) ÷ 2 = <b>'+f2(1001/2)+'</b> 번입니다. 성공한 탐색은 칸 번호 + 1 번이라 1 번부터 1000 번까지 고르게 나옵니다.');
+  rd('s2','1000 칸에서 반열린 판의 반복 수는 모든 질문에서 ⌊log₂ 1000⌋ + 1 = <b>'+bitsOf(1000)+'</b> 번 이하이고, 실제로 가장 많이 든 수도 <b>'+Math.max.apply(null,cmpData(1000).H)+'</b> 번입니다.');
+  var a2=[2,4,4,4,4,9];rd('s3','하한 위치 = 4 이상이 처음 나오는 칸 = <b>'+lowerB(a2,4).pos+'</b>, 상한 위치 = 4 보다 큰 값이 처음 나오는 칸 = <b>'+upperB(a2,4).pos+'</b>. 개수는 '+upperB(a2,4).pos+' − '+lowerB(a2,4).pos+' = <b>'+(upperB(a2,4).pos-lowerB(a2,4).pos)+'</b> 개입니다.');
+  var st=bsVariant('keep_mid',[0,2],1);rd('s4','값이 [0, 2] 이고 x = 1 이면 lo = 0, hi = 1 인 구간에서 mid = 0, a[0] = 0 &lt; 1 이라 lo 가 다시 0 이 되어(mid 를 버리지 않으니) 구간이 줄지 않습니다. 반복을 세어 보면 <b>'+(st.k==='stuck'?'한도 '+LIMIT+' 번을 넘겨 멈추지 않았습니다':'멈췄습니다')+'</b>.');
+  rd('s5','k 가 커질수록 더미마다 올림(p ÷ k) 이 줄거나 그대로라 걸리는 시간이 줄거나 그대로이고, 그래서 「시간 ≤ H」 는 거짓…거짓 참…참 꼴입니다. 나머지 둘은 k 가 늘어도 참·거짓이 번갈아 나올 수 있습니다. 짝수일 때만 참인 조건은 실제로 이분 탐색이 <b>'+firstTrue(1,12,function(k){return k%2===0;}).k+'</b> 을 주지만 가장 작은 참은 2 입니다.');
+  var c0=mixCost(1000,250,0);rd('s6','넣기 250 번에 찾기 0 번이면 훑기(A)는 덧붙이기만 해서 <b>'+comma(c0.A)+'</b> 번, 줄 세워 두는 쪽(B)은 끼울 자리를 찾고 뒤 칸을 미느라 <b>'+comma(c0.B)+'</b> 번입니다. 찾기가 거의 없으면 줄 세워 둘 값어치가 없습니다.');
+  var NOTE=['정답입니다.','다시 생각해 보세요.'];
+  Array.prototype.forEach.call(document.querySelectorAll('.ex'),function(ex){var an=+ex.getAttribute('data-a');
+    ex.querySelector('.chk').addEventListener('click',function(){var sl=ex.querySelector('input[type=radio]:checked'),f=ex.querySelector('.fdb');
+      if(!sl){f.innerHTML='보기를 하나 고르세요.';return;}var good=(+sl.value===an);f.innerHTML=good?'<span class="ok">✓</span> '+NOTE[0]:'<span class="no">✗</span> '+NOTE[1];});});})();
+
+/* ── 새 용어 개수 ── */
+(function(){function cnt(id){var seen={},c=0,root=$(id);if(!root)return 0;Array.prototype.forEach.call(root.querySelectorAll('b.term'),function(e){var t=e.textContent.trim();if(!seen[t]){seen[t]=1;c++;}});return c;}out('nTerm1',String(cnt('part1')));out('nTerm2',String(cnt('part2')));})();
+
+/* ── 시작 ── */
+/* 2부 상자 다섯은 원래 장면의 첫 두 단계가 같은 그림이라 「다음」을 눌러도 그림이 안 변해 보입니다. 장면은 그대로 두고 이 문서에서만 단계 번호표를 그림 위에 덧그립니다. */
+var WRAPIDS=['sT','sW','sTe','sN','sQ'];
+function wrapBoxes(){WRAPIDS.forEach(function(id){var el=$(id),inst=el&&el.__stpInst;if(!inst||!inst.ready||inst.__wrapped)return;var sc=inst.sc,ob=sc.build,od=sc.draw;
+  sc.build=function(V){var fr=ob.call(sc,V)||[],n=fr.length;return fr.map(function(f,i){var g={},k;for(k in f)g[k]=f[k];g.__k=i+1;g.__n=n;return g;});};
+  sc.draw=function(V,f){od.call(sc,V,f);if(!f||!f.__n)return;var c=V.ctx,t=(f.__k===1?'시작 전 · ':'')+'단계 '+f.__k+' / '+f.__n,w;
+    c.save();c.font='600 12px sans-serif';c.textAlign='left';c.textBaseline='middle';w=c.measureText(t).width+18;
+    c.fillStyle='rgba(16,19,27,0.92)';c.strokeStyle='#4a5670';c.lineWidth=1;rrect(c,V.W-w-8,6,w,22,6);c.fill();c.stroke();
+    c.fillStyle='#b9c8dc';c.fillText(t,V.W-w-8+9,17);c.restore();};
+  inst.__wrapped=true;inst.rebuild();inst.i=0;inst.paint();});}
+function startBoxes(){if(window.EduStepper&&window.EduStepper.startAll){window.EduStepper.startAll().then(function(){wrapBoxes();fillBoxes();setTimeout(fillBoxes,300);});}else setTimeout(startBoxes,100);}
+['rL','rB','rU','rP','rT','rW','rTe','rN','rQ','rBm'].forEach(function(i){rd(i,WAIT);});
+function reloadBox(id,inp){var inst=$(id).__stpInst;if(!inst||!inst.ready)return;inst.stopAuto();var e=inst.box.querySelector('.stp-in');if(e)e.textContent=inp;inst.rebuild();inst.i=0;inst.paint();fillBoxes();}
+function mkPre(boxId,list,getI,setI,reload){mkBtns(boxId,list.map(function(p){return p.t;}),getI,function(i){setI(i);reload();});}
+mkPre('lpre',LP,function(){return LI;},function(i){LI=i;},function(){reloadBox('sL',linInput(LP[LI]));});
+mkPre('bpre',BP,function(){return BI;},function(i){BI=i;},function(){reloadBox('sB',bisInput(BP[BI]));});
+mkPre('upre',UP,function(){return UI;},function(i){UI=i;},function(){reloadBox('sU',bisInput(UP[UI]));});
+mkPre('hpre',HP,function(){return HI;},function(i){HI=i;},function(){reloadBox('sP',parInput(HP[HI]));L6draw();});
+mkBtns('vpre',VARS.map(function(v){return v[0];}),function(){return VK;},function(i){VK=i;L3draw();});
+mkBtns('n8',['처음 250 칸','처음 1000 칸','처음 4000 칸'],function(){return 1;},function(i){N8=[250,1000,4000][i];L8draw();});
+mkBtns('n9',['n = 64','n = 1000','n = 10000'],function(){return 1;},function(i){N9=[64,1000,10000][i];L9draw();});
+mkBtns('nA',['n = 10','n = 100','n = 1000'],function(){return 1;},function(i){NA=[10,100,1000][i];LAdraw();});
+['e2n','e2p'].forEach(function(i){$(i).addEventListener('input',L2draw);});
+['e3n','e3x'].forEach(function(i){$(i).addEventListener('input',L3draw);});
+['e7n','e7x'].forEach(function(i){$(i).addEventListener('input',L7draw);});
+$('e8q').addEventListener('input',L8draw);
+startBoxes();
+
+function drawAll(){L2draw();L3judge();L3draw();L6draw();L7draw();L8draw();L9draw();LAdraw();fillV();fillBoxes();}
+window.addEventListener('resize',drawAll);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+drawAll();
+window.ALGOTRACE={linearS:linearS,closedS:closedS,lowerB:lowerB,upperB:upperB,findS:findS,judge:judge,bsVariant:bsVariant,evenList:evenList,firstTrue:firstTrue,hoursOf:hoursOf,PILES:PILES,bigPiles:bigPiles,mixCost:mixCost,mixBreak:mixBreak,twoSum:twoSum,bruteSum:bruteSum,windowAdds:windowAdds,candidateOf:candidateOf,parallelBS:parallelBS,bitsOf:bitsOf,linBuild:linBuild,bisBuild:bisBuild,parBuild:parBuild,LP:LP,BP:BP,UP:UP,HP:HP,ternRef:ternRef,newtonRef:newtonRef};
+})();
+
+
+</script>
+<script src="../stepper.js"></script>
+<script>(function(){if(window.EduStepper&&window.ALGO_DOC_SCENES){Object.keys(window.ALGO_DOC_SCENES).forEach(function(k){window.EduStepper.registry[k]=[window.ALGO_DOC_SCENES[k]];});}})();</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>
