@@ -4260,7 +4260,7 @@
       snap([10],'반대쪽 노드 [4,7]도 [2,5]와 <b>겹침</b> → 자식 [4,5], [6,7]로.', {reveal:'all', path:[1,3], cover:[5]});
       snap([8],'<b>[4,5]는 [2,5]에 완전포함</b> → 저장값 <b>9</b> 사용.', {reveal:'all', path:[1,3], cover:[5,6]});
       snap([9],'[6,7]은 [2,5]와 <b>벗어남</b> → 0 반환, 버립니다.', {reveal:'all', path:[1,3], cover:[5,6], drop:[7]});
-      snap([7,8],'<b>완료!</b> 합 [2,5] = 9([2,3]) + 9([4,5]) = <b>'+total+'</b>. 6칸을 더하지 않고 <b>커버링 노드 2개</b>만 — O(log n).', {reveal:'all', path:[], cover:[5,6], done:true});
+      snap([7,8],'<b>완료!</b> 합 [2,5] = 9([2,3]) + 9([4,5]) = <b>'+total+'</b>. '+(QR-QL+1)+'칸을 하나씩 더하지 않고 <b>커버링 노드 '+cover.length+'개</b>만 — O(log n).', {reveal:'all', path:[], cover:[5,6], done:true});
       return st;
     },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,N=f.node;
@@ -4924,7 +4924,7 @@
       // 진짜로 트리 구축(각 a[i]를 update) — 화면엔 최종 상태 + 두 데모만
       function build_real(){ for(var i=1;i<=n;i++){ var j=i; while(j<=n){ tree[j]+=a[i]; j+=lowbit(j); } } }
       build_real();
-      snap([0],'펜윅 트리 준비 완료. <b>lowbit(i)=i&(−i)</b> 는 i의 마지막 1비트 값입니다(예: 6=110→2, 7=111→1). 왜 그렇게 되는지는 첫 장면 \'비트 트릭\'에서 본 2의 보수 성질입니다.',-1,[]);
+      snap([0],'펜윅 트리 준비 완료. <b>lowbit(i)=i&(−i)</b> 는 i의 마지막 1비트 값입니다(예: 6=110→2, 7=111→1). i와 그 2의 보수(−i)를 비트곱(&amp;)하면 가장 낮은 1 비트만 남기 때문입니다.',-1,[]);
       // ── UPDATE 데모: a[5] 에 +3 ──
       var upd_i=5, upd_v=3, jp=[];
       snap([1],'<b>갱신 데모:</b> a[5] 에 <b>+'+upd_v+'</b> 를 더합니다. i=5(0b101)에서 위로 점프합니다.',5,[]);
@@ -6047,7 +6047,7 @@
       snap([10],'반대쪽 노드 [4,7]도 [2,5]와 <b>겹침</b> → 자식 [4,5], [6,7]로.', {reveal:'all', path:[1,3], cover:[5]});
       snap([8],'<b>[4,5]는 [2,5]에 완전포함</b> → 저장값 <b>9</b> 사용.', {reveal:'all', path:[1,3], cover:[5,6]});
       snap([9],'[6,7]은 [2,5]와 <b>벗어남</b> → 0 반환, 버립니다.', {reveal:'all', path:[1,3], cover:[5,6], drop:[7]});
-      snap([7,8],'<b>완료!</b> 합 [2,5] = 9([2,3]) + 9([4,5]) = <b>'+total+'</b>. 6칸을 더하지 않고 <b>커버링 노드 2개</b>만 — O(log n).', {reveal:'all', path:[], cover:[5,6], done:true});
+      snap([7,8],'<b>완료!</b> 합 [2,5] = 9([2,3]) + 9([4,5]) = <b>'+total+'</b>. '+(QR-QL+1)+'칸을 하나씩 더하지 않고 <b>커버링 노드 '+cover.length+'개</b>만 — O(log n).', {reveal:'all', path:[], cover:[5,6], done:true});
       return st;
     },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,N=f.node;
@@ -6126,7 +6126,7 @@
       // 진짜로 트리 구축(각 a[i]를 update) — 화면엔 최종 상태 + 두 데모만
       function build_real(){ for(var i=1;i<=n;i++){ var j=i; while(j<=n){ tree[j]+=a[i]; j+=lowbit(j); } } }
       build_real();
-      snap([0],'펜윅 트리 준비 완료. <b>lowbit(i)=i&(−i)</b> 는 i의 마지막 1비트 값입니다(예: 6=110→2, 7=111→1). 왜 그렇게 되는지는 첫 장면 \'비트 트릭\'에서 본 2의 보수 성질입니다.',-1,[]);
+      snap([0],'펜윅 트리 준비 완료. <b>lowbit(i)=i&(−i)</b> 는 i의 마지막 1비트 값입니다(예: 6=110→2, 7=111→1). i와 그 2의 보수(−i)를 비트곱(&amp;)하면 가장 낮은 1 비트만 남기 때문입니다.',-1,[]);
       // ── UPDATE 데모: a[5] 에 +3 ──
       var upd_i=5, upd_v=3, jp=[];
       snap([1],'<b>갱신 데모:</b> a[5] 에 <b>+'+upd_v+'</b> 를 더합니다. i=5(0b101)에서 위로 점프합니다.',5,[]);
@@ -12398,7 +12398,7 @@
       // 검증
       var real=[Math.min(a[0],X),Math.min(a[1],X),Math.min(a[2],X),Math.min(a[3],X)];
       var rs=real[0]+real[1]+real[2]+real[3];
-      snap(0,'<b>검증:</b> 실제 배열 = ['+real.join(', ')+'], 합 = '+rs+'. beats 결과와 일치 — 분할상환 O(log² n).',{done:true,verified:real});
+      snap(0,'<b>검증:</b> 실제 배열 = ['+real.join(', ')+'], 합 = '+rs+'. beats 결과와 일치. 구간 더하기가 섞일 때 알려진 상한은 분할상환 O(log² n)이고, 최솟값 자르기(chmin)와 합만 있으면 O(log n)입니다.',{done:true,verified:real});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,NEG=f.NEG;
       ctx.save();
@@ -13409,7 +13409,7 @@
         if(bA[i]===1) cnt++;
         snap(5,'<b>POPCOUNT(A)</b>: 왼쪽부터 켜진 비트를 셉니다 — '+(i+1)+'번째 자리까지 1의 개수 = <b>'+cnt+'</b>.',{rows:[{lab:'A',bits:bA}],op:'POPCOUNT',hl:i,count:cnt});
       }
-      snap(5,'A의 켜진 비트 수 = <b>'+pc(A)+'</b>. 한 연산이 한 워드(여기서는 '+W+'칸)를 통째로 처리하므로 점근 차수는 그대로지만 상수가 <b>1/'+W+'</b>로 줄어듭니다. 실제 64비트 워드라면 O(n²)가 O(n²/64)가 되어 실측 수십 배 빨라집니다.',{rows:[{lab:'A',bits:bA}],op:'POPCOUNT',count:pc(A)});
+      snap(5,'A의 켜진 비트 수 = <b>'+pc(A)+'</b>. 한 연산이 한 워드(여기서는 '+W+'칸)를 통째로 처리하므로 점근 차수는 그대로지만 상수가 <b>1/'+W+'</b>로 줄어듭니다. 실제 64비트 워드라면 워드 하나가 64칸을 한꺼번에 처리하므로 O(n²)가 O(n²/64)가 되어, 걸음 수가 약 64분의 1로 줄어듭니다.',{rows:[{lab:'A',bits:bA}],op:'POPCOUNT',count:pc(A)});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,WB=f.W;
       ctx.textAlign='center'; ctx.fillStyle='#cfd8e6'; ctx.font='600 15px sans-serif';
