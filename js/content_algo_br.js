@@ -20184,7 +20184,7 @@
       'best = INF',
       'for each 비트리 간선 (u,v,w):    // MST에 없는 간선',
       '  mx = maxEdgeOnPath(u, v)       // MST상 u–v 경로 최대간선',
-      '  if w > mx:                     // 교환하면 트리 유지',
+      '  if w >= mx:                    // 같아도 다른 트리 (증가량 0 가능)',
       '    inc = w - mx                 // 가중치 증가량',
       '    best = min(best, mstW + inc) // 차선 후보',
       'return best                      // 사이클 최대간선만 교체'
@@ -20207,7 +20207,7 @@
         var node=v, mx=0, pathN=[v], pathE=[]; while(node!==u){ var p=prev[node]; mx=Math.max(mx,pw[node]); pathE.push([p,node,pw[node]]); pathN.push(p); node=p; }
         return {mx:mx, nodes:pathN, edges:pathE}; }
       var nonTree=RAW.filter(function(e){ return !inMst[e[0]+'-'+e[1]]; });
-      var st=[], best=1e9, bestSwap=null;
+      var st=[], best=1e9, bestSwap=null, cands=[];
       function snap(line,cap,extra){ var f={line:line,cap:cap,eg:RAW,tree:tree.map(function(e){return e[0]+'-'+e[1];}),mstW:mstW,best:best,bestSwap:bestSwap,cur:(extra&&extra.cur!=null)?extra.cur:-1,pathN:(extra&&extra.pathN)||null,pathMaxE:(extra&&extra.pathMaxE)||null}; st.push(f); }
       snap(0,'먼저 <b>MST</b>를 크루스칼로 구함: 굵은 초록 간선들, 합 = <b>'+mstW+'</b>.',{});
       snap(1,'best = ∞. 이제 각 <b>비트리 간선</b>을 하나씩 넣어보며 교환 비용을 계산합니다.',{});
@@ -20217,16 +20217,18 @@
         for(var pe=0;pe<pm.edges.length;pe++){ if(pm.edges[pe][2]>mm){ mm=pm.edges[pe][2]; maxEdge=pm.edges[pe]; } }
         snap(2,'비트리 간선 <b>'+NM[u]+'–'+NM[v]+'(w='+w+')</b> 추가 → MST상 '+NM[u]+'→'+NM[v]+' 경로와 사이클이 생깁니다.',{cur:idx,pathN:pm.nodes.slice()});
         snap(3,'경로 위 <b>최대간선 = '+NM[maxEdge[0]]+'–'+NM[maxEdge[1]]+'(w='+pm.mx+')</b>. 이것과 교환하면 가장 이득.',{cur:idx,pathN:pm.nodes.slice(),pathMaxE:maxEdge.slice()});
-        if(w>pm.mx){
-          var inc=w-pm.mx, cand=mstW+inc;
-          snap(5,'w('+w+') &gt; 최대('+pm.mx+') → 증가량 inc = '+w+'−'+pm.mx+' = <b>'+inc+'</b>.',{cur:idx,pathN:pm.nodes.slice(),pathMaxE:maxEdge.slice()});
+        if(w>=pm.mx){
+          var inc=w-pm.mx, cand=mstW+inc; cands.push([u,v,maxEdge.slice(),cand]);
+          snap(5,'w('+w+') ≥ 최대('+pm.mx+') → 증가량 inc = '+w+'−'+pm.mx+' = <b>'+inc+'</b>.',{cur:idx,pathN:pm.nodes.slice(),pathMaxE:maxEdge.slice()});
           if(cand<best){ best=cand; bestSwap={add:[u,v,w],rem:maxEdge.slice()}; snap(6,'후보 트리 합 = '+mstW+'+'+inc+' = <b>'+cand+'</b> → best 갱신!',{cur:idx,pathN:pm.nodes.slice(),pathMaxE:maxEdge.slice()}); }
           else snap(6,'후보 합 '+cand+' ≥ best '+best+' → 갱신 없음.',{cur:idx,pathN:pm.nodes.slice(),pathMaxE:maxEdge.slice()});
         } else {
-          snap(4,'w('+w+') ≤ 최대('+pm.mx+') → 교환해도 더 나아지지 않음, 건너뜀.',{cur:idx,pathN:pm.nodes.slice(),pathMaxE:maxEdge.slice()});
+          snap(4,'w('+w+') &lt; 최대('+pm.mx+') → 교환 조건(w ≥ 최대)을 채우지 못해 건너뜀.',{cur:idx,pathN:pm.nodes.slice(),pathMaxE:maxEdge.slice()});
         }
       }
-      snap(7,'<b>완료!</b> 차선 신장트리 합 = <b>'+best+'</b> (MST '+mstW+'에서 '+NM[bestSwap.rem[0]]+'–'+NM[bestSwap.rem[1]]+' 빼고 '+NM[bestSwap.add[0]]+'–'+NM[bestSwap.add[1]]+' 넣음). 한 간선만 교환!',{});
+      var ties=cands.filter(function(c){ return c[3]===best && !(c[0]===bestSwap.add[0]&&c[1]===bestSwap.add[1]); });
+      var tieCap=ties.length?' 같은 합 '+best+'을 내는 바꿔치기가 '+ties.length+'개 더 있습니다('+ties.map(function(c){ return NM[c[2][0]]+'–'+NM[c[2][1]]+' 빼고 '+NM[c[0]]+'–'+NM[c[1]]+' 넣기'; }).join(', ')+').':'';
+      snap(7,'<b>완료!</b> 차선 신장트리 합 = <b>'+best+'</b> (MST '+mstW+'에서 '+NM[bestSwap.rem[0]]+'–'+NM[bestSwap.rem[1]]+' 빼고 '+NM[bestSwap.add[0]]+'–'+NM[bestSwap.add[1]]+' 넣음). 한 간선만 교환!'+tieCap,{});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx, W=V.W, H=V.H;
       var NM=['A','B','C','D','E'];
