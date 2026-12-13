@@ -236,7 +236,7 @@
           watExp:(o.watExp==null?null:o.watExp), fStr:(o.fStr==null?'n':o.fStr),
           phase:o.phase||'setup', kase:(o.kase==null?0:o.kase),
           ans:(o.ans==null?null:o.ans)}); }
-      snap([0],'분할정복의 실행시간은 점화식 <b>T(n)=a·T(n/b)+f(n)</b>으로 나옵니다. a=하위문제 수, n/b=크기, f(n)=합치는 비용.',{phase:'setup'});
+      snap([0],'분할정복의 실행시간은 점화식 <b>T(n)=a·T(n/b)+f(n)</b>으로 나옵니다. a=하위문제 수, n/b=크기, f(n)=합치는 비용.',{phase:'setup',fStr:'f(n)'});
       snap([1],'구체 예시: <b>T(n)=2·T(n/2)+n</b> (병합정렬). a=<b>2</b>, b=<b>2</b>, f(n)=<b>n</b>.',{phase:'setup'});
       snap([2],'재귀가 만드는 잎의 총량 <b>n^(log_b a)</b> = n^(log₂2) = <b>n¹ = n</b>. 이것이 분수령(watershed)입니다.',{phase:'wat',watExp:1});
       snap([3],'이제 두 양만 비교합니다 — 합치기 비용 <b>f(n)=n</b> 과 분수령 <b>n^(log_b a)=n</b>.',{phase:'compare',watExp:1,fStr:'n'});
@@ -261,6 +261,8 @@
       var fExp = (f.fStr==='1')?0 : (f.fStr==='n²')?2 : 1;
       function barH(exp){ return maxH*(0.30+0.35*exp); }
       var wH=barH(watExp), fH=barH(fExp);
+      // 단계마다 그림이 자라도록: 점화식(setup) → 잎의 총량(wat) → 비교(compare 이후)
+      var showW=(f.phase!=='setup'), showF=(f.phase!=='setup'&&f.phase!=='wat'); ctx.globalAlpha=showW?1:0;
       // watershed bar (blue)
       var col1='#7ab8ff';
       ctx.fillStyle='rgba(122,184,255,0.20)'; ctx.strokeStyle=col1; ctx.lineWidth=2;
@@ -271,6 +273,7 @@
       ctx.fillText('= n^'+(f.lba.toFixed(0)), leftX, baseY+40);
       ctx.fillStyle=col1; ctx.font='600 13px sans-serif';
       ctx.fillText('잎(재귀) 총량', leftX, baseY-wH-10);
+      ctx.globalAlpha=showF?1:0;
       // f(n) bar — color by relation
       var rel = (fExp>watExp)?'gt':(fExp<watExp)?'lt':'eq';
       var col2 = (rel==='eq')?'#ffb27a':(rel==='gt')?'#f4a0c0':'#8fe3b5';
@@ -278,16 +281,19 @@
       ctx.strokeStyle=col2; ctx.lineWidth=2;
       ctx.beginPath(); ctx.rect(rightX-bw/2, baseY-fH, bw, fH); ctx.fill(); ctx.stroke();
       ctx.fillStyle=col2; ctx.font='600 14px monospace';
-      ctx.fillText('f(n) = '+f.fStr, rightX, baseY+22);
+      ctx.fillText(f.fStr==='f(n)'?'f(n)':'f(n) = '+f.fStr, rightX, baseY+22);
       ctx.fillStyle=col2; ctx.font='600 13px sans-serif';
       ctx.fillText('합치기 비용', rightX, baseY-fH-10);
+      ctx.globalAlpha=1;
       // baseline
       ctx.strokeStyle='rgba(255,255,255,0.18)'; ctx.lineWidth=1;
       ctx.beginPath(); ctx.moveTo(W*0.16,baseY); ctx.lineTo(W*0.84,baseY); ctx.stroke();
+      ctx.globalAlpha=showF?1:0;
       // relation symbol between bars
       var sym = (rel==='eq')?'≈':(rel==='gt')?'>>':'<<';
       ctx.fillStyle=col2; ctx.font='700 30px sans-serif'; ctx.textAlign='center';
       ctx.fillText(sym, W/2, baseY-Math.max(wH,fH)/2);
+      ctx.globalAlpha=1;
       // case badges (highlight active)
       var cy=H*0.80; var labels=[['Case 1','f << wat → Θ(n^(log_b a))',1],['Case 2','f ≈ wat → Θ(·log n)',2],['Case 3','f >> wat → Θ(f(n))',3]];
       var bwid=W*0.27, bx0=W*0.5-bwid*1.5-12;

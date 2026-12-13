@@ -1,0 +1,1339 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>알고리즘 — 복잡도: 같은 답, 다른 비용을 한 자로 재기 · 1장 · 알고리즘 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="같은 합을 내는 두 방법의 단계 수를 세어 보고, 단계 수가 자라는 다섯 모양과 빅오·Θ 의 정의, 이분 탐색·빠른 거듭제곱·분할상환·마스터 정리를 코드 줄과 함께 따라가는 1장.">
+<meta name="theme-color" content="#1d5a9a">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#1d5a9a; --accent2:#2f6fb3; --accent-ink:#ffffff;
+  --ink:#14212e; --soft:#4f6578; --paper:#f5f8fc; --card:#ffffff;
+  --rule:#d6e3ee; --code:#eaf1f8; --tint:#e3eef8;
+  --good:#17855e; --warn:#a8641a; --bad:#c4415a;
+  --ca:#c25b1d; --cb:#2f6fd0; --cg:#17855e; --ax:#7d8fa1; --gr:#d9e5f0;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#7ab8ff; --accent2:#4f93d6; --accent-ink:#06182b;
+  --ink:#e6eef5; --soft:#9db2c4; --paper:#0e131a; --card:#161d25;
+  --rule:#26384a; --code:#0b1016; --tint:#14212e;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --ca:#ffb27a; --cb:#7ab8ff; --cg:#8fe3b5; --ax:#8aa0b4; --gr:#1c2d3d;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#7ab8ff; --accent2:#4f93d6; --accent-ink:#06182b;
+  --ink:#e6eef5; --soft:#9db2c4; --paper:#0e131a; --card:#161d25;
+  --rule:#26384a; --code:#0b1016; --tint:#14212e;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --ca:#ffb27a; --cb:#7ab8ff; --cg:#8fe3b5; --ax:#8aa0b4; --gr:#1c2d3d;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,#123f6b,#1d5a9a);color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+:root[data-theme="dark"] .hero{background:linear-gradient(135deg,#7ab8ff,#4f93d6)}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.14);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+b.term{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.wrap a{color:var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+.ctrl{display:grid;grid-template-columns:190px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.btns button.on{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 코드 블록 */
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.7rem .85rem;margin:.7rem 0;overflow-x:auto;font-size:.84rem;line-height:1.55}
+code{overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+pre code{font-size:inherit}
+pre.out{border-left:4px solid var(--good);margin-top:-.3rem}
+.cap{font-size:.84rem;font-weight:800;color:var(--accent);margin:.7rem 0 .1rem}
+.chip{display:inline-block;font-size:.76rem;font-weight:800;padding:.05rem .5rem;border-radius:999px;border:1px solid var(--accent);color:var(--accent);margin:0 .2rem 0 0;vertical-align:.05em;white-space:nowrap}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}.lab{padding:.75rem}}
+
+/* 수식(MathML) */
+math{font-size:1.25rem;color:var(--ink)}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.8rem 0;
+  overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:.3rem;text-wrap:balance;word-break:keep-all;line-height:1.45}
+.eq .note{display:block;font-size:.86rem;color:var(--soft);margin-top:.35rem;word-break:keep-all;overflow-wrap:break-word;text-align:left}
+.eq math[display="block"]{margin:.6rem 0}
+.eq math~.eqlab{margin-top:.9rem}
+.note math{font-size:1.3em}
+.read math,.look math,.bridge math,.key math,.ex math{font-size:1.3em}
+p math,li math,td math,th math,.where math,.fdb math,.sol math,.opts math,.qna math{font-size:1.12em}
+@media(max-width:520px){math{font-size:1.12rem}}
+.read sup,td sup,p sup{font-size:.75em;line-height:0}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">알고리즘 1장 · 복잡도</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">ALGORITHM LAB · 1장 복잡도</p>
+  <h1>복잡도 — 같은 답, 다른 비용을 한 자로 재기</h1>
+  <p class="goal">0장에서는 같은 답을 내는 두 방법의 단계 수가 4 와 20 으로 갈렸습니다. 이 장은 그 차이를 <b>모든 알고리즘에 쓸 수 있는 한 자</b>로 만드는 일입니다. 먼저 같은 합을 내는 두 방법을 세어 보고(§1), 단계 수가 자라는 다섯 가지 모양에 이름을 붙이고(§2), 상수와 낮은 차수를 버리는 약속인 빅오를 정의합니다(§3). 이어서 절반씩 버리기(§4), 위·아래를 함께 가두는 Θ(§5), 곱셈을 줄이는 빠른 거듭제곱(§6), 가끔 비싼 일의 한 번당 몫(§7), 나눠 푸는 문제의 재귀 트리와 마스터 정리(§8), 예산으로 보는 등급표(§9)를 한 줄씩 따라가 봅니다.</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="card">
+  <b>이 편의 선수 지식.</b> 0장을 읽으셨다면 충분합니다. 0장에서 정의한 <b>알고리즘·단계 수·입력 크기·복잡도·의사코드·후보</b>는 다시 정의하지 않고 이어서 씁니다. 새 용어(개념 이름)는 모두 <b><span id="nTerm"></span>개</b>이고, 처음 나오는 자리에서 뜻을 적습니다. 코드에 처음 나오는 기호와 이름(<code>//</code>, <code>**</code>, <code>lambda</code>, <code>&gt;&gt;</code> 등)은 이 개수에 넣지 않고 나오는 자리에서 한 줄씩 뜻을 적습니다.<br>
+  <b>공통 안내.</b> 읽는 법과 <b>단계 실행 상자</b> 쓰는 법은 0장의 <a href="0001-algo00-intro.html#howto">「이 실험실 읽는 법」</a>에 있습니다. 로그가 낯설다면 수학 7장의 <a href="../../mathlab/labs/0008-math07-exponents-logarithms.html#sec5">「거꾸로 묻기 — 로그」</a>를 먼저 보셔도 되고, 이 장 §2 에서 필요한 만큼은 그 자리에서 다시 풀어 줍니다.<br>
+  <b>학습 동선.</b> 이 편을 읽은 뒤 2장(자료구조)으로 이어 가시면 됩니다.
+</div>
+
+<h3>이 편의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">같은 합을 내는 두 방법의 단계 수를 셉니다</td><td class="l">n 슬라이더</td></tr>
+<tr><td>§2</td><td class="l">단계 수가 자라는 다섯 모양에 이름을 붙이고, n 이 두 배일 때 몇 배가 되는지 어림합니다</td><td class="l">n 슬라이더</td></tr>
+<tr><td>§3</td><td class="l">빅오를 정의하고, 작은 n 에서는 약속이 뒤집힐 수 있음을 봅니다</td><td class="l">식·상수 c 고르기, n 슬라이더</td></tr>
+<tr><td>§4</td><td class="l">절반씩 버리는 이분 탐색을 한 줄씩 따라갑니다</td><td class="l">단계 실행 상자, 예제 고르기</td></tr>
+<tr><td>§5</td><td class="l">위와 아래를 함께 가두는 Θ 를 따라가고, 최악·최선의 경우와 O·Ω·Θ 를 가릅니다</td><td class="l">단계 실행 상자</td></tr>
+<tr><td>§6</td><td class="l">빠른 거듭제곱의 곱셈 횟수를 셉니다</td><td class="l">단계 실행 상자</td></tr>
+<tr><td>§7</td><td class="l">가끔 비싼 일의 한 번당 몫(분할상환)을 셉니다</td><td class="l">단계 실행 상자</td></tr>
+<tr><td>§8</td><td class="l">나눠 푸는 알고리즘을 재귀 트리로 층마다 합쳐 보고 마스터 정리를 읽습니다 (선택)</td><td class="l">단계 실행 상자</td></tr>
+<tr><td>§9</td><td class="l">단계 예산으로 다섯 등급을 견줍니다</td><td class="l">예산 고르기</td></tr>
+<tr><td>§10</td><td class="l">연습 문제를 풉니다</td><td class="l">보기 고르기</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>같은 합, 다른 비용 — 하나씩 더하기와 공식</h2>
+<p>0장에서는 최댓값 찾기로 같은 답이 4 번과 20 번의 비교로 갈리는 모습을 봤습니다. 이번에는 더 단순한 문제로 같은 일을 다시 해 봅니다. <b>1 부터 n 까지 모두 더하면 얼마일까요?</b> 방법은 둘입니다.</p>
+<p><b>방법 ①, 하나씩 더하기.</b> 1 에서 시작해 2, 3, …, n 을 차례로 더합니다. 처음의 1 에는 더할 일이 없으니 덧셈은 n − 1 번 일어납니다. <b>방법 ②, 공식.</b> 처음과 끝을 짝지어 더하면 1 + n, 2 + (n − 1), … 이 모두 n + 1 이고, 그런 짝이 n ÷ 2 개 있으니 합은 n × (n + 1) ÷ 2 입니다. 이 방법은 n 이 얼마든 <b>덧셈 1 번, 곱셈 1 번, 나눗셈 1 번</b>, 모두 3 번이면 끝납니다. 0장에서 정한 대로 일 한 번을 1 단계로 세겠습니다.</p>
+<p>코드에 처음 나오는 기호를 풀어 둡니다. <code>//</code> 는 나눗셈의 몫만 남기는(소수점 아래를 버리는) 나눗셈이고, <code>for k in range(2, n + 1)</code> 은 k 를 2 부터 n 까지 하나씩 바꾸며 되풀이한다는 뜻입니다.</p>
+<p class="cap">파이썬 · 두 방법과 센 횟수 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>def sum_loop(n):
+    total = 1                  # 1 로 시작해
+    adds = 0
+    for k in range(2, n + 1):  # 2 부터 n 까지 하나씩 더한다
+        total += k
+        adds += 1
+    return total, adds
+
+
+def sum_formula(n):
+    ops = 0
+    t = n + 1                  # 덧셈 1번
+    ops += 1
+    t = n * t                  # 곱셈 1번
+    ops += 1
+    t = t // 2                 # 나눗셈 1번
+    ops += 1
+    return t, ops
+
+
+for n in [10, 100, 1000]:
+    print(n, sum_loop(n), sum_formula(n))</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>10 (55, 9) (55, 3)
+100 (5050, 99) (5050, 3)
+1000 (500500, 999) (500500, 3)</code></pre>
+<p>두 방법의 답은 같고, 센 횟수는 n = 1000 일 때 <b>999 번 대 3 번</b>입니다. 아래에서 n 을 움직여 봅니다.</p>
+
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 1 부터 n 까지의 합 — 센 횟수</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>n 을 키우면서 방법 ① 의 막대가 길어지는 동안 방법 ② 의 막대가 어떻게 되는지 봅니다.</li>
+      <li>결과 창에서 두 방법의 답이 언제나 같은지, 방법 ① 의 횟수가 n − 1 과 같은지 확인합니다.</li>
+      <li>n 이 2 배가 될 때 각 방법의 횟수가 몇 배가 되는지 읽습니다.</li>
+    </ol></div>
+  <canvas id="c1" aria-label="1 부터 n 까지 더하는 두 방법의 센 횟수를 보여 주는 가로 막대 두 개. 하나씩 더하기는 n 에 따라 길어지고 공식은 늘 3 입니다."></canvas>
+  <div class="ctrl"><label for="e1">n (끝 수)</label><input type="range" id="e1" min="2" max="1000" step="1" value="10"><output id="e1o"></output></div>
+  <div class="read" id="r1"></div>
+  <div class="legend"><span><span class="sw" style="background:var(--ca)"></span>① 하나씩 더하기</span><span><span class="sw" style="background:var(--cg)"></span>② 공식</span></div>
+  <p class="where">횟수는 위 파이썬과 같은 순서로 돌며 센 값입니다. 막대는 두 횟수 중 큰 쪽을 가득 찬 길이로 둔 것입니다.</p>
+</div>
+
+<div class="qna" data-q="곱셈과 나눗셈이 덧셈보다 비싸지 않나요? 3 번이 3 번이 아닐 수도 있잖아요.">맞습니다. 실제 컴퓨터에서는 곱셈이 덧셈보다 오래 걸릴 수 있습니다. 그래서 0장에서처럼 &lsquo;일 한 번을 같은 1 단계로 센다&rsquo;는 가정을 두었고, 이 가정이 결론을 바꾸지 못하는 까닭도 같습니다. 공식의 3 번을 아무리 비싼 일로 쳐도 n 에 상관없이 <b>일정한 수</b>에 머물고, 하나씩 더하기는 n 이 커지는 만큼 계속 늘어납니다. 일의 값이 몇 배 다르더라도 두 모양이 뒤집히지 않습니다. 이 &lsquo;몇 배 정도는 버려도 된다&rsquo;를 §3 에서 정식 약속으로 만듭니다.</div>
+
+<p>실험에서 알 수 있는 것을 정리합니다. 방법 ① 의 횟수는 n 에 따라 <b>n − 1</b> 로 늘고, 방법 ② 는 n 이 얼마든 <b>3</b> 입니다. 그런데 0장의 두 방법은 n × (n − 1) 과 n − 1 이었고, 여기서는 n − 1 과 3 입니다. 이렇게 알고리즘마다 단계 수의 식이 제각각이면, 둘을 견줄 때마다 식을 펴 놓고 일일이 비교해야 합니다. 여기서 막힙니다. <b>n 이 커질 때 단계 수가 어떤 모양으로 자라는가</b>만 뽑아서 한 줄로 줄 세울 자가 필요합니다. 다음 절에서 그 모양들을 코드로 직접 세어 이름을 붙입니다.</p>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>자라는 모양에 이름 붙이기 — 다섯 가지 등급</h2>
+<div class="bridge">§1 에서 단계 수가 n − 1 처럼 n 에 따라 늘거나, 3 처럼 가만히 있는 모습을 봤습니다. 이번에는 알고리즘에서 가장 자주 만나는 다섯 모양을 <b>실제로 도는 코드</b>로 세어 둘씩 비교합니다.</div>
+<p>다섯 모양은 코드의 반복 구조와 하나씩 대응합니다. 아래 다섯 함수는 모두 &lsquo;일 한 번&rsquo;마다 <code>c += 1</code> 로 횟수를 세어 돌려줍니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th>이름</th><th class="l">코드의 모양</th><th class="l">센 횟수(식)</th></tr>
+<tr><td>절반 줄이기</td><td class="l">n 을 절반으로 줄여 가며 0 이 될 때까지 돈다</td><td class="l">⌊log₂ n⌋ + 1</td></tr>
+<tr><td>한 번 훑기</td><td class="l">n 칸을 한 번씩 본다</td><td class="l">n</td></tr>
+<tr><td>훑으며 절반 줄이기</td><td class="l">n 칸을 보면서 칸마다 절반 줄이기를 한 번 한다</td><td class="l">n × (⌊log₂ n⌋ + 1)</td></tr>
+<tr><td>모든 쌍</td><td class="l">반복 안에 반복(이중 반복문)</td><td class="l">n × n</td></tr>
+<tr><td>모든 부분 집합</td><td class="l">n 개 중 일부를 골라 만든 묶음(부분 집합)을 모두 하나씩 센다</td><td class="l">2ⁿ</td></tr>
+</table></div>
+<p>식에 처음 나오는 기호부터 풀어 둡니다. <b class="term">바닥</b>(floor) ⌊x⌋ 는 x 의 소수점 아래를 버린 정수이고(⌊3.9⌋ = 3), <b class="term">로그</b>(logarithm) log₂ n 은 <b>2 의 몇 제곱이 n 인가</b>, 곧 2 를 몇 번 곱해야 n 이 되는가입니다. 2 × 2 × 2 = 8 이니 log₂ 8 = 3 이고, 1000 은 2⁹ = 512 와 2¹⁰ = 1024 사이에 있어서 log₂ 1000 은 9 와 10 사이의 소수(약 <span data-v="lg1000"></span>)입니다. 소수일 때 &lsquo;몇 번&rsquo;은 바닥으로 정수 부분만 봅니다.</p>
+<p>그러면 코드가 센 절반 줄이기 횟수와 로그는 어떤 관계일까요? 코드는 m 을 2 로 나눈 몫으로 바꿔 가며 m 이 0 이 될 때까지 몇 번 바꿨는지 셉니다. 나눌 때마다 2 를 한 번씩 거꾸로 걷는 셈이라 m 이 1 에 닿을 때까지 ⌊log₂ n⌋ 번 나누고, 1 에서 한 번 더 나눠야 0 이 되므로 센 횟수는 <b>⌊log₂ n⌋ + 1</b> 입니다. 예를 들어 n = 8 이면 <span data-v="path8"></span> 으로 가며 m 이 1 이상이었던 때가 네 번입니다. 같은 n 으로 나란히 세어 봅니다.</p>
+<div class="tbwrap"><table id="tLg"><thead><tr><th>n</th><th>log₂ n</th><th>⌊log₂ n⌋ + 1</th><th>코드가 센 횟수</th><th>올림 ⌈log₂ n⌉</th></tr></thead><tbody id="tLgB"></tbody></table></div>
+<p>n = 1024 = 2¹⁰ 에서는 log₂ n 이 정확히 <span data-v="a1"></span> 인데 센 횟수는 <b><span data-v="a2"></span></b> 이고, 올림 ⌈log₂ n⌉ 은 <span data-v="a3"></span> 이라 이 횟수를 얻지 못합니다. 센 횟수는 올림이 아니라 <b>내림에 1 을 더한 값</b>입니다. 또 이 횟수는 n 을 2 진수로 썼을 때의 자릿수와 같은데, 이 사실은 §6 에서 다시 씁니다.</p>
+<div class="eq"><span class="eqlab">절반 줄이기 횟수 (이 장에서 센 값)</span>
+<math display="block"><mrow><mi>h</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">⌊</mo><msub><mi>log</mi><mn>2</mn></msub><mi>n</mi><mo stretchy="false">⌋</mo><mo>+</mo><mn>1</mn></mrow></math>
+<span class="note">h 는 이 장에서 쓰려고 붙인 이름입니다. n 이 1, 2, 4, 8 이면 h 는 1, 2, 3, 4 로, n 이 두 배가 될 때마다 1 씩 늘어납니다.</span></div>
+<p><b class="term">부분 집합</b>(subset)은 n 개 중 일부를 골라 만든 묶음입니다. 각 원소를 넣거나 뺀다고 정하면 선택이 2 가지씩 n 번 겹쳐 2ⁿ 개가 됩니다.</p>
+<p>코드의 <code>2 ** n</code> 은 2 의 n 제곱, <code>m //= 2</code> 는 m 을 2 로 나눈 몫으로 바꾸기, <code>_</code> 는 값을 쓰지 않는 반복 변수의 이름, <code>len(str(x))</code> 는 수 x 의 자릿수입니다.</p>
+<p class="cap">파이썬 · 다섯 모양을 세는 함수 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>def steps_log(n):              # n 을 1 아래로 내려갈 때까지 절반으로 줄이며 센다
+    m, c = n, 0
+    while m &gt;= 1:
+        c += 1
+        m //= 2
+    return c
+
+
+def steps_lin(n):              # 한 번 훑기
+    c = 0
+    for _ in range(n):
+        c += 1
+    return c
+
+
+def steps_nlogn(n):            # 훑으면서 한 칸마다 절반 줄이기를 한 번 한다
+    c = 0
+    for _ in range(n):
+        c += steps_log(n)
+    return c
+
+
+def steps_quad(n):             # 모든 쌍
+    c = 0
+    for _ in range(n):
+        for _ in range(n):
+            c += 1
+    return c
+
+
+def steps_exp(n):              # n 개 중 고르는 모든 방법(부분 집합)을 하나씩 세기 — n 이 작을 때만 직접
+    c = 0
+    for _ in range(2 ** n):
+        c += 1
+    return c
+
+
+for n in [8, 16]:
+    print(n, steps_log(n), steps_lin(n), steps_nlogn(n), steps_quad(n), steps_exp(n))
+print(1000, steps_log(1000), steps_lin(1000), steps_nlogn(1000), steps_quad(1000), len(str(2 ** 1000)), "자리")
+print("n 100 -&gt; 200:", steps_log(100), "-&gt;", steps_log(200), "|", steps_lin(100), "-&gt;", steps_lin(200),
+      "|", steps_nlogn(100), "-&gt;", steps_nlogn(200), "|", steps_quad(100), "-&gt;", steps_quad(200))
+print("nlogn 배수", round(steps_nlogn(200) / steps_nlogn(100), 4), "quad 배수", steps_quad(200) // steps_quad(100))
+print("2^n 은 n 이 1 늘 때", 2 ** 11 // 2 ** 10, "배, n 이 100 늘 때 2^100 =", 2 ** 100, "배")</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>8 4 8 32 64 256
+16 5 16 80 256 65536
+1000 10 1000 10000 1000000 302 자리
+n 100 -&gt; 200: 7 -&gt; 8 | 100 -&gt; 200 | 700 -&gt; 1600 | 10000 -&gt; 40000
+nlogn 배수 2.2857 quad 배수 4
+2^n 은 n 이 1 늘 때 2 배, n 이 100 늘 때 2^100 = 1267650600228229401496703205376 배</code></pre>
+<p>n = 8, 16 에서는 다섯 함수가 직접 센 횟수가 식의 값과 일치합니다(2ⁿ 은 n = 16 까지만 직접 셉니다. 그 이상은 시간이 너무 오래 걸려서입니다). 이제 n 을 움직여 다섯 모양이 어떻게 갈라지는지 봅니다.</p>
+
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 다섯 등급의 단계 수 — n 이 커지면</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>n 을 키우면서 다섯 선이 어떤 순서로 위로 올라가는지 봅니다. 세로 눈금은 자릿수(10 의 몇 제곱인가)입니다.</li>
+      <li>결과 창의 「n 이 두 배가 되면」 칸에서 등급마다 횟수가 몇 배가 되는지 읽습니다.</li>
+      <li>n 이 작을 때(1~5)와 클 때(40~60)에서 선의 순서가 같은지 견줍니다.</li>
+    </ol></div>
+  <canvas id="c2" aria-label="n 이 1 에서 60 까지 커질 때 절반 줄이기, 한 번 훑기, 훑으며 절반 줄이기, 모든 쌍, 모든 부분 집합의 단계 수를 자릿수 눈금으로 그린 다섯 개의 선. 현재 n 에 세로 점선이 있습니다."></canvas>
+  <div class="ctrl"><label for="e2">입력 크기 n</label><input type="range" id="e2" min="1" max="60" step="1" value="12"><output id="e2o"></output></div>
+  <div class="read" id="r2"></div>
+  <div class="legend"><span><span class="sw" style="background:var(--cg)"></span>절반 줄이기</span><span><span class="sw" style="background:var(--cb)"></span>한 번 훑기</span><span><span class="sw" style="background:var(--warn)"></span>훑으며 절반 줄이기</span><span><span class="sw" style="background:var(--ca)"></span>모든 쌍</span><span><span class="sw" style="background:var(--bad)"></span>모든 부분 집합</span></div>
+  <p class="where">세로축은 단계 수의 상용로그(10 을 몇 번 곱한 수인가)입니다. 한 칸 올라갈 때마다 단계 수가 10 배가 됩니다. 센 횟수는 위 파이썬 함수와 같은 방식으로 돌려 얻은 값이고, 2ⁿ 은 n = 16 까지 직접 센 값과 같음을 위에서 확인한 식을 씁니다.</p>
+</div>
+
+<p>0장 §3 에서 약속한 <b>&lsquo;n 이 두 배가 되면 몇 배가 되는가&rsquo;</b>를 여기서 정리합니다. 0장의 방법 A 는 n × (n − 1) 번이었고 n 이 100 에서 200 으로 가면 약 4 배였습니다. 다섯 모양과 방법 A·B 를 같은 표에 놓습니다.</p>
+<div class="tbwrap"><table id="tD">
+<tr><th>등급 (n 이 100 → 200)</th><th>100 일 때</th><th>200 일 때</th><th>몇 배</th></tr>
+<tr><td class="l">절반 줄이기</td><td id="d0a"></td><td id="d0b"></td><td id="d0c"></td></tr>
+<tr><td class="l">한 번 훑기 (0장 방법 B 는 n − 1)</td><td id="d1a"></td><td id="d1b"></td><td id="d1c"></td></tr>
+<tr><td class="l">훑으며 절반 줄이기</td><td id="d2a"></td><td id="d2b"></td><td id="d2c"></td></tr>
+<tr><td class="l">모든 쌍 (n × n)</td><td id="d3a"></td><td id="d3b"></td><td id="d3c"></td></tr>
+<tr><td class="l">0장 방법 A (n × (n − 1))</td><td id="d4a"></td><td id="d4b"></td><td id="d4c"></td></tr>
+<tr><td class="l">모든 부분 집합 (2ⁿ)</td><td id="d5a"></td><td id="d5b"></td><td id="d5c"></td></tr>
+</table></div>
+<p>읽는 법은 이렇습니다. <b>한 번 훑기는 2 배, 모든 쌍은 4 배</b>가 됩니다. 훑으며 절반 줄이기는 2 배보다 조금 많은 <b>약 <span data-v="dnl"></span> 배</b>이고, 이 &lsquo;조금&rsquo;이 절반 줄이기 횟수가 1 늘어난 몫입니다. 0장 방법 A 가 정확히 4 배가 아니라 <b><span data-v="dA"></span> 배</b>인 것은 n × (n − 1) 의 (n − 1) 이 두 배가 아니라 99 에서 199 로 늘기 때문입니다. 모든 부분 집합은 n 이 두 배가 아니라 <b>1 만 늘어도 2 배</b>가 되고, n 이 100 늘면 2<sup>100</sup> 배, 곧 <b><span data-v="d2pow"></span></b>의 배로 불어납니다. 이 어림이 알고리즘을 고를 때 가장 먼저 하는 일입니다. 단계 수를 식으로 쓰지 않아도, n 을 두 배로 했을 때 몇 배가 되는지만 알면 그 알고리즘이 어느 등급인지 보입니다.</p>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>빅오 — 상수와 낮은 차수는 버린다</h2>
+<div class="bridge">§2 에서는 0장 방법 A 의 n × (n − 1) 을 &lsquo;모든 쌍&rsquo;의 n × n 과 같은 줄에 놓았습니다. 정확한 식은 n² − n 인데도 n² 로 부른 이 약속을 이제 세어서 확인합니다.</div>
+<p>막히는 지점은 두 가지입니다. <b>1)</b> n² − n 과 n² 는 다른 식인데 같은 등급이라 불러도 될까요? <b>2)</b> 3n + 5 와 n 도 같은 등급일까요? 말로 답하기 전에 비율을 셉니다. 아래 두 줄은 각각 (n² − n) ÷ n² 와 (3n + 5) ÷ n 입니다.</p>
+<p><code>round(x, 4)</code> 는 x 를 소수 넷째 자리로 반올림, <code>lambda n: …</code> 는 이름 없는 한 줄 함수, <code>range(limit, 0, -1)</code> 은 limit 에서 1 까지 거꾸로 세는 반복입니다. <code>smallest_n0</code> 는 limit 에서 거꾸로 내려오며 f(n) ≤ c·g(n) 이 계속 성립하는 가장 작은 n 을 찾고, 하나라도 어긋나면 멈춥니다(끝까지 성립하지 않으면 <code>None</code>, 곧 &lsquo;없음&rsquo;입니다).</p>
+<p class="cap">파이썬 · 비율과 상수·문턱 찾기 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>for n in [10, 100, 1000, 10000]:
+    full = n * (n - 1)
+    print(n, full, n * n, round(full / (n * n), 4), "|", n - 1, round((n - 1) / n, 4))
+for n in [10, 100, 1000, 10000]:
+    print(n, 3 * n + 5, round((3 * n + 5) / n, 4))
+
+
+def smallest_n0(f, g, c, limit=10000):
+    # limit 에서부터 거꾸로 내려오며 f(n) &lt;= c*g(n) 이 계속 성립하는 가장 작은 n
+    n0 = None
+    for n in range(limit, 0, -1):
+        if f(n) &lt;= c * g(n):
+            n0 = n
+        else:
+            break
+    return n0
+
+
+print("n²−n ≤ 1·n :", smallest_n0(lambda n: n * n - n, lambda n: n, 1))
+print("n²−n ≤ 1·n² :", smallest_n0(lambda n: n * n - n, lambda n: n * n, 1))
+print("3n+5 ≤ 4·n :", smallest_n0(lambda n: 3 * n + 5, lambda n: n, 4))
+print("3n+5 ≤ 3·n :", smallest_n0(lambda n: 3 * n + 5, lambda n: n, 3))
+print("100n ≤ 1·n² :", smallest_n0(lambda n: 100 * n, lambda n: n * n, 1))
+print("n(n+1)/2 ≤ 1·n² :", smallest_n0(lambda n: n * (n + 1) // 2, lambda n: n * n, 1))</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>10 90 100 0.9 | 9 0.9
+100 9900 10000 0.99 | 99 0.99
+1000 999000 1000000 0.999 | 999 0.999
+10000 99990000 100000000 0.9999 | 9999 0.9999
+10 35 3.5
+100 305 3.05
+1000 3005 3.005
+10000 30005 3.0005
+n²−n ≤ 1·n : None
+n²−n ≤ 1·n² : 1
+3n+5 ≤ 4·n : 5
+3n+5 ≤ 3·n : None
+100n ≤ 1·n² : 100
+n(n+1)/2 ≤ 1·n² : 1</code></pre>
+<p>(n² − n) ÷ n² 는 n 이 커지면 0.9, 0.99, 0.999, 0.9999 로 <b>1 에 가까워집니다</b>. 낮은 차수 −n 이 차지하는 몫이 n 이 클수록 사라진다는 뜻입니다. (3n + 5) ÷ n 은 3.5, 3.05, 3.005 로 <b>3 에 가까워집니다</b>. 상수 5 의 몫이 사라지고 나면 n 의 <b>3 배</b>만 남습니다. 두 경우 모두 &lsquo;버려진 부분은 n 이 커질수록 작아지고, 남는 것은 일정한 배수&rsquo;입니다. 이것에 이름을 붙입니다.</p>
+<div class="key"><b class="h">빅오의 정의.</b> 어떤 양수 c 와 어떤 수 n₀ 가 있어서, <b>n ≥ n₀ 인 모든 n 에서</b> 아래가 성립하면 f(n) 은 <b class="term">빅오</b>(Big-O) <b>O(g(n))</b> 이라 합니다. 여기서 f(n) 은 알고리즘의 단계 수, g(n) 은 비교할 모양(n, n², …)이고, c 는 <b class="term">상수 배</b>(constant multiple), n₀ 는 <b class="term">문턱</b>(threshold)입니다.
+<div class="eq"><span class="eqlab">빅오: g 의 상수 c 배가 f 의 위에 있다</span>
+<math display="block"><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo>≤</mo><mi>c</mi><mo>·</mo><mi>g</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mspace width="1.5em"/><mtext>(</mtext><mi>n</mi><mo>≥</mo><msub><mi>n</mi><mn>0</mn></msub><mtext> 인 모든 </mtext><mi>n</mi><mtext>)</mtext></mrow></math>
+<span class="note">c·g(n) 이 n₀ 오른쪽에서는 f(n) 을 늘 덮고 있다는 뜻입니다. n₀ 왼쪽에서는 어떻든 상관없습니다.</span></div></div>
+<p>이 정의로 위의 두 물음에 답합니다. n² − n 은 c = 1 로 모든 n ≥ 1 에서 n² 아래라 <b>O(n²)</b> 이고, 3n + 5 는 c = 4 로 n ≥ 5 부터 4n 아래라 <b>O(n)</b> 입니다(n = 5 에서 20 ≤ 20, n = 4 에서는 17 &gt; 16 이라 문턱이 필요합니다). 위 파이썬의 마지막 여섯 줄이 그 찾기이고, 아래에서 식과 c 를 바꿔 직접 찾아봅니다. 정의의 두 조각이 각각 무엇을 &lsquo;버리는지&rsquo;는 이렇게 짝지어집니다.</p>
+<div class="tbwrap"><table><tr><th>정의의 조각</th><th class="l">무엇을 버립니까</th><th class="l">3n + 5 ≤ 4n 에서</th></tr>
+<tr><td>상수 c</td><td class="l">g 앞에 곱해진 상수 배입니다. c 를 마음대로 골라 덮으면 되니 O 의 표기에는 적지 않습니다.</td><td class="l">3n 의 3 은 c = 4 가 덮습니다 → O(n)</td></tr>
+<tr><td>문턱 n₀</td><td class="l">n₀ 보다 작은 n 에서의 모습입니다. 작은 n 에서 어긋나도 상관없습니다.</td><td class="l">n = 1~4 에서는 어긋나지만 n ≥ 5 부터 성립합니다</td></tr></table></div>
+<p>빅오가 말하는 것은 <b>한 방향</b>입니다. &lsquo;f 는 g 의 상수 배 위로 올라가지 않는다&rsquo;, 곧 f 를 g 로 위에서 누른다는 뜻입니다. 그래서 같은 식이 여러 g 아래에 들어갑니다. 3n + 5 는 O(n) 이면서 O(n²) 이기도 합니다(c = 1, n₀ = 5 면 n² 가 덮습니다. n = 5 에서 25 ≥ 20, n = 4 에서는 16 &lt; 17). 그러면 &lsquo;같은 등급&rsquo;은 어떻게 말할까요? 두 식이 <b>서로를</b> O 로 눌러 줄 때입니다. n² − n 은 n² 로 눌리고(c = 1), 반대로 n² 도 n² − n 으로 눌립니다. n² ≤ 2·(n² − n) 은 양변을 정리하면 0 ≤ n² − 2n, 곧 n ≥ 2 에서 성립하니 c = 2, n₀ = 2 입니다. 반면 n 은 n² 로 눌리지만 n² 는 n 으로 눌리지 않습니다. n² ≤ c·n 은 n ≤ c 일 때만 참이라 c 를 얼마로 골라도 n 이 커지면 깨지기 때문입니다(아래 실험 3 에서 g = n, f = n² − n 으로 같은 모습을 봅니다). 이렇게 양쪽이 서로 눌릴 때를 §5 에서 Θ 로 정확히 이름 붙입니다. 이 절에서 &lsquo;버린다&rsquo;는 O 를 적을 때 상수 배와 낮은 차수를 적지 않는다는 뜻이고, 그렇게 줄여 쓴 O(n²) 은 위쪽 한계로서 늘 참입니다.</p>
+
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · 문턱 n₀ 찾기 — 식과 상수 c 를 골라</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>식 f 와 비교할 모양 g 를 고르고 c 를 움직입니다. 주황 곡선 f 가 파랑 곡선 c·g 아래로 내려와 <b>그 뒤로 계속 머무는 첫 n</b> 이 문턱 n₀ 입니다.</li>
+      <li>c 를 줄이다 보면 어느 순간 &lsquo;문턱이 없다&rsquo;가 나옵니다. 그 c 의 경계가 어디인지 찾아봅니다. (예: 3n + 5 ≤ c·n)</li>
+      <li>g 를 n 으로 두고 f 를 n² − n 으로 바꿔 봅니다. 어떤 c 로도 문턱이 생기는지 확인합니다.</li>
+    </ol></div>
+  <div class="btns" id="fsel" role="group" aria-label="식 f 고르기"></div>
+  <div class="btns" id="gsel" role="group" aria-label="비교할 모양 g 고르기">
+    <button type="button" data-g="n" class="on">g = n</button>
+    <button type="button" data-g="n2">g = n²</button>
+  </div>
+  <canvas id="c3" aria-label="식 f 와 상수 c 를 곱한 g 의 곡선. f 가 c·g 아래로 내려와 머무는 첫 n 에 세로 점선이 있습니다."></canvas>
+  <div class="ctrl"><label for="e3">상수 c</label><input type="range" id="e3" min="1" max="200" step="1" value="4"><output id="e3o"></output></div>
+  <div class="read" id="r3"></div>
+  <div class="legend"><span><span class="sw" style="background:var(--ca)"></span>f(n)</span><span><span class="sw" style="background:var(--cb)"></span>c · g(n)</span></div>
+  <p class="where">문턱은 n = 1 부터 10000 까지 확인한 범위에서 찾습니다. 10000 보다 큰 n 은 이 화면이 확인하지 못하므로, &lsquo;계속 성립한다&rsquo;는 증명은 아래 본문의 식으로 합니다.</p>
+</div>
+
+<p>실험으로 정의를 확인할 수는 있지만 증명은 아닙니다. 증명은 식으로 합니다. 예를 들어 n² − n ≤ n² 은 양수 n 에서 −n 이 음수라 늘 성립하고, 3n + 5 ≤ 4n 은 양변에서 3n 을 빼면 5 ≤ n 이라 n ≥ 5 에서 성립합니다. 빅오가 위쪽 한계만 말하는 이 빈틈은 §5 에서 메웁니다. 또 로그의 밑은 2 든 10 이든 상관없습니다. 2 를 약 <span data-v="logratio"></span> 번 곱하면 10 이 되므로 n = 10<sup>b</sup> 일 때 log₂ n = <span data-v="logratio"></span> × b 이고, 곧 log₂ n 은 log₁₀ n 의 약 <span data-v="logratio"></span> 배입니다(n = 1000 에서 log₂ n ≈ <span data-v="lg1000"></span>, log₁₀ n = 3). 이 배수는 n 과 상관없는 상수라 c 가 덮어 버립니다. 그래서 밑을 적지 않고 <b>O(log n)</b> 이라 씁니다.</p>
+
+<h3>작은 n 에서는 약속이 뒤집힐 수 있다</h3>
+<p>빅오는 &lsquo;충분히 큰 n 에서의 약속&rsquo;입니다. 그래서 작은 n 에서는 등급이 낮은 쪽이 오히려 더 많은 단계를 쓸 수 있습니다. 세 알고리즘을 세워 두고 셉니다. P 는 원소마다 비교를 100 번 하는 알고리즘(<b>100n</b>), Q 는 모든 쌍을 비교하는 알고리즘(<b>n²</b>), R 은 원소마다 (절반 줄이기 횟수 × 10) 번 하는 알고리즘(<b>10 · n · h(n)</b>)입니다. 등급으로는 P 가 O(n), Q 가 O(n²) 이라 P 가 앞서야 하는데, 정말 그럴까요?</p>
+<p><code>sum(1 for n in range(1, 2001) if n * n &lt;= 100 * n)</code> 은 조건에 맞는 n 이 몇 개인지 세는 한 줄입니다.</p>
+<p class="cap">파이썬 · 세 알고리즘의 단계 수 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>def steps_log(n):
+    m, c = n, 0
+    while m &gt;= 1:
+        c += 1
+        m //= 2
+    return c
+
+
+def heavy_linear(a):           # 원소마다 비교를 100번
+    steps = 0
+    for _ in a:
+        for _ in range(100):
+            steps += 1
+    return steps
+
+
+def quadratic(a):              # 모든 쌍
+    steps = 0
+    for _ in a:
+        for _ in a:
+            steps += 1
+    return steps
+
+
+def n_log_n(a):                # 원소마다 (절반 줄이기 횟수) × 10 번
+    steps = 0
+    for _ in a:
+        for _ in range(10 * steps_log(len(a))):
+            steps += 1
+    return steps
+
+
+for n in [10, 50, 100, 200, 1000]:
+    a = list(range(n))
+    print(n, heavy_linear(a), quadratic(a), n_log_n(a))
+
+
+def stays_above(f, g, limit=2000):
+    # limit 에서 거꾸로 내려오며 f(n) &gt; g(n) 이 계속 성립하는 가장 작은 n
+    first = None
+    for n in range(limit, 0, -1):
+        if f(n) &gt; g(n):
+            first = n
+        else:
+            break
+    return first
+
+
+print("n² 가 100n 보다 계속 커지는 첫 n:", stays_above(lambda n: n * n, lambda n: 100 * n))
+print("n² 가 10n·절반횟수 보다 계속 커지는 첫 n:", stays_above(lambda n: n * n, lambda n: 10 * n * steps_log(n)))
+print("n² 가 100n 이하인 n 의 개수:", sum(1 for n in range(1, 2001) if n * n &lt;= 100 * n))</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>10 1000 100 400
+50 5000 2500 3000
+100 10000 10000 7000
+200 20000 40000 16000
+1000 100000 1000000 100000
+n² 가 100n 보다 계속 커지는 첫 n: 101
+n² 가 10n·절반횟수 보다 계속 커지는 첫 n: 71
+n² 가 100n 이하인 n 의 개수: 100</code></pre>
+<p>n = 10 에서는 Q(n²) 가 100 단계로 가장 적고, n = 50 에서도 Q 가 2500 단계로 P 의 5000 단계보다 적습니다. n = 100 에서 둘이 같아지고(10000), <b><span data-v="cross1"></span> 부터는 Q 가 계속 더 많이</b> 듭니다. R 과 Q 의 교차는 더 들쭉날쭉합니다. R 이 Q 보다 많다는 것은 10·n·h(n) &gt; n² 이고, 양변을 n 으로 나누면 <b>10·h(n) &gt; n</b> 입니다. h(n) 은 n 이 2 의 거듭제곱에 닿을 때 1 씩 늘어서, n = 32~63 에서는 h = <span data-v="h6"></span> 이라 n &lt; <span data-v="t6"></span> 일 때 R 이 더 많고, n = 64~127 에서는 h = <span data-v="h7"></span> 이라 n &lt; <span data-v="t7"></span> 일 때 R 이 더 많습니다. 그래서 h 가 뛰는 n = 64 에서 R 이 더 많은 기준이 <span data-v="t6"></span> 에서 <span data-v="t7"></span> 로 올라가, R 이 더 많은 구간이 한 번 끊겼다가 다시 이어집니다. 이 편의 계산으로 세어 보면 R 이 Q 보다 많은 n 은 <b><span data-v="rgq"></span></b>, 둘이 같은 n 은 <b><span data-v="req"></span></b>, Q 가 더 많은 n 은 <b><span data-v="rlq"></span></b> 입니다(확인한 범위: n = 1~2000). Q 가 R 보다 <b>계속</b> 많아지는 첫 n 은 <b><span data-v="cross2"></span></b> 입니다. 아래에서 n 을 움직여 봅니다.</p>
+
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · 작은 n 에서 뒤집히는 순서</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>n 을 10 에서 시작해 100 을 지나 400 까지 키우며 가장 적은 단계를 쓰는 알고리즘이 어떻게 바뀌는지 봅니다.</li>
+      <li>선이 서로 만나는 곳(교차)을 눈으로 찾고, 결과 창의 &lsquo;계속 커지는 첫 n&rsquo;과 견줍니다.</li>
+      <li>n = 50 과 n = 150 에서 어느 쪽이 이기는지 말해 봅니다.</li>
+    </ol></div>
+  <canvas id="c4" aria-label="P 는 100n, Q 는 n 의 제곱, R 은 10 곱하기 n 곱하기 절반 줄이기 횟수의 세 선. n 이 작은 구간에서는 Q 가 낮고 100 근처에서 교차합니다."></canvas>
+  <div class="ctrl"><label for="e4">입력 크기 n</label><input type="range" id="e4" min="1" max="400" step="1" value="50"><output id="e4o"></output></div>
+  <div class="read" id="r4"></div>
+  <div class="legend"><span><span class="sw" style="background:var(--cb)"></span>P · 100n</span><span><span class="sw" style="background:var(--ca)"></span>Q · n²</span><span><span class="sw" style="background:var(--cg)"></span>R · 10·n·h(n)</span></div>
+  <p class="where">단계 수는 위 파이썬과 같은 반복으로 센 값입니다. 가로는 n = 1~400, 세로는 단계 수 0~<span data-v="ymax4"></span> 입니다. Q(n²) 선은 n = <span data-v="cut4"></span> 부터 위 끝을 넘어 잘려 보이지만, 아래 숫자는 잘리지 않은 값입니다.</p>
+</div>
+
+<p>P 와 R 사이에도 같은 물음이 있습니다. R 은 O(n log n), P 는 O(n) 이라 &lsquo;P 가 앞서야 한다&rsquo;는 말이 여기서도 성립하는데, 위 실험의 가로 범위(n = 1~400)에서는 R 이 P 보다 계속 <b>적습니다</b>. R 이 P 보다 많다는 것은 10·n·h(n) &gt; 100·n, 곧 h(n) &gt; 10 이라서, h(n) 이 <span data-v="h11"></span> 이 되는 n = <b><span data-v="rgp"></span></b> 부터야 R 이 P 보다 많아집니다(n = <span data-v="eqp"></span> 에서는 같습니다). 점근 약속은 이렇게 한참 큰 n 에서야 나타나기도 합니다.</p>
+<div class="qna" data-q="그럼 O(n) 인 P 보다 O(n²) 인 Q 를 쓰는 게 낫나요?">n 이 100 이하로 정해져 있다면 그럴 수 있습니다. 빅오는 &lsquo;n 이 얼마든 늘 이긴다&rsquo;가 아니라 &lsquo;n 이 충분히 크면 결국 이긴다&rsquo;를 말합니다. 알고리즘을 고를 때는 등급과 함께 <b>내 n 이 어디쯤인지</b>를 봐야 합니다. 다만 Q 의 단계 수는 n 이 커질수록 P 와 벌어지는 속도가 빨라서, n 이 몇 배로 커질 수 있다면 P 쪽이 안전합니다.</div>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>절반씩 버리기 — 로그가 나오는 곳</h2>
+<div class="bridge">§2 에서 센 절반 줄이기 h(n) 은 숫자놀음이 아니라 <b>이분 탐색</b>이 쓰는 횟수입니다. 이 절에서 그 연결을 코드 줄과 함께 봅니다.</div>
+<p>목록 <code>[4, 8, 17, 23, 42, 55, 61, 99]</code> 에서 23 이 있는지 찾는다고 해 봅니다. 앞에서부터 하나씩 보면 최악에는 n 번을 봅니다. 여기서 막힙니다. 이미 <b>작은 수부터 큰 수로 줄 서 있다</b>는 사실을 쓸 수 있을까요? 쓸 수 있습니다. 가운데 칸을 보고 찾는 수와 견주면, 찾는 수가 더 크면 가운데와 그 왼쪽 전부를, 더 작으면 가운데와 그 오른쪽 전부를 한 번에 버릴 수 있습니다. 줄 서 있으니 버린 쪽에는 있을 수가 없기 때문입니다. 후보가 매번 절반으로 줄어드니, 이름은 <b class="term">이분 탐색</b>(binary search)입니다. 0장에서 &lsquo;절반씩 버리며 찾기&rsquo;로 예고한 바로 그 방법입니다. 낱말 둘을 정의합니다. <b class="term">정렬된</b>(sorted) 목록은 작은 수부터 큰 수로 줄 서 있는 목록이고(정렬 방법은 3장), <b class="term">최악의 경우</b>(worst case)는 같은 크기 n 의 입력 중 단계 수가 가장 많이 드는 입력입니다.</p>
+<p>비교는 &lsquo;가운데 칸 값과 찾는 값을 견주는 일&rsquo;을 1 번으로 셉니다(같은지·작은지를 한 번에 가린다고 봅니다). 아래 상자는 이분 탐색을 의사코드로 한 줄씩 따라가며, 후보가 줄어드는 모습을 그림 아래쪽에 쌓아 보여 줍니다.</p>
+<p><b>상자가 멈추는 줄.</b> 상자는 1번 줄(범위 정하기), 3번 줄(가운데 비교), 4·5·6번 줄(찾았다·왼쪽 버림·오른쪽 버림), 8번 줄(없음)에서 멈춥니다. 2번 줄(<code>while</code>)과 7번 줄(<code>}</code>)은 반복의 틀이라 따로 멈추지 않고, 3번 줄이 나타난 횟수가 곧 비교한 횟수입니다.</p>
+
+<div class="lab" id="L5">
+  <p class="labtitle">실험 5 · 이분 탐색을 한 줄씩 실행해 보기</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>다음 ▸ 을 눌러 3번 줄(비교)마다 후보가 얼마나 줄어드는지 그림 아래쪽의 막대로 봅니다.</li>
+      <li>예제를 「같은 목록 · 99 찾기」로 바꾸면 맨 끝 값이라 비교가 가장 많이 듭니다. 몇 번인지 세어 둡니다.</li>
+      <li>16개 예제로 바꿔 비교 횟수가 8개일 때보다 몇 번 늘었는지 봅니다. 칸이 두 배가 됐을 때 늘어난 비교 수가 §2 의 &lsquo;절반 줄이기&rsquo;와 같은지 견줍니다.</li>
+    </ol></div>
+  <div class="btns" id="bspre" role="group" aria-label="예제 고르기"></div>
+  <div class="stepper" id="sB" data-scene="algo1_doc_bsearch" data-title="이분 탐색 — 절반씩 버리기"></div>
+  <div class="read" id="r5"></div>
+  <p class="where">예제 「원래 예제 · 23 찾기」는 장면형 화면의 4장 이분 탐색(algo4_02)과 같은 입력이고, 상자의 줄과 설명도 같습니다. 나머지 예제는 같은 알고리즘을 다른 입력으로 다시 돌린 것입니다.</p>
+</div>
+
+<p>상자에서 센 비교 수를 같은 알고리즘의 파이썬 구현으로 확인합니다. 모든 원소와 없는 값(칸 사이와 맨 끝 바깥)을 다 찾아 가장 오래 걸린 비교 수가 바로 최악의 경우입니다.</p>
+<p><code>b.index(5)</code> 는 리스트 b 에서 5 가 있는 칸 번호를 알려 줍니다.</p>
+<p class="cap">파이썬 · 이분 탐색과 최악의 비교 수 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>def bsearch(a, x):
+    lo, hi, compares = 0, len(a) - 1, 0
+    while lo &lt;= hi:
+        mid = (lo + hi) // 2
+        compares += 1                  # a[mid] 와 x 를 견주는 일을 1번으로 센다
+        if a[mid] == x:
+            return mid, compares
+        if a[mid] &lt; x:
+            lo = mid + 1               # 왼쪽 절반을 버린다
+        else:
+            hi = mid - 1               # 오른쪽 절반을 버린다
+    return -1, compares
+
+
+def halvings(n):
+    m, c = n, 0
+    while m &gt;= 1:
+        c += 1
+        m //= 2
+    return c
+
+
+a = [4, 8, 17, 23, 42, 55, 61, 99]
+print(bsearch(a, 23), bsearch(a, 99), bsearch(a, 50))
+
+for n in [7, 8, 1000, 1024]:
+    a = list(range(n))
+    worst = 0
+    for x in a:                       # 있는 값 모두
+        worst = max(worst, bsearch(a, x)[1])
+    for x in a:                       # 없는 값(칸 사이)과 맨 끝 바깥
+        worst = max(worst, bsearch(a, x + 0.5)[1])
+    worst = max(worst, bsearch(a, -1)[1])
+    print(n, "최악 비교", worst, "절반 횟수", halvings(n))
+print(halvings(10 ** 6), halvings(10 ** 9))
+
+a16 = [3 * i + 2 for i in range(16)]
+print(bsearch(a16, 47), bsearch(a16, 30))
+
+b = [9, 2, 7, 1, 5]                   # 줄 서 있지 않은 목록
+print(b.index(5), bsearch(b, 5))</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>(3, 1) (7, 4) (-1, 3)
+7 최악 비교 3 절반 횟수 3
+8 최악 비교 4 절반 횟수 4
+1000 최악 비교 10 절반 횟수 10
+1024 최악 비교 11 절반 횟수 11
+20 30
+(15, 5) (-1, 4)
+4 (-1, 2)</code></pre>
+<p>첫 줄의 <code>(3, 1)</code> 은 &lsquo;3번 칸에서 1 번 비교로 찾았다&rsquo;는 뜻입니다. 23 은 가운데에 걸려서 한 번에 찾았고, 99 는 4 번, 없는 값 50 은 3 번 만에 &lsquo;없음&rsquo;(<code>-1</code>)이 나왔습니다. 칸이 7·8·1000·1024 일 때 최악의 비교 수는 3·4·10·11 이고, §2 의 절반 줄이기 횟수 h(n) 과 <b>정확히 같습니다</b>. 그래서 n 이 백만 개면 20 번, 10 억 개면 30 번의 비교면 됩니다(마지막 줄 앞의 <code>20 30</code>). 하나씩 보면 최악에 백만 번이니 이분 탐색은 &lsquo;n 이 두 배가 되어도 비교가 1 번만 느는&rsquo; <b>O(log n)</b> 입니다(모든 입력에 대한 위쪽 한계이고, 최악·최선의 경우와의 관계는 §5 에서 정리합니다).</p>
+<p><b>O(log n) 이라 불러도 되는 까닭.</b> 센 횟수 h(n) = ⌊log₂ n⌋ + 1 에 §3 의 정의를 적용합니다. ⌊x⌋ ≤ x 이니 h(n) ≤ log₂ n + 1 이고, n ≥ 2 이면 log₂ n ≥ 1 이라 1 ≤ log₂ n 입니다. 둘을 이으면 <b>h(n) ≤ 2·log₂ n</b>, 곧 <b>c = 2, n₀ = 2</b> 가 한 쌍입니다(n = 2 에서 h = 2 ≤ 2). n = 1 에서는 log₂ 1 = 0 이라 어떤 c 로도 h(1) = 1 을 덮을 수 없지만, n₀ = 2 가 바로 그런 작은 n 을 빼 줍니다. n = 2~100000 에서 h(n) &gt; 2·log₂ n 인 n 을 세어 보면 <b><span data-v="hfail"></span></b> 개입니다. 이렇게 바닥과 +1 은 c 와 n₀ 에 흡수되어 O(log n) 에서 사라집니다.</p>
+<p>마지막 두 줄은 이분 탐색이 <b>정렬된 목록에서만 맞다</b>는 반례입니다. 목록 <code>[9, 2, 7, 1, 5]</code> 는 줄 서 있지 않은데, 5 는 4번 칸에 있지만(<code>b.index(5)</code> = 4) 이분 탐색은 &lsquo;없음&rsquo;(<code>-1</code>)이라고 답했습니다. 가운데 7 이 5 보다 크다고 오른쪽 절반을 버렸는데, 그쪽에 5 가 있었기 때문입니다. 줄 서 있다는 전제가 있어야 &lsquo;버린 쪽에는 없다&rsquo;를 믿을 수 있고, 그래서 정렬(3장)을 탐색(4장)보다 먼저 배웁니다.</p>
+<div class="qna" data-q="후보가 절반씩 줄어드는데 왜 비교는 ⌊log₂ n⌋ + 1 번이고 log₂ n 번이 아닌가요?">후보가 1 개 남은 뒤에도 그 하나를 비교해 봐야 하기 때문입니다. 비교 한 번은 가운데 하나를 확인하고, 남는 후보는 많아야 절반입니다. n 이 8 이면 최악에 후보가 8 → 4 → 2 → 1 로 줄고, 후보가 1 개일 때의 비교까지 모두 4 번입니다. log₂ 8 = 3 에 그 마지막 비교 1 번을 더한 값이 ⌊log₂ n⌋ + 1 입니다. 이 +1 이 빅오에서 사라지는 까닭(c = 2, n₀ = 2)은 위 본문의 &lsquo;O(log n) 이라 불러도 되는 까닭&rsquo;에서 보입니다.</div>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>점근 표기 — O 만으로 모자랄 때, Θ</h2>
+<div class="bridge">§3 에서 빅오는 위쪽 한계만 말한다고 했습니다. 3n + 5 가 O(n) 이면서 O(n²) 이기도 하니, 이름만으로는 얼마나 정확한지 알 수 없습니다. 이 절은 그 빈틈을 아래쪽 한계까지 가두어 메웁니다.</div>
+<p>막힘은 이렇습니다. &lsquo;이 알고리즘은 O(n²) 이다&rsquo;는 &lsquo;n² 보다 느려지지는 않는다&rsquo;일 뿐, 정말 n² 만큼 드는지는 모릅니다. 아래쪽도 필요합니다. <b class="term">Ω</b>(오메가, 하한)는 빅오의 반대 방향으로 &lsquo;n 이 크면 g 의 c 배보다 아래로 내려가지 않는다&rsquo;이고, 둘을 함께 만족하는 것을 <b class="term">Θ</b>(세타, 정확한 차수)라 합니다. f 가 g 의 상수 배 <b>두 개 사이에 끼는</b> 경우입니다.</p>
+<div class="key"><b class="h">Θ 의 정의.</b> 양수 c₁, c₂ 와 n₀ 가 있어서 n ≥ n₀ 인 모든 n 에서 f 가 아래 두 값 사이에 있으면 f(n) = Θ(g(n)) 입니다.
+<div class="eq"><span class="eqlab">Θ: f 가 g 의 두 상수 배 사이에 끼인다</span>
+<math display="block"><mrow><msub><mi>c</mi><mn>1</mn></msub><mo>·</mo><mi>g</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo>≤</mo><mi>f</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo>≤</mo><msub><mi>c</mi><mn>2</mn></msub><mo>·</mo><mi>g</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow></math>
+<span class="note">오른쪽 부등호가 빅오, 왼쪽 부등호가 Ω 입니다. 둘이 함께 성립할 때만 Θ 라 합니다.</span></div></div>
+<p>예를 들어 f(n) = 3n² + 2n 이 Θ(n²) 임을 상자에서 확인합니다. c₁ = 3, c₂ = 4, n₀ = 2 를 고르고, 표의 값이 두 상수 배 사이에 끼이는지 한 줄씩 봅니다. 상자 코드의 <code>∃</code> 는 &lsquo;…가 있다&rsquo;는 뜻의 기호입니다.</p>
+<p><b>상자가 멈추는 줄.</b> 상자는 정의를 읽는 0·1번 줄, 예를 정하는 5번 줄, 상한·하한 곡선을 그리는 6·3번 줄, 문턱을 보는 2·3번 줄, 값을 확인하는 3번 줄, 결론의 7번 줄에서 멈춥니다. 4번 줄은 주석이라 멈추지 않습니다.</p>
+
+<div class="lab" id="L6">
+  <p class="labtitle">실험 6 · Θ 의 정의를 한 줄씩 확인하기</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>상한(4n²)과 하한(3n²)이 한 줄씩 그려지며 f 를 감싸는 모습을 봅니다.</li>
+      <li>n = 1 에서 f 가 상한을 넘는 단계를 찾습니다. 그래서 문턱 n₀ = 2 가 필요합니다.</li>
+      <li>끝에서 결과 창의 확인 표와 같은 값인지 견줍니다.</li>
+    </ol></div>
+  <div class="stepper" id="sA" data-scene="algo_br_asymptotic" data-title="Θ 정의 — f 가 g 의 두 상수 배 사이에"></div>
+  <div class="read" id="r6"></div>
+</div>
+<p class="cap">파이썬 · n = 0~10 에서 끼이는지 확인 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>f = lambda n: 3 * n * n + 2 * n
+for n in range(0, 11):
+    print(n, 3 * n * n, f(n), 4 * n * n, 3 * n * n &lt;= f(n) &lt;= 4 * n * n)</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>0 0 0 0 True
+1 3 5 4 False
+2 12 16 16 True
+3 27 33 36 True
+4 48 56 64 True
+5 75 85 100 True
+6 108 120 144 True
+7 147 161 196 True
+8 192 208 256 True
+9 243 261 324 True
+10 300 320 400 True</code></pre>
+<p>마지막 열이 <code>True</code> 인 줄이 끼는 n 입니다. <b>n = 1 에서만 <code>False</code></b> 입니다(f = 5 가 상한 4 를 넘습니다). n = 0 도 <code>True</code> 로 나오지만 0 ≤ 0 ≤ 0 이라 아무것도 말해 주지 않는 줄이고, 정의는 n ≥ n₀ = 2 부터 모두 성립함을 요구합니다. 그래서 <b>3n² + 2n = Θ(n²)</b> 입니다. 낮은 차수 2n 은 두 상수 사이에서 사라집니다.</p>
+<h3>O·Ω·Θ 와 최악·최선의 경우는 서로 다른 물음입니다</h3>
+<p>여기서 헷갈리기 쉬운 곳이 있습니다. 같은 알고리즘에 &lsquo;최악에는 O(n²), 최선에는 O(n)&rsquo;처럼 O 가 여러 번 나오고, 방금은 O 와 Θ 를 갈랐으니 둘이 같은 이야기처럼 보입니다. 사실은 <b>서로 다른 두 가지 물음</b>입니다.</p>
+<div class="tbwrap"><table><tr><th>물음</th><th class="l">무엇을 고릅니까</th><th class="l">선택지</th></tr>
+<tr><td>어떤 입력인가</td><td class="l">크기가 같은 n 인 입력들 중에서 단계 수를 잴 입력</td><td class="l"><b>최악의 경우</b>(§4, 가장 많이 드는 입력) · <b class="term">최선의 경우</b>(best case, 가장 적게 드는 입력) · <b class="term">평균의 경우</b>(average case, 입력마다 나올 확률을 정해 놓고 낸 평균. 이 장에서는 다루지 않습니다)</td></tr>
+<tr><td>어느 쪽으로 누르는가</td><td class="l">고른 입력의 단계 수 식을</td><td class="l">O(위로) · Ω(아래로) · Θ(양쪽으로)</td></tr></table></div>
+<p>이분 탐색(§4)으로 두 칸을 모두 채워 봅니다. 크기가 n 인 입력은 찾는 값이 어디 있느냐에 따라 갈립니다. 가장 많이 드는 입력의 비교 수는 h(n) 이라 <b>최악의 경우는 Θ(log n)</b> 이고, 가장 적게 드는 입력은 가운데에 걸리는 경우(상자의 23 찾기)로 n = 8 이든 n = 1000 이든 <span data-v="best8"></span> 번(<span data-v="best1000"></span> 번)이라 <b>최선의 경우는 Θ(1)</b> 입니다. 그리고 어떤 입력이든 h(n) 이하이니 &lsquo;이분 탐색의 단계 수는 <b>모든 입력에서</b> O(log n)&rsquo; 도 참입니다. 그래서 §4 의 &lsquo;이분 탐색은 O(log n)&rsquo; 은 입력을 가리지 않은 위쪽 한계로 읽으면 맞고, &lsquo;정확히 log n 만큼 든다&rsquo;는 뜻의 Θ(log n) 은 &lsquo;최악의 경우&rsquo;를 붙였을 때만 맞습니다.</p>
+<p>그런데 책이나 시험에서는 &lsquo;이 알고리즘은 O(n²) 이다&rsquo;라고만 적고 입력도 Θ 도 밝히지 않는 일이 많습니다. 이것은 정의가 아니라 <b>관례</b>입니다. 입력을 따로 밝히지 않으면 최악의 경우를 말하고, O 만 쓰면 가장 꼭 맞는 위쪽 한계(Θ 가 되는 모양)를 말한다고 읽습니다. 위험도 있습니다. 느슨한 상한도 O 로는 참이라서, n² 만큼 드는 알고리즘을 O(n³) 이라 적어도 거짓은 아니지만 알려 주는 것이 적습니다. 이 장에서 O 라고만 쓴 곳은 이 관례로 읽어 주시고, 헷갈릴 수 있는 자리에서는 &lsquo;최악의 경우&rsquo;나 Θ 를 적어 둡니다.</p>
+<p>이름 둘만 더 적어 둡니다. <b class="term">o</b>(작은 오)와 <b class="term">ω</b>(작은 오메가)는 &lsquo;모든 c 에 대해 성립한다&rsquo;를 요구하는 엄격한 상한·하한입니다. f ÷ g 가 0 으로(또는 무한대로) 가는 경우로, n = o(n²) 처럼 씁니다. 이 장에서는 쓰지 않습니다.</p>
+<div class="qna" data-q="삽입 정렬은 O(n²) 이고 Θ(n²) 라고 하는데, 둘 다 참인가요?">삽입 정렬(3장)의 <b>최악의 경우</b>(역순 입력)는 Θ(n²) 라서 O(n²) 도 자동으로 참입니다. 반대로 O(n²) 만 알면 정확히 n² 만큼 든다고는 말할 수 없습니다(O(n³) 도 느슨하게는 참입니다). 그래서 &lsquo;Θ(n²)&rsquo;가 더 강한 주장입니다. 최선의 경우(이미 정렬된 입력)는 따로 Θ(n) 입니다. 같은 알고리즘이어도 &lsquo;어떤 입력의&rsquo; 단계 수인지에 따라 O 와 Θ 가 달라집니다.</div>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>빠른 거듭제곱 — 곱셈 횟수가 비트 수가 된다</h2>
+<div class="bridge">§4 의 절반 줄이기는 탐색만의 일이 아닙니다. 계산에 쓰면 곱셈이 n − 1 번에서 약 log n 번으로 줄어듭니다.</div>
+<p><b>aⁿ 을 구하려면?</b> 단순하게는 a 를 n 번 곱하는 것이라 곱셈이 n − 1 번 듭니다. 3<sup>13</sup> 이면 12 번입니다. 여기서 막힙니다. 지수가 천만이어도 천만 번을 곱해야 할까요? 지수를 절반으로 줄이는 법이 있습니다. n 이 짝수면 aⁿ = (a²)<sup>n/2</sup>, 홀수면 aⁿ = a · (a²)<sup>(n−1)/2</sup> 입니다. 지수를 매번 절반(소수점 버림)으로 줄이니 반복은 절반 줄이기 횟수 h(n) 만큼, 곧 <b>n 을 2 진수로 썼을 때의 자릿수(비트 수)</b>만큼입니다. 이 방법을 <b class="term">빠른 거듭제곱</b>(fast exponentiation)이라 부릅니다.</p>
+<p>상자 코드의 <code>n &amp; 1</code> 은 &lsquo;맨 끝 비트가 1 인가(홀수인가)&rsquo;, <code>n &gt;&gt; 1</code> 은 &lsquo;지수를 한 비트 오른쪽으로 민다&rsquo;(= 2 로 나눈 몫)입니다. 비트가 1 일 때는 지금 밑을 결과에 곱하고, 매번 밑을 제곱합니다.</p>
+<p><b>상자가 멈추는 줄.</b> 상자는 1번 줄(시작), 3번 줄(비트 확인과 곱), 4·5번 줄(제곱과 지수 밀기), 7번 줄(끝)에서 멈춥니다. 2번 줄(<code>while</code>)은 틀이라 멈추지 않고 건너뜁니다.</p>
+
+<div class="lab" id="L7">
+  <p class="labtitle">실험 7 · 3<sup>13</sup> 을 빠른 거듭제곱으로</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>13 을 2 진수로 쓴 1101 의 비트를 끝에서부터 하나씩 확인하는 3번 줄을 봅니다.</li>
+      <li>&lsquo;지금까지 곱셈&rsquo;이 단계마다 몇 번으로 늘어나는지, 단순 반복의 12 번과 견줍니다.</li>
+      <li>마지막 단계의 곱셈 수가 비트 수 4 와 비트가 1 인 개수 3 의 합인지 확인합니다.</li>
+    </ol></div>
+  <div class="stepper" id="sP" data-scene="algo_br_fastpow" data-title="빠른 거듭제곱 — 3의 13제곱"></div>
+  <div class="read" id="r7"></div>
+</div>
+<p class="cap">파이썬 · 빠른 거듭제곱과 곱셈 횟수 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>def fast_pow(a, n):
+    result, mults = 1, 0
+    while n &gt; 0:
+        if n &amp; 1:                 # 지수의 맨 끝 비트가 1 이면 지금 밑을 곱한다
+            result *= a
+            mults += 1
+        a *= a                    # 밑을 제곱
+        mults += 1
+        n &gt;&gt;= 1                   # 지수를 한 비트 오른쪽으로
+    return result, mults
+
+
+print(fast_pow(3, 13), 3 ** 13)
+for n in [13, 100, 1000, 10 ** 5]:
+    print(n, fast_pow(1, n)[1], n - 1, n.bit_length())   # 밑이 1 이어도 곱셈 횟수는 같다</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>(1594323, 7) 1594323
+13 7 12 4
+100 10 99 7
+1000 16 999 10
+100000 23 99999 17</code></pre>
+<p>첫 줄이 상자와 같은 결과(1594323, 곱셈 7 번)입니다. 이어지는 줄은 지수 n 과 그때의 곱셈 횟수, 단순 반복의 n − 1, 그리고 n 의 비트 수입니다. 곱셈 횟수는 n = 100 이면 10, n = 100000 이면 23 으로, 비트 수의 한 배에서 두 배 사이에 있습니다. 비트 하나마다 제곱 한 번, 그리고 비트가 1 이면 곱 한 번이 더 드니까요. 마지막 제곱은 결과에 쓰이지 않지만 코드가 세므로 곱셈 수에 들어 있습니다. n 이 두 배가 될 때 곱셈은 많아야 2 번 늘어나니 <b>O(log n)</b> 입니다.</p>
+<p><b>이 곱셈 횟수는 어떤 가정 위에서 셉니까?</b> 위에서는 곱셈 한 번을 0장처럼 1 단계로 셌습니다. 이 가정은 곱하는 수가 컴퓨터가 한 번에 다루는 크기(<b class="term">기계어 한 단위</b>(machine word), 보통 64 비트, 곧 약 <span data-v="w64"></span> 미만의 수) 안에 있을 때 맞습니다. 3 의 거듭제곱은 3<sup><span data-v="k3"></span></sup> 까지 이 안에 들어오고, 그다음부터는 넘칩니다. 지수가 100000 이면 결과 3<sup>100000</sup> 은 <span data-v="d3e5"></span> 자리 수(지수 13 이면 <span data-v="d3e13"></span> 자리)라서 이런 큰 수끼리의 곱셈 한 번은 더 이상 1 단계가 아닙니다. 파이썬은 큰 정수를 여러 조각으로 나눠 곱하므로 자릿수가 늘수록 곱셈 한 번이 오래 걸립니다. 그래서 이 절의 O(log n) 은 <b>곱셈 횟수</b>의 등급이고, 수가 커지는 경우의 총 시간은 이 횟수에 곱셈 한 번의 비용이 더해져 달라집니다. 곱할 때마다 나머지를 취해 수를 한 번에 다루는 크기 안에 붙들어 두는 방법이 있고, 정수론을 다루는 <a href="../../algo.html#scene=algo2_06">2장 심화의 정수론·수론 절</a>에서 만납니다.</p>
+</section>
+
+<section id="sec7">
+<h2><span class="no">7</span>분할상환 — 가끔 비싸도 한 번당 몫은 싸다</h2>
+<div class="bridge">§3 의 빅오는 한 번의 일을 셉니다. 어떤 일은 보통은 싸고 가끔만 비싼데, 이럴 때 &lsquo;한 번의 최악&rsquo;으로만 세면 너무 비관적이 됩니다.</div>
+<p>예가 <b class="term">동적 배열</b>(dynamic array)에 값을 하나씩 덧붙이는 <code>push</code> 입니다. 파이썬 리스트에 <code>append</code> 를 부르는 일이 바로 이것입니다. 동적 배열은 칸 수가 정해진 연속된 칸 모음에서 시작해 칸이 꽉 차면 더 큰 새 칸으로 전부 옮겨 담습니다. 이 장에서는 계산하기 쉽게 두 배로 키운다고 합니다(실제로 키우는 비율은 구현마다 다릅니다). 배열은 2장에서 정식으로 배우니, 지금은 &lsquo;맨 끝에 값을 하나 덧붙이는 연산&rsquo;이라고만 알면 됩니다. 칸이 남으면 덧붙이는 일 1 단계, 꽉 찼으면 지금 든 값 전부를 새 칸으로 복사한 뒤 덧붙이니 (복사 size 번 + 1 번) 단계입니다. 복사 한 번은 값 하나를 옮기는 일이라, §6 과 같은 가정(값이 한 번에 다루는 크기 안)에서 1 단계로 셉니다. 한 번의 push 가 최악에는 n 단계라고 해서 n 번 push 를 n × n 이라 하면 지나친 어림입니다. 복사는 칸이 꽉 찼을 때만, 곧 크기가 1, 2, 4, 8, … 일 때만 일어나기 때문입니다.</p>
+<p>이렇게 한 번의 최악이 아니라 <b>같은 연산을 n 번 이어서 했을 때의 총비용을 n 으로 나눈 몫</b>을 따지는 방법을 <b class="term">분할상환 분석</b>(amortized analysis)이라 하고, 그 몫을 <b class="term">분할상환 비용</b>(amortized cost)이라 부릅니다. 이 몫은 §5 의 &lsquo;평균의 경우&rsquo;와 <b>다른 것</b>입니다. 평균의 경우는 입력마다 나올 확률을 가정하고 낸 평균이지만, 분할상환 비용에는 확률이 없습니다. push 를 몇 번 이어서 하든 총비용이 3n 이하라는 보장이어서, 가장 나쁜 순서로 해도 성립하는 최악 쪽의 보장입니다. 이 절에서는 헷갈리지 않도록 이 몫을 &lsquo;한 번당 몫&rsquo;이라 부릅니다(상자 제목의 &lsquo;평균&rsquo;도 같은 뜻입니다). 복사 비용의 합은 등비수열의 합입니다.</p>
+<div class="eq"><span class="eqlab">복사 비용의 합 (등비수열)</span>
+<math display="block"><mrow><mn>1</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>4</mn><mo>+</mo><mo>⋯</mo><mo>+</mo><msup><mn>2</mn><mi>k</mi></msup><mo>=</mo><msup><mn>2</mn><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>−</mo><mn>1</mn></mrow></math>
+<span class="note">복사가 일어나는 크기는 n − 1 이하이므로 합은 2n 을 넘지 않습니다. n 번의 push 총비용은 (각 push 1 단계) n + (복사 합 &lt; 2n) 이라 <b>3n 이하</b>이고, 한 번당 몫은 3 이하입니다.</span></div>
+<p><b>상자가 멈추는 줄.</b> 상자는 push 마다 5번 줄(그냥 덧붙임)이나 1·2·3·5번 줄(꽉 차서 두 배로 키워 복사 뒤 덧붙임)에서 멈추고, 끝에서 6번 줄로 총비용을 읽습니다. 4번 줄(<code>capacity ← capacity·2</code>)은 2번 줄이 이미 보이는 &lsquo;두 배 크기로 키움&rsquo;과 같은 일을 값으로 적는 줄이라, 상자는 따로 강조하지 않고 한 장면에 묶어 보여 줍니다. 상자의 기록에서 센 결과, 한 번이라도 나온 줄은 <span id="amLines">…</span> 이고 한 번도 나오지 않은 줄은 <span id="amSkip">…</span> 입니다(0번 줄은 함수 머리입니다).</p>
+
+<div class="lab" id="L8">
+  <p class="labtitle">실험 8 · push 8 번의 비용</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>어느 push 에서 &lsquo;리사이즈!&rsquo;가 나오는지, 그때 비용이 얼마인지 봅니다.</li>
+      <li>비용 막대에서 비싼 push 가 얼마나 드문지 봅니다.</li>
+      <li>마지막 단계에서 총비용과 8 번의 한 번당 몫(총비용 ÷ 8)을 읽고, 3n = 24 와 견줍니다.</li>
+    </ol></div>
+  <div class="stepper" id="sM" data-scene="algo_br_amort" data-title="동적 배열 push — 가끔 비싸도 한 번당 몫은 O(1)"></div>
+  <div class="read" id="r8"></div>
+</div>
+<p>마지막 줄의 <code>all(조건 for n in range(…))</code> 은 모든 n 에서 조건이 참인지 묻는 한 줄입니다.</p>
+<p class="cap">파이썬 · push 비용과 총비용 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>def push_costs(n):
+    cap, size, costs = 1, 0, []
+    for _ in range(n):
+        if size == cap:           # 꽉 찼으면 두 배 칸으로 옮긴다: 복사 size 번 + 넣기 1번
+            costs.append(size + 1)
+            cap *= 2
+        else:
+            costs.append(1)
+        size += 1
+    return costs
+
+
+print(push_costs(8), sum(push_costs(8)))
+for n in [100, 1000, 100000]:
+    t = sum(push_costs(n))
+    print(n, t, round(t / n, 4), 3 * n)
+print(all(sum(push_costs(n)) &lt;= 3 * n for n in range(1, 10001)))</code></pre>
+<p class="cap">실행 결과</p>
+<pre class="out"><code>[1, 2, 3, 1, 5, 1, 1, 1] 15
+100 227 2.27 300
+1000 2023 2.023 3000
+100000 231071 2.3107 300000
+True</code></pre>
+<p>첫 줄이 상자의 비용 [1, 2, 3, 1, 5, 1, 1, 1] 과 같고 합이 15 입니다. 1 만 번까지 모든 n 에서 총비용이 3n 이하임을 마지막 줄(<code>True</code>)이 확인합니다. n = 100 이면 총비용 227, 한 번당 몫 2.27 로 상한 3 아래에 있고, n 이 커져도 2.3 근처에 머뭅니다. 한 번의 push 는 가끔 n 단계가 들지만 한 번당 몫은 상수입니다. 그래서 push 는 <b>분할상환 O(1)</b> 입니다.</p>
+</section>
+
+<section id="sec8">
+<h2><span class="no">8</span>마스터 정리 — 나눠 푸는 알고리즘의 단계 수 (선택)</h2>
+<div class="bridge">이 절은 8장에서 배울 <b>분할 정복</b>(문제를 같은 모양의 더 작은 문제 여러 개로 쪼개 푸는 방법)의 단계 수를 미리 읽는 도구입니다. 낯설면 건너뛰고 8장에서 다시 와도 됩니다. §9 이후는 이 절 없이도 그대로 읽힙니다.</div>
+<p>3장의 병합 정렬은 크기 n 의 목록을 절반 크기 둘로 나눠 각각 푼 뒤 합치는 데 n 단계를 씁니다. 크기 n 문제의 단계 수를 T(n) 이라 하면, 이 사정을 그대로 식으로 쓴 것이 <b class="term">점화식</b>(recurrence)입니다. 크기 n 문제의 비용을 더 작은 같은 문제의 비용으로 적은 식입니다.</p>
+<div class="eq"><span class="eqlab">점화식의 일반형</span>
+<math display="block"><mrow><mi>T</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo>=</mo><mi>a</mi><mo>·</mo><mi>T</mi><mo stretchy="false">(</mo><mfrac><mi>n</mi><mi>b</mi></mfrac><mo stretchy="false">)</mo><mo>+</mo><mi>f</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow></math>
+<span class="note">a 는 하위 문제의 개수, n ÷ b 는 각 하위 문제의 크기, f(n) 은 나누고 합치는 데 드는 비용입니다. 병합 정렬은 a = 2, b = 2, f(n) = n 입니다.</span></div>
+<p>막힘은 이 식을 풀어 T(n) 의 등급을 알려면 손으로 펼치는 것이 번거롭다는 점입니다. 먼저 세어 봅니다. 세 점화식을 파이썬으로 그대로 계산해, T(1) = 1 에서 n = 2<sup>k</sup> 일 때 값을 봅니다.</p>
+<p>함수가 자기 자신을 다시 부르는 것을 <b class="term">재귀</b>(recursion)라 합니다. 아래 <code>t_merge(n // 2)</code> 가 그 모양이고, <code>return 1 if n &lt;= 1 else …</code> 는 n 이 1 이하이면 1 을, 아니면 뒤의 식을 돌려준다는 한 줄입니다.</p>
+<p class="cap">파이썬 · 세 점화식을 계산 (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>def t_merge(n):                   # T(n) = 2T(n/2) + n
+    return 1 if n &lt;= 1 else 2 * t_merge(n // 2) + n
+
+
+def t_leaf(n):                    # T(n) = 2T(n/2) + 1
+    return 1 if n &lt;= 1 else 2 * t_leaf(n // 2) + 1
+
+
+def t_top(n):                     # T(n) = 2T(n/2) + n²
+    return 1 if n &lt;= 1 else 2 * t_top(n // 2) + n * n
+
+
+for k in [4, 8, 12, 16]:
+    n = 2 ** k
+    print(n, t_merge(n), round(t_merge(n) / (n * k), 4), t_leaf(n), round(t_leaf(n) / n, 4), t_top(n), round(t_top(n) / (n * n), 4))</code></pre>
+<p class="cap">실행 결과 (열: n, T(n), T ÷ (n·k), T₁(n), T₁ ÷ n, T₃(n), T₃ ÷ n²)</p>
+<pre class="out"><code>16 80 1.25 31 1.9375 496 1.9375
+256 2304 1.125 511 1.9961 130816 1.9961
+4096 53248 1.0833 8191 1.9998 33550336 1.9998
+65536 1114112 1.0625 131071 2.0 8589869056 2.0</code></pre>
+<p>n = 2<sup>k</sup> 일 때 k 는 log₂ n 입니다. 첫 점화식 T(n) = 2T(n/2) + n 은 T 를 n·log₂ n 으로 나눈 값이 1.25, 1.125, 1.083, 1.0625 로 <b>1 에 다가갑니다</b>(n 에 비례하는 몫 하나가 더 있어서 천천히 다가갑니다). 곧 Θ(n log n) 입니다. 합치는 비용이 1 뿐인 T₁(n) = 2T₁(n/2) + 1 은 T₁ ÷ n 이 2 에 가까워 Θ(n), 합치는 비용이 n² 인 T₃(n) = 2T₃(n/2) + n² 은 T₃ ÷ n² 이 2 에 가까워 Θ(n²) 입니다. 세 점화식은 합치는 비용 f 만 다른데 답이 Θ(n), Θ(n log n), Θ(n²) 로 갈렸습니다. 점화식마다 이렇게 세어 볼 수는 없으니, 이 차이가 어디서 오는지부터 봐야 합니다.</p>
+<p>일이 어느 층에서 일어나는지를 모아 보면 보입니다. <b class="term">재귀 트리</b>(recursion tree)는 문제를 나눈 모양을 위에서 아래로 그린 그림입니다. 맨 위(0층)에 크기 n 문제 하나가 있고, 한 층 내려갈 때마다 문제 하나가 크기 n ÷ b 인 문제 a 개로 갈라집니다. 크기 1 이 되면 더 나뉘지 않고 멈추는데, 이 맨 아래 문제들을 <b class="term">잎</b>(leaf)이라 부릅니다. j 층에는 문제가 a<sup>j</sup> 개 있고 각각 합치는 데 f(n ÷ b<sup>j</sup>) 가 드니, 그 층의 일은 다음과 같습니다.</p>
+<div class="eq"><span class="eqlab">재귀 트리의 j 층이 하는 일</span>
+<math display="block"><mrow><msup><mi>a</mi><mi>j</mi></msup><mo>·</mo><mi>f</mi><mo stretchy="false">(</mo><mfrac><mi>n</mi><msup><mi>b</mi><mi>j</mi></msup></mfrac><mo stretchy="false">)</mo></mrow></math>
+<span class="note">잎은 크기 1 문제라 각각 1 단계(T(1) = 1)입니다.</span></div>
+<p>n = <span data-v="tn"></span>, a = b = 2 로 위 세 점화식을 층마다 합친 표입니다. 마지막 줄의 합계는 위 파이썬의 T(<span data-v="tn"></span>) 과 같습니다.</p>
+<div class="tbwrap"><table id="tTree"><thead><tr><th>층</th><th>문제 수</th><th>문제 크기</th><th>f = 1 일 때 층의 일</th><th>f = n 일 때 층의 일</th><th>f = n² 일 때 층의 일</th></tr></thead><tbody id="tTreeB"></tbody></table></div>
+<p>층의 일이 위에서 아래로 어떻게 달라지는지 읽습니다. f = 1 은 <span data-v="s1"></span> 으로 <b>아래로 갈수록 늘어서</b> 맨 아래 잎이 가장 크고, 답은 잎의 수 <span data-v="tleaf"></span> 에서 정해져 Θ(n) 입니다. f = n 은 <span data-v="sn"></span> 으로 <b>모든 층이 같아서</b> (층 수) × (한 층의 일) 이 되고, 층 수가 log₂ n 에 비례하니 Θ(n log n) 입니다. f = n² 은 <span data-v="sn2"></span> 으로 <b>위로 갈수록 커서</b> 맨 위의 f(n) 이 전체를 정하니 Θ(n²) 입니다. 잎의 수는 층 수만큼 a 를 곱한 a<sup>(층 수)</sup> 이고 층 수는 log<sub>b</sub> n 이라, 아래 등식으로 n<sup>log<sub>b</sub> a</sup> 가 됩니다(n = <span data-v="tn"></span> 이면 2<sup>3</sup> = 8 = 8<sup>1</sup>).</p>
+<div class="eq"><span class="eqlab">잎의 수</span>
+<math display="block"><mrow><msup><mi>a</mi><mrow><msub><mi>log</mi><mi>b</mi></msub><mi>n</mi></mrow></msup><mo>=</mo><msup><mi>n</mi><mrow><msub><mi>log</mi><mi>b</mi></msub><mi>a</mi></mrow></msup></mrow></math>
+<span class="note">양변에 log<sub>b</sub> 를 취하면 둘 다 (log<sub>b</sub> n)·(log<sub>b</sub> a) 가 됩니다.</span></div>
+<p>따라서 맨 아래(잎의 수 n<sup>log<sub>b</sub> a</sup>)와 맨 위(f(n))의 크기를 견주면 어느 쪽이 전체를 정하는지 알 수 있습니다. 이 비교를 어떤 a, b, f 에서나 한 번에 가르는 것이 아래 규칙입니다.</p>
+<div class="key"><b class="h">마스터 정리 (master theorem).</b> 하위 문제들이 만드는 &lsquo;잎&rsquo;의 총량 <b>n<sup>log_b a</sup></b> 와 합치는 비용 <b>f(n)</b> 의 크기를 비교합니다.
+<div class="eq"><span class="eqlab">세 경우</span>
+<math display="block"><mrow><mtext>1)&#160;</mtext><mi>f</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mtext>&#160;이 더 작다 →&#160;</mtext><mi>T</mi><mo>=</mo><mi>Θ</mi><mo stretchy="false">(</mo><msup><mi>n</mi><mrow><msub><mi>log</mi><mi>b</mi></msub><mi>a</mi></mrow></msup><mo stretchy="false">)</mo></mrow></math>
+<math display="block"><mrow><mtext>2)&#160;비슷하다 →&#160;</mtext><mi>T</mi><mo>=</mo><mi>Θ</mi><mo stretchy="false">(</mo><msup><mi>n</mi><mrow><msub><mi>log</mi><mi>b</mi></msub><mi>a</mi></mrow></msup><mo>·</mo><mi>log</mi><mspace width="0.2em"/><mi>n</mi><mo stretchy="false">)</mo></mrow></math>
+<math display="block"><mrow><mtext>3)&#160;</mtext><mi>f</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mtext>&#160;이 더 크다 →&#160;</mtext><mi>T</mi><mo>=</mo><mi>Θ</mi><mo stretchy="false">(</mo><mi>f</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow></math>
+<span class="note">1)·3) 의 &lsquo;더 작다·더 크다&rsquo;는 n 의 거듭제곱 하나(n<sup>0.1</sup> 같은 것)만큼은 차이 날 때를 말합니다. a = b = 2 에서 f = n ÷ log n 은 n 보다 작지만 그만큼은 아니라서 세 경우 어디에도 들어가지 않고, 이 규칙은 답을 주지 못합니다. 3) 에는 f 가 너무 들쭉날쭉하지 않다는 조건도 하나 더 붙습니다. 이 장에서는 그 조건 없이 위 세 점화식의 모양만 읽습니다.</span></div></div>
+<p>이 규칙은 위 층별 표에서 본 모양(아래로 늘면 잎, 같으면 층 수를 곱함, 줄면 꼭대기)을 그대로 일반화한 것입니다. 위 세 점화식은 a = 2, b = 2 라 n<sup>log₂ 2</sup> = n 입니다. f = 1 은 n 보다 작으니 1) 로 Θ(n), f = n 은 같으니 2) 로 Θ(n log n), f = n² 은 더 크니 3) 으로 Θ(n²) 이고, 위 표의 비율과 일치합니다. 이분 탐색의 T(n) = T(n/2) + 1 은 a = 1, b = 2 라 n<sup>log₂ 1</sup> = n⁰ = 1 로 f = 1 과 같으니 2) 로 Θ(log n) 이 됩니다. 아래 상자는 병합 정렬의 경우를 한 줄씩 보여 줍니다.</p>
+<p><b>상자가 멈추는 줄.</b> 상자는 0·1번 줄에서 식을 세우고, 2·3번 줄에서 두 양을 견주고, 3·5번 줄과 5·7번 줄에서 병합 정렬의 답을 냅니다. 이어 4번 줄(f 가 더 작은 변형)과 6번 줄(f 가 더 큰 변형)을 보이고, 7번 줄에서 마칩니다. 상자 설명의 &lsquo;분수령(watershed)&rsquo;은 잎의 총량 n<sup>log<sub>b</sub> a</sup> 와 f(n) 이 같아지는 경계를 부르는 이름이고, &lsquo;로그 인수 하나가 붙는다&rsquo;는 위 표에서 모든 층이 같을 때 곱해지는 층 수 log₂ n 입니다.</p>
+
+<div class="lab" id="L9">
+  <p class="labtitle">실험 9 · 마스터 정리를 한 줄씩 적용해 보기</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>두 막대(잎의 총량 n<sup>log_b a</sup> 과 합치는 비용 f(n))가 어떤 때 같은 높이가 되는지 봅니다.</li>
+      <li>f 가 더 작을 때와 더 클 때의 두 변형(마지막 두 단계)에서 결과가 어떻게 달라지는지 위의 표와 견줍니다.</li>
+    </ol></div>
+  <div class="stepper" id="sT" data-scene="algo_br_master" data-title="마스터 정리 — T(n) = 2T(n/2) + n"></div>
+  <div class="read" id="r9"></div>
+</div>
+</section>
+
+<section id="sec9">
+<h2><span class="no">9</span>다섯 등급을 단계 예산으로 비교하기</h2>
+<div class="bridge">§2 는 n 을 정해 놓고 단계 수를 읽었습니다. 이번에는 거꾸로, <b>쓸 수 있는 단계의 수(예산)</b>를 정해 놓고 등급마다 n 을 얼마까지 다룰 수 있는지 묻습니다.</div>
+<p>예산이 100 만 단계라 해 봅니다. 한 번 훑기는 n = 100 만까지, 모든 쌍은 n = 1000 까지 다룹니다. 이렇게 예산 B 에서 다룰 수 있는 가장 큰 n 을 등급마다 찾는 코드를 씁니다. 찾는 방법은 이분 탐색과 같습니다. 답 n 이 늘어나면 단계 수도 늘어나므로, 예산 안에 드는 n 의 범위를 절반씩 좁힙니다.</p>
+<p><code>10 ** 6</code> 은 10 의 6 제곱, 곧 100 만입니다.</p>
+<p class="cap">파이썬 · 예산 안에서 가장 큰 n (파일 하나로 저장해 그대로 실행)</p>
+<pre><code>def steps_log(n):
+    m, c = n, 0
+    while m &gt;= 1:
+        c += 1
+        m //= 2
+    return c
+
+
+def largest_n(cost, budget):
+    # cost(n) 이 budget 이하인 가장 큰 n (cost 는 n 이 커지면 늘어나는 함수) — 절반씩 좁혀 찾는다
+    lo, hi = 1, 1
+    while cost(hi) &lt;= budget:
+        hi *= 2
+    while lo &lt; hi - 1:
+        mid = (lo + hi) // 2
+        if cost(mid) &lt;= budget:
+            lo = mid
+        else:
+            hi = mid
+    return lo
+
+
+for budget in [10 ** 6, 10 ** 8, 10 ** 10]:
+    print(budget,
+          largest_n(lambda n: n, budget),
+          largest_n(lambda n: n * steps_log(n), budget),
+          largest_n(lambda n: n * n, budget),
+          largest_n(lambda n: 2 ** n, budget))
+
+print("n=1000 에서 n² ÷ n·절반횟수 =", 1000 ** 2 // (1000 * steps_log(1000)),
+      "· n=10^6 에서 =", (10 ** 6) ** 2 // (10 ** 6 * steps_log(10 ** 6)))</code></pre>
+<p class="cap">실행 결과 (열: 예산, 한 번 훑기, 훑으며 절반 줄이기, 모든 쌍, 모든 부분 집합)</p>
+<pre class="out"><code>1000000 1000000 62500 1000 19
+100000000 100000000 4347826 10000 26
+10000000000 10000000000 344827586 100000 33
+n=1000 에서 n² ÷ n·절반횟수 = 100 · n=10^6 에서 = 50000</code></pre>
+<p>예산이 100 배(10<sup>6</sup> → 10<sup>8</sup>)가 되면 한 번 훑기는 n 이 100 배, 모든 쌍은 <b>10 배</b>(제곱근), 모든 부분 집합은 n 이 겨우 <b>7 만큼</b>(19 → 26)만 늘어납니다. 절반 줄이기는 n 이 2<sup>예산</sup> 까지 가도 단계가 예산 안이라 사실상 한도가 없습니다. 마지막 줄은 한 등급을 낮추는 값입니다. 모든 쌍을 훑으며 절반 줄이기로 바꾸면 n = 1000 에서 <b>100 배</b>, n = 100 만에서 <b>5 만 배</b> 적은 단계로 끝납니다. 아래에서 예산을 바꿔 봅니다.</p>
+
+<div class="lab" id="L10">
+  <p class="labtitle">실험 10 · 예산으로 본 등급표</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>예산을 100 배씩 키우며 다섯 등급의 최대 n 이 각각 몇 배가 되는지 읽습니다.</li>
+      <li>모든 부분 집합의 최대 n 이 예산이 아무리 커져도 얼마나 천천히 느는지 봅니다.</li>
+    </ol></div>
+  <div class="btns" id="bud" role="group" aria-label="단계 예산 고르기">
+    <button type="button" data-b="1000000" class="on">예산 10⁶</button>
+    <button type="button" data-b="100000000">예산 10⁸</button>
+    <button type="button" data-b="10000000000">예산 10¹⁰</button>
+  </div>
+  <canvas id="c10" aria-label="선택한 예산에서 한 번 훑기, 훑으며 절반 줄이기, 모든 쌍, 모든 부분 집합이 다룰 수 있는 가장 큰 n 을 자릿수 눈금의 가로 막대로 비교한 그림"></canvas>
+  <div class="read" id="r10"></div>
+  <p class="where">막대 길이는 최대 n 의 자릿수(상용로그)입니다. 값은 위 파이썬과 같은 방식(절반씩 좁히기)으로 구한 것입니다.</p>
+</div>
+</section>
+
+<section id="sec10">
+<h2><span class="no">10</span>연습</h2>
+<p>앞의 실험에서 직접 따라가 본 것만으로 풀 수 있는 문제입니다.</p>
+
+<div class="ex" data-a="1">
+  <p><b>문제 1.</b> 입력 크기 n 이 100 에서 200 으로 두 배가 되면, &lsquo;n 칸을 훑으며 칸마다 절반 줄이기를 한 번 하는&rsquo; 알고리즘의 단계 수는 약 몇 배가 됩니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q1" value="0"> 정확히 2 배</label>
+    <label><input type="radio" name="q1" value="1"> 약 2.3 배</label>
+    <label><input type="radio" name="q1" value="2"> 약 4 배</label>
+    <label><input type="radio" name="q1" value="3"> 약 8 배</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s1"></span></details>
+</div>
+
+<div class="ex" data-a="2">
+  <p><b>문제 2.</b> f(n) = 3n + 5 가 모든 n ≥ n₀ 에서 4·n 이하가 되는 가장 작은 n₀ 는 얼마입니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q2" value="0"> 1</label>
+    <label><input type="radio" name="q2" value="1"> 3</label>
+    <label><input type="radio" name="q2" value="2"> 5</label>
+    <label><input type="radio" name="q2" value="3"> 8</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s2"></span></details>
+</div>
+
+<div class="ex" data-a="1">
+  <p><b>문제 3.</b> 정렬된 1024 개 목록에서 이분 탐색이 최악의 경우 하는 비교는 몇 번입니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q3" value="0"> 10 번</label>
+    <label><input type="radio" name="q3" value="1"> 11 번</label>
+    <label><input type="radio" name="q3" value="2"> 512 번</label>
+    <label><input type="radio" name="q3" value="3"> 1024 번</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s3"></span></details>
+</div>
+
+<div class="ex" data-a="1">
+  <p><b>문제 4.</b> 칸이 1 개인 빈 동적 배열에 값을 8 번 덧붙일 때(꽉 차면 두 배 칸으로 옮겨 담습니다) 총 단계는 얼마입니까? (일 한 번이 1 단계, 복사 한 번도 1 단계)</p>
+  <div class="opts">
+    <label><input type="radio" name="q4" value="0"> 8</label>
+    <label><input type="radio" name="q4" value="1"> 15</label>
+    <label><input type="radio" name="q4" value="2"> 24</label>
+    <label><input type="radio" name="q4" value="3"> 36</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s4"></span></details>
+</div>
+
+<div class="ex" data-a="2">
+  <p><b>문제 5.</b> n = 50 일 때 알고리즘 P(<b>100n</b> 단계)와 Q(<b>n²</b> 단계) 중 단계가 적은 쪽은 어디이고, 이것이 &lsquo;P 가 O(n) 이니 더 빠르다&rsquo;와 어긋나는 까닭은 무엇입니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q5" value="0"> P 가 적다 (O(n) 이 O(n²) 보다 작으므로)</label>
+    <label><input type="radio" name="q5" value="1"> 둘이 같다</label>
+    <label><input type="radio" name="q5" value="2"> Q 가 적다 (빅오는 n 이 충분히 클 때의 약속이므로)</label>
+    <label><input type="radio" name="q5" value="3"> 판정할 수 없다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s5"></span></details>
+</div>
+</section>
+
+<section id="sec11">
+<h2><span class="no">11</span>이 장의 마무리 — 막힐 때마다 도구가 하나씩 생겼다</h2>
+<p>이 장은 &lsquo;같은 답, 다른 비용&rsquo;이라는 막힘에서 출발했습니다. 단계를 센 뒤(§1), 단계 수가 자라는 모양에 이름을 붙였고(§2), 상수와 낮은 차수를 버리는 약속을 <b>빅오</b>로 정의했습니다(§3). 그 약속은 작은 n 에서는 뒤집힐 수 있음도 세어서 보았습니다. 그다음에는 이름이 붙은 모양이 알고리즘에서 어디서 나오는지 보았습니다. 절반씩 버리는 이분 탐색이 O(log n) 이고(§4), 위·아래를 함께 가두면 Θ 이며(§5), 비트 수만큼만 곱하는 빠른 거듭제곱도 O(log n) 이고(§6), 가끔 비싼 일은 한 번당 몫(총비용 ÷ 횟수)으로 보아 분할상환 O(1) 이며(§7), 나눠 푸는 알고리즘의 단계 수는 재귀 트리의 층별 합과 마스터 정리로 읽습니다(§8). 마지막으로 예산으로 보면 한 등급의 차이가 얼마나 큰지 알게 됩니다(§9).</p>
+<p>2장에서는 이 자를 그대로 들고 자료를 담는 그릇(배열·연결 리스트·스택·큐·해시 테이블)을 비교합니다. 그릇마다 넣고 꺼내고 찾는 단계 수의 등급이 어떻게 갈리는지가 2장의 물음입니다. §7 의 동적 배열 이야기도 2장에서 이어집니다.</p>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="0001-algo00-intro.html">← 이전 (0장)</a><a class="ghost" href="../index.html">홈으로</a><a class="ghost" href="../../algo.html#scene=algo2_01">다음 (2장) — 장면형으로 →</a></nav>
+
+</main>
+
+<script>
+/* 알고리즘 실험실 1 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {ca:cv('--ca'),cb:cv('--cb'),cg:cv('--cg'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),good:cv('--good'),code:cv('--code'),tint:cv('--tint'),rule:cv('--rule'),accent:cv('--accent'),warn:cv('--warn')};}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function out(id,t){var e=$(id);if(e)e.textContent=t;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function comma(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+function GP(id,H){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));
+  var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:W<560,col:COL()};}
+function G(id,r,rm){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));var mob=W<560;return GP(id,Math.round(W*(mob?(rm||r*1.3):r)));}
+function rrect(x,a,b,w,h,r){x.beginPath();if(x.roundRect){x.roundRect(a,b,w,h,r);}else{x.rect(a,b,w,h);}}
+function fmtBig(b){var s=b.toString();if(s.length<=9)return comma(s);return s.charAt(0)+'.'+s.slice(1,3)+' × 10<sup>'+(s.length-1)+'</sup> ('+s.length+'자리)';}
+function fmtN(v){return (typeof v==='bigint')?fmtBig(v):comma(v);}
+
+/*ALGO-BEGIN*/
+/* §1 — 1 부터 n 까지의 합: 하나씩 더하기 / 공식 */
+function sumLoop(n){var t=1,a=0;for(var k=2;k<=n;k++){t+=k;a++;}return {total:t,ops:a};}
+function sumFormula(n){var o=0,t=n+1;o++;t=n*t;o++;t=Math.floor(t/2);o++;return {total:t,ops:o};}
+/* §2 — 다섯 모양을 세는 함수(파이썬 steps_* 와 같은 순서) */
+function stepsLog(n){var m=n,c=0;while(m>=1){c++;m=Math.floor(m/2);}return c;}
+function stepsLin(n){var c=0;for(var i=0;i<n;i++)c++;return c;}
+function stepsNlogn(n){var c=0;for(var i=0;i<n;i++)c+=stepsLog(n);return c;}
+function stepsQuad(n){var c=0;for(var i=0;i<n;i++)for(var j=0;j<n;j++)c++;return c;}
+function stepsExp(n){return BigInt(1)<<BigInt(n);}
+/* §3 — 문턱 찾기·세 알고리즘 */
+function smallestN0(f,g,c,limit){limit=limit||10000;var n0=null;for(var n=limit;n>=1;n--){if(f(n)<=c*g(n))n0=n;else break;}return n0;}
+function staysAbove(f,g,limit){limit=limit||2000;var first=null;for(var n=limit;n>=1;n--){if(f(n)>g(n))first=n;else break;}return first;}
+function heavyLinear(n){var s=0;for(var i=0;i<n;i++)for(var k=0;k<100;k++)s++;return s;}
+function nLogN10(n){var s=0,h=stepsLog(n);for(var i=0;i<n;i++)for(var k=0;k<10*h;k++)s++;return s;}
+/* §4 — 이분 탐색 */
+function bsearch(a,x){var lo=0,hi=a.length-1,cmp=0;
+  while(lo<=hi){var mid=Math.floor((lo+hi)/2);cmp++;
+    if(a[mid]===x)return {idx:mid,cmp:cmp};
+    if(a[mid]<x)lo=mid+1;else hi=mid-1;}
+  return {idx:-1,cmp:cmp};}
+function worstCmp(n){var a=[],i,w=0;for(i=0;i<n;i++)a.push(i);
+  for(i=0;i<n;i++){w=Math.max(w,bsearch(a,i).cmp,bsearch(a,i+0.5).cmp);}
+  return Math.max(w,bsearch(a,-1).cmp);}
+/* §6 — 빠른 거듭제곱의 곱셈 횟수 */
+function fastPow(a,n){var r=1,m=0;while(n>0){if(n&1){r*=a;m++;}a*=a;m++;n=Math.floor(n/2);}return {result:r,mults:m};}
+function bitLen(n){var c=0;while(n>0){c++;n=Math.floor(n/2);}return c;}
+function popCount(n){var c=0;while(n>0){if(n&1)c++;n=Math.floor(n/2);}return c;}
+/* §7 — push 비용 */
+function pushCosts(n){var cap=1,size=0,cs=[];for(var i=0;i<n;i++){if(size===cap){cs.push(size+1);cap*=2;}else cs.push(1);size++;}return cs;}
+function sumArr(a){var s=0;for(var i=0;i<a.length;i++)s+=a[i];return s;}
+/* §8 — 점화식 */
+function tMerge(n){return n<=1?1:2*tMerge(Math.floor(n/2))+n;}
+function tLeaf(n){return n<=1?1:2*tLeaf(Math.floor(n/2))+1;}
+function tTop(n){return n<=1?1:2*tTop(Math.floor(n/2))+n*n;}
+/* §9 — 예산 안에서 가장 큰 n */
+function largestN(cost,budget){var lo=1,hi=1;while(cost(hi)<=budget)hi*=2;while(lo<hi-1){var mid=Math.floor((lo+hi)/2);if(cost(mid)<=budget)lo=mid;else hi=mid;}return lo;}
+/*ALGO-END*/
+
+/* ── 본문 숫자 ── */
+var VALS={};
+(function(){
+  var d1=stepsNlogn(100),d2=stepsNlogn(200),a1=100*99,a2=200*199;
+  VALS.dnl=(d2/d1).toFixed(2);VALS.dA=(a2/a1).toFixed(2);
+  VALS.d2pow=(BigInt(1)<<BigInt(100)).toString().length+' 자리 수';
+  VALS.logratio=(Math.log2(10)).toFixed(2);
+  function put(id,a,b,c){out(id+'a',a);out(id+'b',b);out(id+'c',c);}
+  put('d0',String(stepsLog(100)),String(stepsLog(200)),'+'+(stepsLog(200)-stepsLog(100)));
+  put('d1',comma(stepsLin(100)),comma(stepsLin(200)),(stepsLin(200)/stepsLin(100)).toFixed(2)+' 배');
+  put('d2',comma(d1),comma(d2),(d2/d1).toFixed(2)+' 배');
+  var q1=stepsQuad(100),q2=stepsQuad(200);
+  put('d3',comma(q1),comma(q2),(q2/q1).toFixed(2)+' 배');
+  put('d4',comma(a1),comma(a2),(a2/a1).toFixed(2)+' 배');
+  var e1=stepsExp(100),e2=stepsExp(200);
+  $('d5a').innerHTML=fmtBig(e1);$('d5b').innerHTML=fmtBig(e2);$('d5c').innerHTML='2<sup>100</sup> 배 (n 이 100 늘어서)';
+  Array.prototype.forEach.call(document.querySelectorAll('[data-v]'),function(e){var k=e.getAttribute('data-v');if(VALS[k]!=null)e.textContent=VALS[k];});
+})();
+
+/* ── 실험 1 : 합 ── */
+function L1draw(){
+  var n=val('e1');out('e1o',String(n));
+  var A=sumLoop(n),B=sumFormula(n),g=GP('c1',$('c1').getBoundingClientRect().width<560?150:130),x=g.x,W=g.W,C=g.col,mob=g.mob;
+  var lx=mob?10:16,barL=lx+(mob?104:150),barW=W-barL-(mob?58:76),bh=mob?28:30,top=14,mx=Math.max(A.ops,B.ops,1);
+  x.font='700 '+(mob?12:13)+'px '+FONT;x.textBaseline='middle';
+  [['① 하나씩 더하기',A.ops,C.ca],['② 공식',B.ops,C.cg]].forEach(function(it,k){var y=top+k*(bh+14);
+    x.fillStyle=C.soft;x.textAlign='left';x.fillText(it[0],lx,y+bh/2);
+    x.fillStyle=C.gr;rrect(x,barL,y,barW,bh,6);x.fill();
+    x.fillStyle=it[2];rrect(x,barL,y,Math.max(3,barW*it[1]/mx),bh,6);x.fill();
+    x.fillStyle=C.ink;x.fillText(comma(it[1]),barL+barW+8,y+bh/2);});
+  var n2=2*n,A2=sumLoop(n2);
+  var h='<div class="row"><span>n = <b>'+n+'</b> · 두 방법의 답 <b>'+comma(A.total)+'</b> 와 <b>'+comma(B.total)+'</b> '+ok(A.total===B.total&&B.total===n*(n+1)/2)+'</span></div>'
+   +'<div class="row"><span>① 하나씩 더하기: 덧셈 <b>'+comma(A.ops)+'</b> 번</span><span>식 n − 1 = <b>'+(n-1)+'</b> '+ok(A.ops===n-1)+'</span></div>'
+   +'<div class="row"><span>② 공식: <b>'+B.ops+'</b> 번 (덧셈·곱셈·나눗셈 각 1)</span></div>'
+   +'<div class="row"><span>n 이 두 배('+n2+')가 되면 ① 은 <b>'+comma(A2.ops)+'</b> 번(<b>'+(A2.ops/A.ops).toFixed(2)+'</b> 배), ② 는 <b>'+sumFormula(n2).ops+'</b> 번(<b>1</b> 배)'+'</span></div>';
+  rd('r1',h);
+}
+$('e1').addEventListener('input',L1draw);
+
+/* ── 실험 2 : 다섯 등급 ── */
+var NM2=60,C2=null;
+function curves2(){if(C2)return C2;C2={log:[],lin:[],nl:[],quad:[],exp:[]};
+  for(var n=1;n<=NM2;n++){C2.log.push(Math.log10(stepsLog(n)));C2.lin.push(Math.log10(stepsLin(n)));C2.nl.push(Math.log10(stepsNlogn(n)));C2.quad.push(Math.log10(stepsQuad(n)));C2.exp.push(Math.log10(Number(stepsExp(n))));}
+  return C2;}
+function L2draw(){
+  var n=val('e2');out('e2o',String(n));
+  var g=G('c2',0.6,0.95),x=g.x,W=g.W,H=g.H,C=g.col,mob=g.mob,cu=curves2();
+  var pl=mob?46:58,pr=mob?12:20,pt=14,pb=H-(mob?34:38),gw=W-pl-pr,gh=pb-pt,ymax=18.5;
+  function X(v){return pl+gw*(v-1)/(NM2-1);}function Y(v){return pb-gh*v/ymax;}
+  x.textBaseline='alphabetic';x.strokeStyle=C.rule;x.lineWidth=1;x.font='11px '+FONT;x.fillStyle=C.soft;
+  var sup=['1','10³','10⁶','10⁹','10¹²','10¹⁵','10¹⁸'];
+  for(var k=0;k<=6;k++){var yy=Y(3*k);x.beginPath();x.moveTo(pl,yy);x.lineTo(pl+gw,yy);x.stroke();x.textAlign='right';x.fillText(sup[k],pl-6,yy+4);}
+  [1,10,20,30,40,50,60].forEach(function(v){x.textAlign='center';x.fillText(String(v),X(v),pb+15);});
+  x.textAlign='center';x.fillText('입력 크기 n',pl+gw/2,H-6);
+  function line(arr,col){x.strokeStyle=col;x.lineWidth=2.4;x.beginPath();arr.forEach(function(v,i){var px=X(i+1),py=Y(v);if(i===0)x.moveTo(px,py);else x.lineTo(px,py);});x.stroke();}
+  line(cu.log,C.cg);line(cu.lin,C.cb);line(cu.nl,C.warn);line(cu.quad,C.ca);line(cu.exp,C.bad);
+  x.strokeStyle=C.accent;x.lineWidth=1.2;x.setLineDash([4,4]);x.beginPath();x.moveTo(X(n),pt);x.lineTo(X(n),pb);x.stroke();x.setLineDash([]);
+  [[cu.log,C.cg],[cu.lin,C.cb],[cu.nl,C.warn],[cu.quad,C.ca],[cu.exp,C.bad]].forEach(function(p){x.fillStyle=p[1];x.beginPath();x.arc(X(n),Y(p[0][n-1]),4.5,0,7);x.fill();x.strokeStyle=C.card;x.lineWidth=1.5;x.stroke();});
+  var F=[['절반 줄이기',stepsLog],['한 번 훑기',stepsLin],['훑으며 절반 줄이기',stepsNlogn],['모든 쌍',stepsQuad],['모든 부분 집합',stepsExp]];
+  var h='<div class="row"><span>n = <b>'+n+'</b></span></div>';
+  F.forEach(function(f,i){var a=f[1](n),b=f[1](2*n),r;
+    if(i===4){r='<b>2<sup>'+n+'</sup> 배</b> ('+fmtBig(b/a)+')';}
+    else if(i===0){r='<b>+'+(b-a)+'</b> 번 ('+a+' → '+b+')';}
+    else{r='<b>'+(b/a).toFixed(2)+'</b> 배';}
+    h+='<div class="row"><span>'+f[0]+': <b>'+fmtN(a)+'</b></span><span>n 이 두 배('+(2*n)+')가 되면 '+r+'</span></div>';});
+  rd('r2',h);
+}
+$('e2').addEventListener('input',L2draw);
+
+/* ── 실험 3 : 문턱 n₀ ── */
+var FS=[
+  {k:'n2m',t:'n² − n',f:function(n){return n*n-n;}},
+  {k:'l3',t:'3n + 5',f:function(n){return 3*n+5;}},
+  {k:'h100',t:'100n',f:function(n){return 100*n;}},
+  {k:'tri',t:'n(n+1)/2',f:function(n){return n*(n+1)/2;}},
+  {k:'q5',t:'5n² + 3n + 8',f:function(n){return 5*n*n+3*n+8;}}
+];
+var FI=1,GK='n';
+function gfun(n){return GK==='n'?n:n*n;}
+function buildF(){var box=$('fsel');box.innerHTML='';
+  FS.forEach(function(o,i){var b=document.createElement('button');b.type='button';b.textContent='f = '+o.t;b.setAttribute('data-i',String(i));if(i===FI)b.className='on';
+    b.addEventListener('click',function(){FI=i;Array.prototype.forEach.call(box.querySelectorAll('button'),function(c,j){c.classList.toggle('on',j===i);});L3draw();});box.appendChild(b);});}
+Array.prototype.forEach.call($('gsel').querySelectorAll('button'),function(b){b.addEventListener('click',function(){GK=b.getAttribute('data-g')==='n2'?'n2':'n';
+  Array.prototype.forEach.call($('gsel').querySelectorAll('button'),function(c){c.classList.toggle('on',c===b);});L3draw();});});
+function L3draw(){
+  var c=val('e3');out('e3o',String(c));
+  var fo=FS[FI],f=fo.f,n0=smallestN0(f,gfun,c,10000);
+  var NM=n0===null?60:Math.max(30,Math.min(300,Math.ceil(n0*1.6)));
+  var g=G('c3',0.5,0.85),x=g.x,W=g.W,H=g.H,C=g.col,mob=g.mob;
+  var pl=mob?14:20,pr=14,pt=14,pb=H-(mob?34:36),gw=W-pl-pr,gh=pb-pt;
+  var ymax=Math.max(f(NM),c*gfun(NM))*1.05;
+  function X(v){return pl+gw*(v-1)/(NM-1);}function Y(v){return pb-gh*Math.min(1,v/ymax);}
+  x.strokeStyle=C.rule;x.lineWidth=1;x.beginPath();x.moveTo(pl,pb);x.lineTo(pl+gw,pb);x.moveTo(pl,pt);x.lineTo(pl,pb);x.stroke();
+  x.fillStyle=C.soft;x.font='11px '+FONT;x.textAlign='center';
+  var step=NM<=40?5:(NM<=120?20:50);for(var v=step;v<=NM;v+=step)x.fillText(String(v),X(v),pb+15);
+  x.fillText('입력 크기 n (1~'+NM+')',pl+gw/2,H-6);
+  if(n0!==null){x.fillStyle=C.tint;x.globalAlpha=0.7;x.fillRect(X(n0),pt,pl+gw-X(n0),gh);x.globalAlpha=1;}
+  function curve(fn,col){x.strokeStyle=col;x.lineWidth=2.4;x.beginPath();for(var n=1;n<=NM;n++){var px=X(n),py=Y(fn(n));if(n===1)x.moveTo(px,py);else x.lineTo(px,py);}x.stroke();}
+  curve(f,C.ca);curve(function(n){return c*gfun(n);},C.cb);
+  if(n0!==null){x.strokeStyle=C.accent;x.lineWidth=1.4;x.setLineDash([4,4]);x.beginPath();x.moveTo(X(n0),pt);x.lineTo(X(n0),pb);x.stroke();x.setLineDash([]);
+    x.fillStyle=C.accent;x.font='700 12px '+FONT;x.textAlign=X(n0)>W*0.75?'right':'left';x.fillText('n₀ = '+n0,X(n0)+(X(n0)>W*0.75?-5:5),pt+12);}
+  var gname=GK==='n'?'n':'n²';
+  var h='<div class="row"><span>식 f(n) = <b>'+esc(fo.t)+'</b> · 비교할 모양 g(n) = <b>'+gname+'</b> · 상수 c = <b>'+c+'</b></span></div>';
+  if(n0===null){h+='<div class="row"><span>n = 10000 에서도 f(n) = <b>'+comma(f(10000))+'</b> 가 c·g(n) = <b>'+comma(c*gfun(10000))+'</b> 보다 큽니다. <span class="no">이 c 로는 문턱이 없습니다</span> — c 를 키워 보세요.</span></div>';}
+  else{h+='<div class="row"><span>문턱 n₀ = <b>'+n0+'</b> '+ok(true)+' (n = '+n0+' 에서 f = <b>'+comma(f(n0))+'</b> ≤ c·g = <b>'+comma(c*gfun(n0))+'</b>)</span></div>';
+    if(n0>1)h+='<div class="row"><span>한 칸 앞 n = '+(n0-1)+' 에서는 f = <b>'+comma(f(n0-1))+'</b> &gt; c·g = <b>'+comma(c*gfun(n0-1))+'</b> 라 성립하지 않습니다</span></div>';
+    else h+='<div class="row"><span>n = 1 부터 이미 성립하므로 문턱은 1 입니다</span></div>';
+    h+='<div class="row"><span>그래서 이 c 에서 f(n) = <b>O('+gname+')</b> 입니다 (확인한 범위: n = 1~10000).</span></div>';}
+  rd('r3',h);
+}
+$('e3').addEventListener('input',L3draw);
+
+/* ── 실험 4 : 작은 n 에서 뒤집힘 ── */
+var CROSS1=staysAbove(function(n){return n*n;},function(n){return 100*n;},2000);
+var CROSS2=staysAbove(function(n){return n*n;},function(n){return 10*n*stepsLog(n);},2000);
+var C4=null,NM4=400;
+function curves4(){if(C4)return C4;C4={p:[],q:[],r:[]};for(var n=1;n<=NM4;n++){C4.p.push(100*n);C4.q.push(n*n);C4.r.push(10*n*stepsLog(n));}return C4;}
+function L4draw(){
+  var n=val('e4');out('e4o',String(n));
+  var g=G('c4',0.5,0.85),x=g.x,W=g.W,H=g.H,C=g.col,mob=g.mob,cu=curves4();
+  var pl=mob?14:20,pr=14,pt=14,pb=H-(mob?34:36),gw=W-pl-pr,gh=pb-pt,ymax=100*NM4*1.0;
+  function X(v){return pl+gw*(v-1)/(NM4-1);}function Y(v){return pb-gh*Math.min(1,v/ymax);}
+  x.strokeStyle=C.rule;x.lineWidth=1;x.beginPath();x.moveTo(pl,pb);x.lineTo(pl+gw,pb);x.moveTo(pl,pt);x.lineTo(pl,pb);x.stroke();
+  x.fillStyle=C.soft;x.font='11px '+FONT;x.textAlign='center';[1,100,200,300,400].forEach(function(v){x.fillText(String(v),X(v),pb+15);});
+  x.fillText('입력 크기 n (세로는 단계 수 0~'+comma(ymax)+', 넘으면 위에서 잘림)',pl+gw/2,H-6);
+  function line(arr,col){x.strokeStyle=col;x.lineWidth=2.4;x.beginPath();arr.forEach(function(v,i){var px=X(i+1),py=Y(v);if(i===0)x.moveTo(px,py);else x.lineTo(px,py);});x.stroke();}
+  line(cu.p,C.cb);line(cu.q,C.ca);line(cu.r,C.cg);
+  x.strokeStyle=C.accent;x.lineWidth=1.2;x.setLineDash([4,4]);x.beginPath();x.moveTo(X(n),pt);x.lineTo(X(n),pb);x.stroke();x.setLineDash([]);
+  [[cu.p,C.cb],[cu.q,C.ca],[cu.r,C.cg]].forEach(function(p){x.fillStyle=p[1];x.beginPath();x.arc(X(n),Y(p[0][n-1]),4.5,0,7);x.fill();x.strokeStyle=C.card;x.lineWidth=1.5;x.stroke();});
+  var P=heavyLinear(n),Q=stepsQuad(n),R=nLogN10(n),mn=Math.min(P,Q,R),nm=[];
+  if(P===mn)nm.push('P');if(Q===mn)nm.push('Q');if(R===mn)nm.push('R');
+  rd('r4','<div class="row"><span>n = <b>'+n+'</b></span><span>가장 적은 단계: <b>'+nm.join(' · ')+'</b> ('+comma(mn)+')</span></div>'
+   +'<div class="row"><span>P(100n) <b>'+comma(P)+'</b></span><span>Q(n²) <b>'+comma(Q)+'</b></span><span>R(10·n·h(n)) <b>'+comma(R)+'</b> · h = '+stepsLog(n)+'</span></div>'
+   +'<div class="row"><span>Q 가 P 보다 <b>계속</b> 많아지는 첫 n = <b>'+CROSS1+'</b></span><span>Q 가 R 보다 계속 많아지는 첫 n = <b>'+CROSS2+'</b> (확인한 범위: 2000 까지)</span></div>');
+}
+$('e4').addEventListener('input',L4draw);
+
+/* ── 실험 5 : 이분 탐색 상자 ── */
+var A8=[4,8,17,23,42,55,61,99],A16=[];for(var iq=0;iq<16;iq++)A16.push(3*iq+2);
+var BSP=[
+  {t:'원래 예제 · 23 찾기',A:A8,x:23},
+  {t:'같은 목록 · 99 찾기(맨 끝)',A:A8,x:99},
+  {t:'같은 목록 · 50 찾기(없는 값)',A:A8,x:50},
+  {t:'16개 · 47 찾기(맨 끝)',A:A16,x:47},
+  {t:'16개 · 30 찾기(없는 값)',A:A16,x:30}
+];
+var BSI=0;
+var BS_CODE=[
+  'BINARY-SEARCH(A, x) {        // A는 정렬됨',
+  '  lo = 0;  hi = n-1',
+  '  while (lo <= hi) {',
+  '    mid = lo + (hi - lo) / 2    // 소수점 버림 정수 나눗셈',
+  '    if (A[mid] == x) return mid',
+  '    else if (A[mid] < x) lo = mid+1   // 오른쪽',
+  '    else hi = mid-1                    // 왼쪽',
+  '  }',
+  '  return NIL',
+  '}'
+];
+function bsBuild(P){var A=P.A,x=P.x,lo=0,hi=A.length-1,st=[],hist=[];
+  function snap(line,cap,mid,found,done){st.push({line:line,cap:cap,A:A,x:x,lo:lo,hi:hi,mid:mid,found:found,done:done,hist:hist.slice()});}
+  snap(1,'<b>정렬된</b> 배열에서 '+x+' 찾기. lo=0, hi='+hi+'.',-1);
+  while(lo<=hi){
+    var mid=Math.floor((lo+hi)/2);hist.push(hi-lo+1);
+    snap(3,'중앙 mid='+mid+' → A['+mid+']=<b>'+A[mid]+'</b> 과 '+x+' 비교.',mid);
+    if(A[mid]===x){snap(4,'일치! 위치 <b>'+mid+'</b>. 매번 절반을 버려 O(log n).',mid,mid);return st;}
+    else if(A[mid]<x){snap(5,'A[mid] '+A[mid]+' < '+x+' → 왼쪽 절반 버림. lo='+(mid+1)+'.',mid);lo=mid+1;}
+    else{snap(6,'A[mid] '+A[mid]+' > '+x+' → 오른쪽 절반 버림. hi='+(mid-1)+'.',mid);hi=mid-1;}
+  }
+  snap(8,'범위 소진 → 없음. n개도 약 log₂n 번이면 끝!',-1,undefined,true);
+  return st;}
+window.ALGO_BS_SCENE={id:'algo1_doc_bsearch',code:BS_CODE,
+  input:'A = [ '+BSP[0].A.join(', ')+' ] , 찾는 값 x = '+BSP[0].x+'  (정렬됨)',
+  build:function(V){return bsBuild(BSP[BSI]);},
+  draw:function(V,f){if(!f)return;var ctx=V.ctx,W=V.W,H=V.H,A=f.A,n=A.length,FT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+    var cw=Math.min(66,(W-28)/n),x0=(W-cw*n)/2,y0=H*0.2,ch=Math.min(52,cw*0.95),fs=cw<32?12:15;
+    ctx.textBaseline='alphabetic';ctx.textAlign='center';ctx.fillStyle='#dfeefb';ctx.font='600 15px '+FT;
+    var left=(f.hi-f.lo+1)>0?(f.hi-f.lo+1):0;
+    ctx.fillText('찾는 값 x = '+f.x+'   ·   남은 후보 '+left+'개 (전체 '+n+'개)',W/2,H*0.1);
+    for(var i=0;i<n;i++){var cx=x0+i*cw,inR=(i>=f.lo&&i<=f.hi),isM=(i===f.mid),isF=(f.found===i);
+      var fill=isF?'rgba(143,227,181,0.35)':isM?'rgba(255,178,122,0.3)':inR?'rgba(122,184,255,0.18)':'rgba(255,255,255,0.04)';
+      var stroke=isF?'#8fe3b5':isM?'#ffb27a':inR?'#7ab8ff':'#3a4254';
+      ctx.fillStyle=fill;ctx.strokeStyle=stroke;ctx.lineWidth=isM||isF?2.4:1.4;
+      ctx.beginPath();ctx.rect(cx+1.5,y0,cw-3,ch);ctx.fill();ctx.stroke();
+      ctx.fillStyle=isF?'#8fe3b5':isM?'#ffb27a':inR?'#dfeefb':'#6a7388';ctx.font='700 '+fs+'px '+FT;ctx.textBaseline='middle';ctx.fillText(String(A[i]),cx+cw/2,y0+ch/2);
+      ctx.textBaseline='alphabetic';ctx.fillStyle='#8a93a8';ctx.font='11px '+FT;ctx.fillText(String(i),cx+cw/2,y0+ch+15);
+      if(isM){ctx.fillStyle='#ffb27a';ctx.font='700 12px '+FT;ctx.fillText('mid',cx+cw/2,y0-7);}
+      else if(i===f.lo&&f.lo<=f.hi){ctx.fillStyle='#7ab8ff';ctx.font='700 12px '+FT;ctx.fillText('lo',cx+cw/2,y0-7);}
+      else if(i===f.hi&&f.lo<=f.hi){ctx.fillStyle='#f4a0c0';ctx.font='700 12px '+FT;ctx.fillText('hi',cx+cw/2,y0-7);}}
+    var ry=H*0.5,rh=Math.min(26,H*0.075),maxw=W*0.5;
+    ctx.fillStyle='#9db6d6';ctx.font='12px '+FT;ctx.textAlign='left';ctx.fillText('비교할 때마다 남은 후보 수',W*0.06,ry-6);
+    f.hist.forEach(function(c,k){var yy=ry+k*(rh+6);
+      ctx.fillStyle='rgba(122,184,255,0.25)';ctx.fillRect(W*0.06,yy,maxw*c/n,rh*0.7);ctx.strokeStyle='#7ab8ff';ctx.lineWidth=1.2;ctx.strokeRect(W*0.06,yy,maxw*c/n,rh*0.7);
+      ctx.fillStyle='#dfeefb';ctx.font='12px '+FT;ctx.fillText((k+1)+'번째 비교: 후보 '+c+'개',W*0.06+maxw*c/n+8,yy+rh*0.5);});
+    ctx.textAlign='left';}
+};
+function buildPre(){var box=$('bspre');box.innerHTML='';
+  BSP.forEach(function(p,i){var b=document.createElement('button');b.type='button';b.textContent=p.t;if(i===BSI)b.className='on';
+    b.addEventListener('click',function(){BSI=i;Array.prototype.forEach.call(box.querySelectorAll('button'),function(c,j){c.classList.toggle('on',j===i);});reloadBs();});box.appendChild(b);});}
+function reloadBs(){var inst=$('sB').__stpInst;if(!inst||!inst.ready)return;
+  var P=BSP[BSI];inst.stopAuto();var inp=inst.box.querySelector('.stp-in');if(inp)inp.textContent='A = [ '+P.A.join(', ')+' ] , 찾는 값 x = '+P.x+'  (정렬됨)';
+  inst.rebuild();inst.i=0;inst.paint();L5fill();}
+function L5fill(){
+  var inst=$('sB').__stpInst;
+  if(!inst||!inst.frames||!inst.frames.length){rd('r5','<div class="row"><span>상자를 불러오는 중입니다.</span></div>');return;}
+  var P=BSP[BSI],cmp=0;inst.frames.forEach(function(f){if(f.line===3)cmp++;});
+  var py=bsearch(P.A,P.x),n=P.A.length,h=stepsLog(n);
+  var last=inst.frames[inst.frames.length-1];
+  rd('r5','<div class="row"><span>예제: <b>'+esc(P.t)+'</b> · 칸 수 <b>'+n+'</b></span><span>상자가 기록한 전체 단계 <b>'+inst.frames.length+'</b></span></div>'
+   +'<div class="row"><span>3번 줄(비교)이 나온 횟수 <b>'+cmp+'</b></span><span>같은 입력을 bsearch 로 돌린 비교 수 <b>'+py.cmp+'</b> '+ok(py.cmp===cmp)+'</span><span>결과 칸 <b>'+(last.found!==undefined?last.found:'없음')+'</b> '+ok((last.found!==undefined?last.found:-1)===py.idx)+'</span></div>'
+   +'<div class="row"><span>이 칸 수 n = '+n+' 의 최악의 비교 수 h(n) = ⌊log₂ '+n+'⌋ + 1 = <b>'+h+'</b> · 이 예제는 <b>'+cmp+'</b> 번 '+(cmp<=h?ok(true):ok(false))+'</span></div>');
+}
+/* 최악의 비교 수 표는 파이썬 출력과 같은 범위(7·8·1000·1024)에서 센다 — 상자 아래 설명에서 쓴다 */
+var WORST={};[7,8,1000,1024].forEach(function(n){WORST[n]=worstCmp(n);});
+
+/* ── 본문에 들어가는 계산(§2~§8) ── */
+function rangesOf(pred,hi){var out=[],a=null;for(var n=1;n<=hi+1;n++){var t=n<=hi&&pred(n);if(t&&a===null)a=n;if(!t&&a!==null){out.push(a===n-1?String(a):a+'~'+(n-1));a=null;}}return out.length?out.join(', '):'없음';}
+function bestCmp(n){var a=[],i,b=1e9;for(i=0;i<n;i++)a.push(i);for(i=0;i<n;i++)b=Math.min(b,bsearch(a,i).cmp);return b;}
+function pathOf(n){var p=[],m=n;while(m>=1){p.push(m);m=Math.floor(m/2);}p.push(0);return p.join(' → ');}
+function treeRows(a,b,fs,n){var rows=[],L=0,m=n;while(m>1){L++;m=Math.floor(m/b);}
+  for(var j=0;j<L;j++){var cnt=Math.pow(a,j),sz=n/Math.pow(b,j);rows.push({lab:j+' 층',cnt:cnt,sz:sz,w:fs.map(function(f){return cnt*f(sz);})});}
+  var lc=Math.pow(a,L);rows.push({lab:'잎 ('+L+' 층)',cnt:lc,sz:1,w:fs.map(function(){return lc*1;}),leaf:true});
+  return {rows:rows,L:L,leaves:lc};}
+(function(){
+  var V2={};
+  var lgv=Math.log2(1000);V2.lg1000=lgv.toFixed(2);
+  V2.path8=pathOf(8);
+  var tb=$('tLgB');
+  [8,1000,1024].forEach(function(n){var l=Math.log2(n),c=stepsLog(n),f1=Math.floor(l)+1;
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td>'+n+'</td><td>'+(Number.isInteger(l)?String(l):'약 '+l.toFixed(2))+'</td><td>'+f1+'</td><td><b>'+c+'</b> '+ok(c===f1)+'</td><td>'+Math.ceil(l)+'</td>';tb.appendChild(tr);});
+  V2.a1=String(Math.log2(1024));V2.a2=String(stepsLog(1024));V2.a3=String(Math.ceil(Math.log2(1024)));
+  V2.cross1=String(CROSS1);V2.cross2=String(CROSS2);
+  V2.h6=String(stepsLog(63));V2.h7=String(stepsLog(64));V2.t6=String(10*stepsLog(63));V2.t7=String(10*stepsLog(64));
+  function R(n){return 10*n*stepsLog(n);}
+  V2.rgq=rangesOf(function(n){return R(n)>n*n;},2000);
+  V2.req=rangesOf(function(n){return R(n)===n*n;},2000);
+  V2.rlq=rangesOf(function(n){return R(n)<n*n;},2000);
+  V2.ymax4=comma(100*NM4);
+  var cut=1;while(cut*cut<=100*NM4)cut++;V2.cut4=String(cut);
+  var firstP=null,eqa=null,eqb=null;
+  for(var n=1;n<=5000;n++){var r=R(n),p=100*n;if(r===p){if(eqa===null)eqa=n;eqb=n;}if(r>p&&firstP===null){firstP=n;break;}}
+  V2.rgp=String(firstP);V2.eqp=eqa+'~'+eqb;V2.h11=String(stepsLog(firstP));
+  var fail=0;for(var m=2;m<=100000;m++){if(stepsLog(m)>2*Math.log2(m))fail++;}V2.hfail=String(fail);
+  V2.best8=String(bestCmp(8));V2.best1000=String(bestCmp(1000));
+  var w=BigInt(1)<<BigInt(64);var sp={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};V2.w64=w.toString().charAt(0)+'.'+w.toString().slice(1,3)+' × 10'+String(w.toString().length-1).split('').map(function(d){return sp[d];}).join('');
+  var k=0;while(BigInt(3)**BigInt(k+1)<w)k++;V2.k3=String(k);
+  V2.d3e5=comma((BigInt(3)**BigInt(100000)).toString().length);V2.d3e13=String((BigInt(3)**BigInt(13)).toString().length);
+  /* §8 재귀 트리: n = 8 */
+  var TN=8;V2.tn=String(TN);
+  var fs=[function(){return 1;},function(s){return s;},function(s){return s*s;}],T=treeRows(2,2,fs,TN),tt=$('tTreeB');
+  T.rows.forEach(function(r){var tr=document.createElement('tr');
+    tr.innerHTML='<td>'+r.lab+'</td><td>'+r.cnt+'</td><td>'+r.sz+'</td>'+r.w.map(function(x){return '<td>'+x+'</td>';}).join('');tt.appendChild(tr);});
+  var tot=[0,0,0];T.rows.forEach(function(r){r.w.forEach(function(x,i){tot[i]+=x;});});
+  var chk=[tLeaf(TN),tMerge(TN),tTop(TN)];
+  var trs=document.createElement('tr');
+  trs.innerHTML='<td><b>합계</b></td><td></td><td></td>'+tot.map(function(x,i){return '<td><b>'+x+'</b> '+ok(x===chk[i])+'</td>';}).join('');tt.appendChild(trs);
+  function seq(i){var arr=T.rows.filter(function(r){return !r.leaf;}).map(function(r){return r.w[i];});return arr.join(', ')+' 그리고 잎 '+T.rows[T.rows.length-1].w[i];}
+  V2.s1=seq(0);V2.sn=seq(1);V2.sn2=seq(2);V2.tleaf=String(T.leaves);
+  Array.prototype.forEach.call(document.querySelectorAll('[data-v]'),function(e){var key=e.getAttribute('data-v');if(V2[key]!=null)e.textContent=V2[key];});
+})();
+
+
+/* ── 실험 6~9 : 상자 아래 읽기 ── */
+function frames(id){var inst=$(id).__stpInst;return (inst&&inst.frames&&inst.frames.length)?inst.frames:null;}
+function L6fill(){var fr=frames('sA');if(!fr){rd('r6','<div class="row"><span>상자를 불러오는 중입니다.</span></div>');return;}
+  var p=fr[0],c1=p.c1,c2=p.c2,n0=p.n0,bad=[],okN=[];
+  p.pts.forEach(function(q){var inn=(c1*q.n*q.n<=q.f)&&(q.f<=c2*q.n*q.n);if(!inn)bad.push(q.n);else if(q.n>=n0)okN.push(q.n);});
+  var f=function(n){return 3*n*n+2*n;},mism=0;p.pts.forEach(function(q){if(q.f!==f(q.n))mism++;});
+  rd('r6','<div class="row"><span>상자가 기록한 전체 단계 <b>'+fr.length+'</b> · 상수 c₁ = <b>'+c1+'</b>, c₂ = <b>'+c2+'</b>, 문턱 n₀ = <b>'+n0+'</b></span></div>'
+   +'<div class="row"><span>상자의 점 n = 0~'+p.nmax+' 중 끼이지 않는 n: <b>'+(bad.length?bad.join(', '):'없음')+'</b></span><span>n ≥ '+n0+' 에서 끼이는 n 의 수 <b>'+okN.length+'</b> / '+(p.nmax-n0+1)+' '+ok(okN.length===p.nmax-n0+1)+'</span></div>'
+   +'<div class="row"><span>상자의 f 값이 3n² + 2n 과 다른 점 <b>'+mism+'</b> 개 '+ok(mism===0)+'</span><span>위 파이썬 표와 같은 값입니다(n = 1 에서 f = 5, 상한 4).</span></div>');}
+function L7fill(){var fr=frames('sP');if(!fr){rd('r7','<div class="row"><span>상자를 불러오는 중입니다.</span></div>');return;}
+  var last=fr[fr.length-1],py=fastPow(3,13);
+  rd('r7','<div class="row"><span>상자가 기록한 전체 단계 <b>'+fr.length+'</b> · 결과 <b>'+comma(last.result)+'</b> '+ok(last.result===py.result)+'</span></div>'
+   +'<div class="row"><span>상자의 곱셈 수 <b>'+last.mults+'</b></span><span>fastPow(3, 13) 의 곱셈 수 <b>'+py.mults+'</b> '+ok(last.mults===py.mults)+'</span><span>단순 반복 <b>'+(13-1)+'</b> 번</span></div>'
+   +'<div class="row"><span>13 의 비트 수 <b>'+bitLen(13)+'</b> + 비트가 1 인 개수 <b>'+popCount(13)+'</b> = <b>'+(bitLen(13)+popCount(13))+'</b> '+ok(bitLen(13)+popCount(13)===last.mults)+'</span></div>');}
+function L8fill(){var fr=frames('sM');if(!fr){rd('r8','<div class="row"><span>상자를 불러오는 중입니다.</span></div>');return;}
+  var last=fr[fr.length-1],cs=pushCosts(8),tot=sumArr(cs),costsBox=last.costs;
+  var seen={},nl=$('sM').querySelectorAll('.stp-cl').length||7,used=[],skip=[];
+  fr.forEach(function(f){(Array.isArray(f.line)?f.line:[f.line]).forEach(function(l){seen[l]=1;});});
+  for(var li=0;li<nl;li++){if(seen[li])used.push(li);else skip.push(li);}
+  out('amLines',used.join(', ')+' 번');out('amSkip',skip.length?skip.join(', ')+' 번':'없음');
+  var same=costsBox.length===cs.length&&costsBox.every(function(v,i){return v===cs[i];});
+  rd('r8','<div class="row"><span>상자가 기록한 전체 단계 <b>'+fr.length+'</b> · 상자의 총비용 <b>'+last.total+'</b></span><span>pushCosts(8) 의 합 <b>'+tot+'</b> '+ok(tot===last.total)+'</span></div>'
+   +'<div class="row"><span>push 별 비용: <b>'+costsBox.join(', ')+'</b> '+ok(same)+'</span><span>한 번당 몫 <b>'+(tot/8).toFixed(3)+'</b> (상한 3 = 3n ÷ n)</span><span>3n = <b>'+(3*8)+'</b> 이하 '+ok(tot<=24)+'</span></div>');}
+function L9fill(){var fr=frames('sT');if(!fr){rd('r9','<div class="row"><span>상자를 불러오는 중입니다.</span></div>');return;}
+  var rows='';[4,8,12,16].forEach(function(k){var n=Math.pow(2,k);rows+='<div class="row"><span>n = <b>'+comma(n)+'</b> (k = '+k+')</span><span>T = <b>'+comma(tMerge(n))+'</b> · T ÷ (n·k) = <b>'+(tMerge(n)/(n*k)).toFixed(4)+'</b></span><span>T₁ ÷ n = <b>'+(tLeaf(n)/n).toFixed(4)+'</b></span><span>T₃ ÷ n² = <b>'+(tTop(n)/(n*n)).toFixed(4)+'</b></span></div>';});
+  var ans=fr.filter(function(f){return f.ans;}).map(function(f){return f.ans;});
+  rd('r9','<div class="row"><span>상자가 기록한 전체 단계 <b>'+fr.length+'</b> · 상자가 내놓은 답: <b>'+ans.join(' → ')+'</b></span></div>'+rows
+   +'<div class="row"><span>위 파이썬 표와 같은 계산입니다. 비율이 1(세 번째 열은 2)로 다가가는 모양이 상자의 세 결론과 일치합니다.</span></div>');}
+
+/* ── 실험 10 : 예산 ── */
+var BUD=1e6;
+function budRows(B){return [['한 번 훑기',largestN(function(n){return n;},B)],['훑으며 절반 줄이기',largestN(function(n){return n*stepsLog(n);},B)],['모든 쌍',largestN(function(n){return n*n;},B)],['모든 부분 집합',largestN(function(n){return Math.pow(2,n);},B)]];}
+function L10draw(){
+  var rows=budRows(BUD),g=GP('c10',172),x=g.x,W=g.W,H=g.H,C=g.col,mob=g.mob;
+  var lx=mob?10:16,barL=lx+(mob?112:178),barW=W-barL-(mob?72:96),bh=mob?24:26,top=12,cols=[C.cb,C.warn,C.ca,C.bad];
+  x.font='700 '+(mob?12:13)+'px '+FONT;x.textBaseline='middle';
+  var lmax=Math.log10(BUD)+0.001;
+  rows.forEach(function(r,k){var y=top+k*(bh+12);
+    x.fillStyle=C.soft;x.textAlign='left';x.fillText(r[0],lx,y+bh/2);
+    x.fillStyle=C.gr;rrect(x,barL,y,barW,bh,6);x.fill();
+    var len=Math.max(0.02,Math.log10(r[1])/lmax);x.fillStyle=cols[k];rrect(x,barL,y,Math.max(3,barW*Math.min(1,len)),bh,6);x.fill();
+    x.fillStyle=C.ink;x.fillText('n = '+comma(r[1]),barL+barW+8,y+bh/2);});
+  var h='<div class="row"><span>단계 예산 <b>'+comma(BUD)+'</b></span></div>';
+  rows.forEach(function(r){h+='<div class="row"><span>'+r[0]+': 최대 n = <b>'+comma(r[1])+'</b></span></div>';});
+  h+='<div class="row"><span>절반 줄이기: n 이 2<sup>'+comma(BUD)+'</sup> 개여도 단계가 예산 안이라 사실상 한도가 없습니다.</span></div>';
+  var prev=BUD>1e6?budRows(BUD/100):null;
+  if(prev)h+='<div class="row"><span>예산이 100 배가 될 때 최대 n 의 배수 — 한 번 훑기 <b>'+(rows[0][1]/prev[0][1]).toFixed(0)+'</b> · 훑으며 절반 <b>'+(rows[1][1]/prev[1][1]).toFixed(1)+'</b> · 모든 쌍 <b>'+(rows[2][1]/prev[2][1]).toFixed(1)+'</b> · 부분 집합 <b>+'+(rows[3][1]-prev[3][1])+'</b></span></div>';
+  rd('r10',h);
+}
+Array.prototype.forEach.call($('bud').querySelectorAll('button'),function(b){b.addEventListener('click',function(){BUD=parseFloat(b.getAttribute('data-b'));
+  Array.prototype.forEach.call($('bud').querySelectorAll('button'),function(c){c.classList.toggle('on',c===b);});L10draw();});});
+
+/* ── 새 용어 개수 ── */
+out('nTerm',String(document.querySelectorAll('b.term').length-1));
+
+/* ── 연습 ── */
+(function(){
+  var n1=stepsNlogn(100),n2=stepsNlogn(200);
+  rd('s1','n 칸을 훑으며 칸마다 절반 줄이기를 한 번 하면 단계 수는 n × h(n) 입니다. n = 100 이면 100 × '+stepsLog(100)+' = <b>'+comma(n1)+'</b>, n = 200 이면 200 × '+stepsLog(200)+' = <b>'+comma(n2)+'</b> 이라 <b>'+(n2/n1).toFixed(4)+'</b> 배입니다. n 은 두 배인데 h(n) 이 '+stepsLog(100)+' 에서 '+stepsLog(200)+' 로 한 번 늘기 때문에 2 배보다 조금 많습니다. 4 배는 모든 쌍(n × n)의 값입니다.');
+  var n0=smallestN0(function(n){return 3*n+5;},function(n){return n;},4);
+  rd('s2','3n + 5 ≤ 4n 은 양변에서 3n 을 빼면 5 ≤ n 이라 n ≥ <b>'+n0+'</b> 부터 성립합니다. n = '+(n0-1)+' 에서는 3 × '+(n0-1)+' + 5 = '+(3*(n0-1)+5)+' 이 4 × '+(n0-1)+' = '+(4*(n0-1))+' 보다 커서 어긋나므로, 가장 작은 문턱은 '+n0+' 입니다. 같은 식을 c = 3 으로 보면 5 ≤ 0 이 되어 문턱이 없습니다.');
+  rd('s3','1024 = 2<sup>10</sup> 이라 ⌊log₂ 1024⌋ = 10 이고, 후보가 1 개 남았을 때의 마지막 비교까지 더해 <b>'+WORST[1024]+'</b> 번입니다. 10 은 후보가 1 개가 될 때까지 절반으로 줄어드는 횟수일 뿐 마지막 비교를 빼먹은 값입니다. 파이썬으로 모든 값과 없는 값을 찾아 본 최악도 '+WORST[1024]+' 번이었습니다.');
+  var cs=pushCosts(8);
+  rd('s4','push 마다 비용은 '+cs.join(', ')+' 이고(칸이 꽉 찬 push 에서 복사가 더해집니다), 합은 <b>'+sumArr(cs)+'</b> 입니다. 3n = '+(3*8)+' 이하이고 한 번당 몫은 '+(sumArr(cs)/8).toFixed(3)+' 이라 상한 3 아래입니다. 8 은 복사 없이 1 단계씩만 센 값이라 틀립니다.');
+  rd('s5','n = 50 에서 P 는 100 × 50 = <b>'+comma(heavyLinear(50))+'</b> 단계, Q 는 50 × 50 = <b>'+comma(stepsQuad(50))+'</b> 단계라 <b>Q 가 적습니다</b>. 빅오는 &lsquo;n 이 충분히 크면(문턱 n₀ 이후에)&rsquo;의 약속이라, n 이 100 을 넘어서야 P 가 계속 앞섭니다. 이 편의 계산으로는 Q 가 P 보다 계속 많아지는 첫 n 이 '+CROSS1+' 입니다. 작은 n 에서는 등급 순서가 뒤집힐 수 있으니, 내 n 이 어디쯤인지도 함께 봐야 합니다.');
+  var NOTE=['정답입니다.','다시 생각해 보세요.'];
+  Array.prototype.forEach.call(document.querySelectorAll('.ex'),function(ex){
+    var an=+ex.getAttribute('data-a');
+    ex.querySelector('.chk').addEventListener('click',function(){
+      var sel=ex.querySelector('input[type=radio]:checked'),f=ex.querySelector('.fdb');
+      if(!sel){f.innerHTML='보기를 하나 고르세요.';return;}
+      var good=(+sel.value===an);
+      f.innerHTML=good?'<span class="ok">✓</span> '+NOTE[0]:'<span class="no">✗</span> '+NOTE[1];
+    });
+  });
+})();
+
+function fillBoxes(){L5fill();L6fill();L7fill();L8fill();L9fill();}
+function startBoxes(){
+  if(window.EduStepper&&window.EduStepper.startAll){window.EduStepper.startAll().then(function(){fillBoxes();setTimeout(fillBoxes,300);});}
+  else setTimeout(startBoxes,100);
+}
+rd('r5','<div class="row"><span>상자를 불러오는 중입니다.</span></div>');
+['r6','r7','r8','r9'].forEach(function(i){rd(i,'<div class="row"><span>상자를 불러오는 중입니다.</span></div>');});
+buildF();buildPre();
+startBoxes();
+
+function drawAll(){L1draw();L2draw();L3draw();L4draw();L10draw();fillBoxes();}
+window.addEventListener('resize',drawAll);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+drawAll();
+window.ALGOTRACE={sumLoop:sumLoop,sumFormula:sumFormula,stepsLog:stepsLog,stepsNlogn:stepsNlogn,bsearch:bsearch,fastPow:fastPow,pushCosts:pushCosts};
+})();
+</script>
+<script src="../stepper.js"></script>
+<script>(function(){if(window.EduStepper&&window.ALGO_BS_SCENE){window.EduStepper.registry['algo1_doc_bsearch']=[window.ALGO_BS_SCENE];}})();</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>
