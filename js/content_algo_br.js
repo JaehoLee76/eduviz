@@ -9157,26 +9157,26 @@
       function mul(A,B){ return [[A[0][0]*B[0][0]+A[0][1]*B[1][0], A[0][0]*B[0][1]+A[0][1]*B[1][1]],
                                  [A[1][0]*B[0][0]+A[1][1]*B[1][0], A[1][0]*B[0][1]+A[1][1]*B[1][1]]]; }
       function cp(A){ return [[A[0][0],A[0][1]],[A[1][0],A[1][1]]]; }
-      var N=13, M=[[1,1],[1,0]], R=[[1,0],[0,1]], n=N;
+      var N=13, M=[[1,1],[1,0]], R=[[1,0],[0,1]], n=N, mulR=0, mulM=0;
       snap(0,'<b>피보나치 행렬</b> M=[[1,1],[1,0]]. <b>Mⁿ</b>의 [0][1]이 F(n)입니다. n='+N+' = 이진수 <b>'+N.toString(2)+'</b>.',{M:cp(M),R:cp(R),n:n,bit:null,act:null});
       snap(1,'결과 누적용 <b>R = 단위행렬 I</b>로 시작합니다. n의 비트를 <b>아래(LSB)부터</b> 훑으며 R에 곱을 누적합니다.',{M:cp(M),R:cp(R),n:n,bit:null,act:'init'});
       while(n>0){
         var bit=n&1;
         snap(2,'n='+n+' (이진 …'+n.toString(2)+'). 최하위 비트 = <b>'+bit+'</b>.',{M:cp(M),R:cp(R),n:n,bit:bit,act:'test'});
         if(bit){
-          var newR=mul(R,M);
+          var newR=mul(R,M); mulR++;
           snap(3,'비트가 <b>1</b> → R ← R · M. 결과 R = [['+newR[0][0]+','+newR[0][1]+'],['+newR[1][0]+','+newR[1][1]+']].',{M:cp(M),R:cp(newR),n:n,bit:1,act:'accumR'});
           R=newR;
         } else {
           snap(3,'비트가 <b>0</b> → R은 그대로 두고 곱을 건너뜁니다.',{M:cp(M),R:cp(R),n:n,bit:0,act:'skip'});
         }
-        var newM=mul(M,M);
+        var newM=mul(M,M); mulM++;
         snap(4,'M ← M·M (<b>제곱</b>). M = [['+newM[0][0]+','+newM[0][1]+'],['+newM[1][0]+','+newM[1][1]+']]. 이 한 번이 인덱스 2배에 해당합니다.',{M:cp(newM),R:cp(R),n:n,bit:bit,act:'sqM'});
         M=newM;
         n=n>>1;
         snap(5,'n ← n >> 1 = <b>'+n+'</b>. 비트 하나 처리 완료 — 반복은 총 <b>'+(N.toString(2).length)+'</b>번(=log₂ n)뿐입니다.',{M:cp(M),R:cp(R),n:n,bit:bit,act:'shift'});
       }
-      snap(6,'<b>완료! R = M^'+N+'</b> = [['+R[0][0]+','+R[0][1]+'],['+R[1][0]+','+R[1][1]+']]. <b>F('+N+') = R[0][1] = '+R[0][1]+'</b>. 약 '+(N.toString(2).length)+'번의 2×2 곱이면 끝.',{M:cp(M),R:cp(R),n:0,bit:null,act:'done',fib:R[0][1]});
+      snap(6,'<b>완료! R = M^'+N+'</b> = [['+R[0][0]+','+R[0][1]+'],['+R[1][0]+','+R[1][1]+']]. <b>F('+N+') = R[0][1] = '+R[0][1]+'</b>. 2×2 행렬 곱은 R·M '+mulR+'번 + M·M '+mulM+'번 = <b>'+(mulR+mulM)+'번</b>(반복 '+(N.toString(2).length)+'번 × 최대 2번)이면 끝.',{M:cp(M),R:cp(R),n:0,bit:null,act:'done',fib:R[0][1]});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       ctx.textAlign='center'; ctx.textBaseline='alphabetic';
@@ -13275,10 +13275,10 @@
       'aliens(k):  // 정확히 k개 구간으로 분할, 비용 최소',
       '  lo, hi ← 0, λmax           // λ 이분 탐색',
       '  while lo < hi:',
-      '    λ ← (lo+hi+1)/2',
+      '    λ ← (lo+hi)/2',
       '    (cost, used) ← dp(λ)      // 구간마다 벌점 λ',
-      '    if used ≥ k:  lo ← λ      // 더 많이 씀 → λ 올림',
-      '    else:         hi ← λ−1',
+      '    if used ≤ k:  hi ← λ      // 충분히 적게 씀 → 더 작은 λ도 찾아봄',
+      '    else:         lo ← λ+1    // 아직 많이 씀 → λ 올림',
       '  return dp(lo).cost − λ·k     // 벌점 되돌림'
     ],
     build:function(V){ var st=[];
@@ -13301,25 +13301,25 @@
       snap(0,'배열 ['+a.join(',')+'] 을 <b>정확히 '+K+'개 구간</b>으로 나눠 비용 Σ(구간합)² 을 최소화합니다. 보통은 dp[i][쓴개수]로 비싸집니다.',{a:a,K:K,fcurve:fcurve,lo:null,hi:null,lam:null,used:null,cuts:null});
       snap(1,'<b>핵심:</b> 구간 하나 만들 때마다 벌점 λ를 매기면 "개수 제약"이 사라진 빠른 DP가 됩니다. λ가 클수록 구간을 <b>적게</b> 쓰게 됩니다(단조).',{a:a,K:K,fcurve:fcurve,lo:null,hi:null,lam:null,used:null,cuts:null});
       // 이분 탐색
-      var lo=0, hi=200, kk=K;
-      snap(2,'그래서 <b>λ를 이분 탐색</b>해 "최적 사용 개수 = '+K+'"가 되는 λ를 찾습니다. 범위 λ ∈ ['+lo+', '+hi+'].',{a:a,K:K,fcurve:fcurve,lo:lo,hi:hi,lam:null,used:null,cuts:null});
+      var lo=0, hi=pre[n]*pre[n], kk=K;
+      snap(2,'그래서 <b>λ를 이분 탐색</b>해 "최적 사용 개수가 k='+K+' 이하가 되는 <b>가장 작은 λ</b>"를 찾습니다. 범위 λ ∈ ['+lo+', '+hi+'] (전체를 한 구간으로 묶는 비용 '+hi+' 이상이면 개수는 1).',{a:a,K:K,fcurve:fcurve,lo:lo,hi:hi,lam:null,used:null,cuts:null});
       while(lo<hi){
-        var mid=Math.floor((lo+hi+1)/2);
+        var mid=Math.floor((lo+hi)/2);
         var r=dp(mid);
         snap([3,4],'λ='+mid+' 로 벌점 DP 실행 → 최적 사용 개수 <b>'+r.used+'</b>개, 벌점포함 비용 '+r.cost+'.',{a:a,K:K,fcurve:fcurve,lo:lo,hi:hi,lam:mid,used:r.used,cuts:r.cuts});
-        if(r.used>=kk){
-          snap(5,(r.used===K?'used('+r.used+') = k('+K+') → 이 λ에서도 벌점포함 '+r.cost+' − '+mid+'·'+K+' = '+(r.cost-mid*K)+' 로 답은 이미 맞게 나옵니다. 그래도 같은 λ에서 여러 개수가 동률일 수 있고 DP는 동률이면 더 적은 개수를 알려 주므로, "개수가 k 이상인 가장 큰 λ"를 끝까지 찾습니다. <b>λ를 올립니다</b> (lo='+mid+').':'used('+r.used+') > k('+K+') → 구간을 너무 많이 씀. <b>λ를 올립니다</b> (lo='+mid+').'),{a:a,K:K,fcurve:fcurve,lo:mid,hi:hi,lam:mid,used:r.used,cuts:r.cuts});
-          lo=mid;
+        if(r.used<=kk){
+          snap(5,'used('+r.used+') ≤ k('+K+') → 이 λ에서 최적 개수 중 가장 적은 값이 이미 k 이하입니다. 더 작은 λ도 되는지 보려고 <b>hi를 λ로 내립니다</b> (hi='+mid+').',{a:a,K:K,fcurve:fcurve,lo:lo,hi:mid,lam:mid,used:r.used,cuts:r.cuts});
+          hi=mid;
         } else {
-          snap(6,'used('+r.used+') < k('+K+') → 벌점이 과해 구간을 적게 씀. <b>λ를 내립니다</b> (hi='+(mid-1)+').',{a:a,K:K,fcurve:fcurve,lo:lo,hi:mid-1,lam:mid,used:r.used,cuts:r.cuts});
-          hi=mid-1;
+          snap(6,'used('+r.used+') > k('+K+') → 벌점이 모자라 구간을 너무 많이 씀. <b>λ를 올립니다</b> (lo='+(mid+1)+').',{a:a,K:K,fcurve:fcurve,lo:mid+1,hi:hi,lam:mid,used:r.used,cuts:r.cuts});
+          lo=mid+1;
         }
       }
       var fin=dp(lo);
-      snap([3,4],'수렴: <b>λ='+lo+'</b> 에서 used = '+fin.used+' = k. 이 λ에서 정확히 '+K+'개 분할이 최적이 됩니다.',{a:a,K:K,fcurve:fcurve,lo:lo,hi:hi,lam:lo,used:fin.used,cuts:fin.cuts});
+      snap([3,4],'수렴: <b>λ='+lo+'</b> 는 "used ≤ k"가 되는 <b>가장 작은 λ</b>입니다. 여기서 DP가 보고한 개수 used = '+fin.used+(fin.used===K?' = k.':' ≤ k. 이 λ에서는 구간 '+fin.used+'~'+K+'개 이상이 모두 같은 벌점포함 비용으로 동률이고(접선이 평평한 구간), k='+K+'도 그 안에 듭니다.'),{a:a,K:K,fcurve:fcurve,lo:lo,hi:hi,lam:lo,used:fin.used,cuts:fin.cuts});
       var ans=fin.cost-lo*K;
-      var nx=dp(lo+1), tieCost=ans+(lo+1)*K;
-      snap([3,4],'확인: λ='+(lo+1)+' 에서는 '+K+'개 분할의 벌점포함 비용이 '+tieCost+', DP가 고른 '+nx.used+'개 분할이 '+nx.cost+' → '+(Math.abs(tieCost-nx.cost)<1e-9?'같습니다(동률). 동률이면 더 적은 개수를 보고하므로 used = '+nx.used+' < k, 그래서 이분 탐색은 λ='+lo+' 에서 멈춥니다.':'다릅니다.'),{a:a,K:K,fcurve:fcurve,lo:lo,hi:hi,lam:lo+1,used:nx.used,cuts:nx.cuts});
+      var nx=lo>0?dp(lo-1):null;
+      snap([3,4],lo>0?'확인: 한 칸 작은 λ='+(lo-1)+' 에서는 used = '+nx.used+' > k('+K+') 라 규칙을 만족하지 않습니다. 그래서 가장 작은 λ는 '+lo+' 입니다. (반대로 "used ≥ k 인 가장 큰 λ"로 잡으면 기울기가 같은 동률 자리에서 k를 놓쳐 답이 틀릴 수 있습니다.)':'확인: λ=0 이 이미 가장 작은 λ 입니다.',{a:a,K:K,fcurve:fcurve,lo:lo,hi:hi,lam:lo>0?lo-1:lo,used:lo>0?nx.used:fin.used,cuts:lo>0?nx.cuts:fin.cuts});
       snap(7,'<b>벌점 되돌리기:</b> 답 = (벌점포함 비용 '+fin.cost+') − λ·k ('+lo+'·'+K+') = <b>'+ans+'</b>. 곧 정확히 '+K+'개 분할의 진짜 최소비용.',{a:a,K:K,fcurve:fcurve,lo:lo,hi:hi,lam:lo,used:fin.used,cuts:fin.cuts,ans:ans});
       snap(7,'<b>완료! f('+K+') = '+ans+'</b>. 제약 차원(개수)을 <b>이분 탐색 한 번</b>으로 바꿔, 무제약 DP를 O(log) 번만 풀면 됩니다. 전제: f(k)가 볼록.',{a:a,K:K,fcurve:fcurve,lo:lo,hi:hi,lam:lo,used:fin.used,cuts:fin.cuts,ans:ans,final:true});
       return st; },
@@ -13369,7 +13369,7 @@
         ctx.fillStyle='#ffb27a'; ctx.font='600 16px monospace'; ctx.fillText('λ = '+f.lam, rx, ry+54);
         ctx.fillStyle=(f.used===f.K)?'#8fe3b5':'#dfeefb'; ctx.font='600 15px monospace';
         ctx.fillText('→ used = '+f.used+'  (목표 '+f.K+')', rx, ry+80);
-        var cmp=f.used>=f.K?'used ≥ k → λ↑':'used < k → λ↓';
+        var cmp=f.used<=f.K?'used ≤ k → hi↓ (λ 후보 유지)':'used > k → lo↑ (λ 올림)';
         ctx.fillStyle='#7f8a9b'; ctx.font='12px sans-serif'; ctx.fillText(cmp, rx, ry+102);
       }
       if(f.ans!=null){
@@ -20497,7 +20497,7 @@
         var c=a*(2*b-a);
         var d=a*a+b*b;
         snap([2,3],'fib('+n+'): 절반 k='+k+' 의 (a,b)=(F('+k+'),F('+(k+1)+'))=(<b>'+a+'</b>,<b>'+b+'</b>). c=F(2k)=a(2b−a)='+a+'·(2·'+b+'−'+a+')=<b>'+c+'</b>.',{N:N,chain:chain,res:null,k:n,a:a,b:b,c:c,d:d,bit:(n&1)});
-        snap(4,'d=F(2k+1)=a²+b²='+a+'²+'+b+'²=<b>'+d+'</b>. 곱셈은 <b>'+(n&1?'3~4':'3~4')+'번</b>뿐 — 행렬 2×2 곱(8번)보다 가볍습니다.',{N:N,chain:chain,res:null,k:n,a:a,b:b,c:c,d:d,bit:(n&1)});
+        snap(4,'d=F(2k+1)=a²+b²='+a+'²+'+b+'²=<b>'+d+'</b>. 큰 수끼리의 곱셈은 한 층에 <b>3번</b>(a·(2b−a), a², b²; 2b는 덧셈) — 2×2 행렬 곱(8번)보다 가볍습니다.',{N:N,chain:chain,res:null,k:n,a:a,b:b,c:c,d:d,bit:(n&1)});
         var nn;
         if(n&1){ nn=[d,c+d];
           snap(5,'n='+n+' 은 <b>홀수</b> → 한 칸 전진: return (d, c+d) = (<b>'+d+'</b>, <b>'+(c+d)+'</b>) = (F('+n+'), F('+(n+1)+')).',{N:N,chain:chain,res:null,k:n,a:a,b:b,c:c,d:d,bit:1,out:nn});
