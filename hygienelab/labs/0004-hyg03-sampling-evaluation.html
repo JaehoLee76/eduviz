@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>산업위생관리기술사 — 0004 · 작업환경측정과 노출평가</title>
+<link rel="stylesheet" href="../../adp/tutor.css">
+<style>
+  :root{--bg:#f6f8fa;--surface:#ffffff;--surface2:#f0f3f7;--border:#d8dee4;--text:#1f2328;--muted:#59636e;--accent:#b45309}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.72}
+  .topbar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--border);padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .topbar a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:960px;margin:0 auto;padding:28px 18px 80px}
+  h1{font-size:1.75rem;margin:0 0 8px}
+  h2{font-size:1.35rem;margin:42px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+  .goal{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--accent);padding:14px 16px;border-radius:8px;margin:14px 0}
+  .bridge{background:var(--surface2);padding:12px 15px;border-radius:8px;margin:12px 0;font-size:.96rem}
+  .term{color:var(--accent);font-weight:600}
+  .eq{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 16px;margin:14px 0;overflow-x:auto}
+  .eqlab{display:block;font-size:.8rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+  table{width:100%;border-collapse:collapse;margin:14px 0;background:var(--surface);font-size:.92rem}
+  th,td{border:1px solid var(--border);padding:8px 10px;text-align:center}
+  th{background:var(--surface2)}
+  td.l{text-align:left}
+  .quiz{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin:14px 0}
+  .quiz button{margin-top:8px;padding:6px 12px;border:1px solid var(--border);border-radius:6px;background:var(--surface2);cursor:pointer;font-weight:600}
+  .qans{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);display:none}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div><a href="../index.html">← 산업위생 목차</a> · <b>0004 · 작업환경측정과 노출평가</b></div>
+  <div id="theme-slot"></div>
+</header>
+<main>
+<h1>0004 · 작업환경측정과 노출평가</h1>
+<p class="goal">유해인자 농도를 정확히 재고 통계적으로 판정해야 올바른 대책을 세울 수 있습니다. 이 편에서는 <b>측정 설계(§1)</b>, <b>시료채취 공기량 계산(§2)</b>, <b>LOD와 LOQ(§3)</b>, <b>대수정규분포 노출 평가(§4)</b>, <b>측정 결과 활용(§5)</b>을 다룹니다.</p>
+
+<h2 id="sec1">§1. 측정의 설계 — 첫 단추가 결과를 좌우한다</h2>
+<div class="bridge">측정은 펌프를 켜기 전부터 시작됩니다. 누구를, 언제, 어떤 매체로 잴지 잘못 고르면 아무리 정밀한 분석기도 엉뚱한 답을 냅니다.</div>
+<p>유사한 노출 특성을 가진 근로자들을 <b class="term">유사노출군</b>(SEG, Similar Exposure Group)으로 묶어 대표 시료를 뽑습니다. 원칙은 작업자 호흡기 위치에 다는 <b class="term">개인시료채취</b>(personal sampling)이며, 1일 작업시간의 최소 70% 이상(보통 6시간 이상)을 포집해야 하루 노출을 대표합니다.</p>
+
+<h2 id="sec2">§2. 시료채취의 산수 — 공기량이 분모다</h2>
+<div class="bridge">여과지나 활성탄관에 잡힌 물질의 질량(mg)을 공기 중 농도(mg/m³)로 바꾸려면, 그 물질이 통과한 총 공기 부피(V)로 나누어야 합니다.</div>
+<div class="eq"><span class="eqlab">공기 중 질량 농도</span>
+C (mg/m³) = (시료량 W − 공시료량 B, mg) ÷ (유량 Q L/min × 시간 T min ÷ 1,000)
+</div>
+<p>유량 Q = 2.0 L/min 으로 400분(6시간 40분) 동안 채취했다면 총 공기량은 800 L = 0.8 m³ 입니다. 이때 여과지에서 0.4 mg 이 검출되었다면 농도는 0.4 ÷ 0.8 = <b>0.5 mg/m³</b> 가 됩니다.</p>
+
+<h2 id="sec3">§3. LOD와 LOQ — 볼 수 있는 것의 한계</h2>
+<div class="bridge">분석 기기에서 "검출되지 않았다"는 말은 농도가 0이라는 뜻이 아니라, 기기가 구별할 수 있는 최소 한계보다 작다는 뜻입니다.</div>
+<p><b class="term">검출한계</b>(LOD, Limit of Detection)는 바탕 잡음과 구별해 존재를 확인할 수 있는 최소량(보통 공시료 표준편차 σ 의 3배)이고, <b class="term">정량한계</b>(LOQ, Limit of Quantitation)는 정밀하게 수치를 보고할 수 있는 최소량(10σ)입니다. 불검출(ND) 시료를 통계 계산에 넣을 때는 보통 GSD &lt; 3 이면 LOD/√2, GSD ≥ 3 이면 LOD/2 로 대체합니다.</p>
+
+<h2 id="sec4">§4. 노출 평가 판정 — 왜 산술평균이 아닌가</h2>
+<div class="bridge">작업장 농도 데이터는 0 아래로 내려갈 수 없고 가끔 아주 큰 값이 튀어나와 오른쪽으로 긴 꼬리를 가집니다.</div>
+<p>따라서 작업환경 농도는 정규분포가 아니라 <b class="term">대수정규분포</b>(log-normal distribution)를 따릅니다. 로그를 취한 뒤 평균·표준편차를 구해 다시 지수로 되돌린 <b class="term">기하평균</b>(GM)과 <b class="term">기하표준편차</b>(GSD)로 중심과 산포를 요약하며, 단일 시료의 채취·분석 오차를 반영한 95% 신뢰상한·하한(UCL₉₅%·LCL₉₅%)으로 준수·불명확·초과를 가리거나, 여러 날 측정한 SEG 분포의 95백분위수 상위허용한계(UTL)와 노출기준을 견주어 적합 여부를 판정합니다.</p>
+
+<h2 id="sec5">§5. 측정 결과의 활용 — 판정에서 개선까지</h2>
+<div class="bridge">측정은 법적 보고서를 내고 끝나는 행정이 아니라, 공학적 개선의 출발점입니다.</div>
+<p>측정 결과 노출기준의 50% 인 <b class="term">관리기준</b>(AL, Action Level)을 넘으면 환기 설비 점검, 작업 방법 개선, 특수건강진단 주기 단축 등 선제적 관리에 들어가고, 기준 초과 시에는 즉시 공학적 대책을 시행한 뒤 재측정으로 효과를 검증합니다.</p>
+
+<h2 id="sec6">§6. 확인 문제와 매듭</h2>
+<div class="quiz">
+  <p><b>확인 1.</b> 유량 2.0 L/min 으로 250분간 채취한 공기 부피는 몇 m³ 입니까?</p>
+  <button onclick="this.nextElementSibling.style.display='block'">풀이 보기</button>
+  <div class="qans">2.0 × 250 = 500 L = 0.5 m³ 입니다.</div>
+</div>
+<div class="quiz">
+  <p><b>확인 2.</b> 작업환경 농도 자료를 산술평균 대신 기하평균(GM)과 기하표준편차(GSD)로 요약하는 이유는 무엇입니까?</p>
+  <button onclick="this.nextElementSibling.style.display='block'">풀이 보기</button>
+  <div class="qans">농도 자료는 오른쪽 꼬리가 긴 대수정규분포를 따르므로, 로그 변환 후 정규분포 성질을 적용하기 위해서입니다.</div>
+</div>
+
+<table>
+  <thead><tr><th>절</th><th>핵심 개념</th><th>실무 기준</th></tr></thead>
+  <tbody>
+    <tr><td>§1 측정 설계</td><td class="l">유사노출군(SEG) · 개인시료채취</td><td>1일 작업시간 70% 이상</td></tr>
+    <tr><td>§2 공기량 계산</td><td class="l">C = (W − B) ÷ (Q·T / 1,000)</td><td>펌프 보정 전후 유량 오차 ±5% 이내</td></tr>
+    <tr><td>§3 LOD · LOQ</td><td class="l">LOD(3σ) · LOQ(10σ)</td><td>불검출 시 LOD/2 또는 LOD/√2 대체</td></tr>
+    <tr><td>§4 노출 판정</td><td class="l">대수정규분포 · GM · GSD</td><td>신뢰상한(UCL)과 노출기준 비교</td></tr>
+    <tr><td>§5 결과 활용</td><td class="l">관리기준(AL = 0.5 TLV)</td><td>초과 시 공학적 개선 및 재측정</td></tr>
+  </tbody>
+</table>
+</main>
+<script src="../../adp/tutor.js"></script>
+<script src="../../adp/qna.js"></script>
+</body>
+</html>

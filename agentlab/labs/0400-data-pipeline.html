@@ -300,7 +300,7 @@ GROUP BY f.block, f.chamber ORDER BY f.block, f.chamber</pre>
 <pre class="sql" id="sqlEvents">SELECT COUNT(DISTINCT f.glass_id) FROM fdc_glass f
 JOIN events e ON e.block = f.block AND e.chamber = f.chamber AND f.ts BETWEEN e.start_ts AND e.end_ts
 WHERE f.ts &gt;= :s AND f.ts &lt; :e</pre>
-<p>여기서 <b>BETWEEN</b> 은 값이 두 끝 사이(양 끝 포함)에 드는 줄만 고르고, <b>DISTINCT</b> 는 같은 유리가 여러 번 나와도 한 번만 세게 합니다.</p>
+<p>여기서 <b>BETWEEN</b> 은 값이 두 끝 사이(양 끝 포함)에 드는 줄만 고르고, <b>DISTINCT</b> 는 같은 유리가 여러 번 나와도 한 번만 세게 합니다. 기초 트랙의 자료구조로 보면 키 이음은 딕셔너리·집합의 O(1) 해시 조회이고, 시각 구간 이음은 이벤트 구간을 시작 시각 순으로 정렬한 뒤 이분 탐색이나 두 포인터로 겹치는 구간을 찾는 탐색 원리와 같습니다. 또한 도구가 바뀌어도 변하지 않는 핵심은 각 단계가 입력 시간 창·스키마를 받아 출력 표 또는 실패 알림을 내는 <b>도구 인터페이스 계약</b>을 지키고, 검증 게이트를 통과한 뒤에만 <code>run_date</code> 키로 결과를 커밋하는 <b>멱등 상태 전이</b>를 따르는 것입니다.</p>
 <p>세정·센서 교정 뒤에 증착된 유리를 이렇게 표시해 두면, 0303 의 열변형·0305 의 센서 판 이야기가 바로 이어집니다. 어느 유리가 교정 직후였는지가 표에 있기 때문입니다.</p>
 <div class="lab">
   <div class="labtitle">고른 날의 챔버별 시간 축 — 이벤트 띠와 유리 점</div>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>산업위생관리기술사 — 0005 · 소음과 진동</title>
+<link rel="stylesheet" href="../../adp/tutor.css">
+<style>
+  :root{--bg:#f6f8fa;--surface:#ffffff;--surface2:#f0f3f7;--border:#d8dee4;--text:#1f2328;--muted:#59636e;--accent:#b45309}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.72}
+  .topbar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--border);padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .topbar a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:960px;margin:0 auto;padding:28px 18px 80px}
+  h1{font-size:1.75rem;margin:0 0 8px}
+  h2{font-size:1.35rem;margin:42px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+  .goal{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--accent);padding:14px 16px;border-radius:8px;margin:14px 0}
+  .bridge{background:var(--surface2);padding:12px 15px;border-radius:8px;margin:12px 0;font-size:.96rem}
+  .term{color:var(--accent);font-weight:600}
+  .eq{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 16px;margin:14px 0;overflow-x:auto}
+  .eqlab{display:block;font-size:.8rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+  table{width:100%;border-collapse:collapse;margin:14px 0;background:var(--surface);font-size:.92rem}
+  th,td{border:1px solid var(--border);padding:8px 10px;text-align:center}
+  th{background:var(--surface2)}
+  td.l{text-align:left}
+  .quiz{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin:14px 0}
+  .quiz button{margin-top:8px;padding:6px 12px;border:1px solid var(--border);border-radius:6px;background:var(--surface2);cursor:pointer;font-weight:600}
+  .qans{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);display:none}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div><a href="../index.html">← 산업위생 목차</a> · <b>0005 · 소음과 진동</b></div>
+  <div id="theme-slot"></div>
+</header>
+<main>
+<h1>0005 · 소음과 진동</h1>
+<p class="goal">소음성 난청은 한 번 발생하면 회복되지 않는 대표적인 직업병입니다. 이 편에서는 <b>데시벨(§1)</b>, <b>소음의 덧셈(§2)</b>, <b>거리 감쇠와 5dB 교환율(§3)</b>, <b>누적 소음 노출량 D(§4)</b>, <b>청력보존 프로그램과 진동(§5)</b>을 다룹니다.</p>
+
+<h2 id="sec1">§1. 데시벨 — 소리의 자, 로그</h2>
+<div class="bridge">사람의 귀는 아주 작은 속삭임부터 제트기 굉음까지 수조 배에 달하는 에너지 차이를 느낍니다. 이 넓은 범위를 다루기 위해 로그 눈금을 씁니다.</div>
+<div class="eq"><span class="eqlab">음압레벨(SPL, dB)</span>
+L<sub>p</sub> = 20 · log₁₀(P / P₀), &nbsp;&nbsp; (기준 음압 P₀ = 20 μPa)
+</div>
+<p>사람의 청각 특성에 맞추어 저주파를 덜어 내고 가중한 척도가 <b class="term">dB(A)</b> 이며, 산업위생의 소음 노출기준은 모두 이 dB(A) 를 씁니다.</p>
+
+<h2 id="sec2">§2. 소음의 덧셈 — 90 + 90 은 93</h2>
+<div class="bridge">데시벨은 로그 값이라 산술적으로 더할 수 없습니다. 에너지(10<sup>L/10</sup>)로 되돌려 더한 뒤 다시 로그를 취해야 합니다.</div>
+<div class="eq"><span class="eqlab">소음 합성 공식</span>
+L<sub>total</sub> = 10 · log₁₀(10<sup>L₁/10</sup> + 10<sup>L₂/10</sup>)
+</div>
+<p>같은 크기의 소음 90 dB 기계 두 대를 동시에 켜면 에너지가 2배가 되어 90 + 10·log₁₀(2) ≈ <b>93 dB</b> 이 됩니다. 두 소음의 차이가 10 dB 이상 나면 작은 소음은 전체 합에 거의 영향을 주지 못합니다.</p>
+
+<h2 id="sec3">§3. 거리 감쇠와 노출기준 — 5dB 교환율</h2>
+<div class="bridge">소음원에서 멀어지면 소리가 줄어들고, 소리가 커지면 허용되는 작업 시간은 급격히 줄어듭니다.</div>
+<p>점음원에서 거리가 r₁ 에서 r₂ 로 2배 멀어지면 음압레벨은 <b>6 dB</b> 감소합니다(20·log₁₀(2) ≈ 6.02 dB). 국내 노출기준은 1일 8시간 <b>90 dB(A)</b> 이며, <b class="term">5 dB 교환율</b>에 따라 95 dB 에서는 4시간, 100 dB 에서는 2시간으로 허용 시간이 절반씩 줄어듭니다.</p>
+
+<h2 id="sec4">§4. 누적 소음 노출량 D — 하루를 다 더한다</h2>
+<div class="bridge">작업장 소음이 시간대마다 바뀔 때는 각 소음 수준에서 머문 시간 비율을 모두 더해 하루 누적 노출량(Dose)을 계산합니다.</div>
+<div class="eq"><span class="eqlab">누적 소음 노출량(D, %)</span>
+D = 100 × (C₁/T₁ + C₂/T₂ + ⋯ + Cₙ/Tₙ)
+</div>
+<p><b>Cᵢ</b> 는 실제 노출 시간, <b>Tᵢ</b> 는 해당 소음에서의 허용 시간입니다(역치수준 80 dB(A) 미만 구간은 합산에서 제외). 90 dB(T=8h)에서 4시간, 95 dB(T=4h)에서 2시간 일했다면 D = 100 × (4/8 + 2/4) = <b>100%</b> 로 노출기준 한계에 도달합니다. 산출된 D 는 TWA = 90 + 16.61·log₁₀(D / 100) 으로 8시간 시간가중평균 소음도로 환산할 수 있습니다.</p>
+
+<h2 id="sec5">§5. 청력보존과 진동 — 잃기 전에 지킨다</h2>
+<div class="bridge">85 dB(A) 이상 소음 작업장에서는 단순 귀마개 지급을 넘어 체계적인 청력보존 프로그램(HCP)을 운영해야 합니다.</div>
+<p><b class="term">청력보존 프로그램</b>은 소음 측정, 공학적 대책(흡음·차음·제진), 청력보호구(dB(A) 기준 현장 감쇠 보정 (NRR − 7) × 0.5 적용), 정기 청력검사, 교육으로 구성됩니다. 또한 착암기·그라인더 등 <b class="term">국소진동</b>(수완계 진동)은 손가락이 하얗게 변하는 레이노 현상(백랍병)을 일으키므로 방진장갑과 작업시간 제한이 필요합니다.</p>
+
+<h2 id="sec6">§6. 확인 문제와 매듭</h2>
+<div class="quiz">
+  <p><b>확인 1.</b> 85 dB(A) 소음원 두 대가 동시에 가동될 때 합성 소음도는 약 몇 dB(A) 입니까?</p>
+  <button onclick="this.nextElementSibling.style.display='block'">풀이 보기</button>
+  <div class="qans">같은 크기의 소음 두 개가 더해지면 +3 dB 증가하므로 약 88 dB(A) 입니다.</div>
+</div>
+<div class="quiz">
+  <p><b>확인 2.</b> 90 dB(T=8h)에서 2시간, 100 dB(T=2h)에서 1시간 노출 시 누적 소음 노출량 D 는 몇 % 입니까?</p>
+  <button onclick="this.nextElementSibling.style.display='block'">풀이 보기</button>
+  <div class="qans">D = 100 × (2/8 + 1/2) = 100 × 0.75 = 75% 입니다.</div>
+</div>
+
+<table>
+  <thead><tr><th>절</th><th>핵심 공식 / 기준</th><th>실무 포인트</th></tr></thead>
+  <tbody>
+    <tr><td>§1 데시벨</td><td class="l">L<sub>p</sub> = 20·log₁₀(P/P₀)</td><td>청감 보정 dB(A) 사용</td></tr>
+    <tr><td>§2 소음 덧셈</td><td class="l">10·log₁₀(∑10<sup>Lᵢ/10</sup>)</td><td>같은 소음 2배 → +3 dB</td></tr>
+    <tr><td>§3 거리·교환율</td><td class="l">거리 2배 → −6 dB · 5 dB 교환율</td><td>8h 90 dB, 4h 95 dB, 2h 100 dB</td></tr>
+    <tr><td>§4 누적 노출량</td><td class="l">D = 100·∑(Cᵢ/Tᵢ)</td><td>D &gt; 100% 시 기준 초과</td></tr>
+    <tr><td>§5 청력·진동</td><td class="l">청력보존(HCP) · 국소진동</td><td>85 dB 이상 HCP · 레이노 현상 예방</td></tr>
+  </tbody>
+</table>
+</main>
+<script src="../../adp/tutor.js"></script>
+<script src="../../adp/qna.js"></script>
+</body>
+</html>

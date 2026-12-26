@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>알고리즘 심화 — 0025 · 조합·게임·점화식</title>
+<link rel="stylesheet" href="../../adp/tutor.css">
+<style>
+  :root{--bg:#f6f8fa;--surface:#ffffff;--surface2:#f0f3f7;--border:#d8dee4;--text:#1f2328;--muted:#59636e;--accent:#0969da;--good:#1a7f37;--warn:#9a6700;--bad:#cf222e;--code-bg:#f6f8fa}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.72}
+  .topbar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--border);padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .topbar a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:960px;margin:0 auto;padding:28px 18px 80px}
+  h1{font-size:1.75rem;margin:0 0 8px}
+  h2{font-size:1.35rem;margin:42px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+  .goal{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--accent);padding:14px 16px;border-radius:8px;margin:14px 0}
+  .bridge{background:var(--surface2);padding:12px 15px;border-radius:8px;margin:12px 0;font-size:.96rem}
+  .note{font-size:.92rem;color:var(--muted)}
+  .term{color:var(--accent);font-weight:600}
+  table{width:100%;border-collapse:collapse;margin:14px 0;background:var(--surface);font-size:.92rem}
+  th,td{border:1px solid var(--border);padding:8px 10px;text-align:center}
+  th{background:var(--surface2)}
+  td.l{text-align:left}
+  .eq{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 16px;margin:14px 0;overflow-x:auto}
+  .eqlab{display:block;font-size:.8rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+  .stepper{margin:16px 0}
+  .quiz{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin:14px 0}
+  .quiz button{margin-top:8px;padding:6px 12px;border:1px solid var(--border);border-radius:6px;background:var(--surface2);cursor:pointer;font-weight:600}
+  .qans{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);display:none}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div><a href="../index.html">← 알고리즘 목차</a> · <b>0025 · 조합·게임·점화식</b></div>
+  <div id="theme-slot"></div>
+</header>
+<main>
+<h1>0025 · 조합·게임·점화식</h1>
+<p class="goal">이 편은 세 갈래의 수학적 도구를 모읍니다. 첫째는 겹침과 대칭을 가려 세는 <b>조합론(§1~§4)</b>, 둘째는 공정 게임의 필승 전략을 XOR 하나로 판정하는 <b>스프라그-그런디 정리(§5)</b>, 셋째는 마스터 정리 너머의 불균등 분할까지 시간 복잡도를 푸는 <b>점화식 분석(§6~§8)</b>입니다.</p>
+
+<h2 id="sec1">§1. 포함배제 원리 — 겹친 것을 더하고 빼며 세기</h2>
+<div class="bridge">여러 조건 가운데 적어도 하나를 만족하는 경우의 수를 셀 때, 각 집합을 그냥 더하면 겹친 부분이 여러 번 세어집니다. 홀수 개 교집합은 더하고 짝수 개 교집합은 빼서 정확히 한 번씩만 남깁니다.</div>
+<p><b class="term">포함배제 원리</b>(inclusion-exclusion principle)에 따라 m개 집합에 동시에 속한 원소는 C(m,1) − C(m,2) + C(m,3) − ⋯ = 1 − (1 − 1)<sup>m</sup> = 1 이 되어 정확히 한 번만 세어집니다. 예컨대 1 부터 100 까지의 정수 중 2, 3, 5 가운데 적어도 하나의 배수인 수는 각 배수 개수(⌊100/2⌋=50, ⌊100/3⌋=33, ⌊100/5⌋=20)에서 두 수의 공배수(⌊100/6⌋=16, ⌊100/10⌋=10, ⌊100/15⌋=6)를 빼고 세 수의 공배수(⌊100/30⌋=3)를 더해 (50 + 33 + 20) − (16 + 10 + 6) + 3 = <b>74</b> 개입니다(아래 상자는 1~30 범위로 축소해 한 걸음씩 보입니다).</p>
+<div class="stepper" id="sS1" data-scene="algo_br_incexc" data-title="포함배제 원리 — 겹친 것을 더하고 빼며 세기"></div>
+
+<h2 id="sec2">§2. 번사이드 보조정리 — 대칭을 같게 보고 세기</h2>
+<div class="bridge">목걸이나 정다각형 색칠처럼 회전·뒤집기로 같아지는 배치를 하나로 치면, 전체 배치 수를 대칭 수로 그냥 나눌 수 없습니다. 대칭마다 고정되는 배치 수가 다르기 때문입니다.</div>
+<p><b class="term">번사이드 보조정리</b>(Burnside's lemma)는 대칭 변환 군 G 가 배치 집합 X 에 작용할 때, 서로 다른 궤도(동치류)의 개수가 각 변환 g ∈ G 에서 변하지 않는 고정점 수 |X<sup>g</sup>| 의 평균 (1/|G|) ∑ |X<sup>g</sup>| 와 같다고 말합니다. 정사각형 네 꼭짓점을 2색으로 칠할 때 뒤집기 없이 회전 대칭(0°, 90°, 180°, 270°)만 고려하면 각 회전의 순환마디 수 gcd(4, d) 에 따라 고정점이 2⁴, 2¹, 2², 2¹ 개이므로 (2⁴ + 2¹ + 2² + 2¹) ÷ 4 = <b>6</b> 가지입니다.</p>
+<div class="stepper" id="sS2" data-scene="algo_br_burnside" data-title="번사이드 보조정리 — 대칭을 같게 보고 세기"></div>
+
+<h2 id="sec3">§3. 키르히호프 정리 — 신장 트리의 개수를 행렬식으로</h2>
+<div class="bridge">무향 그래프의 신장 트리 개수를 백트래킹으로 세면 지수 시간이 걸리지만, 그래프의 라플라시안 행렬을 만들면 행렬식 한 번으로 O(V³)에 구할 수 있습니다.</div>
+<p><b class="term">키르히호프 행렬-트리 정리</b>(Kirchhoff's matrix-tree theorem)에 따라 라플라시안 행렬 L = D − A (차수 대각행렬 D 빼기 인접 행렬 A)에서 같은 번호의 i행과 i열을 지운 (V − 1) × (V − 1) 소행렬의 행렬식이 신장 트리의 총개수입니다(서로 다른 i행·j열을 지우면 여인수 부호 (−1)<sup>i+j</sup> 를 곱해야 합니다). 정점 4개인 완전그래프 K₄ 에서는 3×3 행렬식 det([[3,−1,−1],[−1,3,−1],[−1,−1,3]]) = 4<sup>4−2</sup> = <b>16</b> 이 됩니다(아래 상자는 4정점 일반 그래프에서 3개를 세는 과정을 보입니다).</p>
+<div class="stepper" id="sS3" data-scene="algo_br_matrixtree" data-title="키르히호프 정리 — 신장 트리의 개수를 행렬식으로"></div>
+
+<h2 id="sec4">§4. XOR 선형 기저 — 부분집합 XOR의 전부</h2>
+<div class="bridge">수 n개의 부분집합을 골라 XOR 한 값의 최댓값이나 종류 수를 구할 때, 2<sup>n</sup> 가지를 다 볼 필요 없이 이진수 자릿수(비트)마다 대표 원소 하나씩만 남기면 됩니다.</div>
+<p><b class="term">XOR 선형 기저</b>(XOR linear basis)는 가우스 소거법을 2진법(GF(2)) 위에서 수행해 64비트 정수 기준 최대 60여 개의 기저 원소만 유지합니다. 최댓값을 구할 때는 가장 높은 비트 기저부터 탐욕적으로 XOR 해 값을 키웁니다. 예컨대 [3, 5, 6] 은 3 ⊕ 5 = 6 이므로 기저 크기 k = 2 이고, 공집합(0)을 포함해 만들 수 있는 부분집합 XOR 값은 2² = <b>4</b> 가지(0, 3, 5, 6)입니다(공집합을 제외할 때는 원소 수 n &gt; k 일 때만 0 을 만들 수 있습니다).</p>
+<div class="stepper" id="sS4" data-scene="algo_br_xorbasis" data-title="XOR 선형 기저 — 부분집합 XOR의 전부"></div>
+
+<h2 id="sec5">§5. 님과 그런디 — 공정 게임의 승패를 XOR로</h2>
+<div class="bridge">두 사람이 번갈아 돌을 가져가는 공정 게임(impartial game)에서, 각 독립된 게임 판의 상태를 하나의 음이 아닌 정수(그런디 수)로 바꾸면 전체 게임의 승패가 XOR 한 번으로 결정됩니다.</div>
+<p><b class="term">스프라그-그런디 정리</b>(Sprague-Grundy theorem)는 각 상태의 그런디 수를 다음 상태들의 그런디 수 집합에 없는 가장 작은 음이 아닌 정수(mex)로 정의합니다(크기 k 인 님 더미 하나의 그런디 수는 k 입니다). 돌 더미 [3, 4, 5] 로 시작하는 님 게임의 그런디 합은 3 ⊕ 4 ⊕ 5 = <b>2</b> ≠ 0 이므로, 선공이 첫 수에 3에서 2개를 덜어 그런디 합을 <b>0</b>(1 ⊕ 4 ⊕ 5 = 0)으로 만들어 넘기면 반드시 이깁니다.</p>
+<div class="stepper" id="sS5" data-scene="algo_br_grundy" data-title="님과 그런디 — 공정 게임의 승패를 XOR로"></div>
+
+<h2 id="sec6">§6. 재귀 트리 — 층마다 비용을 더해 답을 추측</h2>
+<div class="bridge">이제 점화식 분석으로 넘어갑니다. 1장 §8의 마스터 정리 공식에 바로 들어맞지 않는 점화식도, 재귀 호출을 트리로 펼쳐 각 층의 비용을 합치면 점근적 상한을 직관적으로 추측할 수 있습니다.</div>
+<p><b class="term">재귀 트리</b>(recursion tree) 방법은 깊이 i 마다의 노드 수와 각 노드의 분할·병합 비용을 곱해 층별 합을 구한 뒤, 등비수열이나 조화수열로 전체 합을 어림합니다.</p>
+<div class="stepper" id="sS6" data-scene="algo_br_recursiontree" data-title="재귀 트리 — 층마다 비용을 더해 답을 추측"></div>
+
+<h2 id="sec7">§7. 치환법 — 답을 추측하고 귀납으로 증명</h2>
+<div class="bridge">재귀 트리로 얻은 추측이 실제로 성립하는지 엄밀히 못 박으려면, 상수 c 를 잡아 수학적 귀납법으로 부등식을 증명해야 합니다.</div>
+<p><b class="term">치환법</b>(substitution method)은 T(n) = 2T(⌊n/2⌋) + n 에서 T(k) ≤ c·k log k 가 모든 k &lt; n 에서 성립한다고 가정한 뒤, 점화식에 대입해 T(n) ≤ c·n log n 이 유지되는 c 의 조건을 찾아 증명을 닫습니다(k = 1 에서는 log 1 = 0 이므로 기저를 n = 2, 3 까지 함께 확인하며, 상수항이 남을 때는 c·n log n − d 처럼 낮은 차수 항을 빼서 닫습니다).</p>
+<div class="stepper" id="sS7" data-scene="algo_br_substitution" data-title="치환법 — 답을 추측하고 귀납으로 증명"></div>
+
+<h2 id="sec8">§8. 아크라-바지 정리 — 불균등 분할 점화식의 마스터</h2>
+<div class="bridge">T(n) = T(n/3) + T(2n/3) + n 처럼 부분문제 크기가 서로 다르면 마스터 정리를 쓸 수 없습니다. 이를 한 번에 풀어 주는 일반화 정리가 필요합니다.</div>
+<p><b class="term">아크라-바지 정리</b>(Akra-Bazzi theorem)는 일반 점화식 T(n) = ∑ aᵢ T(bᵢ n + hᵢ(n)) + f(n) (0 &lt; bᵢ &lt; 1, aᵢ &gt; 0, f(n) 은 다항식 성장 조건 만족)에서 ∑ aᵢ bᵢ<sup>p</sup> = 1 을 만족하는 지수 p 를 먼저 찾고, 적분식 T(n) = Θ(n<sup>p</sup>(1 + ∫₁ⁿ f(u)/u<sup>p+1</sup> du)) 으로 답을 구합니다(상자의 g(p) 는 ∑ aᵢ bᵢ<sup>p</sup> 를 뜻합니다). T(n) = T(n/3) + T(2n/3) + n 에서는 (1/3)¹ + (2/3)¹ = 1 이므로 p = 1 이고, ∫₁ⁿ (u/u²) du = ln n 을 거쳐 <b>Θ(n log n)</b> 을 얻습니다.</p>
+<div class="stepper" id="sS8" data-scene="algo_br_akrabazzi" data-title="아크라-바지 정리 — 불균등 분할 점화식의 마스터"></div>
+
+<h2 id="sec9">§9. 확인 문제와 매듭</h2>
+<div class="quiz">
+  <p><b>확인 1.</b> 돌 더미가 [4, 4] 인 님 게임에서 선공과 후공 중 누가 이깁니까?</p>
+  <button onclick="this.nextElementSibling.style.display='block'">풀이 보기</button>
+  <div class="qans">후공이 이깁니다. 그런디 합이 4 ⊕ 4 = 0 이므로 선공이 어떻게 두어도 후공이 대칭으로 따라 두어 0 을 유지할 수 있습니다.</div>
+</div>
+<div class="quiz">
+  <p><b>확인 2.</b> T(n) = T(n/3) + T(2n/3) + n 의 아크라-바지 지수 p 는 얼마입니까?</p>
+  <button onclick="this.nextElementSibling.style.display='block'">풀이 보기</button>
+  <div class="qans">p = 1 입니다. (1/3)¹ + (2/3)¹ = 1 이기 때문입니다.</div>
+</div>
+
+<table>
+  <thead><tr><th>절</th><th>핵심 도구</th><th>적용 대상 / 결과</th></tr></thead>
+  <tbody>
+    <tr><td>§1 포함배제</td><td class="l">홀수 교집합 +, 짝수 교집합 −</td><td>합집합 크기 정확 계산</td></tr>
+    <tr><td>§2 번사이드</td><td class="l">대칭 변환별 고정점 수 평균</td><td>대칭 동치류 개수</td></tr>
+    <tr><td>§3 키르히호프</td><td class="l">라플라시안 여인수 행렬식</td><td>신장 트리 개수 O(V³)</td></tr>
+    <tr><td>§4 XOR 기저</td><td class="l">GF(2) 가우스 소거</td><td>부분집합 XOR 최대·종류 수</td></tr>
+    <tr><td>§5 님·그런디</td><td class="l">각 게임 그런디 수의 XOR 합</td><td>공정 게임 필승 판정</td></tr>
+    <tr><td>§6~§8 점화식</td><td class="l">재귀 트리 · 귀납 치환 · 아크라-바지</td><td>불균등 분할 복잡도 Θ(·)</td></tr>
+  </tbody>
+</table>
+</main>
+<script src="../stepper.js"></script>
+<script src="../../adp/tutor.js"></script>
+<script src="../../adp/qna.js"></script>
+</body>
+</html>

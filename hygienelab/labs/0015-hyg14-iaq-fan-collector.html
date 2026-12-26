@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>산업위생관리기술사 — 0015 · 실내공기질·송풍기·집진효율</title>
+<link rel="stylesheet" href="../../adp/tutor.css">
+<style>
+  :root{--bg:#f6f8fa;--surface:#ffffff;--surface2:#f0f3f7;--border:#d8dee4;--text:#1f2328;--muted:#59636e;--accent:#b45309}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.72}
+  .topbar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--border);padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .topbar a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:960px;margin:0 auto;padding:28px 18px 80px}
+  h1{font-size:1.75rem;margin:0 0 8px}
+  h2{font-size:1.35rem;margin:42px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+  .goal{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--accent);padding:14px 16px;border-radius:8px;margin:14px 0}
+  .bridge{background:var(--surface2);padding:12px 15px;border-radius:8px;margin:12px 0;font-size:.96rem}
+  .term{color:var(--accent);font-weight:600}
+  .eq{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 16px;margin:14px 0;overflow-x:auto}
+  .eqlab{display:block;font-size:.8rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+  table{width:100%;border-collapse:collapse;margin:14px 0;background:var(--surface);font-size:.92rem}
+  th,td{border:1px solid var(--border);padding:8px 10px;text-align:center}
+  th{background:var(--surface2)}
+  td.l{text-align:left}
+  .quiz{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin:14px 0}
+  .quiz button{margin-top:8px;padding:6px 12px;border:1px solid var(--border);border-radius:6px;background:var(--surface2);cursor:pointer;font-weight:600}
+  .qans{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);display:none}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div><a href="../index.html">← 산업위생 목차</a> · <b>0015 · 실내공기질·송풍기·집진효율</b></div>
+  <div id="theme-slot"></div>
+</header>
+<main>
+<h1>0015 · 실내공기질·송풍기·집진효율</h1>
+<p class="goal">사무실 실내공기질부터 송풍기 상사법칙, 집진장치 효율 계산까지 설비 공학의 핵심 계산을 모았습니다. <b>CO₂ 기반 필요환기량(§1)</b>, <b>실내공기질 기준(§2)</b>, <b>송풍기 상사법칙(§3)</b>, <b>축동력·모터 동력(§4)</b>, <b>집진효율과 직렬 연결(§5)</b>을 다룹니다.</p>
+
+<h2 id="sec1">§1. 숨 쉴 만큼 넣어라 — CO₂로 정하는 환기량</h2>
+<div class="bridge">사람이 숨을 쉬며 내뿜는 이산화탄소(CO₂)를 기준 농도 이하로 유지하려면 1인당 신선한 외기 도입량을 계산해야 합니다.</div>
+<p>정상상태·완전혼합(K = 1) 가정하에 실내 CO₂ 발생량 G 와 허용 농도 C<sub>i</sub>, 외기 농도 C<sub>o</sub> 의 차이로 필요환기량 <b>Q = G ÷ (C<sub>i</sub> − C<sub>o</sub>)</b> 를 구합니다(농도가 ppm 단위이면 10⁻⁶ 을 곱해 부피비로 환산).</p>
+
+<h2 id="sec2">§2. 실내에도 법으로 지키는 공기의 선이 있다</h2>
+<div class="bridge">사무실이나 다중이용시설도 미세먼지(PM₁₀·PM₂.₅), CO₂, 폼알데하이드, 총부유세균 등 법적 유지·권고 기준이 정해져 있습니다.</div>
+<p>사무실 공기관리 기준에서는 CO₂ 1,000 ppm 이하, 일산화탄소 10 ppm 이하 등을 유지하도록 환기 설비를 가동합니다.</p>
+
+<h2 id="sec3">§3. 회전수를 올리면 동력은 세제곱으로 뛴다</h2>
+<div class="bridge">송풍기 회전수(RPM)를 조금만 올려도 전기 소모가 급격히 커집니다.</div>
+<p><b class="term">송풍기 상사법칙</b>에 따라 유량 Q 는 회전수 N 에 비례(N¹), 정압 P 는 제곱(N²), 축동력 L 은 <b>세제곱(N³)</b> 에 비례합니다. 회전수를 2배로 올리면 동력은 <b>8배</b>가 됩니다.</p>
+
+<h2 id="sec4">§4. 공기에 준 힘과, 모터가 내는 힘</h2>
+<div class="bridge">송풍기가 공기에 전달하는 에너지(공기동력)와 실제 모터가 쓰는 동력 사이에는 송풍기 효율(η)과 여유율(α)이 들어갑니다.</div>
+<div class="eq"><span class="eqlab">송풍기 축동력(kW)</span>
+L = (Q(m³/min) × P<sub>T</sub>(mmH₂O)) ÷ (6,120 × η) &nbsp; [SI 단위: Q(m³/s) × P<sub>T</sub>(Pa) ÷ (1,000 × η)]
+</div>
+<p>여유율 α(보통 1.1~1.2)를 곱하고 전동 효율 η<sub>t</sub> 로 나누어(<b>모터 용량 = L × α ÷ η<sub>t</sub></b>) 최종 모터 용량을 선정합니다.</p>
+
+<h2 id="sec5">§5. 얼마나 잡았나 — 집진효율과 직렬의 힘</h2>
+<div class="bridge">집진기 두 대를 직렬로 연결하면 전체 통과율(1 − η)은 각 단계 통과율의 곱이 됩니다.</div>
+<p>1차 집진기 효율이 η₁ = 80%(통과율 0.2), 2차 집진기 효율이 η₂ = 90%(통과율 0.1)라면, 총 통과율은 0.2 × 0.1 = 0.02 이므로 총 집진효율은 <b>1 − 0.02 = 98%</b> 입니다.</p>
+
+<h2 id="sec6">§6. 확인 문제와 매듭</h2>
+<div class="quiz">
+  <p><b>확인 1.</b> 송풍기 회전수(N)를 2배로 높이면 유량, 정압, 동력은 각각 몇 배가 됩니까?</p>
+  <button onclick="this.nextElementSibling.style.display='block'">풀이 보기</button>
+  <div class="qans">유량은 2배(N¹), 정압은 4배(N²), 동력은 8배(N³)가 됩니다.</div>
+</div>
+<div class="quiz">
+  <p><b>확인 2.</b> 효율 90% 집진기와 효율 90% 집진기를 직렬 연결하면 총 집진효율은 몇 % 입니까?</p>
+  <button onclick="this.nextElementSibling.style.display='block'">풀이 보기</button>
+  <div class="qans">통과율이 0.1 × 0.1 = 0.01 이므로 총 집진효율은 99% 입니다.</div>
+</div>
+
+<table>
+  <thead><tr><th>절</th><th>핵심 공식</th><th>포인트</th></tr></thead>
+  <tbody>
+    <tr><td>§1 CO₂ 환기</td><td class="l">Q = G ÷ (C<sub>i</sub> − C<sub>o</sub>)</td><td>외기 도입량 산정</td></tr>
+    <tr><td>§3 상사법칙</td><td class="l">Q ∝ N¹, P ∝ N², L ∝ N³</td><td>회전수 2배 → 동력 8배</td></tr>
+    <tr><td>§4 축동력</td><td class="l">L = (Q·P<sub>T</sub>) ÷ (6,120·η)</td><td>모터 선정 시 여유율 반영</td></tr>
+    <tr><td>§5 직렬 집진</td><td class="l">η<sub>total</sub> = 1 − (1−η₁)(1−η₂)</td><td>통과율의 곱으로 계산</td></tr>
+  </tbody>
+</table>
+</main>
+<script src="../../adp/tutor.js"></script>
+<script src="../../adp/qna.js"></script>
+</body>
+</html>

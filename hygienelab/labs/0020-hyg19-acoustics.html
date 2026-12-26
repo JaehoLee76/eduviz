@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>산업위생관리기술사 — 0020 · 음향공학 심화 계산</title>
+<link rel="stylesheet" href="../../adp/tutor.css">
+<style>
+  :root{--bg:#f6f8fa;--surface:#ffffff;--surface2:#f0f3f7;--border:#d8dee4;--text:#1f2328;--muted:#59636e;--accent:#b45309}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.72}
+  .topbar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--border);padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .topbar a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:960px;margin:0 auto;padding:28px 18px 80px}
+  h1{font-size:1.75rem;margin:0 0 8px}
+  h2{font-size:1.35rem;margin:42px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+  .goal{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--accent);padding:14px 16px;border-radius:8px;margin:14px 0}
+  .bridge{background:var(--surface2);padding:12px 15px;border-radius:8px;margin:12px 0;font-size:.96rem}
+  .term{color:var(--accent);font-weight:600}
+  table{width:100%;border-collapse:collapse;margin:14px 0;background:var(--surface);font-size:.92rem}
+  th,td{border:1px solid var(--border);padding:8px 10px;text-align:center}
+  th{background:var(--surface2)}
+  td.l{text-align:left}
+  .quiz{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin:14px 0}
+  .quiz button{margin-top:8px;padding:6px 12px;border:1px solid var(--border);border-radius:6px;background:var(--surface2);cursor:pointer;font-weight:600}
+  .qans{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);display:none}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div><a href="../index.html">← 산업위생 목차</a> · <b>0020 · 음향공학 심화 계산</b></div>
+  <div id="theme-slot"></div>
+</header>
+<main>
+<h1>0020 · 음향공학 심화 계산</h1>
+<p class="goal">소음 제어 공학에서 쓰이는 핵심 식들을 다룹니다. <b>음력수준 PWL(§1)</b>, <b>거리감쇠(§2)</b>, <b>옥타브밴드 경계(§3)</b>, <b>실정수 R 역산(§4)</b>, <b>OSHA NRR 실전 답안(§5)</b>입니다.</p>
+
+<h2 id="sec1">§1. 음력수준(PWL) — 거리로 퍼진 만큼 되돌려주기</h2>
+<div class="bridge">음압레벨(SPL)은 거리에 따라 변하지만, 기계가 내뿜는 고유 소리 에너지인 음력수준(PWL)은 거리에 무관한 상수입니다.</div>
+<p>자유음장에서 점음원의 경우 <b>SPL = PWL − 20·log₁₀(r) − 11</b> (반사면 위 반자유음장은 −8) 로 연결됩니다.</p>
+
+<h2 id="sec2">§2. 거리가 2배 되면 6 dB 씩 — 자유음장 거리감쇠</h2>
+<div class="bridge">반사가 없는 공간에서 소음원으로부터 거리가 r₁ 에서 r₂ 로 멀어지면 소리는 20·log₁₀(r₂/r₁) 만큼 줄어듭니다.</div>
+<p>거리가 2배가 되면 6 dB, 10배가 되면 20 dB 감소합니다.</p>
+
+<h2 id="sec3">§3. 중심주파수 하나로 밴드 경계를 정하는 법</h2>
+<div class="bridge">1/1 옥타브밴드에서는 중심주파수 f<sub>c</sub> 가 주어지면 하한과 상한 주파수가 자동으로 정해집니다.</div>
+<p><b>f₁ = f<sub>c</sub> ÷ √2</b>, <b>f₂ = f<sub>c</sub> × √2</b> 이며, 대역폭은 f₂ − f₁ 입니다.</p>
+
+<h2 id="sec4">§4. 두 거리에서 잰 소리 차이로 실정수 R 역산하기</h2>
+<div class="bridge">실내에서는 직접음(Q / 4πr²)과 반사음(4 / R)이 섞여 들립니다.</div>
+<p><b>SPL = PWL + 10·log₁₀(Q / (4πr²) + 4 / R)</b> 식(여기서 Q 는 음원의 지향성 계수: 전방향 1, 반사 바닥면 2)을 이용하면, PWL 을 모르더라도 두 거리 r₁, r₂ 의 음압차 ΔSPL = SPL₁ − SPL₂ 에서 PWL 을 소거해 <b class="term">실정수</b>(R = S·ᾱ / (1 − ᾱ))를 역산할 수 있습니다.</p>
+
+<h2 id="sec5">§5. OSHA 실전 답안 흐름 — NRR 보정과 판정</h2>
+<div class="bridge">현장 소음도가 95 dB(A) 일 때 귀마개를 쓰면 안전한지 계산하는 전형적인 실기 흐름입니다.</div>
+<p>dB(A) 측정 시 <b>보정 차음량 = (NRR − 7) × 0.5</b> 를 구해(dB(C) 측정 시에는 −7 미차감) 원래 소음도에서 뺀 뒤, 남은 노출음압이 국내 노출기준 90 dB(A) 이하인지 판정합니다(85 dB(A) 이상은 청력보존프로그램 대상).</p>
+
+<h2 id="sec6">§6. 확인 문제와 매듭</h2>
+<div class="quiz">
+  <p><b>확인 1.</b> 자유음장 점음원에서 거리가 10배 멀어지면 음압레벨(SPL)은 몇 dB 감소합니까?</p>
+  <button onclick="this.nextElementSibling.style.display='block'">풀이 보기</button>
+  <div class="qans">20 · log₁₀(10) = 20 dB 감소합니다.</div>
+</div>
+<div class="quiz">
+  <p><b>확인 2.</b> 중심주파수 f<sub>c</sub> = 1,000 Hz 인 1/1 옥타브밴드의 하한 주파수 f₁ 과 상한 주파수 f₂ 는 대략 얼마입니까?</p>
+  <button onclick="this.nextElementSibling.style.display='block'">풀이 보기</button>
+  <div class="qans">f₁ = 1,000 ÷ √2 ≈ 707 Hz, f₂ = 1,000 × √2 ≈ 1,414 Hz 입니다.</div>
+</div>
+
+<table>
+  <thead><tr><th>절</th><th>핵심 공식</th><th>의미</th></tr></thead>
+  <tbody>
+    <tr><td>§1 PWL</td><td class="l">SPL = PWL − 20·log₁₀(r) − 11</td><td>자유음장 점음원</td></tr>
+    <tr><td>§3 옥타브</td><td class="l">f₁ = f<sub>c</sub>/√2, f₂ = f<sub>c</sub>·√2</td><td>1/1 옥타브밴드 경계</td></tr>
+    <tr><td>§4 실정수 R</td><td class="l">Q/(4πr²) + 4/R</td><td>직접음 + 반사음 합성</td></tr>
+  </tbody>
+</table>
+</main>
+<script src="../../adp/tutor.js"></script>
+<script src="../../adp/qna.js"></script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>산업위생관리기술사 — 0018 · 환기·농도·오차 통합 계산</title>
+<link rel="stylesheet" href="../../adp/tutor.css">
+<style>
+  :root{--bg:#f6f8fa;--surface:#ffffff;--surface2:#f0f3f7;--border:#d8dee4;--text:#1f2328;--muted:#59636e;--accent:#b45309}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.72}
+  .topbar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--border);padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .topbar a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:960px;margin:0 auto;padding:28px 18px 80px}
+  h1{font-size:1.75rem;margin:0 0 8px}
+  h2{font-size:1.35rem;margin:42px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+  .goal{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--accent);padding:14px 16px;border-radius:8px;margin:14px 0}
+  .bridge{background:var(--surface2);padding:12px 15px;border-radius:8px;margin:12px 0;font-size:.96rem}
+  .term{color:var(--accent);font-weight:600}
+  .eq{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 16px;margin:14px 0;overflow-x:auto}
+  .eqlab{display:block;font-size:.8rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+  table{width:100%;border-collapse:collapse;margin:14px 0;background:var(--surface);font-size:.92rem}
+  th,td{border:1px solid var(--border);padding:8px 10px;text-align:center}
+  th{background:var(--surface2)}
+  td.l{text-align:left}
+  .quiz{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin:14px 0}
+  .quiz button{margin-top:8px;padding:6px 12px;border:1px solid var(--border);border-radius:6px;background:var(--surface2);cursor:pointer;font-weight:600}
+  .qans{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);display:none}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div><a href="../index.html">← 산업위생 목차</a> · <b>0018 · 환기·농도·오차 통합 계산</b></div>
+  <div id="theme-slot"></div>
+</header>
+<main>
+<h1>0018 · 환기·농도·오차 통합 계산</h1>
+<p class="goal">실기 계산 문제에서 자주 출제되는 여섯 가지 공식을 한데 모았습니다. <b>단위 변환(§1)</b>, <b>전체환기량(§2)</b>, <b>공기치환횟수 ACH(§3)</b>, <b>슬롯후드(§4)</b>, <b>후드정압(§5)</b>, <b>오차 전파(§6)</b>입니다.</p>
+
+<h2 id="sec1">§1. mg/m³ 을 ppm 으로 — 몰부피 24.45가 다리를 놓습니다</h2>
+<div class="bridge">25℃, 1기압에서 기체 1몰은 24.45 L 를 차지하므로 분자량(MW)으로 나누고 곱해 두 단위를 오갑니다.</div>
+<p><b>ppm = (mg/m³ × 24.45) ÷ MW</b> 입니다. 온도와 압력이 다르면 이상기체 상태방정식(PV = nRT)으로 몰부피를 보정합니다.</p>
+
+<h2 id="sec2">§2. 발생 속도를 목표농도로 나누면 — 전체환기량 Q = G ÷ C</h2>
+<div class="bridge">유해가스 발생 속도 G 를 목표 농도 C 로 나누고 안전계수 K 를 곱하면 필요환기량이 나옵니다.</div>
+<p>실내 농도를 기준 이하로 유지하기 위한 <b>Q = (G ÷ C) × K</b> 는 정상상태·완전혼합을 전제로 하며, G(g/hr)와 C(mg/m³ 또는 ppm)의 단위를 맞춘 뒤 대입합니다(ppm 은 24.45 와 분자량으로 환산).</p>
+
+<h2 id="sec3">§3. 사람이 곧 오염원 — CO₂로 재는 시간당 공기치환 ACH</h2>
+<div class="bridge">실내 공간 부피 V 에 대해 시간당 공기가 몇 번 갈아 치워지는지 나타내는 척도가 ACH 입니다.</div>
+<p>인당 CO₂ 발생량 G(보통 0.018~0.02 m³/hr)와 외기 농도 C₀ 로 환기량 <b>Q = G ÷ (C<sub>in</sub> − C₀)</b> 를 역산한 뒤, <b>ACH = Q(m³/hr) ÷ V(m³)</b> 로 시간당 공기치환 횟수를 구합니다.</p>
+
+<h2 id="sec4">§4. 좁고 긴 틈이 빨아들이는 힘 — 슬롯후드</h2>
+<div class="bridge">도금조나 세척조처럼 넓고 긴 수조 가장자리에는 장방형 슬롯후드를 설치합니다.</div>
+<div class="eq"><span class="eqlab">플랜지 없는 장방형 슬롯후드 필요유량(m³/min)</span>
+Q = 60 × 3.7 × L × V × X &nbsp; (플랜지 부착 시: 60 × 2.6 × L × V × X)
+</div>
+<p><b>L</b> 은 슬롯 길이(m), <b>V</b> 는 제어풍속(m/s), <b>X</b> 는 수조 폭(W, m)이며(형상비 W/L ≤ 0.2, 슬롯 유속 10 m/s 이상 전제), 수조 부착형은 계수 2.8, 플랜지 부착 시에는 2.6 을 써서 유량을 약 30% 줄입니다.</p>
+
+<h2 id="sec5">§5. 송풍기가 이겨내야 할 벽 — 후드정압 SP = VP + He</h2>
+<div class="bridge">공기가 후드 입구로 빨려 들어갈 때는 속도를 얻는 데 필요한 속도압(VP)과 입구 손실(He)을 함께 이겨내야 합니다.</div>
+<p>따라서 후드 정압의 절댓값은 <b>|SP<sub>h</sub>| = VP + H<sub>e</sub> = (1 + F<sub>h</sub>) · VP</b> 가 됩니다(F<sub>h</sub> 는 후드 유입손실계수).</p>
+
+<h2 id="sec6">§6. 오차는 더하지 않고 제곱합의 제곱근으로 — 측정의 마지막 관문</h2>
+<div class="bridge">펌프 유량 오차와 실험실 분석 오차처럼 서로 독립된 오차가 겹칠 때는 단순 합이 아니라 제곱합의 제곱근(RSS)으로 합산합니다.</div>
+<p><b>총 오차 e<sub>total</sub> = √(e₁² + e₂² + ⋯ + eₙ²)</b> 로 구하며, 이를 바탕으로 95% 신뢰구간을 산출합니다.</p>
+
+<h2 id="sec7">§7. 확인 문제와 매듭</h2>
+<div class="quiz">
+  <p><b>확인 1.</b> 후드 속도압이 10 mmH₂O 이고 후드 유입손실계수 F<sub>h</sub> = 0.5 일 때 후드 정압(|SP<sub>h</sub>|)은 얼마입니까?</p>
+  <button onclick="this.nextElementSibling.style.display='block'">풀이 보기</button>
+  <div class="qans">|SP<sub>h</sub>| = (1 + 0.5) × 10 = 15 mmH₂O 입니다.</div>
+</div>
+<div class="quiz">
+  <p><b>확인 2.</b> 시료채취 오차가 3%, 분석 오차가 4% 일 때 결합된 총 오차는 몇 % 입니까?</p>
+  <button onclick="this.nextElementSibling.style.display='block'">풀이 보기</button>
+  <div class="qans">√(3² + 4²) = √25 = 5% 입니다.</div>
+</div>
+
+<table>
+  <thead><tr><th>절</th><th>핵심 공식</th><th>적용 조건</th></tr></thead>
+  <tbody>
+    <tr><td>§1 단위 변환</td><td class="l">ppm = (mg/m³ × 24.45) ÷ MW</td><td>25℃, 1기압 기준</td></tr>
+    <tr><td>§3 ACH</td><td class="l">ACH = Q(m³/hr) ÷ V(m³)</td><td>시간당 환기 횟수</td></tr>
+    <tr><td>§4 슬롯후드</td><td class="l">Q = 60×3.7·L·V·X (플랜지 2.6)</td><td>세척·도금조 후드</td></tr>
+    <tr><td>§5 후드정압</td><td class="l">|SP<sub>h</sub>| = VP + H<sub>e</sub></td><td>H<sub>e</sub> = F<sub>h</sub>·VP</td></tr>
+    <tr><td>§6 오차 전파</td><td class="l">e<sub>total</sub> = √(e₁² + e₂²)</td><td>독립 오차 결합</td></tr>
+  </tbody>
+</table>
+</main>
+<script src="../../adp/tutor.js"></script>
+<script src="../../adp/qna.js"></script>
+</body>
+</html>
