@@ -1,7 +1,7 @@
 # SESSION_HANDOFF — 지금 손 위치 한 장
 
 - **언제**: 2026-12-26
-- **무엇을 하던 중**: [CURRICULUM_TASKS.md](file:///Users/quantcommander/EduViz/CURRICULUM_TASKS.md) `[과제 2]` 진행 중. **미적분학(`calclab/`, `0001`~`0017` 전 17편)** 학습자–교사 토론 검증 및 보강 **모두 완료** (수학 `0001`~`0027` 완료에 이어 4대 소양 문서형 트랙 검증 완결).
-- **정확한 위치**: `calclab/labs/0017-calc15-vector-calculus.html`, 과제 목록 [CURRICULUM_TASKS.md](file:///Users/quantcommander/EduViz/CURRICULUM_TASKS.md).
-- **다음 한 걸음**: 물리학(`physlab/`) 또는 빅데이터분석(`bda/`) 학습자–교사 토론 검증 진행.
+- **무엇을 하던 중**: [CURRICULUM_TASKS.md](file:///Users/quantcommander/EduViz/CURRICULUM_TASKS.md) `[과제 2]`·`[과제 3]` 진행 중. 모든 문서형 트랙 허브 `← EduViz 홈` 버튼 통일, `Applied Data & Agent Lab` 과목명 변경, 수학·미적분·산업위생 검수 수정분 반영 완료.
+- **정확한 위치**: [CURRICULUM_TASKS.md](file:///Users/quantcommander/EduViz/CURRICULUM_TASKS.md), [agentlab/index.html](file:///Users/quantcommander/EduViz/agentlab/index.html).
+- **다음 한 걸음**: 빅데이터분석(`bda/` `0024`~`0068`) 토론 검증 및 알고리즘 `0023`~`0026` 검수 이어서 진행.
 - **열린 질문**: physlab 재생 「안움직임」 결함(주로 모바일) — 따로 조사할 거리.

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hygienelab-v7';
+const CACHE_NAME = 'hygienelab-v8';
 const CORE_ASSETS = [
   './',
   './index.html',

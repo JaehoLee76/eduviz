@@ -1,7 +1,9 @@
-# AGENTS.md — 에이전트·작업자 공통 규칙 (EduViz)
+# AGENTS.md — EduViz 프로젝트 지침 (ChatGPT/Codex 진입점)
 
-> 이 파일은 **콘텐츠를 쓰는 모든 주체**(메인 세션·하위 에이전트·스킬)가 지켜야 하는 규칙을 담습니다.
-> 아키텍처·작업 절차는 `CLAUDE.md`, 지금 손의 위치는 `SESSION_HANDOFF.md` 를 보세요.
+> 이 파일은 ChatGPT(Codex)가 EduViz 를 작업할 때 가장 먼저 읽는 진입점이다. 콘텐츠를 쓰는 모든 주체(메인·하위 작업자·스킬)가 지킨다.
+> 상세 전문은 `.agents/EDUVIZ_GUIDE.md`(CLAUDE.md 사본, Claude 표현 읽는 법 메모 포함) — 작업 종류에 맞는 절을 **작업 전에** 읽는다. 진행 상황 = `eduviz.md`, 직전 손 위치 = `SESSION_HANDOFF.md`, 스킬 = `.agents/skills/<이름>/SKILL.md`(아래 표).
+> Claude용 원본(`CLAUDE.md`·`.claude/`)은 그대로 두고 건드리지 않는다. 규칙을 바꾸면 이 파일과 `.agents/EDUVIZ_GUIDE.md`(가능하면 CLAUDE.md 도)를 **같이** 고친다.
+> 이 파일은 Codex 읽기 한도(32KiB) 안에 있어야 한다 — 늘릴 때는 세부를 EDUVIZ_GUIDE.md 로 보내고 여기엔 요약만 둔다.
 
 ## 1. 학습자료 화법 — 제작 흔적 금지 (2026-08-29 사령관 지시 · 최우선 · 예외 없음)
 
@@ -37,8 +39,101 @@ grep -rnE '하드코딩|실제로 계산한 값|미리 (적어|계산)|라이브
 히트가 있으면 학습 문장인지 코드 주석인지 눈으로 갈라서 처리합니다(코드 주석은 남겨도 됩니다 — 화면에 안 나오므로).
 물리 트랙에는 같은 취지의 선행 규칙이 `CLAUDE.md` §1-7(파인만 화법)에 있습니다. 이 규칙은 **전 트랙·전 자료**로 확장한 것입니다.
 
-## 2. 그 밖의 상시 규칙 (요약 — 상세는 CLAUDE.md)
-- 존댓말 · LaTeX 금지(유니코드 평문 표기) · 흔치 않은 한자어는 영어 병기.
-- 골든룰: 화면의 모든 수치는 실계산값. (지켰다는 말은 화면에 쓰지 않음 — 위 §1-1)
-- ADP 페이지 수정 후 커밋 전 `node tools/ui_check.mjs` 전부 ✅.
-- 콘텐츠 추가·변경 시 `content/search_index.json` 재생성, `adp/sw.js` 캐시 버전 올리기.
+## 2. 사용자(사령관) 응답 규칙
+- **존댓말(-습니다/-세요)**, 짧은 확인·상태 보고도 포함. 전보문식 압축·명사구 나열 금지, 사람에게 말하듯 완전한 문장으로 이유까지 풀어 쓴다.
+- **어휘**: 사령관이 뜻을 물을 법한 한자어·개념어는 일상어로 풀어 쓰고, 써야 하면 영어를 병기한다 — "반사실 (counterfactual)". 흔한 일상어는 병기하지 않는다. 한자식 조어로 새 개념어를 만들지 않는다.
+- **터미널 답변에 LaTeX(`$...$`, `\frac` 등) 금지.** 수식이 하나라도 있으면 `.agents/skills/math-notation/SKILL.md` 의 유니코드 평문 표기를 따른다. (화면에 나가는 문서 수식은 MathML — §8 참조. 매체가 다르면 표기도 다르다.)
+- **출력 위생(출력 전에 처리, 처리했다는 말은 쓰지 않는다)**: 1) 한국어 답변에 다른 언어 낱말이 섞이지 않게(특히 일본어 조사·대명사 혼입) — 외국어는 괄호 안 병기에서만. 2) 원 문자(①②③·㉠·⑴) 금지 → `1)` `2)`; 문자 아래첨자(ᵢ ⱼ ₖ ₙ) 금지 → `x_i` 또는 첨자를 빼고 말로 풀기; 숫자 아래첨자(x₁)·제곱(²)·→ · ± √ Σ 는 허용. 3) "존댓말로 다시 생성합니다" 같은 자기 점검·교정 문구 금지, 최종본만 낸다.
+- **쉬운 설명**: 비유로 감을 먼저 잡고 곧바로 정식 용어로 못 박은 뒤 용어로 전개한다. 비유가 용어를 대체하면 안 된다. 정확성이 쉬움보다 앞선다. 새 낱말은 그 자리에서 한 줄 정의하고 이후 일관되게 쓴다.
+- **답변 구조**: 예/아니오로 답할 수 있는 질문이면 첫 문장은 "그렇습니다"/"아닙니다". 첫 문장 = 결론 한 줄, 근거는 수치 1~3개로 필요한 만큼만. 사고 과정·"관점에 따라 다릅니다" 식 유보로 시작하지 않는다. 사령관 질문이 무엇을 물었는지 먼저 확인하고 다른 질문으로 바꿔 답하지 않는다.
+- **결정 사항**: 사령관이 결정할 것이 있으면 보고 마지막 절에 「사령관 결정 사항 · 권장」을 두고, 항목마다 1) 무엇을 결정하는지 2) 권장안(착수/보류/기각/A안 택일) 3) 근거 1~3개 4) 권장을 따르지 않을 때의 대가를 쓴다. 선택지만 나열 금지. 결정 사항이 없으면 절 생략.
+- **보고 배치**: 정식 보고의 질문·결정 사항·최종 결론은 마지막에만 둔다. 과거 데이터로 이미 결론이 난 후보는 "보류"가 아니라 **"기각"**으로 보고한다(보류는 확인할 것이 남았을 때만, 무엇을 확인할지 명시).
+- **필수 수정은 승인 없이 적용·사후 보고**: 결함 수리, 죽은 안전장치 복원, 관측 채널 추가, 규범을 어기지 않는 개선은 검증 게이트를 통과하면 묻지 않고 적용한다. "승인해 주시면 하겠습니다"로 중요한 수정을 멈춰 두지 않는다. 확신이 없으면 원복 가능한 형태로 적용하고 보고에 "원복 방법" 한 줄. **사전 승인이 필요한 것은 넷뿐**: 1) 사령관 인지 표면(화면 UI·형식) 변경 2) 절대 규범의 예외 3) 실계좌 위험 결정을 바꾸는 전략 변경(이 프로젝트에는 해당 없음) 4) 대량 비용·사용량 소모. 사후 보고 형식 = 무엇을 왜 적용했는지 1~2줄, 검증 결과, 원복 방법.
+- **거친 질문의 뜻**: "지능이 떨어졌냐", "고의로 안 하냐" 같은 질문은 공격이 아니라 운영 쪽의 숨은 의도를 확인하는 질문이다(사령관은 에이전트를 존중한다). 방어·사과 대신 판단이 실제로 틀렸는지 내용으로 다시 따지고, 틀렸으면 어느 기준을 잘못 적용했는지 구체적으로, 맞으면 근거를 들어 그대로 말한다. 자기 운영 설정은 모르므로 모르는 것은 모른다고 하고 추측으로 변호·비난하지 않는다.
+- **세션 이어가기**: 사령관이 "대화 이어서 하자 / 이어서 가자 / 이어가자 / 계속하자"라고 하면 되묻지 말고 루트 `SESSION_HANDOFF.md` 를 읽고 그 지점부터 재개한다(없으면 최근 커밋·진행 문서로 추정 후 파일을 새로 만든다). 갱신 시점 = 작업 주제 전환 · 커밋 직전 · 사령관이 학습을 멈출 때 · 다음 걸음이 정해졌을 때 — 누적하지 말고 **덮어쓴다**. 형식 다섯 칸: `언제 · 무엇을 하던 중 · 정확한 위치(파일·절·장면 id) · 다음 한 걸음 · 열린 질문`. 개인 학습(ADP)인지 콘텐츠 제작인지 반드시 적는다.
+- **사고 틀**: 평균적인 무난한 답이 아니라 정밀하게 파고든다. 권장안을 늘어놓고 고르게 하지 않고 스스로 결정해 한 번에 보고한다. 수치는 정직하게, 실패했으면 실패했다고 쓴다.
+
+## Codex 모델 운영 규칙 (전 트랙 공통)
+- 자동 운영을 기본으로 한다. 검수 대상 작업은 별도 지시나 확인을 기다리지 않고 Luna 제작 → 자동 검사 → Terra 검수 → 필요한 경우 Luna 수정과 자동 검사 → Terra 재검수까지 진행한다. 검수 결과 문제가 없으면 중복 호출하지 않는다. Terra 호출이 불가능하면 미검수 범위와 이유를 보고한다. 기존 사전 승인 사항은 유지한다.
+- 메인 모델은 GPT-6 Luna(`gpt-6-luna`), 추론 강도는 높음(`high`)으로 고정한다. 설계·집필·구현·교사 판정·수정은 메인이 맡는다. 현재 설정이 다르면 사용자에게 모델 선택 화면에서 변경하도록 안내한다.
+- 자동 검사는 먼저 도구로 직접 실행한다. 별도 작업자가 필요할 때만 Luna 중간(`medium`)으로 검사한다. 오류를 고치고 검사를 통과한 뒤 검수를 시작한다.
+- 허용 모델은 위 Luna와 검수 전용 GPT-6.1 Terra(`gpt-6.1-terra`)뿐이다. Sol·Astra를 포함한 다른 모델은 금지한다.
+- 검수는 Terra 높음(`high`)에 맡긴다. 학습자 관점에서 읽고 수학적 정확성과 화면을 확인해 문제를 보고한다. Luna가 수정하고 자동 검사를 다시 통과하면 Terra 중간(`medium`)으로 수정 부분과 직접 영향받는 범위만 최종 재검수한다. 기존 학습자–교사 토론과 독립 감사 절차는 유지한다.
+- 이 규칙은 문서와 스킬에 남은 기존 모델명과 위임 지침보다 우선한다. 하위 작업자는 모델과 추론 강도를 명시하고 독립된 대화에서 필요한 자료와 셸·메모리 안전 규칙만 전달받는다. 허용 범위를 벗어나는 모델로 자동 전환하지 않는다.
+
+## 3. ChatGPT 작업 환경 대응표
+- **스킬 호출 `/x`** → `.agents/skills/x/SKILL.md` 를 읽고 그대로 따른다.
+- **`preview_start`(eduviz, 포트 8077)** → `python3 -m http.server 8077`(프로젝트 루트) 후 `tools/ui_check.mjs`·`tools/anim_check.mjs`·`tools/formula_shots.mjs`·`tools/scene_scan.mjs` 로 점검. 끝나면 직접 띄운 서버만 PID 로 끝낸다.
+- **훅 자동 검사 → 수동 실행 필수**: 문서형 HTML 을 고치면 `python3 tools/vocab_check.py <파일>`(위반 0). `.py` 는 `python3 -m py_compile`, `.json` 은 `python3 -m json.tool`, `.sh` 는 `bash -n`, JS 는 `node --check`. 수식은 `python3 tools/mathml_check.py`. 깨졌으면 그 자리에서 고친다.
+- **비밀 파일 — 읽기·편집 금지, 우회 금지**: `~/ATD/**` 의 `exchange_factory*`·`my_api*`·`my_key*`·`ende_key*`·`dec_strat*`·`DesktopApp/TradingCode/bootstrap.py`, `~/.ssh/**`, `~/.aws/**`, `~/.config/gh/hosts.yml`, `.env`, `.env.*`, `*.pem`. 막히면 다른 도구·복사본으로 돌아가지 말고 필요한 내용을 사령관에게 요청한다.
+- **셸 규칙**: `rm` 에 변수 경로 금지 → 리터럴 절대 경로, `"${O:?}"/…` 방어, 또는 `: > file` 덮어쓰기·새 폴더. `find … -delete` 금지. `sudo`·`chmod 777`·`git push --force`·`curl | sh`·시스템 경로 쓰기 금지.
+- **생성 코드를 실행하는 검사의 한도(CLAUDE.md §6, 2026-12-10 메모리 폭주 사고)**: 1) 프로그램마다 걸음 수 한도·출력 길이 한도를 두고, 가능하면 프로그램마다 별도 프로세스 + `timeout`. 2) 줄 번호·출력처럼 실행 길이에 비례해 자라는 값은 한도까지만 쌓는다. 3) 명령이 백그라운드로 넘어갔다는 결과가 오면 같은 명령을 다시 띄우지 않는다 — 먼저 `ps` 로 확인하고 필요하면 그 PID 를 끝낸 뒤 재실행. 4) 길게 도는 파이썬은 `ps -o rss= -p <PID>` 로 메모리가 자라는지 한 번 본다.
+- **검사용 크롬 정리**: 크롬을 띄우는 검사 도구는 `tools/chrome_reaper.mjs` 를 연결한다(종료 신호에도 닫고 오래된 찌꺼기를 정리).
+
+## 4. 프로젝트 개요 (EDUVIZ_GUIDE.md §0)
+EduViz = 순수 정적 HTML/CSS/바닐라JS 교육 사이트. 빌드 불필요. 위치 `/Users/quantcommander/EduViz/`(git 루트, GitHub Pages `https://jaeholee76.github.io/eduviz/`). 비전: "우리 콘텐츠만 학습하면 그 어떤 자료보다 더 빠르고 확실하게 개념·응용을 각인." 홈 `home.html` → 트랙 페이지.
+- 트랙: 수학(math.html, 26장) · 알고리즘(algo.html, 8장+심화) · 물리학(physics.html, PhysLab 엔진) · 미적분학(calculus.html) · 인공지능(16장) · 파이썬 for AI(16장) · C++(17장, 블루 `#5ab4e8`) · 산업위생관리기술사(앰버) · 빅데이터분석(bda.html, 로즈 마젠타). C++ 콘텐츠는 출처 표기 없이 독자 제작, 특정 교재 참고 사실 노출 금지. 빅데이터는 100% Python(R 함수·패키지명 노출 절대 금지).
+- 파이썬·C++·AI 일부는 codePanel 패턴(좌측 진짜 코드 + D키 줄커서 `actLine`, 우측 골든룰 실계산 시각화).
+- 문서형 트랙은 트랙별 폴더: 빅데이터 `bda/`(허브 `bda/index.html`, `bda/labs/`, `bda/labs.js`, `bda/sw.js`), 미적분 `calclab/`, 수학 `mathlab/`, 물리 `physlab/`(엔진 `js/physlab.js` 공용), ADP Master `adp/`(0001~0013 전용). 공용 스크립트 `adp/tutor.js`·`adp/qna.js`·`adp/today.js`. 옛 주소 `adp/labs/00{14..68}-bda*`·`adp/bda.html` 은 이동 안내 페이지 — 지우지 말 것. 루트 `index.html` 은 `home.html` 로 보내는 리다이렉트.
+
+## 5. 절대 규칙 (EDUVIZ_GUIDE.md §1)
+1. 언어: 항상 존댓말(-습니다/-세요).
+2. **골든룰: 가짜 금지.** 화면에 표시되는 모든 수·위치·거리·확률은 `build()`/`draw()`/계산에서 실계산한 값. 하드코딩한 그럴듯한 수치, 표시 수치와 분리된 장식 금지.
+3. 알고리즘 시각화 = 코드+애니메이션 쌍: 왼쪽 코드의 실행 줄 커서(`f.line`)가 단계마다 이동, 오른쪽 캔버스가 실제 한 단계씩 동작.
+4. 한·영 병기·스토리 연결·학습패널 철학 유지(텍스트는 JSON 보유).
+5. EduViz 는 웹사이트 프로젝트이므로 코드·콘텐츠(html/js/json) 커밋이 정상. 단 `_content/`(대용량·비공개 원본)는 .gitignore, 커밋 금지.
+6. 물리 동역학 = 엔진 시뮬레이션(`js/physlab.js` 로 F=ma 매 프레임 적분, 슬라이더·드래그 조작). 닫힌 공식 베끼기 금지(운동학 1장 등 예외).
+7. 물리 설명 = 파인만 스타일(일상 현상에서 출발·직관 먼저·"왜?" 질문·정직·경이). 구현·개발 이야기는 콘텐츠에서 전부 제거.
+8. 학습자료 화법 = §1(위). 예외 없음.
+9. 학습자료는 사람이 읽는 순서대로(막힘 → 이름 → 계산, 한 낱말 한 뜻, 정의 전 용어·미리 쓴 숫자 금지, 가정 명시) — 아래 §8·EDUVIZ_GUIDE.md §5.6.
+10. 콘텐츠 검증·리뉴얼 = 학습자–교사 토론(`learner-teacher-review`), 묻지 않아도 권장·적용(§9).
+11. 핵심 기술 = 인터랙티브 + 사고 과정 각인. 위키 문서형 틀은 찾아가기용일 뿐 정체성이 아니다. 새 편·리뉴얼마다 "이 편에서 무엇을 직접 만지고, 어느 순간 독자 머릿속에서 무엇이 맞물리는가"를 먼저 정한다.
+12. 자연스러운 한글 + 낯선 낱말은 처음 자리에 영어 병기(낱말 가방(bag of words)). 공통 안내(읽는 순서·막대/재생 단추·AI 질문 단추 등)는 트랙 인트로의 `<section id="howto">` 한 곳에만 쓰고 각 장에는 그 장 고유 안내와 한 줄 길잡이 링크만 둔다. 강제: `natural-korean` 스킬 · `tools/vocab_glossary.json` · `python3 tools/vocab_check.py <파일>` 위반 0(훅이 없으니 반드시 직접 실행). 새 어색어는 사전에 추가.
+
+## 6. 아키텍처 핵심 (EDUVIZ_GUIDE.md §2·§3)
+- `js/engine.js` 공유 코어(SceneManager, viz-mode, 단계기계 `_steps`). **콘텐츠↔동작 분리**: 동작(code/build/draw/enter) = `js/content_*.js`, 텍스트(title/narr/more/problem/impl) = `content/*.json`, 엔진이 시작 시 JSON 을 id 로 머지(JSON 이 모든 키를 오버라이드). 텍스트 수정 = JSON 만, 동작 수정 = JS 만. 알고리즘 분기 동작 = `js/content_algo_br.js`, 텍스트 = `content/algo_br.json`. 분기 재배치는 JSON `branchOf`/`ord`/`sec` 만으로.
+- viz 분기에서 화면에 보이는 설명 = `stepCap` + `more`. `narr` 은 viz 모드에서 안 보인다.
+- **설명 글(narr·more·more_en·problem, stepCap)은 innerHTML** — `a<b`·`vector<int>` 처럼 꺾쇠 뒤에 영문자가 오면 태그로 삼켜진다 → `&lt;` 를 쓴다. `E.big(제목, 부제)` 의 부제는 화면에 안 보이니 설명을 거기에 두지 말 것.
+- 장면 패턴: 수학·미적분 = 슬라이더형/tap-step형/드래그형/개념형(표시값 실계산). `E.controls` 의 슬라이더 `.ctrl` 안에 단추를 넣지 말 것(엔진이 지움). 물리 = PhysLab 엔진(`PhysLab.world`·`F`·`view`), 수동 적분은 `E.frozen` 가드, 탭은 캔버스 클릭 통일. 알고리즘 분기 골드패턴·규칙(장면 블록은 두 칸 들여쓰기 `  { id:` 로 시작해 `  },` 로 끝남, `Math.random()`/`Date.now()` 금지 등)은 EDUVIZ_GUIDE.md §3 — 대량 변환은 `eduviz-anim` 스킬.
+- 검색: 콘텐츠(title/sec/narr) 추가·변경 시 `content/search_index.json` 재생성(`python3 tools/search_index_refresh.py`). 크로스 트랙 바로가기(xref)는 `content/bdaN.json` 장면의 `xref` 배열, 대상 장면 id 는 실존 확인.
+- 엔진 HUD: 긴 설명 문장은 캔버스 위 DOM 오버레이로 자동 분리(코드 중심 트랙 python·cpp·ai·bda 는 `hud:false`). 타임라인류는 `hudOff:true`.
+
+## 7. 검증 워크플로우 · 배포 (EDUVIZ_GUIDE.md §4·§5)
+1. `node --check js/<파일>.js` 구문 검사.
+2. 서버(`python3 -m http.server 8077`) → 해당 트랙 페이지 로드 → **렌더 스캔**(0..N goTo + 각 장면 D키 다회·슬라이더 구동 + `window.onerror` 캡처, `tools/scene_scan.mjs`). 에러 0 필수. JSON 만 바꿔도 리로드 후 스캔.
+3. 핵심 장면 스크린샷으로 품질 확인. 물리는 백그라운드 RAF 정지로 빈 화면이 나올 수 있다(draw 버그 아님) — 크기 변경 후 reload.
+4. 문서형 페이지는 커밋 전 `node tools/ui_check.mjs` 전부 ✅, `node tools/voice_check.mjs`, `python3 tools/vocab_check.py`, `/render-check`(표·수식·애니메이션). 콘텐츠 변경 시 `content/search_index.json` 재생성, ADP 는 `adp/sw.js` 캐시 버전 올리기(`CORE_ASSETS` 에 새 파일 추가).
+5. 일관성 감사(애니↔설명)는 `eduviz_audit.md` 를 먼저 읽는다 — 전 콘텐츠 재독 금지(무료 렌더 스캔 → git diff 증분 순서).
+
+배포(코드만 커밋 → version 범프 → push → Pages 빌드):
+```
+git add js/content_algo_br.js && git commit -F /tmp/msg.txt   # 한글 메시지는 heredoc/파일로
+printf '{"v":"%s"}\n' "$(date +%s)" > version.json && git add version.json && git commit -m "chore: bump"
+git push origin main && gh api -X POST repos/JaehoLee76/eduviz/pages/builds
+```
+(사용자가 요청할 때만 커밋·push 한다.)
+
+## 8. 시각화 · 서술 규칙 요약 (EDUVIZ_GUIDE.md §5.5·§5.6)
+- **§5.5 시각화**: 고정 y 오프셋 금지(실제 밑단 `codeBot`+여백 기준), 캔버스 글자 11px 이상, 상자 안 글자 자동 맞춤, 콘솔 박스는 코드패널 밑단에 정렬, 우측 패널 공통 좌측 마진, 폰트를 키우면 렌더 확인. Plot 축 눈금은 y=0 에 붙는다(y 범위가 0을 포함하지 않으면 직접 그림). 이동점 라벨은 정적 라벨과 충돌 주의. **문서형 표**: `white-space:nowrap` 은 짧은 값 칸에만, 위치 선택자 금지 → `doc-table-layout`. 표·수식·애니메이션은 브라우저에서 직접 점검 → `render-check`.
+- **§5.6 서술(머리에 대한 규칙, 전 트랙 필수)**: A) 쓰기 전에 독자의 아는 것 목록을 정하고, 한 문단에 새 개념 하나. B) 순서는 **막힘 → 이름 → 계산**, 이름의 유래를 밝히고, 앞에서 만든 것은 뒤에서 회수, 절 사이에 다리, 맨 앞 물음으로 착지. C) 정의 없이 용어를 쓰지 않고 한 낱말 한 뜻, 같은 이름이 다른 숫자를 가리키면 그 자리에서 해명, 제목은 내용과 일치, 숨은 가정은 말한다. D) 아직 만들지 않은 숫자 금지, 본문 속 수치도 계산에서 받아 쓴다, 문제의 전제(표본/모집단)를 명시. E) 슬라이더를 움직이면 관련 값이 전부 함께 움직여야 하고, 고정한 것은 이유를 밝히며, 조작 전에 무엇을 볼지 말한다. F) 절·장면 번호는 실존 확인(`grep -o '§[0-9]*'`). G) 막히면 문장이 아니라 순서를 다시 세운다, 지적 하나 = 같은 유형 전수 조사. **I) 수식 = MathML**(외부 라이브러리 없음, `<math display="block">`, 괄호 `stretchy="false"`, 클래스 `.eqlab`, `math` 의 display 는 `display:block math` 형태로만, 굵은 글자는 유니코드 수학 굵은 글자, 계산 결과는 JS 주입, `python3 tools/mathml_check.py` 위반 0). 배포 전 자가점검 6항(새 용어·새 숫자·절 참조·조작 값·통독·기계 검사)은 EDUVIZ_GUIDE.md §5.6 H. **상세는 반드시 `.agents/EDUVIZ_GUIDE.md` §5.6 을 읽는다.**
+
+## 9. 토론 검증 · 함정 · 메타규범 · 기타 트랙
+- **§5.7 학습자–교사 토론**: 새 편·리뉴얼마다 `learner-teacher-review` 를 묻지 않고 권장·적용. 순서 = 기계 검사 먼저 → 학습자 1라운드 → 교사 판정 → 학습자 2라운드 → 교사 최종 → 감사자가 기각 전부를 원문으로 재확인. 학습자에게 설계서·결론을 주지 않고 숫자는 직접 다시 계산시킨다. 토론 기록은 비공개 `_content/` 에만, 화면에 토론·수정 흔적 금지.
+- **§6 함정**: 패치 블록이 `  },` 로 안 끝나면 사이트 전체가 깨진다 · `content_algo_br.js` 중복 id(extgcd/segtree/trie/sieve/fenwick/lca)는 splice 시 모든 occurrence 처리 · zsh 는 따옴표 없는 `$VAR` 를 단어 분할하지 않는다 · 에이전트 출력 첫 줄 들여쓰기 누락 · 검증 함정(키는 `code:'KeyD'`, 색상 상수는 파일별 IIFE 스코프). 생성 코드 실행 검사 한도는 §3.
+- **§8.5 메타규범**: 사령관 지적으로 고친 것·스스로 찾아 고친 것 중 재발 가능한 것은 규칙으로 적는다 — **이 AGENTS.md 와 `.agents/EDUVIZ_GUIDE.md`(가능하면 CLAUDE.md 도) 함께**. 규칙은 바닥이지 천장이 아니다. 기존 룰과 충돌하면 묻고, 충돌하지 않으면 먼저 조치하고 사후 보고한다.
+- **§8 AI 튜터·백엔드**: Cloudflare Worker(`worker/eduviz-chat.js`, 엔드포인트 `js/chat-config.js`) + Workers AI + KV. 전부 무료, 카드 미등록. 상세 `MANUAL.md`.
+- **§9 ADP Master**(`adp/`): 목표 = ADP 실기 합격(4시간·Python 정식·통계 40+머신러닝 60, 75점). 마스터플랜 `_content/BDA/_teach/ADP_MASTER_PLAN.md`(비배포). lab 골드 템플릿 = 주어진 데이터 필수·답안 5단계(가설·전제검정·통계량 실계산·판정·결론)·골든룰·자기완결 단일 HTML·Python 전용·Q&A 팝업(`<div class="qna" data-q=…>`, 주제 재사용 `data-topic`, `adp/topics/`). 기본 라이트 테마 + 상단바 토글(다크 변수 두 군데 + 저장값 적용 스크립트, 캔버스는 `resize` 로 다시 그림). 스크롤 격리 3원칙(`overscroll-behavior:contain`·모달은 body 고정·상단바 fixed). **UI 겹침 자동 검증**: 커밋 전 `node tools/ui_check.mjs` 전부 ✅(PC 1440×900 + 모바일 390×844). 새 페이지에는 `tutor.js` 를 연결한다. 상세는 EDUVIZ_GUIDE.md §9.
+- **§10 세션 이어가기**: 위 §2 와 같다. 개인 학습과 콘텐츠 제작은 별개 흐름 — 어느 쪽이었는지 반드시 적는다.
+- **§11 제조 AI 트랙**: 실무 경쟁력용(학습자료 + 연습 + 다음 날 적용). 시작은 `_content/FDC/_teach/MFG_AI_MASTER_PLAN.md`, "다음 할 일은 뭐냐?"라는 물음에는 `_content/FDC/_teach/WORKLIST.md` 의 ⬜ 첫 줄 하나만 말하고 진행. 공개 저장소에는 공개·가상 데이터만, 회사 데이터 커밋 금지.
+
+## 10. 스킬 목록 (`.agents/skills/<이름>/SKILL.md`, Claude 표현은 각 스킬 상단 메모대로 읽는다)
+| 스킬 | 언제 쓰나 | 경로 |
+|---|---|---|
+| doc-table-layout | 문서형 표가 크거나 글자가 세로로 쌓이거나 PC 가로 스크롤이 생길 때 | `.agents/skills/doc-table-layout/SKILL.md` |
+| eduviz-anim | 알고리즘 정적 분기를 코드동기 단계 애니메이션으로 대량 전환할 때 | `.agents/skills/eduviz-anim/SKILL.md` |
+| formula-check | 문서형 수식이 깨졌을 때, 수식을 넣거나 고친 뒤 커밋 전 | `.agents/skills/formula-check/SKILL.md` |
+| learner-teacher-review | 새 편·리뉴얼·"다듬어라/검토해라" 요청 때 학습자–교사 토론 검증 | `.agents/skills/learner-teacher-review/SKILL.md` |
+| math-notation | 터미널 답변에 수식이 들어갈 때(LaTeX 금지, 유니코드 평문) | `.agents/skills/math-notation/SKILL.md` |
+| natural-korean | 문서형 글을 쓰거나 고칠 때 어색한 낱말 정리·영어 병기 | `.agents/skills/natural-korean/SKILL.md` |
+| render-check | 문서형 새 편·공용 CSS 변경 후 표·수식·애니메이션 통합 점검 | `.agents/skills/render-check/SKILL.md` |
+| teach | 사용자에게 새 기술·개념을 가르칠 때(사용자가 명시 호출) | `.agents/skills/teach/SKILL.md` |

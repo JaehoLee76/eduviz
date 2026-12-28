@@ -1,0 +1,353 @@
+===== karatsuba 6000
+build:function(V){
+      var x=1234, y=5678, B=100;
+      var a=Math.floor(x/B), b=x%B;   // 12, 34
+      var c=Math.floor(y/B), d=y%B;   // 56, 78
+      var z2=a*c;            // 672
+      var z0=b*d;            // 2652
+      var mid=(a+b)*(c+d);  // 46*134=6164
+      var z1=mid-z2-z0;     // 6164-672-2652=2840 = ad+bc = 12*78+34*56=936+1904=2840
+      var ad=a*d, bc=b*c;
+      var result=z2*B*B + z1*B + z0;   // 6720000+284000+2652 = 7006652
+      var check=x*y;                    // 7006652
+      var st=[];
+      function snap(line,cap,extra){ var f={line:line,cap:cap,x:x,y:y,B:B,a:a,b:b,c:c,d:d,z2:z2,z0:z0,mid:mid,z1:z1,ad:ad,bc:bc,result:result,check:check}; if(extra)for(var k in extra)f[k]=extra[k]; st.push(f); }
+      snap(0,'<b>'+x+' × '+y+'</b> 곱셈을 분할정복으로. 학교식·순진한 4번 곱(ac,ad,bc,bd)은 O(n²) 그대로입니다.',{stage:'intro',muls:0,lit:null});
+      snap([1,2],'각 수를 절반(B=100)으로 쪼갭니다. x: <b>a
+===== strassen 6000
+build:function(V){
+      // 작은 정수 예 (2×2)
+      var A=[[1,2],[3,4]];   // A11 A12 / A21 A22
+      var B=[[5,6],[7,8]];   // B11 B12 / B21 B22
+      var a11=A[0][0],a12=A[0][1],a21=A[1][0],a22=A[1][1];
+      var b11=B[0][0],b12=B[0][1],b21=B[1][0],b22=B[1][1];
+      var M=[];
+      M[1]=(a11+a22)*(b11+b22);
+      M[2]=(a21+a22)*b11;
+      M[3]=a11*(b12-b22);
+      M[4]=a22*(b21-b11);
+      M[5]=(a11+a12)*b22;
+      M[6]=(a21-a11)*(b11+b12);
+      M[7]=(a12-a22)*(b21+b22);
+      var C11=M[1]+M[4]-M[5]+M[7];
+      var C12=M[3]+M[5];
+      var C21=M[2]+M[4];
+      var C22=M[1]-M[2]+M[3]+M[6];
+      // 검산 (정의대로): 결과가 일치하는지 보장
+      var R11=a11*b11+a12*b21, R12=a11*b12+a12*b22, R21=a21*b11+a22*b21, R22=a21*b12+a22*b22;
+      var mForm=['', '(A11+A22)(B11+B22)','(A21+A22)·B11','A11·(B12−B22)','A22·(B21−B11)','(A11+A12)·B22','(A21−A11)(B11+B12)','(A12−A22)(B21+B22)'];
+      var mNum =['', '('+a1
+===== fft 6000
+build:function(V){
+      // a = [1,2,3,4]  (계수). n=4. DFT를 정직하게 계산.
+      var a=[1,2,3,4], n=4, st=[];
+      function snap(line,cap,extra){ var f={line:line,cap:cap,a:a,n:n}; if(extra)for(var k in extra)f[k]=extra[k]; st.push(f); }
+      // even = [1,3], odd = [2,4]
+      var ev=[a[0],a[2]], od=[a[1],a[3]];
+      // size-2 DFT: y0=x0+x1, y1=x0-x1
+      var Ye=[ {re:ev[0]+ev[1],im:0}, {re:ev[0]-ev[1],im:0} ]; // FFT([1,3]) = [4,-2]
+      var Yo=[ {re:od[0]+od[1],im:0}, {re:od[0]-od[1],im:0} ]; // FFT([2,4]) = [6,-2]
+      // roots w_k = exp(2πi k/4): w0=1, w1=i
+      var W=[ {re:1,im:0}, {re:0,im:1} ];
+      function cadd(p,q){ return {re:p.re+q.re, im:p.im+q.im}; }
+      function csub(p,q){ return {re:p.re-q.re, im:p.im-q.im}; }
+      function cmul(p,q){ return {re:p.re*q.re-p.im*q.im, im:p.re*q.im+p.im*q.re}; }
+      var Y=[null,null,null,null];
+      snap(0,'다항식 a(x)=1+2x+3x²+4x³ 의 계수 
+===== fftmul 5709
+build:function(V){
+      // (1+2x)(3+4x) = 3 +10x +8x^2.  n=4.
+      var A=[1,2,0,0], B=[3,4,0,0], n=4, st=[];
+      function snap(line,cap,extra){ var f={line:line,cap:cap,A:A,B:B,n:n}; if(extra)for(var k in extra)f[k]=extra[k]; st.push(f); }
+      function dft(a,inv){ var out=[]; for(var k=0;k<n;k++){ var re=0,im=0;
+        for(var j=0;j<n;j++){ var ang=(inv?-2:2)*Math.PI*k*j/n, z=(typeof a[j]==='number')?{re:a[j],im:0}:a[j], cs=Math.cos(ang), sn=Math.sin(ang); re+=z.re*cs-z.im*sn; im+=z.re*sn+z.im*cs; }
+        out.push({re:inv?re/n:re, im:inv?im/n:im}); } return out; }
+      function cmul(p,q){ return {re:p.re*q.re-p.im*q.im, im:p.re*q.im+p.im*q.re}; }
+      var PA=dft(A,false), PB=dft(B,false);
+      var PC=[]; for(var k=0;k<n;k++) PC.push(cmul(PA[k],PB[k]));
+      var C=dft(PC,true);
+      snap([0,1],'두 다항식 A=1+2x, B=3+4x 를 곱합니다. 계수로 직접 곱하면 O(n²). 길이를 <b>n=4</b>(2의 거듭제곱)로 패딩.',{sta
+===== ntt 5822
+build:function(V){
+      var a=[1,2,3,4], n=4, p=17, g=3, st=[];
+      function snap(line,cap,extra){ var f={line:line,cap:cap,a:a,n:n,p:p}; if(extra)for(var k in extra)f[k]=extra[k]; st.push(f); }
+      function mod(x){ return ((x%p)+p)%p; }
+      function mpow(b,e){ var r=1; b=mod(b); while(e>0){ if(e&1) r=mod(r*b); b=mod(b*b); e>>=1; } return r; }
+      var w=mpow(g,(p-1)/n);            // = 13
+      var ev=[a[0],a[2]], od=[a[1],a[3]];
+      var Ye=[mod(ev[0]+ev[1]), mod(ev[0]-ev[1])]; // [4,15]
+      var Yo=[mod(od[0]+od[1]), mod(od[0]-od[1])]; // [6,15]
+      var Y=[null,null,null,null];
+      snap(0,'정수판 FFT. 모듈러 <b>p=17</b>, 원시근 <b>g=3</b>, 변환 길이 n=4. 부동소수 없이 <b>오차 0</b>.',{stage:'start'});
+      snap(1,'복소 단위근 대신 <b>n차 원시근</b> ω = g^((p−1)/n) = 3^4 = <b>'+w+'</b> (mod 17). ω⁴≡1, ω²≡16≡−1 — 단위근 성질 그대로!',{stage:'root',w:w});
+      snap(3,'<b>분할:</b> 짝수 [1,3], 홀수 [2,4]. FFT와 완전히 같은 
+===== wht 5645
+build:function(V){
+      var a=[1,2,3,4], n=4, st=[];
+      function snap(line,cap,arr,extra){ var f={line:line,cap:cap,arr:arr.slice(),n:n}; if(extra)for(var k in extra)f[k]=extra[k]; st.push(f); }
+      var arr=a.slice();
+      snap(0,'벡터 a=[1,2,3,4] (n=4). WHT는 <b>XOR 군의 푸리에 변환</b> — 버터플라이가 단순 <b>(a,b)→(a+b, a−b)</b>입니다.',arr,{stage:'start',pair:null,len:0});
+      var len=1, stageNo=1;
+      while(len<n){
+        snap(1,'<b>'+stageNo+'단계 (len='+len+'):</b> 거리 '+len+' 떨어진 짝을 결합합니다.',arr,{stage:'stage',pair:null,len:len});
+        for(var i=0;i<n;i+=len<<1){
+          for(var j=i;j<i+len;j++){
+            var x=arr[j], y=arr[j+len];
+            arr[j]=x+y; arr[j+len]=x-y;
+            snap([4,5,6],'쌍 (a['+j+']='+x+', a['+(j+len)+']='+y+') → a['+j+']=<b>'+(x+y)+'</b>, a['+(j+len)+']=<b>'+(x-y)+'</b>. (덧셈·뺄셈뿐, 곱셈근 없음)',arr,{stage:'bfly',pair:[j,j+len],len:len});
+          }
+        }
+    
+===== polyinv 4962
+build:function(V){
+      // A = 1 + x + x^2 + x^3 ... (예: 1/(1-x) 꼴 대신 A=1+2x+3x^2+...) 간단히 A=1 - x
+      // 1/(1-x) = 1 + x + x^2 + ... 이므로 A=[1,-1,0,0,0,0,0,0], 역원=[1,1,1,1,...]
+      var n=8;
+      var A=[1,-1,0,0,0,0,0,0];
+      function mul(P,Q,mod){ var r=[]; for(var i=0;i<mod;i++) r[i]=0;
+        for(i=0;i<P.length;i++) for(var j=0;j<Q.length;j++){ if(i+j<mod) r[i+j]+=P[i]*Q[j]; } return r; }
+      var st=[];
+      function snap(line,cap,B,k,o){ o=o||{}; st.push({line:line,cap:cap,A:A.slice(),
+        B:B.slice(),k:k,n:n,iter:o.iter||0,done:o.done||false}); }
+      snap([0],'형식적 거듭제곱급수 <b>A = 1 − x</b> 의 역원 1/A 를 mod x^8 까지 구합니다(정답은 1+x+x²+…).',[1],1,{iter:0});
+      snap([1],'시작점: 상수항만 보면 1/A[0] = 1/1 = 1 → <b>B = [1]</b>, 정밀도 <b>k=1</b> (앞 1자리만 정확).',[1],1,{iter:0});
+      var B=[1], k=1, it=0;
+      while(k<n){
+        var pk=k; k=2*k; it++;
+        snap([2,3],'정밀도를 <b>k: '+pk+
+===== nqueens 5041
+build:function(V){ var N=4, st=[];
+      var qs=[];                         // qs[r] = 놓인 열 (or -1)
+      for(var i=0;i<N;i++) qs[i]=-1;
+      function attacked(row,col){        // 이미 놓인 퀸과 충돌?
+        for(var r=0;r<row;r++){ var c=qs[r];
+          if(c===col) return true;
+          if(Math.abs(c-col)===Math.abs(r-row)) return true; }
+        return false; }
+      function snap(line,cap,o){ o=o||{};
+        st.push({line:line,cap:cap,N:N,qs:qs.slice(),
+          row:(o.row==null?-1:o.row), col:(o.col==null?-1:o.col),
+          mode:o.mode||'try', count:o.count||0}); }
+      var count=0, done=false;
+      snap(0,'<b>4-퀸</b>: 4×4 판에 퀸 4개를 같은 행·열·대각선이 안 겹치게 놓습니다. 한 행에 하나씩 놓으며 시도합니다.',{row:0});
+      function solve(row){
+        if(done) return;
+        if(row===N){ count++; done=true;
+          snap(1,'<b>네 행 모두 배치 성공 — 해 발견!</b> 어떤 두 퀸도 같은 열·대각선에 없습니다.',{mode:'solved',count:count});
+      
+===== incexc 5173
+build:function(V){
+      // 영역별 개수 (1..100 중 2,3,5 의 배수 예)
+      // A=2의배수, B=3의배수, C=5의배수, in 1..30 로 작은 예
+      var N=30;
+      var Na=Math.floor(N/2), Nb=Math.floor(N/3), Nc=Math.floor(N/5);                 // 2·3·5 의 배수
+      var Nab=Math.floor(N/6), Nac=Math.floor(N/10), Nbc=Math.floor(N/15), Nabc=Math.floor(N/30);   // 공배수(= 최소공배수의 배수)
+      var st=[]; var s=0;
+      function snap(line,cap,terms,total,o){ o=o||{}; st.push({line:line,cap:cap,
+        terms:terms.slice(),total:total,active:o.active||null,sign:o.sign||0,done:o.done||false}); }
+      var terms=[];
+      snap([0],'1~30 중 <b>2·3·5의 배수</b> 개수를 셉니다. A=2의배수('+Na+'), B=3의배수('+Nb+'), C=5의배수('+Nc+').',terms,0);
+      snap([0],'세 집합은 서로 <b>겹칩니다</b>(예: 6 은 A·B 양쪽, 30 은 셋 모두). 그냥 더하면 겹친 영역이 여러 번 세어집니다.',terms,0);
+      // 1) 단일 더하기 (세 항을 하나씩)
+      s+=Na; terms.push('+|A|');
+      snap([1],'<b>1) 단일(+)</b> |A| 더하기: +'+Na+'. 합 = <
+===== burnside 5191
+build:function(V){
+      var n=4,k=2, st=[];
+      function gcd(a,b){ while(b){ var t=a%b; a=b; b=t; } return a; }
+      var total=0;
+      function snap(line,cap,o){ o=o||{}; st.push({line:line,cap:cap,n:n,k:k,
+        d:(o.d==null?-1:o.d),cyc:(o.cyc==null?-1:o.cyc),fix:(o.fix==null?-1:o.fix),
+        total:total,done:o.done||false,ans:(o.ans==null?-1:o.ans)}); }
+      // 모든 색칠(2^4)을 직접 돌려 같은 것끼리 묶어 본 실제 목걸이 수(검산용)
+      var seenC={}, orbits=0, allC=Math.pow(k,n);
+      for(var cm=0; cm<allC; cm++){ var sq=[]; for(var bi=0;bi<n;bi++) sq.push(Math.floor(cm/Math.pow(k,bi))%k);
+        var best=null; for(var rt=0; rt<n; rt++){ var key=sq.slice(rt).concat(sq.slice(0,rt)).join(''); if(best===null||key<best) best=key; }
+        if(!seenC[best]){ seenC[best]=1; orbits++; } }
+      snap([0,1],'구슬 <b>n=4</b>개 목걸이를 <b>k=2</b>색으로 칠합니다. 돌려서 겹치는 색칠은 한 가지로 셉니다(그 한 묶음이 <b>궤도</b>). 돌리는 방법은 0·1·2·3칸으로 <
+===== matrixtree 6000
+build:function(V){
+      // 4 정점 그래프: 0-1,0-2,0-3,1-2 (cycle 0-1-2 + pendant 3)
+      var n=4, pos=[[0.5,0.22],[0.25,0.55],[0.75,0.55],[0.5,0.82]];
+      var E=[[0,1],[0,2],[0,3],[1,2]];
+      var A=[]; for(var i=0;i<n;i++){ A.push([]); for(var j=0;j<n;j++) A[i][j]=0; }
+      E.forEach(function(e){ A[e[0]][e[1]]=1; A[e[1]][e[0]]=1; });
+      var deg=[]; for(i=0;i<n;i++){ var d=0; for(j=0;j<n;j++) d+=A[i][j]; deg[i]=d; }
+      var L=[]; for(i=0;i<n;i++){ L.push([]); for(j=0;j<n;j++) L[i][j]=(i===j?deg[i]:0)-A[i][j]; }
+      // 소행렬: r 번 행·열을 지운 3x3
+      function minorOf(r){ var m=[]; for(var a=0;a<n;a++){ if(a===r) continue; var row=[]; for(var b=0;b<n;b++){ if(b===r) continue; row.push(L[a][b]); } m.push(row); } return m; }
+      var M=minorOf(0), M1=minorOf(1);
+      function det3(m){ return m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])
+        - m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])
+  
+===== xorbasis 6000
+build:function(V){
+      var BITS=4;            // 0..15
+      var nums=[6,11,5,3,13]; // 6=0110, 11=1011, 5=0101, 3=0011, 13=1101
+      var basis=[0,0,0,0];    // basis[b]
+      function hi(x){ for(var b=BITS-1;b>=0;b--) if(x>>b&1) return b; return -1; }
+      function bin(x){ var s=''; for(var b=BITS-1;b>=0;b--) s+=(x>>b&1); return s; }
+      var st=[], sizes=[];
+      function snap(line,cap,o){ o=o||{}; st.push({line:line,cap:cap,BITS:BITS,
+        basis:basis.slice(),cur:(o.cur==null?-1:o.cur),orig:(o.orig==null?-1:o.orig),
+        bit:(o.bit==null?-1:o.bit),inserted:(o.inserted==null?-1:o.inserted),
+        reduced:o.reduced||false,redundant:o.redundant||false,count:o.count||0,done:o.done||false}); }
+      snap([0],'수 ['+nums.join(',')+'] 를 차례로 <b>XOR 선형 기저</b>에 넣습니다. basis[b]=선두 비트가 b인 기저.',{count:0});
+      var cnt=0;
+      for(var t=0;t<nums.length;t++){
+        var x=nums[t], or
+===== grundy 6000
+build:function(V){ var st=[], MAXN=8;
+      var g=[];                    // g[n]
+      function snap(line,cap,o){ o=o||{};
+        st.push({line:line,cap:cap,g:g.slice(),N:o.N==null?-1:o.N,
+          moves:(o.moves||[]).slice(), mex:o.mex==null?-1:o.mex,
+          phase:o.phase||'g', piles:o.piles||null, gs:o.gs||null, xor:o.xor==null?-1:o.xor,
+          xstep:o.xstep==null?-1:o.xstep, note1:o.note1||'', note2:o.note2||''}); }
+      snap(0,'<b>빼기 게임</b>: 돌 더미에서 1·2·3개를 가져가고, 못 가져가는(0개) 쪽이 집니다. 각 더미 크기 n의 <b>그런디 수 g(n)</b>을 작은 n부터 구합니다.',{phase:'g'});
+      g[0]=0;
+      snap(1,'<b>g(0)=0</b>: 더미가 비면 둘 수 없어 그 자리가 곧 <b>패배 상태</b>입니다.',{phase:'g',N:0});
+      for(var n=1;n<=MAXN;n++){
+        var moves=[];
+        for(var d=1;d<=3;d++){ if(n-d>=0) moves.push({d:d,to:n-d,gv:g[n-d]}); }
+        var setVals=moves.map(function(m){return m.gv;});
+        snap([3,4],'<b>g('+n+')</b>: '+moves.map(f
+===== akrabazzi 6000
+build:function(V){
+      var st=[];
+      function snap(line,cap,extra){ var f={line:line,cap:cap}; if(extra)for(var k in extra)f[k]=extra[k]; st.push(f); }
+      // 조각 목록: [개수 a, 크기 비율 b].  g(p) = Σ a·b^p  (p 가 커지면 단조 감소)
+      var EX1={bs:[[1,1/3],[1,2/3]],glabel:'g(p)=(1/3)^p+(2/3)^p',rec:'T(n)=T(n/3)+T(2n/3)+Θ(n)'};
+      var EX2={bs:[[1,1/5],[1,7/10]],glabel:'g(p)=(1/5)^p+(7/10)^p',rec:'T(n)=T(n/5)+T(7n/10)+Θ(n)'};
+      function gf(ex,p){ var s=0; ex.bs.forEach(function(t){ s+=t[0]*Math.pow(t[1],p); }); return s; }
+      function fr(ex,o){ var r={bs:ex.bs,glabel:ex.glabel,rec:ex.rec}; for(var k in o) r[k]=o[k]; return r; }
+      // ── 예 1: p=1 이 딱 떨어지는 경우 ──
+      snap([1,2],'점화식 <b>T(n)=T(n/3)+T(2n/3)+Θ(n)</b>. 조각 크기가 <b>n/3과 2n/3로 달라</b> 마스터 정리를 직접 못 씁니다.',
+        fr(EX1,{phase:'intro', p:null, gp:null, integ:false, result:null}));
+      snap(3,'<b>1) 임계지수 p</b>: 조각마다 (개수)×(크기 비
+===== iddfs 5603
+build:function(V){ var st=[];
+      // 완전 이진 트리: 노드 0..14, 노드 i 의 자식은 2i+1, 2i+2 (깊이 3). 목표 = 노드 9 (깊이 3)
+      var N=15, par={}, kids={}, depth={}; depth[0]=0;
+      for(var i=0;i<N;i++){ if(2*i+2<N){ kids[i]=[2*i+1,2*i+2]; par[2*i+1]=i; par[2*i+2]=i; depth[2*i+1]=depth[i]+1; depth[2*i+2]=depth[i]+1; } }
+      var GOAL=9, D=3, total=0, perRound=[];
+      function snap(line,cap,o){ o=o||{};
+        st.push({line:line,cap:cap,par:par,kids:kids,depthMap:depth,
+          limit:o.limit==null?-1:o.limit, visited:(o.visited||[]).slice(),
+          cur:o.cur==null?-1:o.cur, goal:GOAL, found:o.found||false,
+          atLimit:(o.atLimit||[]).slice(), total:total}); }
+      function run(){
+        for(var limit=0; limit<=D; limit++){
+          var visited=[], atLimit=[], found={v:false};
+          snap(0,'<b>깊이 한계 L = '+limit+'</b> 라운드 시작. 이 한계까지만 내려가는 DFS를 처음부터 다시 실행합니다. (지금까지 방문 합계 '+total+')',{
+===== parallel 5951
+build:function(V){
+      // 7 작업 DAG (리덕션 트리 비슷): a,b,c,d 잎 → e=a+b, f=c+d → g=e+f
+      // 인덱스 0..6, 위치(layer), 의존
+      var tasks=[
+        {id:0,nm:'a',x:0.12,y:0.78,dep:[]},
+        {id:1,nm:'b',x:0.30,y:0.78,dep:[]},
+        {id:2,nm:'c',x:0.55,y:0.78,dep:[]},
+        {id:3,nm:'d',x:0.73,y:0.78,dep:[]},
+        {id:4,nm:'e',x:0.21,y:0.50,dep:[0,1]},
+        {id:5,nm:'f',x:0.64,y:0.50,dep:[2,3]},
+        {id:6,nm:'g',x:0.42,y:0.22,dep:[4,5]}
+      ];
+      // 레벨(=작업이 끝나는 시간 단계) 계산
+      var level=[];
+      function lev(i){ if(level[i]!=null) return level[i]; var d=tasks[i].dep;
+        if(d.length===0){ level[i]=1; return 1; }
+        var m=0; for(var k=0;k<d.length;k++) m=Math.max(m,lev(d[k])); level[i]=m+1; return level[i]; }
+      for(var i=0;i<tasks.length;i++) lev(i);
+      var span=0; for(i=0;i<tasks.length;i++) span=Math.max(span,level[i]);
+      var work=tasks.length;
+      /
+===== bronkerbosch 5073
+build:function(V){
+      // 5 정점 그래프: 0-1-2 삼각형 + 경로 2-3-4 → 클리크 {0,1,2},{2,3},{3,4}
+      var pos=[[0.22,0.28],[0.18,0.66],[0.46,0.50],[0.68,0.30],[0.86,0.62]];
+      var E=[[0,1],[0,2],[1,2],[2,3],[3,4]];
+      var adj=[]; for(var i=0;i<5;i++) adj.push([]);
+      E.forEach(function(e){ adj[e[0]].push(e[1]); adj[e[1]].push(e[0]); });
+      function N(v){ return adj[v]; }
+      function inter(S,v){ var r=[]; for(var i=0;i<S.length;i++) if(adj[v].indexOf(S[i])>=0) r.push(S[i]); return r; }
+      var st=[], cliques=[];
+      function snap(line,cap,R,P,X,o){ o=o||{}; st.push({line:line,cap:cap,pos:pos,E:E,
+        R:R.slice(),P:P.slice(),X:X.slice(),pick:(o.pick==null?-1:o.pick),
+        cliques:cliques.slice(),found:o.found||null}); }
+      snap(0,'<b>R</b>=현재 클리크, <b>P</b>=후보, <b>X</b>=제외. 처음엔 R=∅, P=모든 정점, X=∅ 으로 시작합니다.',[],[0,1,2,3,4],[]);
+      function BK(R,P,X,depth){
+        if(P.le
+===== recursiontree 5645
+build:function(V){
+      var n=8;                 // 작은 예: n=8 → 높이 lg8 = 3
+      var lgn=Math.round(Math.log(n)/Math.LN2), layers=lgn+1, total=n*layers;   // 층 수·총합은 여기서 계산
+      var st=[];
+      function snap(line,cap,extra){ var f={line:line,cap:cap,n:n,lgn:lgn}; if(extra)for(var k in extra)f[k]=extra[k]; st.push(f); }
+      // 트리 노드: level L 에 2^L개, 각 비용 n/2^L. 좌표는 draw에서 계산.
+      // reveal: 현재까지 펼친 최대 층, sumRevealed: 층합 누적 더한 층들
+      snap(1,'점화식 <b>T(n)=2T(n/2)+n</b> 을 트리로 펼칩니다. <b>루트(층0)</b>는 자신이 직접 쓰는 비용 <b>n=8</b>.',{
+        maxL:0, levelSum:[8], summed:[], total:null});
+      snap([2],'루트가 <b>두 개의 하위 호출 T(n/2)</b> 을 만듭니다(층1). 각 노드 비용 <b>n/2=4</b>.',{
+        maxL:1, levelSum:[8,8], summed:[], total:null});
+      snap([2],'층1 비용을 가로로 더하면 <b>4+4 = 8 = n</b>. 루트와 <b>같습니다</b>!',{
+        maxL:1, levelSum:[8,8], summed:[1], total:null});
+      snap([3],'한 층 더 펼침(층2): <b>4개 노드</b>,
+===== substitution 6000
+build:function(V){
+      var st=[];
+      function snap(line,cap,extra){ var f={line:line,cap:cap}; if(extra)for(var k in extra)f[k]=extra[k]; st.push(f); }
+      // 단계별로 우변 식 조각을 점등. expr 배열 각 항은 {t:텍스트, on:점등여부, hot:강조}
+      function E(arr){ return arr.map(function(x){ return {t:x[0],on:x[1],hot:x[2]||false}; }); }
+      snap(0,'점화식 <b>T(n)=2T(n/2)+n</b> 의 해를 <b>O(n lg n)</b> 이라 증명합니다. (lg n = log₂ n)',{
+        guess:false, hyp:false,
+        expr:E([['',true]]), goal:false, c:null, prove:'준비'});
+      snap(1,'<b>1) 추측</b>: 답의 꼴을 <b>T(n) ≤ c·n·lg n</b> 으로 가정합니다. 상수 c>0는 끝에서 정합니다.',{
+        guess:true, hyp:false,
+        expr:E([['T(n) ≤ c·n·lg n',true,true]]), goal:true, c:null, prove:'추측'});
+      snap(2,'<b>2) 귀납 가정</b>: n보다 작은 값, 특히 <b>n/2</b>에 대해 <b>T(n/2) ≤ c·(n/2)·lg(n/2)</b> 가 성립한다고 가정합니다.',{
+        guess:true, hyp:true,
+        expr:E([['T(n/2) ≤ c·(n/2)·lg(n/2)',true,true]
+===== cdq 6000
+build:function(V){
+      // 3차원 점 (a,b,c): j 가 i 를 "지배"한다 = a_i≤a_j, b_i≤b_j, c_i≤c_j. 각 점이 지배하는 점의 수 cnt[j] 를 센다.
+      var P=[[1,3,2],[2,1,1],[3,2,3],[4,4,4]], n=P.length, K=4, st=[];
+      var cnt=[0,0,0,0], bit=[0,0,0,0,0];       // 펜윅 트리(c=1..4), 1-기반
+      function add(i,v){ for(;i<=K;i+=i&-i) bit[i]+=v; }
+      function qry(i){ var s=0; for(;i>0;i-=i&-i) s+=bit[i]; return s; }
+      function snap(line,cap,o){ o=o||{}; st.push({line:line,cap:cap,P:P,cnt:cnt.slice(),bit:bit.slice(1),
+        lo:(o.lo==null?-1:o.lo),hi:(o.hi==null?-1:o.hi),mid:(o.mid==null?-1:o.mid),
+        cur:(o.cur==null?-1:o.cur),ins:o.ins||[],qc:(o.qc==null?-1:o.qc),phase:o.phase||'',total:cnt.reduce(function(s,v){return s+v;},0)}); }
+      function nm(i){ return 'P'+i+'('+P[i].join(',')+')'; }
+      snap([0],'세 차원 점 4개 P0~P3 (a,b,c). <b>점 j 가 지배하는 점 i</b> = a,b,c 가 모두 j 이하인 점입니다. 점마다 지배하는 점의 수를 세는 문제입니다. 먼저 <b
+===== multipoint 6000
+build:function(V){
+      // f(x) = x^2 - 3x + 2 를 x=0,1,2,3 에서 평가. 다항식은 계수 배열(낮은 차수부터)
+      var xs=[0,1,2,3], F=[2,-3,1];
+      function pmul(A,B){ var r=[]; for(var i=0;i<A.length+B.length-1;i++) r.push(0); A.forEach(function(a,i){ B.forEach(function(b,j){ r[i+j]+=a*b; }); }); return r; }
+      function pmod(A,B){ var r=A.slice(), db=B.length-1; for(var d=r.length-1; d>=db; d--){ var q=r[d]/B[db]; for(var j=0;j<=db;j++) r[d-db+j]-=q*B[j]; } r=r.slice(0,Math.max(1,db)); return r; }
+      function pev(A,x){ var s=0; for(var d=A.length-1; d>=0; d--) s=s*x+A[d]; return s; }
+      var SUP=['','','²','³','⁴'];
+      function ps(A){ var out=[]; for(var d=A.length-1; d>=0; d--){ var c=Math.round(A[d]*1000)/1000; if(c===0) continue;
+          var mag=Math.abs(c), body=(d===0)?(''+mag):((mag===1?'':mag)+'x'+(d>1?SUP[d]:''));
+          out.push((out.length?(c<0?' − ':' + '):(c<0?'−':''))+body); }
+===== dlx 6000
+build:function(V){ var st=[];
+      // Knuth 예제: 7열 A..G, 6행. 알고리즘 X 를 실제로 돌려 만든 장면(열 선택: 1이 가장 적은 열, 동률이면 왼쪽)
+      var cols=['A','B','C','D','E','F','G'];
+      var rows=[
+        {name:'R1',set:[2,4,5]},   // C E F
+        {name:'R2',set:[0,3,6]},   // A D G
+        {name:'R3',set:[1,2,5]},   // B C F
+        {name:'R4',set:[0,3]},     // A D
+        {name:'R5',set:[1,6]},     // B G
+        {name:'R6',set:[3,4,6]}    // D E G
+      ];
+      function snap(line,cap,o){ o=o||{};
+        st.push({line:line,cap:cap,cols:cols,rows:rows,
+          activeCols:(o.activeCols||cols.map(function(_,i){return i;})).slice(),
+          activeRows:(o.activeRows||rows.map(function(_,i){return i;})).slice(),
+          chosenCol:o.chosenCol==null?-1:o.chosenCol,
+          tryRow:o.tryRow==null?-1:o.tryRow,
+          solution:(o.solution||[]).slice(),
+          mode:o.mode||'pick', done:o.done||false}); 
