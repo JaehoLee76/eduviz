@@ -1,45 +1,22 @@
 /* ADP Master — 서비스워커
-   목적: 홈 화면에 추가한 뒤 오프라인에서도 허브·실험실이 열리게 한다.
-   전략: cache-first (설치 시 핵심 파일을 미리 저장, 이후 요청은 캐시 우선·실패 시 네트워크). */
-const CACHE_NAME = 'adp-master-v106';
+   목적: 초기 설치 시에는 앱 셸(허브·목차·공용 스크립트/아이콘)만 경량 선캐시하고,
+         개별 실험실(labs/*.html)과 주제 본문(topics/*.js)은 열람 시 런타임 캐시한다.
+   전략: 문서(HTML)는 network-first(최신 우선·오프라인 시 캐시), 그 외 자산은 cache-first. */
+const CACHE_NAME = 'adp-master-v107';
 const CORE_ASSETS = [
   './',
   './index.html',
+  './topics.html',
   './manifest.webmanifest',
+  './labs.js',
   './tutor.js',
   './qna.js',
-  './labs.js',
   './drill.js',
   './today.js',
   '../js/feedback.js',
-  './topics.html',
   './topics/index.js',
-  './topics/test-statistic.js',
-  './topics/sampling-distributions.js',
-  './topics/degrees-of-freedom.js',
-  './topics/population-definition.js',
-  './topics/spread-terms.js',
-  './topics/sd-not-a-limit.js',
-  './topics/normal-curve-axes.js',
-  './topics/qq-plot.js',
-  './topics/assumption-failure.js',
-  './topics/why-sqrt-n.js',
   './icon-192.png',
-  './icon-512.png',
-  './apple-touch-icon.png',
-  './labs/0012-prep-and-value.html',
-  './labs/0001-fuel-economy-workflow.html',
-  './labs/0008-distribution-family.html',
-  './labs/0002-anova-lab.html',
-  './labs/0003-real-regression-problem.html',
-  './labs/0004-binomial-lab.html',
-  './labs/0005-chisq-lab.html',
-  './labs/0006-proportion-lab.html',
-  './labs/0007-ttest-lab.html',
-  './labs/0009-bayes-lab.html',
-  './labs/0010-two-way-anova-lab.html',
-  './labs/0011-nonparam-lab.html',
-  './labs/0013-overfit-cv-lab.html'
+  './apple-touch-icon.png'
 ];
 
 self.addEventListener('install', function(evt){
@@ -63,8 +40,6 @@ self.addEventListener('activate', function(evt){
 self.addEventListener('fetch', function(evt){
   if(evt.request.method !== 'GET') return;
 
-  // 문서(HTML)는 network-first: 새 내용이 있으면 항상 최신을 먼저 보여주고,
-  // 캐시는 오프라인일 때만 쓴다. (cache-first면 색·내용을 바꿔도 옛 화면이 남는다.)
   var isDoc = evt.request.mode === 'navigate' ||
               (evt.request.headers.get('accept') || '').indexOf('text/html') >= 0;
   if(isDoc){
@@ -84,19 +59,16 @@ self.addEventListener('fetch', function(evt){
     return;
   }
 
-  // 그 외 자산(아이콘 등)은 cache-first 유지.
   evt.respondWith(
     caches.match(evt.request).then(function(cached){
       if(cached) return cached;
       return fetch(evt.request).then(function(res){
-        // 성공한 GET 응답은 다음 오프라인 방문을 위해 캐시에 채워 둔다.
         if(res && res.status === 200 && res.type === 'basic'){
           var clone = res.clone();
           caches.open(CACHE_NAME).then(function(cache){ cache.put(evt.request, clone); });
         }
         return res;
       }).catch(function(){
-        // 오프라인이고 캐시에도 없는 경우: 문서 요청이면 허브로 대체.
         if(evt.request.mode === 'navigate'){ return caches.match('./index.html'); }
       });
     })

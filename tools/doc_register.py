@@ -9,7 +9,7 @@
     TITLE/SUB/DESC  labs.js 에 들어갈 제목·부제·설명(작은따옴표 없이)
     CHAPNUM 장면형 장 번호(0~)                    XSUB  장면 오른쪽 위 「문서형으로 읽기」 버튼의 보조 글
 하는 일(이미 등록돼 있으면 건너뜀):
-  1) TRACK/labs.js 에 항목 추가  2) TRACK/sw.js 의 CORE_ASSETS 에 추가하고 캐시 버전을 하나 올림
+  1) TRACK/labs.js 에 항목 추가  2) TRACK/sw.js 의 CACHE_NAME 버전을 하나 올림(개별 labs/*.html 은 열람 시 런타임 캐시)
   3) 그 장의 장면 json(및 심화 json)에 xref 「문서형으로 읽기」를 맨 앞에 추가(원래 들여쓰기·끝 줄바꿈 유지)
 물리 번호 규칙: 0001 = 0장 인트로, N장 = 파일 번호 N+1(29장 = 0030). 장 번호 → 원본 physN.json 은 아래 PHYS_SRC.
 수학 번호 규칙: 0001 = 0장 인트로, N장 = 파일 번호 N+1(1장 = 0002 … 26장 = 0027).
@@ -63,9 +63,9 @@ def main():
         i = s.rstrip().rfind('];'); head = s[:i].rstrip(); s = head + ('' if head.endswith('[') else ',') + '\n' + e + '\n'; open(p, 'w').write(s)
 
     p = '%s/sw.js' % track; s = open(p).read()
-    if fn not in s:
-        s = re.sub(r"(  '[^'\n]+')\n\];", lambda m: m.group(1) + ",\n  './labs/%s'\n];" % fn, s, count=1)
-        s = re.sub(track + r"-v(\d+)", lambda m: "%s-v%d" % (track, int(m.group(1)) + 1), s, count=1); open(p, 'w').write(s)
+    s2 = re.sub(track + r"-v(\d+)", lambda m: "%s-v%d" % (track, int(m.group(1)) + 1), s, count=1)
+    if s2 != s:
+        open(p, 'w').write(s2)
 
     href = '%s/labs/%s' % (track, fn)
 

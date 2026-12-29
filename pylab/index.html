@@ -75,14 +75,12 @@ h2.sec{font-size:1rem;font-weight:800;color:var(--soft);margin:1.4rem 0 .6rem}
     var m=/^(\d+)장$/.exec(l.order||''); if(m) docs[+m[1]]=l;
   });
   function docRow(n,l,c){ return '<a class="row" href="'+l.href+'"><span class="n">'+n+'</span><span class="t">'+esc(l.title)+'<span class="d">'+esc(l.sub||c||'')+'</span></span><span class="go">읽기 →</span></a>'; }
-  var dh='',sh='';
+  var dh='';
   CH.forEach(function(c){
     var l=docs[c[0]];
     if(l){ dh+=docRow(c[0]+'장',l,c[1]); }
-    else { sh+='<a class="row scene" href="../python.html#scene='+c[2]+'"><span class="n">'+c[0]+'장</span><span class="t">'+esc(c[1])+'</span><span class="go">장면형으로 보기 →</span></a>'; }
   });
-  document.getElementById('docs').innerHTML=dh;
-  document.getElementById('scenes').innerHTML=sh; document.getElementById('scenesH').style.display=sh?'':'none';
+  document.getElementById('docs').innerHTML=dh; document.getElementById('scenesH').style.display=sh?'':'none';
   AdpToday.render(window.ADP_LABS||[], 'todayBox', 'today');
 })();
 </script>

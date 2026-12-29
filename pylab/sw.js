@@ -1,8 +1,7 @@
 /* 파이썬 — 서비스워커
-   목적: 홈 화면에 추가한 뒤 오프라인에서도 허브·문서가 열리게 한다.
-   범위: 이 파일이 있는 pylab/ 아래만 덮는다. 공용 스크립트(../adp/…)는 범위 밖이지만 캐시 목록에는 넣을 수 있다.
-   전략: 문서는 network-first(최신 우선·오프라인이면 캐시), 그 밖은 cache-first. */
-const CACHE_NAME = 'pylab-v19';
+   목적: 초기 설치 시 앱 셸만 경량 선캐시하고, 개별 문서(labs/*.html)는 열람 시 런타임 캐시한다.
+   전략: 문서(HTML)는 network-first, 그 외 자산은 cache-first. */
+const CACHE_NAME = 'pylab-v20';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -15,25 +14,7 @@ const CORE_ASSETS = [
   '../js/feedback.js',
   '../adp/topics/index.js',
   '../adp/icon-192.png',
-  '../adp/icon-512.png',
-  '../adp/apple-touch-icon.png',
-  './labs/0001-py00-intro.html',
-  './labs/0002-py01-variables-types.html',
-  './labs/0003-py02-collections.html',
-  './labs/0004-py03-control-functions.html',
-  './labs/0005-py04-classes-modules.html',
-  './labs/0006-py05-modern-python.html',
-  './labs/0007-py06-numpy.html',
-  './labs/0008-py07-linear-algebra.html',
-  './labs/0009-py08-pandas.html',
-  './labs/0010-py09-matplotlib.html',
-  './labs/0011-py10-sklearn-regression.html',
-  './labs/0012-py11-classification.html',
-  './labs/0013-py12-preprocess-validation.html',
-  './labs/0014-py13-tensor-autograd.html',
-  './labs/0015-py14-nn-module-dataloader.html',
-  './labs/0016-py15-cnn.html',
-  './labs/0017-py16-transfer-transformers-deploy.html'
+  '../adp/apple-touch-icon.png'
 ];
 
 self.addEventListener('install', function(evt){
@@ -57,8 +38,6 @@ self.addEventListener('activate', function(evt){
 self.addEventListener('fetch', function(evt){
   if(evt.request.method !== 'GET') return;
 
-  // 문서(HTML)는 network-first: 새 내용이 있으면 항상 최신을 먼저 보여주고,
-  // 캐시는 오프라인일 때만 쓴다. (cache-first면 색·내용을 바꿔도 옛 화면이 남는다.)
   var isDoc = evt.request.mode === 'navigate' ||
               (evt.request.headers.get('accept') || '').indexOf('text/html') >= 0;
   if(isDoc){
@@ -78,19 +57,16 @@ self.addEventListener('fetch', function(evt){
     return;
   }
 
-  // 그 외 자산(아이콘 등)은 cache-first 유지.
   evt.respondWith(
     caches.match(evt.request).then(function(cached){
       if(cached) return cached;
       return fetch(evt.request).then(function(res){
-        // 성공한 GET 응답은 다음 오프라인 방문을 위해 캐시에 채워 둔다.
         if(res && res.status === 200 && res.type === 'basic'){
           var clone = res.clone();
           caches.open(CACHE_NAME).then(function(cache){ cache.put(evt.request, clone); });
         }
         return res;
       }).catch(function(){
-        // 오프라인이고 캐시에도 없는 경우: 문서 요청이면 허브로 대체.
         if(evt.request.mode === 'navigate'){ return caches.match('./index.html'); }
       });
     })

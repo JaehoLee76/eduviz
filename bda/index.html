@@ -58,11 +58,9 @@ h2.sec{font-size:1rem;font-weight:800;color:var(--soft);margin:1.4rem 0 .6rem}
     <h2 class="sec">오늘 할 것</h2>
     <div id="today"></div>
   </section>
-  <a class="row intro" href="../bda.html"><span class="n">인트로</span><span class="t">인트로 (장면형)<span class="d">빅데이터 분석 소개 화면을 장면형으로 봅니다.</span></span><span class="go">열기 →</span></a>
+  <a class="row intro" href="labs/0000-bda00-intro.html"><span class="n">인트로</span><span class="t">0장 인트로 — 빅데이터 분석의 세계와 학습 설계<span class="d">데이터에서 가치와 의사결정을 이끌어 내는 전체 흐름과 이 트랙의 학습 순서를 안내합니다.</span></span><span class="go">읽기 →</span></a>
   <h2 class="sec">문서로 읽는 장</h2>
   <div id="docs"></div>
-  <h2 class="sec">장면형으로 보는 장</h2>
-  <div id="scenes"></div>
 </main>
 <script src="./labs.js"></script>
 <script src="../adp/today.js"></script>
@@ -72,14 +70,12 @@ h2.sec{font-size:1rem;font-weight:800;color:var(--soft);margin:1.4rem 0 .6rem}
   function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
   var docs={};
   (window.ADP_LABS||window.LABS||[]).forEach(function(l){ if(l.part==='빅데이터'){ var m=/^(\d+)장$/.exec(l.order||''); if(m) docs[+m[1]]=l; } });
-  var dh='',sh='';
+  var dh='';
   CH.forEach(function(c){
     var l=docs[c[0]];
     if(l){ dh+='<a class="row" href="'+l.href+'"><span class="n">'+c[0]+'장</span><span class="t">'+esc(l.title)+'<span class="d">'+esc(l.sub||c[1])+'</span></span><span class="go">읽기 →</span></a>'; }
-    else { sh+='<a class="row scene" href="../bda.html#scene='+c[2]+'"><span class="n">'+c[0]+'장</span><span class="t">'+esc(c[1])+'</span><span class="go">장면형으로 보기 →</span></a>'; }
   });
   document.getElementById('docs').innerHTML=dh;
-  document.getElementById('scenes').innerHTML=sh;
   AdpToday.render(window.ADP_LABS||[], 'todayBox', 'today');
 })();
 </script>
