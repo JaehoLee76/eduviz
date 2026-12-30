@@ -3,20 +3,20 @@
 <title>실험실 0103 · 같은 마스크 리페어 전후와 동등성 검정</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Manufacturing Agent Lab 기둥 1 · 대응표본 검정, 윌콕슨 부호순위, 동등성 검정(TOST)">
-<meta name="theme-color" content="#0f7c86">
+<meta name="theme-color" content="#127f86">
 <style>
 :root{
-  --accent:#0f7c86; --accent2:#2a9fa8; --accent-ink:#ffffff;
+  --accent:#127f86; --accent2:#1ea3ab; --accent-ink:#ffffff;
   --ink:#1f2f35; --soft:#546a72; --paper:#f4fafa; --card:#ffffff;
   --rule:#cfe3e5; --good:#1f9d6b; --warn:#b8681f; --track:#dcefef; --tint:#e6f4f4; --code:#eaf4f4;
 }
 @media(prefers-color-scheme:dark){:root[data-theme="auto"]{
-    --accent:#4fd1c5; --accent2:#7fe3d9; --accent-ink:#06282b;
+    --accent:#5fe3e8; --accent2:#2bbec6; --accent-ink:#06282b;
     --ink:#e4f1f2; --soft:#a0b6ba; --paper:#0e1a1c; --card:#162629;
     --rule:#2a4549; --good:#5fd6a8; --warn:#e0a35a; --track:#213b3f; --tint:#1a2f32; --code:#12272a;
   }}
 :root[data-theme="dark"]{
-    --accent:#4fd1c5; --accent2:#7fe3d9; --accent-ink:#06282b;
+    --accent:#5fe3e8; --accent2:#2bbec6; --accent-ink:#06282b;
     --ink:#e4f1f2; --soft:#a0b6ba; --paper:#0e1a1c; --card:#162629;
     --rule:#2a4549; --good:#5fd6a8; --warn:#e0a35a; --track:#213b3f; --tint:#1a2f32; --code:#12272a;
   }
@@ -810,7 +810,7 @@ var LAB=(function(){
   var THEMES=[{v:"light",t:"☀ 라이트"},{v:"dark",t:"🌙 다크"},{v:"auto",t:"🖥 기기"}];
   var btn=document.getElementById('themeBtn'), root=document.documentElement;
   function apply(v){ root.setAttribute('data-theme',v); for(var i=0;i<THEMES.length;i++) if(THEMES[i].v===v) btn.textContent=THEMES[i].t;
-   var m=document.querySelector('meta[name=theme-color]'); if(m) m.setAttribute('content', v==='dark'?'#0e1a1c':'#0f7c86'); window.dispatchEvent(new Event('resize')); }
+   var m=document.querySelector('meta[name=theme-color]'); if(m) m.setAttribute('content', v==='dark'?'#0e1a1c':'#127f86'); window.dispatchEvent(new Event('resize')); }
   btn.onclick=function(){ var cur=root.getAttribute('data-theme')||'light', i=0; for(var k=0;k<THEMES.length;k++) if(THEMES[k].v===cur) i=k;
    var nv=THEMES[(i+1)%THEMES.length].v; try{localStorage.setItem('agentlab_theme',nv);}catch(e){} apply(nv); };
   apply(root.getAttribute('data-theme')||'light');

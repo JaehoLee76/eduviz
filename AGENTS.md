@@ -51,6 +51,7 @@
   3. 평균 정도의 지능을 가진 학습자라도 순서대로 따라만 가면 개념을 완벽하게 잡고, 자신도 모르는 사이에 고수가 될 수 있는 세계 최고 수준의 교육 콘텐츠를 지향한다.
 - **구조**: 순수 정적 HTML/CSS/바닐라JS(빌드 불필요, `/Users/quantcommander/EduViz/`, GitHub Pages `https://jaeholee76.github.io/eduviz/`). 루트 `index.html` → `home.html` 리다이렉트.
 - **트랙 폴더**: 집대성 `agentlab/`(Applied Data & Agent Lab) · `adp/`(ADP Master, 0001~0013 전용) 및 기초·전공 문서형 트랙 `mathlab/`(수학) · `calclab/`(미적분학) · `algolab/`(알고리즘) · `physlab/`(물리학, `js/physlab.js`) · `pylab/`(파이썬 for AI) · `ailab/`(인공지능) · `cpplab/`(C++, 블루 `#5ab4e8`, 출처 미표기 독자 제작) · `bda/`(빅데이터 분석, 로즈 마젠타, 100% Python·R 노출 절대 금지) · `hygienelab/`(산업위생관리기술사). 공용 스크립트 = `adp/tutor.js`·`qna.js`·`drill.js`·`today.js`·`topics/`. 옛 주소 `adp/labs/00{14..68}-bda*`·`adp/bda.html` 이동 안내 페이지는 삭제 금지.
+- **통일 색상**: 내부 학습자료 색상은 인공지능(`ailab`) 색상(`#127f86`/`#1ea3ab`, 다크 `#5fe3e8`/`#2bbec6`)으로 통일(`home.html` 제외).
 
 ## 5. 절대 규칙 (EDUVIZ_GUIDE.md §1)
 1. **언어**: 항상 존댓말(`-습니다/-세요`).

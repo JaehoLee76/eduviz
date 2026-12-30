@@ -3,22 +3,22 @@
 <title>트윈 보정과 칼만 필터</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="트윈의 파라미터를 실제 로그에 맞추되 값 하나가 아니라 불확실성까지 냅니다. 에뮬레이터와 우도로 사후분포와 95% 신용구간을 만들고, 사후 기대 비용으로 결정을 고르고, 두 값을 함께 모를 때의 식별 불가능 능선을 지표를 더해 풀고, 세정 시간이 움직이는 공장을 칼만 필터로 따라갑니다. 회사 PC용 Python과 파라미터 보정 기록지 양식을 남깁니다.">
-<meta name="theme-color" content="#0f7c86">
+<meta name="theme-color" content="#127f86">
 <style>
 :root{
-  --accent:#0f7c86; --accent2:#2a9fa8; --accent-ink:#ffffff;
+  --accent:#127f86; --accent2:#1ea3ab; --accent-ink:#ffffff;
   --ink:#1f2f35; --soft:#546a72; --paper:#f4fafa; --card:#ffffff; --code:#eef7f7;
   --rule:#cfe3e5; --good:#1f9d6b; --warn:#b8681f; --bad:#c43d3d; --track:#dcefef; --tint:#e6f4f4;
   --c8:#d9822b; --c9:#c2489a; --c10:#3b73d6; --grey:#9aa9ad;
 }
 @media(prefers-color-scheme:dark){:root[data-theme="auto"]{
-    --accent:#4fd1c5; --accent2:#7fe3d9; --accent-ink:#06282b;
+    --accent:#5fe3e8; --accent2:#2bbec6; --accent-ink:#06282b;
     --ink:#e4f1f2; --soft:#a0b6ba; --paper:#0e1a1c; --card:#162629; --code:#122326;
     --rule:#2a4549; --good:#5fd6a8; --warn:#e0a35a; --bad:#f07c7c; --track:#213b3f; --tint:#1a2f32;
     --c8:#f0a35a; --c9:#f08ac8; --c10:#7fa8f5; --grey:#6f8a8f;
   }}
 :root[data-theme="dark"]{
-    --accent:#4fd1c5; --accent2:#7fe3d9; --accent-ink:#06282b;
+    --accent:#5fe3e8; --accent2:#2bbec6; --accent-ink:#06282b;
     --ink:#e4f1f2; --soft:#a0b6ba; --paper:#0e1a1c; --card:#162629; --code:#122326;
     --rule:#2a4549; --good:#5fd6a8; --warn:#e0a35a; --bad:#f07c7c; --track:#213b3f; --tint:#1a2f32;
     --c8:#f0a35a; --c9:#f08ac8; --c10:#7fa8f5; --grey:#6f8a8f;
@@ -979,7 +979,7 @@ window.addEventListener('resize',function(){refresh();});
     root.setAttribute('data-theme',v);
     for(var i=0;i<THEMES.length;i++)if(THEMES[i].v===v)btn.textContent=THEMES[i].t;
     var m=document.querySelector('meta[name=theme-color]');
-    if(m)m.setAttribute('content',v==='dark'?'#0e1a1c':'#0f7c86');
+    if(m)m.setAttribute('content',v==='dark'?'#0e1a1c':'#127f86');
     window.dispatchEvent(new Event('resize'));
   }
   btn.onclick=function(){
