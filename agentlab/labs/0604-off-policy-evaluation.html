@@ -197,6 +197,9 @@ table.nwall td{white-space:nowrap}
 [hidden]{display:none!important}
 @media(max-width:700px){.tbwrap>table,.tblw>table{min-width:38rem}}
 @media(max-width:700px){.two>*,.card{min-width:0}}
+.bridge-box{margin:.9rem 0 1.1rem;padding:.75rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:0 12px 12px 0;background:var(--tint);font-size:.93rem;line-height:1.65;color:var(--ink)}
+.bridge-box b{color:var(--accent)}
+.bridge-box a{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:2px}
 </style>
 <script>try{var _t=localStorage.getItem("agentlab_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 
@@ -220,6 +223,8 @@ table.nwall td{white-space:nowrap}
 <nav class="labnav"><a href="../index.html">← 들어가며</a><a href="0603-run-to-run.html">← 이전: 런투런 제어</a><span class="sp"></span><a href="0605-policy-learning-in-twin.html">다음: 트윈 안에서 정책 학습 →</a></nav>
 
 <p><b>0603 은 보정 규칙을 바꾸기 전에 지난 기록으로 효과를 미리 재고 싶다는 물음에서 끝났습니다.</b> 그 방법이 통하려면 지난 기록에 &lsquo;그때 무엇을 골랐고 그 확률이 얼마였는가&rsquo;가 남아 있어야 합니다. 이 실험실은 그 조건을 정면으로 다룹니다. 세정기가 비어 다음에 넣을 세트를 고르는 결정을 예로 들어, 지금 규칙(먼저 온 순서)으로 쌓인 석 달치 로그만 가지고 &lsquo;급한 세트 먼저&rsquo;라는 새 규칙의 평균 Loss 를 추정합니다. 라인에서 시험하기 전에 얼마나 알 수 있는지, 그 추정을 언제 믿으면 안 되는지를 같은 로그 위에서 손으로 확인합니다.</p>
+
+<aside class="bridge-box"><b>여기서 쓰는 기초 정수</b> — <a href="../../mathlab/labs/0017-math16-probability.html">수학 · 확률</a>(기댓값과 조건부 확률 가중), <a href="../../mathlab/labs/0027-math26-journey.html">수학 · 수학의 여정</a>(분포와 기댓값 계산). 기초 개념이 필요할 때 바로 건너가 확인하실 수 있습니다.</aside>
 
 <div class="watch"><b>이 실험실의 결과(Loss)는 학습용 생성 모형입니다.</b> 이 트랙의 가상 공장 시뮬레이터는 세정 투입 순서가 고정되어 있어서 &lsquo;다음에 어느 세트를 넣을지&rsquo;를 바꿔 돌릴 수 없습니다. 그래서 결정 직전의 상황(대기 수·카세트 여유·남은 시간)의 분포만 0601 가상 라인의 시간별 기록에서 가져오고, 상황과 행동에서 결과가 나오는 식은 학습용으로 정한 모형입니다. 이 모형의 값은 &lsquo;정답&rsquo;으로 숨겨 두었다가 13절에서 엽니다. 0601 의 트윈과 다른 점은, 트윈은 규칙을 바꿔 돌려 볼 수 있어야 쓸 수 있지만 이 실험실은 바꿔 돌릴 수 없고 이미 쌓인 로그만 있다고 가정한다는 것입니다.</div>
 

@@ -198,6 +198,9 @@ table.nwall td{white-space:nowrap}
 @media(max-width:700px){.tbwrap>table,.tblw>table{min-width:38rem}}
 @media(max-width:700px){.two>*,.card{min-width:0}}
 #tabTool td,#tabTool th{overflow-wrap:anywhere}
+.bridge-box{margin:.9rem 0 1.1rem;padding:.75rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:0 12px 12px 0;background:var(--tint);font-size:.93rem;line-height:1.65;color:var(--ink)}
+.bridge-box b{color:var(--accent)}
+.bridge-box a{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:2px}
 </style>
 <script>try{var _t=localStorage.getItem("agentlab_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 
@@ -221,6 +224,8 @@ table.nwall td{white-space:nowrap}
 <nav class="labnav"><a href="../index.html">← 들어가며</a><a href="0604-off-policy-evaluation.html">← 이전: 과거 로그로 새 규칙 평가하기</a><span class="sp"></span><a href="0606-offline-rl-frontier.html">다음: 지금 닿을 수 있는 한계선 →</a></nav>
 
 <p><b>0604 는 이미 정해진 규칙을 로그로 평가했습니다.</b> 이 실험실은 평가할 규칙을 사람이 하나씩 만들지 않고, 트윈(0601 의 시뮬레이터) 안에서 규칙 자체를 학습시킵니다. 예는 조기 잡 체인지 시점입니다. 다음 마스크 세트가 세정기에서 늦게 올 때, 블록이 서 버리기 전에 대기 중인 다른 세트로 먼저 바꿀지, 끝까지 기다릴지를 정합니다. 한 번 정하는 것이 아니라 하루에도 여러 번 반복되는 결정이므로, 상태마다 무엇을 할지 적은 표(정책)가 필요합니다. 이 표를 트윈 안에서 찾고, 트윈이 실제와 어긋나 있을 때 표가 얼마나 상하는지 재고, 0602 의 사후분포로 그 상함을 줄일 수 있는지 확인합니다.</p>
+
+<aside class="bridge-box"><b>여기서 쓰는 기초 정수</b> — <a href="../../algolab/labs/0008-algo07-dp.html">알고리즘 · 동적 계획법</a>(상태 가치와 최적 경로), <a href="../../ailab/labs/0008-ai07-backprop-optimization.html">인공지능 · 역전파와 최적화</a>(반복 갱신으로 정책 학습). 기초 개념이 필요할 때 바로 건너가 확인하실 수 있습니다.</aside>
 
 <div class="watch"><b>이 실험실의 환경은 학습용 작은 모형입니다.</b> 이 트랙의 가상 공장 시뮬레이터(<code>simulateLoss</code>)는 세트를 언제 바꿀지를 바깥에서 정해 줄 수 없어서, 이 결정을 그 안에서 바꿔 돌릴 수는 없습니다. 그래서 한 판의 구조(상태·행동·잃는 장수)는 이 실험실을 위해 따로 정한 작은 이산 사건 모형이고, 시뮬레이터에서 가져오는 것은 한 가지뿐입니다. 세정 시간이 길어지면 세정기 앞에서 줄 서는 시간이 얼마나 길어지는지(세정 대기열 기록)를 이용해 다음 세트가 도착하는 시각을 정합니다. 교체 비용 같은 숫자는 가정이며 슬라이더로 바꿔 봅니다. 모형이 작아서 학습 결과를 손으로도 검산할 수 있다는 것이 이 선택의 이유입니다.</div>
 
